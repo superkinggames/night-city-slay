@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIGHT CITY SLAY // GitHub Live Build</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-void: #05070a;
+      --bg-panel: #0a0f14;
+      --bg-card: #0e161e;
+      --bg-hover: #14202b;
+      --cyan: #00f0ff;
+      --yellow: #fcee0a;
+      --magenta: #ff0055;
+      --emerald: #00ff9f;
+      --amber: #ff9e00;
+      --violet: #b066ff;
+      --text-main: #d8e6ef;
+      --text-dim: #768d9c;
+      --border-dim: #1d313f;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-void);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body.crt-on::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 240, 255, 0.025) 0px,
+        rgba(0, 240, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Viewport Shell: Pixel 7 (412x915) vs Full Terminal */
+    .viewport-shell {
+      margin: 0 auto;
+      transition: max-width 0.2s ease;
+    }
+    .viewport-shell.pixel7 {
+      max-width: 412px;
+      min-height: 915px;
+      border: 2px solid #223847;
+      border-radius: 18px;
+      background: #06090d;
+      box-shadow: 0 0 36px rgba(0, 240, 255, 0.12);
+      padding: 8px;
+    }
+    .viewport-shell.full {
+      max-width: 1040px;
+      padding: 14px;
+    }
+
+    .ascii-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 6px;
+      padding: 8px;
+    }
+
+    /* Real-Pixel Auto-Fit Stage */
+    .ascii-fit-stage {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .ascii-fit-inner {
+      display: inline-block;
+      transform-origin: top center;
+      will-change: transform;
+    }
+
+    /* Native HTML + Plain TXT ASCII Node */
+    .ascii-node,
+    .ascii-node pre {
+      margin: 0;
+      padding: 0;
+      white-space: pre;
+      line-height: 1.0;
+      font-size: 11px;
+      overflow: visible;
+      font-variant-ligatures: none;
+      font-family: "DejaVu Sans Mono", "Noto Sans Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .strip-bg, .strip-bg * {
+      background: transparent !important;
+      background-color: transparent !important;
+    }
+
+    .enemy-arena-art {
+      width: 100%;
+      overflow: hidden;
+      background: #05070c;
+      border: 1px solid rgba(255, 0, 85, 0.35);
+      border-radius: 5px;
+      padding: 6px 4px;
+      margin-bottom: 6px;
+    }
+
+    .v-avatar-box {
+      width: 72px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid rgba(252, 238, 10, 0.35);
+      border-radius: 5px;
+      background: #05070c;
+      padding: 4px 2px;
+    }
+
+    .neon-cyan { color: var(--cyan); text-shadow: 0 0 6px rgba(0, 240, 255, 0.35); }
+    .neon-yellow { color: var(--yellow); text-shadow: 0 0 6px rgba(252, 238, 10, 0.35); }
+    .neon-magenta { color: var(--magenta); text-shadow: 0 0 6px rgba(255, 0, 85, 0.4); }
+    .neon-emerald { color: var(--emerald); text-shadow: 0 0 6px rgba(0, 255, 159, 0.3); }
+    .neon-amber { color: var(--amber); }
+    .neon-violet { color: var(--violet); }
+
+    .term-btn {
+      border: 1px solid var(--cyan);
+      background: rgba(0, 240, 255, 0.08);
+      color: var(--cyan);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .term-btn:hover:not(:disabled) {
+      background: rgba(0, 240, 255, 0.2);
+      transform: translateY(-1px);
+    }
+    .term-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .term-btn-yellow {
+      border-color: var(--yellow);
+      background: rgba(252, 238, 10, 0.09);
+      color: var(--yellow);
+    }
+    .term-btn-yellow:hover:not(:disabled) { background: rgba(252, 238, 10, 0.22); }
+    .term-btn-magenta {
+      border-color: var(--magenta);
+      background: rgba(255, 0, 85, 0.09);
+      color: var(--magenta);
+    }
+    .term-btn-magenta:hover:not(:disabled) { background: rgba(255, 0, 85, 0.22); }
+    .term-btn-emerald {
+      border-color: var(--emerald);
+      background: rgba(0, 255, 159, 0.08);
+      color: var(--emerald);
+    }
+
+    .card-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 5px;
+      text-align: left;
+      padding: 7px;
+      width: 100%;
+      transition: all 0.12s ease;
+    }
+    .card-btn.playable { cursor: pointer; }
+    .card-btn.playable:hover {
+      border-color: var(--yellow);
+      background: var(--bg-hover);
+      transform: translateY(-2px);
+    }
+    .card-btn.unplayable { opacity: 0.45; cursor: not-allowed; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #05070a; }
+    ::-webkit-scrollbar-thumb { background: #1e3545; border-radius: 3px; }
+  </style>
+</head>
+<body class="crt-on p-1 sm:p-3">
+  <div id="app"></div>
+  <div id="modal-root"></div>
+
+  <script>
+    /* ==========================================================================
+       MODULE 1: GITHUB REPO CONFIG & AUTO-DISCOVERY ENGINE
+       ========================================================================== */
+    const GITHUB_CONFIG = {
+      owner: "superkinggames",
+      repo: "night-city-slay",
+      branch: "main",
+      assetsDir: "assets"
+    };
+
+    // Fallback text graphics if a faction asset hasn't been uploaded yet
+    const FALLBACK_ART = {
+      logo: {
+        type: "txt",
+        name: "Default Banner",
+        text:
+` _  _ ___ ___ _  _ _____    ___ ___ _______   __   ___ _      ___   __
+| \\| |_ _/ __| || |_   _|  / __|_ _|_   _\\ \\ / /  / __| |    /_\\ \\ / /
+| .\` || | (_ | __ | | |   | (__ | |  | |  \\ V /   \\__ \\ |__ / _ \\ V / 
+|_|\\_|___\\___|_||_| |_|    \\___|___| |_|   |_|    |___/____/_/ \\_\\_|  `,
+        html: null
+      },
+      vAvatar: {
+        type: "txt",
+        name: "Default V",
+        text:
+`▄▓▀  ▄▄▓▀
+▄░▓▀▓ ▀░█▒▓
+░░▓▓   ░█▓▓
+▒▓▓    ░█░▓
+█▓▓▓   █▒▓
+█▓▓▓  █▓▓▓
+▀█▀▓ ▄▄▀█▀
+  ▀█■▀`,
+        html: null
+      },
+      "Tyger Claws": {
+        type: "txt",
+        name: "Placeholder (Upload Tyger Claws to /assets/)",
+        text:
+`┌──────────────────────────────────────────┐
+│  [ TYGER CLAWS // NO GITHUB FILE YET ]   │
+│  Drop a .html or .txt with "tyger" in    │
+│  its filename into /assets/ and click    │
+│  SYNC GITHUB to load it automatically.   │
+└──────────────────────────────────────────┘`,
+        html: null
+      },
+      Maelstrom: {
+        type: "txt",
+        name: "Placeholder (Upload Maelstrom to /assets/)",
+        text:
+`┌──────────────────────────────────────────┐
+│   [ MAELSTROM // NO GITHUB FILE YET ]    │
+│  Drop a .html or .txt with "maelstrom"   │
+│  in its filename into /assets/ & sync.   │
+└──────────────────────────────────────────┘`,
+        html: null
+      },
+      Arasaka: {
+        type: "txt",
+        name: "Placeholder (Arasaka)",
+        text:
+`┌──────────────────────────────────────────┐
+│    [ ARASAKA // NO GITHUB FILE YET ]     │
+│  Upload an "arasaka" .html/.txt asset.   │
+└──────────────────────────────────────────┘`,
+        html: null
+      },
+      Militech: {
+        type: "txt",
+        name: "Placeholder (Militech)",
+        text:
+`┌──────────────────────────────────────────┐
+│    [ MILITECH // NO GITHUB FILE YET ]    │
+│  Upload a "militech" .html/.txt asset.   │
+└──────────────────────────────────────────┘`,
+        html: null
+      },
+      Scavengers: {
+        type: "txt",
+        name: "Placeholder (Scavengers)",
+        text:
+`┌──────────────────────────────────────────┐
+│   [ SCAVENGERS // NO GITHUB FILE YET ]   │
+│  Upload a "scav" .html/.txt asset.       │
+└──────────────────────────────────────────┘`,
+        html: null
+      }
+    };
+
+    /* ==========================================================================
+       MODULE 2: HTML COLOR SANITIZER & SLOT DETECTOR
+       ========================================================================== */
+    function cleanAscii(raw) {
+      return String(raw || "").replace(/^(?:\r?\n)+/, "").replace(/(?:\r?\n)+$/, "");
+    }
+
+    function extractSafeColoredHtml(rawHtml) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(rawHtml, "text/html");
+      doc.querySelectorAll("script, iframe, object, embed, link").forEach((el) => el.remove());
+
+      const pre = doc.querySelector("pre");
+      const styles = Array.from(doc.querySelectorAll("style"))
+        .map((s) => s.textContent || "")
+        .join("\n");
+
+      const contentHtml = pre ? pre.outerHTML : `<pre>${doc.body ? doc.body.innerHTML : rawHtml}</pre>`;
+      const plainText = cleanAscii((pre ? pre.textContent : (doc.body ? doc.body.textContent : "")) || "");
+
+      return {
+        html: (styles ? `<style>${styles}</style>` : "") + contentHtml,
+        text: plainText
+      };
+    }
+
+    function inferSlotFromFilename(filename) {
+      const f = filename.toLowerCase();
+      if (f.includes("tyger")) return "Tyger Claws";
+      if (f.includes("maelstrom")) return "Maelstrom";
+      if (f.includes("arasaka")) return "Arasaka";
+      if (f.includes("militech")) return "Militech";
+      if (f.includes("scav")) return "Scavengers";
+      if (f.includes("logo") || f.includes("cp77") || f.includes("banner") || f.includes("ncs") || f.includes("nsc")) return "logo";
+      if (f.startsWith("v_") || f.startsWith("v ") || f.includes("avatar")) return "vAvatar";
+      return "unassigned";
+    }
+
+    function measureGrid(text) {
+      const lines = cleanAscii(text).split(/\r?\n/);
+      const cols = Math.max(1, ...lines.map((l) => l.length));
+      return { lines: lines.length, cols };
+    }
+
+    // Recursively fetch all .html and .txt files in /assets/ (and root if any)
+    async function syncGithubAssets(state) {
+      state.githubStatus = "Syncing superkinggames/night-city-slay...";
+      renderApp(state);
+
+      const discovered = [];
+      const visited = new Set();
+
+      async function scanDir(path) {
+        if (visited.has(path)) return;
+        visited.add(path);
+
+        const apiUrl = `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/contents/${path}?ref=${GITHUB_CONFIG.branch}`;
+        const res = await fetch(apiUrl, { headers: { Accept: "application/vnd.github.v3+json" } });
+        if (!res.ok) return;
+
+        const items = await res.json();
+        if (!Array.isArray(items)) return;
+
+        for (const item of items) {
+          if (item.type === "dir") {
+            // Scan subdirectories inside assets/
+            if (path === GITHUB_CONFIG.assetsDir || item.name === GITHUB_CONFIG.assetsDir) {
+              await scanDir(item.path);
+            }
+          } else if (item.type === "file") {
+            const lower = item.name.toLowerCase();
+            const isArt = /\.(html?|txt)$/i.test(lower);
+            const isIgnored = lower === "index.html" || lower === "readme.md" || lower === "readme.txt";
+            if (isArt && !isIgnored && item.download_url) {
+              discovered.push(item);
+            }
+          }
+        }
+      }
+
+      try {
+        await scanDir(GITHUB_CONFIG.assetsDir);
+        await scanDir(""); // Also check root in case files were uploaded at repo top level
+
+        if (discovered.length === 0) {
+          state.githubFiles = [];
+          state.githubStatus = "Connected to repo — no .html/.txt art files found in /assets/ yet.";
+          state.logs.push("GitHub sync: repo reachable, 0 art files in /assets/.");
+          renderApp(state);
+          return;
+        }
+
+        // Download contents of each discovered art file
+        const loadedFiles = [];
+        for (const item of discovered) {
+          try {
+            const rawRes = await fetch(item.download_url);
+            if (!rawRes.ok) continue;
+            const rawContent = await rawRes.text();
+            const isHtml = /\.html?$/i.test(item.name) || /<(?:pre|span|font|div|html)\b/i.test(rawContent);
+
+            let parsed;
+            if (isHtml) {
+              const ex = extractSafeColoredHtml(rawContent);
+              parsed = { type: "html", html: ex.html, text: ex.text };
+            } else {
+              parsed = { type: "txt", html: null, text: cleanAscii(rawContent) };
+            }
+
+            const slot = inferSlotFromFilename(item.path);
+            const grid = measureGrid(parsed.text);
+
+            const fileEntry = {
+              name: item.name,
+              path: item.path,
+              sizeKb: (item.size / 1024).toFixed(1),
+              slot,
+              type: parsed.type,
+              html: parsed.html,
+              text: parsed.text,
+              lines: grid.lines,
+              cols: grid.cols
+            };
+
+            loadedFiles.push(fileEntry);
+
+            // Auto-assign to matching game slot (prefer .html over .txt if both exist for same slot)
+            if (slot !== "unassigned") {
+              const prev = state.slotAssets[slot];
+              if (!prev || prev.isFallback || (fileEntry.type === "html" && prev.type !== "html")) {
+                state.slotAssets[slot] = { ...fileEntry, isFallback: false };
+              }
+            }
+          } catch (fileErr) {
+            state.logs.push(`Skipped ${item.name}: ${fileErr.message}`);
+          }
+        }
+
+        state.githubFiles = loadedFiles;
+        state.githubStatus = `Synced ${loadedFiles.length} file(s) from GitHub (${loadedFiles.filter((f) => f.type === "html").length} HTML, ${loadedFiles.filter((f) => f.type === "txt").length} TXT).`;
+        state.logs.push(state.githubStatus);
+      } catch (err) {
+        state.githubStatus = `GitHub sync error: ${err.message}`;
+        state.logs.push(state.githubStatus);
+      }
+
+      renderApp(state);
+    }
+
+    /* ==========================================================================
+       MODULE 3: REAL-PIXEL AUTO-FIT SCALER
+       ========================================================================== */
+    function fitAllAsciiBlocks() {
+      document.querySelectorAll(".ascii-fit-stage").forEach((stage) => {
+        const inner = stage.querySelector(".ascii-fit-inner");
+        if (!inner) return;
+
+        inner.style.transform = "none";
+        stage.style.height = "auto";
+
+        const natW = inner.scrollWidth || inner.offsetWidth;
+        const natH = inner.scrollHeight || inner.offsetHeight;
+        if (!natW || !natH) return;
+
+        const availW = Math.max(40, stage.clientWidth - 4);
+        const maxH = Number(stage.getAttribute("data-max-h")) || 9999;
+
+        const scale = Math.min(1, availW / natW, maxH / natH);
+        inner.style.transform = `scale(${scale.toFixed(4)})`;
+        stage.style.height = `${Math.ceil(natH * scale)}px`;
+      });
+    }
+
+    /* ==========================================================================
+       MODULE 4: COMPACT PLAYABLE COMBAT LOOP (TEST YOUR ASSETS IN ACTION)
+       ========================================================================== */
+    const ENEMIES = [
+      {
+        id: "tyger",
+        name: "TYGER CLAW ENFORCER",
+        faction: "Tyger Claws",
+        maxHp: 46,
+        armor: 6,
+        intent: "Smart Katana Slash (9 DMG)",
+        dmg: 9
+      },
+      {
+        id: "maelstrom",
+        name: "MAELSTROM PSYCHO",
+        faction: "Maelstrom",
+        maxHp: 52,
+        armor: 8,
+        intent: "Thermal Torch (10 DMG)",
+        dmg: 10
+      },
+      {
+        id: "arasaka",
+        name: "ARASAKA NINJA",
+        faction: "Arasaka",
+        maxHp: 64,
+        armor: 12,
+        intent: "Mantis Flurry (12 DMG)",
+        dmg: 12
+      },
+      {
+        id: "militech",
+        name: "MILITECH TROOPER",
+        faction: "Militech",
+        maxHp: 56,
+        armor: 14,
+        intent: "Ajax Rifle Burst (11 DMG)",
+        dmg: 11
+      },
+      {
+        id: "scav",
+        name: "SCAV BUTCHER",
+        faction: "Scavengers",
+        maxHp: 38,
+        armor: 0,
+        intent: "Cleaver Slash (8 DMG)",
+        dmg: 8
+      }
+    ];
+
+    const STARTER_HAND = [
+      { id: "mantis", name: "Mantis Blades", type: "WEAP", cost: 1, dmg: 9, desc: "Deal 9 DMG + 2 Bleed." },
+      { id: "short_circuit", name: "Short Circuit", type: "QUIC", cost: 1, dmg: 10, desc: "Deal 10 Shock DMG." },
+      { id: "jacket", name: "Edgerunner Jacket", type: "CLOT", cost: 1, blk: 8, desc: "Gain 8 Block." },
+      { id: "ping", name: "Ping", type: "QUIC", cost: 0, ram: 1, dmg: 3, desc: "0 RAM. Deal 3 DMG, +1 RAM." }
+    ];
+
+    function createInitialState() {
+      const slotAssets = {};
+      Object.entries(FALLBACK_ART).forEach(([k, v]) => {
+        slotAssets[k] = { ...v, isFallback: true };
+      });
+
+      return {
+        viewport: "pixel7",
+        crtOn: true,
+        stripHtmlBg: true,
+        enemyMaxH: 185,
+        enemyIdx: 0,
+        enemyHp: ENEMIES[0].maxHp,
+        enemyArmor: ENEMIES[0].armor,
+        hp: 75,
+        maxHp: 75,
+        block: 0,
+        ram: 3,
+        baseRam: 3,
+        turn: 1,
+        eddies: 100,
+        level: 1,
+        githubStatus: "Connecting to superkinggames/night-city-slay...",
+        githubFiles: [],
+        slotAssets,
+        modal: null,
+        logs: ["Booted Night City Slay // GitHub Live Build."]
+      };
+    }
+
+    function switchEnemy(state, idx) {
+      const e = ENEMIES[idx];
+      state.enemyIdx = idx;
+      state.enemyHp = e.maxHp;
+      state.enemyArmor = e.armor;
+      state.turn = 1;
+      state.ram = state.baseRam;
+      state.block = 0;
+      state.logs.push(`Loaded encounter: ${e.name} [${e.faction}].`);
+      renderApp(state);
+    }
+
+    function playTestCard(state, card) {
+      if (card.cost > state.ram) return;
+      state.ram -= card.cost;
+
+      if (card.ram) state.ram += card.ram;
+      if (card.blk) {
+        state.block += card.blk;
+        state.logs.push(`${card.name}: +${card.blk} Block.`);
+      }
+      if (card.dmg) {
+        let rem = card.dmg;
+        if (state.enemyArmor > 0) {
+          const abs = Math.min(state.enemyArmor, rem);
+          state.enemyArmor -= abs;
+          rem -= abs;
+        }
+        state.enemyHp = Math.max(0, state.enemyHp - rem);
+        state.logs.push(`${card.name}: ${card.dmg} DMG (${rem} to HP).`);
+
+        if (state.enemyHp <= 0) {
+          state.eddies += 25;
+          state.logs.push(`HOSTILE FLATLINED! +25 E$. Respawning next encounter...`);
+          const nextIdx = (state.enemyIdx + 1) % ENEMIES.length;
+          switchEnemy(state, nextIdx);
+          return;
+        }
+      }
+      renderApp(state);
+    }
+
+    function endTestTurn(state) {
+      const e = ENEMIES[state.enemyIdx];
+      let rem = e.dmg;
+      if (state.block > 0) {
+        const abs = Math.min(state.block, rem);
+        state.block -= abs;
+        rem -= abs;
+      }
+      state.hp = Math.max(1, state.hp - rem);
+      state.turn += 1;
+      state.ram = state.baseRam;
+      state.block = 0;
+      state.logs.push(`${e.name} uses ${e.intent} (${rem} to HP).`);
+      renderApp(state);
+    }
+
+    /* ==========================================================================
+       MODULE 5: UI RENDERER
+       ========================================================================== */
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function hpBar(cur, max, len = 14) {
+      const f = Math.max(0, Math.min(len, Math.round((cur / Math.max(1, max)) * len)));
+      return "█".repeat(f) + "░".repeat(len - f);
+    }
+
+    function renderAssetNode(asset, fallbackColor, stripBg) {
+      if (asset.type === "html" && asset.html) {
+        return `<div class="ascii-node ${stripBg ? "strip-bg" : ""}">${asset.html}</div>`;
+      }
+      return `<div class="ascii-node" style="color:${fallbackColor};"><pre>${escapeHtml(cleanAscii(asset.text))}</pre></div>`;
+    }
+
+    function renderApp(state) {
+      document.body.classList.toggle("crt-on", state.crtOn);
+      const e = ENEMIES[state.enemyIdx];
+      const logoAsset = state.slotAssets.logo;
+      const vAsset = state.slotAssets.vAvatar;
+      const enemyAsset = state.slotAssets[e.faction] || FALLBACK_ART.Maelstrom;
+
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <div class="viewport-shell ${state.viewport} space-y-2">
+          <!-- TOP CONTROLS -->
+          <div class="flex flex-wrap items-center justify-between gap-1 border-b border-[#1d313f] pb-2">
+            <div class="flex flex-wrap gap-1">
+              <button id="btn-vp" class="term-btn">${state.viewport === "pixel7" ? "PIXEL 7 (412px)" : "FULL WIDTH"}</button>
+              <button id="btn-crt" class="term-btn">${state.crtOn ? "CRT: ON" : "CRT: OFF"}</button>
+              <button id="btn-assets-modal" class="term-btn term-btn-yellow">GITHUB ASSETS (${state.githubFiles.length})</button>
+            </div>
+            <button id="btn-sync" class="term-btn term-btn-emerald">SYNC GITHUB</button>
+          </div>
+
+          <!-- GITHUB SYNC STATUS STRIP -->
+          <div class="text-[10px] px-2 py-1 rounded bg-[#080d12] border border-[#1d313f] flex justify-between items-center gap-2">
+            <span class="neon-cyan truncate">${escapeHtml(state.githubStatus)}</span>
+            <label class="flex items-center gap-1 shrink-0 cursor-pointer text-[#9cb4c3]">
+              <input id="chk-strip-bg" type="checkbox" ${state.stripHtmlBg ? "checked" : ""} />
+              <span>Clear BG</span>
+            </label>
+          </div>
+
+          <!-- HEADER LOGO -->
+          <div class="text-center py-0.5">
+            <div class="ascii-fit-stage" data-max-h="82">
+              <div class="ascii-fit-inner">
+                ${renderAssetNode(logoAsset, "#fcee0a", state.stripHtmlBg)}
+              </div>
+            </div>
+            <div class="text-[10px] font-bold tracking-[0.2em] neon-cyan mt-0.5">NIGHT CITY SLAY // SUPERKINGGAMES</div>
+          </div>
+
+          <!-- FACTION QUICK-SWITCHER (TEST ALL UPLOADED UNITS) -->
+          <div class="flex flex-wrap gap-1 justify-center">
+            ${ENEMIES.map((en, idx) => {
+              const hasLive = state.slotAssets[en.faction] && !state.slotAssets[en.faction].isFallback;
+              return `
+                <button data-enemy-idx="${idx}" class="term-btn ${idx === state.enemyIdx ? "term-btn-yellow" : ""} text-[10px]">
+                  ${hasLive ? "● " : ""}${en.faction}
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <!-- ENEMY ARENA -->
+          <div class="ascii-box border-[#ff0055]/45 space-y-1">
+            <div class="flex justify-between text-[10px] text-[#768d9c]">
+              <span class="truncate">${escapeHtml(enemyAsset.name)}</span>
+              <span class="${enemyAsset.type === "html" ? "neon-emerald" : "neon-cyan"} shrink-0">${enemyAsset.type.toUpperCase()}</span>
+            </div>
+
+            <div class="enemy-arena-art">
+              <div class="ascii-fit-stage" data-max-h="${state.enemyMaxH}">
+                <div class="ascii-fit-inner">
+                  ${renderAssetNode(enemyAsset, "#ff0055", state.stripHtmlBg)}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-bold neon-magenta">${e.name}</span>
+              <span class="font-bold neon-magenta">${state.enemyHp}/${e.maxHp} HP</span>
+            </div>
+            <div class="text-[11px] neon-magenta tracking-tighter">[${hpBar(state.enemyHp, e.maxHp, 16)}]</div>
+            <div class="flex justify-between items-center text-[11px]">
+              <span class="neon-amber font-bold">INTENT: ${e.intent}</span>
+              <span class="neon-cyan text-[10px]">ARM ${state.enemyArmor}</span>
+            </div>
+          </div>
+
+          <!-- RUNNER V HUD -->
+          <div class="ascii-box flex items-center gap-2.5">
+            <div class="v-avatar-box">
+              <div class="ascii-fit-stage" data-max-h="70">
+                <div class="ascii-fit-inner">
+                  ${renderAssetNode(vAsset, "#fcee0a", state.stripHtmlBg)}
+                </div>
+              </div>
+            </div>
+            <div class="flex-1 text-xs space-y-1">
+              <div class="flex justify-between">
+                <span class="font-bold neon-cyan">[ RUNNER // V ]</span>
+                <span class="text-[10px] text-[#768d9c]">TURN ${state.turn} • E$ ${state.eddies}</span>
+              </div>
+              <div>HP: <span class="neon-emerald font-bold">${state.hp}/${state.maxHp}</span> | BLK: <span class="neon-cyan font-bold">${state.block}</span></div>
+              <div class="flex items-center justify-between">
+                <div>RAM: <span class="neon-yellow font-bold">${"■".repeat(Math.min(8, state.ram))}${"□".repeat(Math.max(0, state.baseRam - state.ram))} (${state.ram}/${state.baseRam})</span></div>
+                <button id="btn-end-turn" class="term-btn term-btn-yellow">END TURN &gt;&gt;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TEST HAND (2-COLUMN) -->
+          <div class="grid grid-cols-2 gap-1.5">
+            ${STARTER_HAND.map((c, i) => {
+              const ok = c.cost <= state.ram;
+              const col = c.type === "WEAP" ? "neon-magenta" : c.type === "CLOT" ? "neon-cyan" : "neon-emerald";
+              return `
+                <button data-card-idx="${i}" ${ok ? "" : "disabled"} class="card-btn ${ok ? "playable" : "unplayable"}">
+                  <div class="flex justify-between text-[10px]">
+                    <span class="${col} font-bold">${c.type}</span>
+                    <span class="neon-yellow font-bold">[${c.cost} RAM]</span>
+                  </div>
+                  <div class="text-xs font-bold text-white truncate">${c.name}</div>
+                  <div class="text-[10px] text-[#9cb4c3] mt-0.5">${c.desc}</div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <!-- TELEMETRY LOG -->
+          <div class="ascii-box text-[10px]">
+            <div class="flex justify-between items-center mb-1">
+              <span class="neon-cyan font-bold">// TELEMETRY</span>
+              <label class="flex items-center gap-1 text-[#9cb4c3]">
+                <span>Art Max H: ${state.enemyMaxH}px</span>
+                <input id="rng-h" type="range" min="110" max="280" step="5" value="${state.enemyMaxH}" class="w-20" />
+              </label>
+            </div>
+            <div class="max-h-16 overflow-y-auto space-y-0.5 text-[#9cb4c3]">
+              ${state.logs.slice(-6).map((l) => `<div>&gt; ${escapeHtml(l)}</div>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderModal(state);
+      bindEvents(state);
+      requestAnimationFrame(fitAllAsciiBlocks);
+    }
+
+    function renderModal(state) {
+      const root = document.getElementById("modal-root");
+      if (state.modal !== "assets") {
+        root.innerHTML = "";
+        return;
+      }
+
+      root.innerHTML = `
+        <div class="fixed inset-0 bg-black/85 flex items-center justify-center p-3 z-50">
+          <div class="ascii-box max-w-lg w-full max-h-[85vh] overflow-y-auto space-y-3 border-[#fcee0a]">
+            <div class="flex justify-between items-center border-b border-[#1d313f] pb-2">
+              <div>
+                <div class="font-bold neon-yellow text-xs">GITHUB REPO ASSETS (superkinggames/night-city-slay)</div>
+                <div class="text-[10px] text-[#9cb4c3]">Click a slot button to assign any uploaded file live</div>
+              </div>
+              <button id="btn-close-modal" class="term-btn">CLOSE</button>
+            </div>
+
+            ${state.githubFiles.length === 0 ? `
+              <div class="text-xs text-[#9cb4c3] p-2">
+                No .html or .txt art files detected in <strong>/assets/</strong> yet. Upload your Tyger Claws &amp; Maelstrom files to GitHub and tap <strong>SYNC GITHUB</strong>!
+              </div>
+            ` : `
+              <div class="space-y-1.5">
+                ${state.githubFiles.map((f, i) => `
+                  <div class="p-2 rounded bg-[#080d12] border border-[#1d313f] text-[11px] space-y-1">
+                    <div class="flex justify-between items-center gap-2">
+                      <span class="font-bold text-white truncate">${escapeHtml(f.name)}</span>
+                      <span class="${f.type === "html" ? "neon-emerald" : "neon-cyan"} shrink-0">[${f.type.toUpperCase()} • ${f.sizeKb} KB]</span>
+                    </div>
+                    <div class="text-[10px] text-[#768d9c]">
+                      Path: ${escapeHtml(f.path)} • Grid: ${f.lines}L × ${f.cols}C • Auto-Slot: <span class="neon-yellow">${f.slot}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1 pt-1">
+                      <button data-assign-idx="${i}" data-assign-slot="Tyger Claws" class="term-btn text-[10px]">-> Tyger Claws</button>
+                      <button data-assign-idx="${i}" data-assign-slot="Maelstrom" class="term-btn text-[10px]">-> Maelstrom</button>
+                      <button data-assign-idx="${i}" data-assign-slot="logo" class="term-btn term-btn-yellow text-[10px]">-> Logo</button>
+                      <button data-assign-idx="${i}" data-assign-slot="vAvatar" class="term-btn term-btn-emerald text-[10px]">-> V Avatar</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindEvents(state) {
+      const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el[ev] = fn; };
+
+      on("btn-vp", "onclick", () => { state.viewport = state.viewport === "pixel7" ? "full" : "pixel7"; renderApp(state); });
+      on("btn-crt", "onclick", () => { state.crtOn = !state.crtOn; renderApp(state); });
+      on("chk-strip-bg", "onchange", (e) => { state.stripHtmlBg = e.target.checked; renderApp(state); });
+      on("rng-h", "oninput", (e) => { state.enemyMaxH = Number(e.target.value); renderApp(state); });
+      on("btn-sync", "onclick", () => syncGithubAssets(state));
+      on("btn-assets-modal", "onclick", () => { state.modal = "assets"; renderApp(state); });
+      on("btn-close-modal", "onclick", () => { state.modal = null; renderApp(state); });
+      on("btn-end-turn", "onclick", () => endTestTurn(state));
+
+      document.querySelectorAll("[data-enemy-idx]").forEach((btn) => {
+        btn.onclick = () => switchEnemy(state, Number(btn.getAttribute("data-enemy-idx")));
+      });
+
+      document.querySelectorAll("[data-card-idx]").forEach((btn) => {
+        btn.onclick = () => playTestCard(state, STARTER_HAND[Number(btn.getAttribute("data-card-idx"))]);
+      });
+
+      document.querySelectorAll("[data-assign-idx]").forEach((btn) => {
+        btn.onclick = () => {
+          const file = state.githubFiles[Number(btn.getAttribute("data-assign-idx"))];
+          const slot = btn.getAttribute("data-assign-slot");
+          if (file && slot) {
+            state.slotAssets[slot] = { ...file, isFallback: false };
+            const matchIdx = ENEMIES.findIndex((en) => en.faction === slot);
+            if (matchIdx !== -1) state.enemyIdx = matchIdx;
+            state.logs.push(`Assigned ${file.name} -> [${slot}].`);
+            state.modal = null;
+            renderApp(state);
+          }
+        };
+      });
+    }
+
+    /* ==========================================================================
+       BOOT
+       ========================================================================== */
+    window.addEventListener("resize", fitAllAsciiBlocks);
+    window.addEventListener("DOMContentLoaded", () => {
+      const gameState = createInitialState();
+      renderApp(gameState);
+      syncGithubAssets(gameState);
+    });
+  </script>
+</body>
+</html>
