@@ -183,7 +183,7 @@ window.renderApp = async function() {
         '<div class="ascii-box-hdr"><span>SELECT LIFEPATH [3 RAM • 0 ITEMS]</span></div>' +
         '<div class="choice-stack">' +
           Object.keys(LIFEPATHS).map(k =>
-            '<button class="choice-btn main" onclick="startRun('' + k + '')"><strong>' + LIFEPATHS[k].label + '</strong></button>'
+            '<button class="choice-btn main" onclick="startRun(\'' + k + '\')"><strong>' + LIFEPATHS[k].label + '</strong></button>'
           ).join("") +
         '</div>' +
       '</div>';
@@ -264,14 +264,14 @@ window.renderApp = async function() {
         '<div class="ascii-box-hdr"><span>HUBS [PICKS:' + st.hubPicks + ']</span></div>' +
         '<div class="choice-stack">' +
           st.hubs.map(h =>
-            '<button class="choice-btn" ' + (!st.postHeistFree && st.hubsUsed.includes(h) ? "disabled" : "") + ' onclick="useHub('' + h + '')">' + h + '</button>'
+            '<button class="choice-btn" ' + (!st.postHeistFree && st.hubsUsed.includes(h) ? "disabled" : "") + ' onclick="useHub(\'' + h + '\')">' + h + '</button>'
           ).join("") +
         '</div>' +
       '</div>';
   } else if (st.phase === "FLATLINE") {
     v.innerHTML =
       '<div class="ascii-box pink">' +
-        '<div class="ascii-box-hdr"><span>[ SIGNAL LOST // FLATLINE ]</span><button class="primary" onclick="window.state=makeState('Corpo');window.renderApp();">REBOOT</button></div>' +
+        '<div class="ascii-box-hdr"><span>[ SIGNAL LOST // FLATLINE ]</span><button class="primary" onclick="window.state=makeState(\'Corpo\');window.renderApp();">REBOOT</button></div>'
         '<div id="flatline-ecg" class="flatline-ecg">' + ECG_FRAMES[0] + '</div>' +
       '</div>';
   } else {
