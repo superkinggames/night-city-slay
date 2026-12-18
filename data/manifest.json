@@ -6,22 +6,39 @@
   },
   "enemies": {
     "Scavengers": {
-      "NORM": "scav_die_01_enemy_sprite_full_width_stacked_80x22.html",
+      "NORM": [
+        "scav_die_01_enemy_sprite_full_width_stacked_80x22.html",
+        "scav_f_01_enemy_sprite_full_width_stacked_80x22.html",
+        "scav_fing_01_enemy_sprite_full_width_stacked_80x22.html"
+      ],
       "ELITE": "scav_foff_01_enemy_sprite_full_width_stacked_80x22.html",
       "BOSS": "scav_x_01_enemy_sprite_full_width_stacked_80x22.html"
     },
     "Tyger Claws": {
-      "NORM": "Tyger_Claws01_enemy_sprite___full-width_stacked_80x22.html",
+      "NORM": [
+        "Tyger_Claws01_enemy_sprite___full-width_stacked_80x22.html",
+        "tyger_claws06B_enemy_sprite_full_width_stacked_80x22.html",
+        "tyger_claws06_enemy_sprite_full_width_stacked_80x22.html"
+      ],
       "ELITE": "tyger_claws07_enemy_sprite_full_width_stacked_80x22.html",
       "BOSS": "tyger_claws04_enemy_sprite_full_width_stacked_80x22.html"
     },
     "Maelstrom": {
-      "NORM": "maelstrom_logo_d_enemy_sprite_full_width_stacked_80x22.html",
+      "NORM": [
+        "maelstrom_logo_d_enemy_sprite_full_width_stacked_80x22.html",
+        "t2_001_mb_jacket_royce_decal_d01_ezgif_com_crop_enemy_sprite_full_width_stacked_80x22.html",
+        "maelstrom_mural_b_enemy_sprite___full-width_stacked_80x22.html"
+      ],
       "ELITE": "maelstrom_logo_c_ezgif_com_crop_enemy_sprite_full_width_stacked_80x22.html",
       "BOSS": "maelstrom_logo_b_ezgif_com_crop_enemy_sprite_full_width_stacked_80x22.html"
     },
     "Arasaka": {
-      "NORM": "thumbnails_11_enemy_sprite_full_width_stacked_80x22.html",
+      "NORM": [
+        "thumbnails_11_enemy_sprite_full_width_stacked_80x22.html",
+        "arasaka_26_8_01_enemy_sprite_full_width_stacked_80x22.html",
+        "arasaka_type_7_01_enemy_sprite_full_width_stacked_80x22.html",
+        "arasaka_gen2_01_enemy_sprite_full_width_stacked_80x22.html"
+      ],
       "ELITE": "arasaka_tri_01_enemy_sprite_full_width_stacked_80x22.html",
       "BOSS": "arasaka_x9_01_enemy_sprite_full_width_stacked_80x22.html"
     }
