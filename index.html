@@ -4,186 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>NIGHT CITY SLAY // ACT 1: WATSON</title>
-<style>
-  :root {
-    --bg: #05060b;
-    --panel: #080c15;
-    --border: #1d324d;
-    --cyan: #00f0ff;
-    --yellow: #fcee0a;
-    --pink: #ff0055;
-    --green: #00ff9d;
-    --amber: #ffaa00;
-    --purple: #b829ff;
-    --text: #e6f4ff;
-    --muted: #7890b3;
-    --mono: "JetBrains Mono", "Fira Code", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  * { box-sizing: border-box; }
-  html, body {
-    margin: 0; padding: 0; background: #030408; color: var(--text);
-    font-family: var(--mono); overflow-x: hidden;
-  }
-  body { display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
-  .topbar {
-    width: 100%; max-width: 980px; display: flex; flex-wrap: wrap; gap: 5px;
-    align-items: center; justify-content: space-between; padding: 5px 8px;
-    background: #070a12; border-bottom: 1px solid var(--cyan); position: sticky; top: 0; z-index: 40;
-  }
-  .topbar-group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-  .brand { font-size: 11px; font-weight: 900; color: var(--yellow); letter-spacing: 0.08em; }
-  button {
-    background: #0d1424; color: var(--text); border: 1px solid var(--border);
-    padding: 4px 8px; font-family: var(--mono); font-size: 10px; font-weight: 700;
-    cursor: pointer; text-transform: uppercase;
-  }
-  button:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
-  button:disabled { opacity: 0.35; cursor: not-allowed; }
-  button.primary { border-color: var(--yellow); color: var(--yellow); }
-  button.danger { border-color: var(--pink); color: var(--pink); }
-
-  .shell {
-    width: 100%; max-width: 980px; min-height: calc(100vh - 38px);
-    background: var(--bg); border-left: 1px solid var(--border); border-right: 1px solid var(--border);
-    padding: 6px; display: flex; flex-direction: column; gap: 6px; position: relative;
-  }
-  .shell.pixel7 { width: 412px; max-width: 100%; min-height: 915px; margin: 4px auto; border: 2px solid var(--cyan); }
-  .crt .shell::after {
-    content: ""; position: fixed; inset: 0; pointer-events: none;
-    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(0,0,0,0.2) 3px);
-    z-index: 60;
-  }
-
-  /* Flatline Red Glitch Header ONLY */
-  .shell.flatline-mode .hdr-box {
-    border-color: var(--pink);
-    animation: flatlineGlitch 0.22s infinite alternate;
-  }
-  .shell.flatline-mode #header-outer {
-    filter: hue-rotate(-55deg) saturate(3.2) contrast(1.45);
-    animation: headerTear 0.32s steps(2) infinite;
-  }
-  @keyframes flatlineGlitch {
-    0%   { box-shadow: -3px 0 var(--pink), 3px 0 #7a0019; }
-    100% { box-shadow: 3px 0 var(--pink), -3px 0 #ff4d79; }
-  }
-  @keyframes headerTear {
-    0%   { transform: translateX(-3px) skewX(-2deg); }
-    50%  { transform: translateX(4px) skewX(3deg); }
-    100% { transform: translateX(-1px) skewX(0deg); }
-  }
-
-  .ascii-box { background: var(--panel); border: 1px solid var(--border); padding: 5px 6px; position: relative; min-width: 0; }
-  .ascii-box-hdr {
-    font-size: 10px; font-weight: 800; color: var(--yellow);
-    display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    margin-bottom: 4px; border-bottom: 1px dashed rgba(0, 240, 255, 0.28); padding-bottom: 2px;
-    min-width: 0;
-  }
-  .ascii-box-hdr > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ascii-box.cyan { border-color: var(--cyan); }
-  .ascii-box.pink { border-color: var(--pink); }
-  .ascii-box.green { border-color: var(--green); }
-
-  /* Exact Untrimmed Asset Scaling */
-  .art-outer {
-    width: 100%; overflow: hidden; display: flex; justify-content: center;
-    align-items: center; position: relative; background: #090A0F;
-  }
-  .art-inner { transform-origin: top center; display: inline-block; line-height: 1.0; }
-  .art-inner pre {
-    margin: 0 !important; padding: 4px !important; line-height: 1.0 !important;
-    background: transparent !important; display: inline-block; white-space: pre !important;
-  }
-
-  .vfx-layer {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    pointer-events: none; z-index: 20; font-family: var(--mono); font-weight: 900;
-    font-size: 12px; line-height: 1.05; white-space: pre; text-align: center; opacity: 0;
-  }
-  .vfx-layer.go { animation: vfxFlash 0.55s steps(4) forwards; }
-  @keyframes vfxFlash {
-    0%   { opacity: 1; transform: scale(0.92); }
-    40%  { opacity: 1; transform: scale(1.06); }
-    100% { opacity: 0; transform: scale(1.12); }
-  }
-  @keyframes shakeBox {
-    0%, 100% { transform: translate(0,0); }
-    25% { transform: translate(-5px, 2px); }
-    50% { transform: translate(5px, -2px); }
-    75% { transform: translate(-3px, -1px); }
-  }
-  .shake-now { animation: shakeBox 0.28s linear; }
-
-  .v-grid { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
-  .meter-line { font-size: 10px; font-weight: 800; white-space: nowrap; line-height: 1.35; }
-  .hp-ok { color: var(--green); }
-  .hp-mid { color: var(--yellow); }
-  .hp-low { color: var(--pink); }
-  .hp-threat { color: var(--pink); animation: blinkThreat 0.45s step-end infinite; }
-  @keyframes blinkThreat { 50% { opacity: 0.15; } }
-
-  .ram-2077 { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--cyan); margin: 2px 0; }
-  .ram-seg { display: inline-block; padding: 0 3px; border: 1px solid rgba(0, 240, 255, 0.45); font-weight: 900; line-height: 1.25; }
-  .ram-seg.active { background: var(--cyan); color: #05060b; box-shadow: 0 0 6px var(--cyan); animation: ramPulse 1.1s ease-in-out infinite alternate; }
-  @keyframes ramPulse { from { filter: brightness(0.9); } to { filter: brightness(1.35); } }
-  .ram-seg.empty { color: #365070; border-style: dashed; }
-
-  .v-mini-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 3px; font-size: 10px; }
-  .v-mini-cell { border: 1px solid rgba(0, 240, 255, 0.28); padding: 2px 5px; background: #050810; }
-  .v-quest-bar { font-size: 9px; color: var(--yellow); margin-bottom: 3px; padding-bottom: 2px; border-bottom: 1px dotted rgba(252, 238, 10, 0.3); display: flex; justify-content: space-between; }
-  .v-avatar-box {
-    border: 1px solid var(--yellow); background: #090A0F; padding: 2px;
-    position: relative; overflow: hidden; width: 92px; height: 74px;
-    display: flex; align-items: center; justify-content: center;
-  }
-
-  .status-row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; min-height: 14px; }
-  .st-badge { font-size: 8px; padding: 1px 4px; border: 1px solid var(--border); font-weight: 800; text-transform: uppercase; }
-  .st-BURN { color: #ff6a00; border-color: #ff6a00; background: rgba(255,106,0,0.12); }
-  .st-SHOCK { color: var(--cyan); border-color: var(--cyan); background: rgba(0,240,255,0.12); }
-  .st-BLEED { color: var(--pink); border-color: var(--pink); background: rgba(255,0,85,0.12); }
-  .st-PING { color: var(--yellow); border-color: var(--yellow); background: rgba(252,238,10,0.12); }
-  .st-GLITCH { color: var(--purple); border-color: var(--purple); background: rgba(184,41,255,0.12); }
-
-  .enemy-list { display: flex; flex-direction: column; gap: 4px; }
-  .enemy-row { border: 1px solid var(--border); background: #0b111e; padding: 5px 6px; font-size: 10px; cursor: pointer; }
-  .enemy-row.target { border-color: var(--pink); background: rgba(255, 0, 85, 0.08); }
-  .enemy-row.defeated { opacity: 0.42; border-style: dotted; cursor: default; }
-  .enemy-intent-line { margin-top: 2px; padding-top: 2px; border-top: 1px dotted rgba(252, 238, 10, 0.25); color: var(--yellow); font-size: 9px; }
-
-  .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-  .card {
-    border: 1px solid var(--border); border-top: 2px solid var(--cyan);
-    background: #0b101c; padding: 6px; font-size: 10px; cursor: pointer;
-    display: flex; flex-direction: column; gap: 3px;
-  }
-  .card.WEAPON { border-top-color: var(--yellow); }
-  .card.CLOTHING { border-top-color: var(--purple); }
-  .card.HACK { border-top-color: var(--cyan); }
-  .card:hover { border-color: var(--cyan); }
-  .card.low-ram { opacity: 0.45; }
-  .card-hdr { display: flex; justify-content: space-between; font-weight: 800; gap: 4px; }
-  .ram-tag { color: var(--yellow); font-size: 9px; }
-
-  .belt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-  .belt-slot { border: 1px dashed var(--border); padding: 4px 2px; text-align: center; font-size: 9px; color: var(--muted); background: #050810; }
-  .belt-slot.filled { border-style: solid; border-color: var(--green); color: var(--green); }
-
-  .log {
-    max-height: 110px; overflow-y: auto; font-size: 9px; background: #04060a;
-    border: 1px solid var(--border); padding: 4px 6px; line-height: 1.3; white-space: pre-wrap; word-break: break-word;
-  }
-  .choice-stack { display: flex; flex-direction: column; gap: 5px; }
-  .choice-btn { text-align: left; padding: 8px; border-left: 3px solid var(--cyan); }
-  .choice-btn.main { border-left-color: var(--yellow); }
-
-  .drawer { position: fixed; inset: 0; background: rgba(2, 3, 6, 0.94); z-index: 80; display: none; justify-content: center; padding: 12px; overflow-y: auto; }
-  .drawer.open { display: flex; }
-  .drawer-box { width: 100%; max-width: 760px; background: var(--panel); border: 1px solid var(--cyan); padding: 10px; height: fit-content; }
-  .pill { font-size: 9px; padding: 1px 5px; border: 1px solid var(--border); color: var(--green); flex-shrink: 0; white-space: nowrap; }
-  .flatline-ecg { color: var(--pink); font-size: 11px; line-height: 1.15; white-space: pre; text-align: center; margin: 6px 0; }
-</style>
+<link rel="stylesheet" href="src/styles.css" />
 </head>
 <body class="crt">
   <div class="topbar">
@@ -205,7 +26,7 @@
         <span id="hdr-ticker">╔═[SYS.OS]═╗</span>
         <span id="hdr-pill" class="pill">ASSETS:LOADING</span>
       </div>
-      <div id="header-outer" class="art-outer">
+      <div id="header-outer" class="art-outer header-frame">
         <div id="header-inner" class="art-inner"></div>
       </div>
     </div>
@@ -233,12 +54,13 @@
     <div class="drawer-box">
       <div class="ascii-box-hdr">
         <span>DECK (<span id="deck-cnt">0</span>)</span>
-        <button onclick="document.getElementById('drawer-deck').classList.remove('open')">X</button>
+        <button id="btnCloseDeck">X</button>
       </div>
       <div id="deck-grid" class="card-grid"></div>
     </div>
   </div>
 
+  <script src="data/status_effects.js"></script>
   <script src="src/engine.js"></script>
   <script src="src/render.js"></script>
 </body>
