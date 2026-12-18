@@ -1,15 +1,13 @@
 // Night City Slay - Asset Loader & Renderer (src/render.js)
-// Loads untouched half-block HTML exports directly from /assets/ via data/manifest.json.
-// Zero hue-rotate hacks for faction sprites; Quest & Stage live in V's HUD; Status pills on V & Enemies.
-
 const VFX = {
   slash:  { color: "#fcee0a", text: "/// SLASH! ///\n  CRITICAL HIT" },
   burst:  { color: "#ffaa00", text: "*+* BURST *+*\n  DOUBLE TAP" },
   shock:  { color: "#00f0ff", text: ">> SHOCK <<\n  EMP SURGE" },
   burn:   { color: "#ff4d00", text: "^~^ BURN ^~^\n  THERMAL DOT" },
-  ping:   { color: "#00f0ff", text: "[o_o] PING!\n  WEAKPOINT" },
+  ping:   { color: "#00ff9d", text: "[o_o] PING!\n  WEAKPOINT" },
   shield: { color: "#b829ff", text: "╔═[BLOCK]═╗\n║ ARMOR+  ║" },
-  hitV:   { color: "#ff0055", text: "!! HIT !!\n  [░▒▓]" }
+  hitV:   { color: "#ff0055", text: "!! HIT !!
+  [░▒▓]" }
 };
 
 let manifest = null;
@@ -22,8 +20,7 @@ async function loadManifestAndUi() {
     const res = await fetch("./data/manifest.json");
     if (!res.ok) throw new Error("manifest HTTP " + res.status);
     manifest = await res.json();
-    await fetchAsset(manifest.ui.header);
-    await fetchAsset(manifest.ui.v_avatar);
+    await Promise.all([fetchAsset(manifest.ui.header), fetchAsset(manifest.ui.v_avatar)]);
     if (pill) pill.textContent = "ASSETS:OK";
     window.renderApp();
   } catch (err) {
@@ -41,15 +38,15 @@ async function fetchAsset(filename) {
     const html = await res.text();
     assetCache[filename] = html;
     return html;
-  } catch (_) {
-    return null;
-  }
+  } catch (_) { return null; }
 }
 
 function getEnemyAssetName(enemy) {
   if (!manifest || !manifest.enemies || !enemy) return null;
   const fac = manifest.enemies[enemy.faction] || manifest.enemies["Tyger Claws"];
-  return fac ? (fac[enemy.tier] || fac["NORM"]) : null;
+  const slot = fac ? (fac[enemy.tier] || fac["NORM"]) : null;
+  if (Array.isArray(slot)) return slot[(enemy.spriteVariant || 0) % slot.length];
+  return slot;
 }
 
 window.fireVfx = function(targetId, frameId, type) {
@@ -60,14 +57,10 @@ window.fireVfx = function(targetId, frameId, type) {
     targetEl.style.color = fx.color;
     targetEl.style.textShadow = "0 0 10px " + fx.color + ", 0 0 2px #000";
     targetEl.textContent = fx.text.split("\\n").join("\n");
-    targetEl.classList.remove("go");
-    void targetEl.offsetWidth;
-    targetEl.classList.add("go");
+    targetEl.classList.remove("go"); void targetEl.offsetWidth; targetEl.classList.add("go");
   }
   if (frameEl) {
-    frameEl.classList.remove("shake-now");
-    void frameEl.offsetWidth;
-    frameEl.classList.add("shake-now");
+    frameEl.classList.remove("shake-now"); void frameEl.offsetWidth; frameEl.classList.add("shake-now");
   }
 };
 
@@ -84,46 +77,46 @@ function incomingThreatTotal() {
 
 function buildHpBar() {
   const st = window.state;
-  const len = 16;
-  const hpCells = Math.round((st.hp / st.maxHp) * len);
+  const len = 16, hpCells = Math.round((st.hp / st.maxHp) * len);
   const threat = incomingThreatTotal();
   const threatCells = Math.min(hpCells, Math.round((threat / st.maxHp) * len));
   const safeCells = Math.max(0, hpCells - threatCells);
-  const safeStr = "█".repeat(safeCells);
-  const blinkStr = threatCells > 0 ? '<span class="hp-threat">' + "▒".repeat(threatCells) + "</span>" : "";
-  const emptyStr = "░".repeat(Math.max(0, len - hpCells));
   const cls = st.hp / st.maxHp > 0.55 ? "hp-ok" : (st.hp / st.maxHp > 0.3 ? "hp-mid" : "hp-low");
-  return '<span class="meter-line ' + cls + '">HP [' + safeStr + blinkStr + emptyStr + "] " + st.hp + "/" + st.maxHp + (threat > 0 ? " (-" + threat + "!)" : "") + "</span>";
+  return '<span class="meter-line ' + cls + '">HP [' + "█".repeat(safeCells) + (threatCells > 0 ? '<span class="hp-threat">' + "▒".repeat(threatCells) + "</span>" : "") + "░".repeat(Math.max(0, len - hpCells)) + "] " + st.hp + "/" + st.maxHp + (threat > 0 ? " (-" + threat + "!)" : "") + "</span>";
 }
 
 function buildRamBar() {
   const st = window.state;
-  const segs = Array.from({ length: st.maxRam }, (_, i) =>
-    '<span class="ram-seg ' + (i < st.ram ? "active" : "empty") + '">' + (i < st.ram ? "▮" : "·") + "</span>"
-  ).join("");
+  const segs = Array.from({ length: st.maxRam }, (_, i) => '<span class="ram-seg ' + (i < st.ram ? "active" : "empty") + '">' + (i < st.ram ? "▮" : "·") + "</span>").join("");
   return '<div class="ram-2077"><span>RAM</span>' + segs + "<strong>" + st.ram + "/" + st.maxRam + "</strong></div>";
 }
 
 function renderStatusPills(statusObj) {
   const keys = Object.keys(statusObj || {});
   if (!keys.length) return "";
-  return '<div class="status-row">' + keys.map(k =>
-    '<span class="st-badge st-' + k + '">' + k + " " + statusObj[k] + "</span>"
-  ).join("") + "</div>";
+  return '<div class="status-row">' + keys.map(k => {
+    const meta = (window.STATUS_EFFECTS && window.STATUS_EFFECTS[k]) || { hud: k };
+    return '<span class="st-badge st-' + k + '">' + meta.hud + " x" + statusObj[k] + "</span>";
+  }).join("") + "</div>";
+}
+
+function statusAnimClass(statusObj) {
+  const keys = Object.keys(statusObj || {});
+  if (!keys.length || !window.STATUS_EFFECTS) return "";
+  const anim = (window.STATUS_EFFECTS[keys[0]] || {}).anim;
+  return anim ? ("anim-" + anim) : "";
 }
 
 function fitArt(outerId, innerId) {
-  const outer = document.getElementById(outerId);
-  const inner = document.getElementById(innerId);
+  const outer = document.getElementById(outerId), inner = document.getElementById(innerId);
   if (!outer || !inner) return;
   if (!inner.innerHTML.trim()) { outer.style.height = "0px"; return; }
   inner.style.transform = "none";
-  const natW = inner.scrollWidth || 1;
-  const natH = inner.scrollHeight || 1;
+  const natW = inner.scrollWidth || 1, natH = inner.scrollHeight || 1;
   const avail = Math.max(60, outer.clientWidth - 2);
   const scale = Math.min(1, avail / natW);
   inner.style.transform = "scale(" + scale.toFixed(4) + ")";
-  outer.style.height = Math.max(20, Math.ceil(natH * scale)) + "px";
+  outer.style.height = Math.max(24, Math.ceil(natH * scale)) + "px";
 }
 
 function renderVHudHtml() {
@@ -133,147 +126,67 @@ function renderVHudHtml() {
   const qLabel = st.active ? st.active.quest.name : ("MAIN " + st.mainIdx + "/4");
   const sLabel = st.phase === "BATTLE" ? ("STAGE " + st.battleIdx + "/" + st.battleTotal) : st.phase;
   return (
-    '<div id="v-box" class="ascii-box cyan">' +
-      '<div class="ascii-box-hdr">' +
-        '<span>╟─V [' + st.lifepath.toUpperCase() + ']─╢</span>' +
-        '<span class="pill">BLK:' + st.block + ' | E$:' + st.eddies + ' | L' + st.level + '</span>' +
-      '</div>' +
+    '<div id="v-box" class="ascii-box cyan ' + statusAnimClass(st.playerStatus) + '">' +
+      '<div class="ascii-box-hdr"><span>╟─V [' + st.lifepath.toUpperCase() + ']─╢</span><span class="pill">BLK:' + st.block + ' | E$:' + st.eddies + ' | L' + st.level + '</span></div>' +
       '<div class="v-quest-bar"><span>QUEST: ' + qLabel + '</span><span>' + sLabel + '</span></div>' +
-      '<div class="v-grid">' +
-        '<div>' +
-          buildHpBar() +
-          buildRamBar() +
-          renderStatusPills(st.playerStatus) +
-          '<div class="v-mini-row">' +
-            '<div class="v-mini-cell">DECK:' + st.deck.length + '</div>' +
-            '<div class="v-mini-cell">DISC:' + st.discardPile.length + '</div>' +
-            '<div class="v-mini-cell">GLITCH:T' + st.glitchTier + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="v-avatar-box">' +
-          '<div id="v-vfx" class="vfx-layer"></div>' +
-          '<div id="v-outer" class="art-outer"><div id="v-inner" class="art-inner">' + vArt + '</div></div>' +
-        '</div>' +
-      '</div>' +
-    '</div>'
+      '<div class="v-grid"><div>' + buildHpBar() + buildRamBar() + renderStatusPills(st.playerStatus) +
+        '<div class="v-mini-row"><div class="v-mini-cell">DECK:' + st.deck.length + '</div><div class="v-mini-cell">DISC:' + st.discardPile.length + '</div><div class="v-mini-cell">GLITCH:T' + st.glitchTier + '</div></div>' +
+      '</div><div class="v-avatar-box"><div id="v-vfx" class="vfx-layer"></div><div id="v-outer" class="art-outer"><div id="v-inner" class="art-inner">' + vArt + '</div></div></div></div></div>'
   );
 }
 
-window.renderApp = async function() {
+window.renderApp = function() {
   const st = window.state;
   if (!st) return;
-
   const shell = document.getElementById("shell");
   const isFlatline = st.phase === "FLATLINE";
   shell.classList.toggle("flatline-mode", isFlatline);
+  const pill = document.getElementById("hdr-pill");
+  if (pill) { pill.textContent = isFlatline ? "FLATLINE!" : (manifest ? "ASSETS:OK" : "ASSETS:LOCAL"); pill.style.color = isFlatline ? "var(--pink)" : "var(--green)"; }
 
   const hdrFile = manifest && manifest.ui ? manifest.ui.header : null;
-  const hdrArt = (hdrFile && assetCache[hdrFile]) ? assetCache[hdrFile] : "<pre>NIGHT CITY SLAY</pre>";
-  document.getElementById("header-inner").innerHTML = hdrArt;
+  document.getElementById("header-inner").innerHTML = (hdrFile && assetCache[hdrFile]) ? assetCache[hdrFile] : "<pre>NIGHT CITY SLAY</pre>";
   fitArt("header-outer", "header-inner");
 
-  document.getElementById("belt").innerHTML = st.belt.map((x, i) =>
-    '<div class="belt-slot ' + (x ? "filled" : "") + '">' + (x || "SLOT " + (i + 1)) + "</div>"
-  ).join("");
+  document.getElementById("belt").innerHTML = st.belt.map((x, i) => '<div class="belt-slot ' + (x ? "filled" : "") + '">' + (x || "SLOT " + (i + 1)) + "</div>").join("");
 
   const v = document.getElementById("view");
   if (st.phase === "TITLE") {
-    v.innerHTML =
-      '<div class="ascii-box cyan">' +
-        '<div class="ascii-box-hdr"><span>SELECT LIFEPATH [3 RAM • 0 ITEMS]</span></div>' +
-        '<div class="choice-stack">' +
-          Object.keys(LIFEPATHS).map(k =>
-            '<button class="choice-btn main" onclick="startRun(\'' + k + '\')"><strong>' + LIFEPATHS[k].label + '</strong></button>'
-          ).join("") +
-        '</div>' +
-      '</div>';
+    v.innerHTML = '<div class="ascii-box cyan"><div class="ascii-box-hdr"><span>SELECT LIFEPATH [3 RAM • 0 ITEMS]</span></div><div class="choice-stack">' +
+      Object.keys(LIFEPATHS).map(k => '<button class="choice-btn main" onclick="startRun(\'' + k + '\')"><strong>' + LIFEPATHS[k].label + '</strong></button>').join("") + '</div></div>';
   } else if (st.phase === "BOARD") {
-    v.innerHTML =
-      renderVHudHtml() +
-      '<div class="ascii-box">' +
-        '<div class="ascii-box-hdr"><span>WATSON BOARD [GIGS:' + st.gigPool.length + ']</span></div>' +
-        '<div class="choice-stack">' +
-          st.options.map((o, i) =>
-            '<button class="choice-btn ' + (o.kind === "MAIN" ? "main" : "") + '" onclick="startQuest(' + i + ')">[' + o.kind + '] ' + o.quest.name + ' (' + o.quest.battles + ' battles)</button>'
-          ).join("") +
-        '</div>' +
-      '</div>';
+    v.innerHTML = renderVHudHtml() + '<div class="ascii-box"><div class="ascii-box-hdr"><span>WATSON BOARD [GIGS:' + st.gigPool.length + ']</span></div><div class="choice-stack">' +
+      st.options.map((o, i) => '<button class="choice-btn ' + (o.kind === "MAIN" ? "main" : "") + '" onclick="startQuest(' + i + ')">[' + o.kind + '] ' + o.quest.name + ' (' + o.quest.battles + ' battles)</button>').join("") + '</div></div>';
     fitArt("v-outer", "v-inner");
   } else if (st.phase === "BATTLE") {
     const target = st.enemies[st.targetIdx] || st.enemies[0];
     const assetFile = getEnemyAssetName(target);
-    let eArt = (assetFile && assetCache[assetFile]) ? assetCache[assetFile] : "<pre>[LOADING " + (assetFile || "SPRITE") + "]</pre>";
-    if (assetFile && !assetCache[assetFile]) {
-      fetchAsset(assetFile).then(() => window.renderApp());
-    }
+    const eArt = (assetFile && assetCache[assetFile]) ? assetCache[assetFile] : "<pre>[LOADING " + (assetFile || "SPRITE") + "]</pre>";
+    if (assetFile && !assetCache[assetFile]) fetchAsset(assetFile).then(() => window.renderApp());
     v.innerHTML =
-      '<div id="enemy-box" class="ascii-box pink">' +
-        '<div class="ascii-box-hdr"><span>[' + target.faction.toUpperCase() + ' // ' + target.tier + '] ' + target.name + '</span><span>STAGE ' + st.battleIdx + '/' + st.battleTotal + '</span></div>' +
-        '<div id="enemy-outer" class="art-outer"><div id="enemy-vfx" class="vfx-layer"></div><div id="enemy-inner" class="art-inner">' + eArt + '</div></div>' +
-      '</div>' +
-      '<div class="ascii-box pink">' +
-        '<div class="ascii-box-hdr"><span>HOSTILES [TAP TO TARGET]</span></div>' +
-        '<div class="enemy-list">' +
-          st.enemies.map((e, i) => {
-            const dead = e.hp <= 0;
-            const sel = !dead && i === st.targetIdx;
-            const bar = "█".repeat(Math.round((e.hp / e.maxHp) * 12)) + "░".repeat(12 - Math.round((e.hp / e.maxHp) * 12));
-            return (
-              '<div class="enemy-row ' + (sel ? "target" : "") + ' ' + (dead ? "defeated" : "") + '" onclick="if(' + !dead + '){window.state.targetIdx=' + i + ';window.renderApp();}">' +
-                '<div><strong>' + (sel ? "[X] " : "") + (dead ? crypticName(e.name) : e.name) + '</strong> [' + e.tier + '] HP:' + e.hp + '/' + e.maxHp + ' ARM:' + e.armor + '</div>' +
-                '<div class="meter-line hp-low">[' + bar + ']</div>' +
-                renderStatusPills(e.status) +
-                '<div class="enemy-intent-line">' + (dead ? "// SIGNAL LOST //" : "INTENT: " + e.intentDetail) + '</div>' +
-              '</div>'
-            );
-          }).join("") +
-        '</div>' +
-      '</div>' +
-      renderVHudHtml() +
-      '<div class="ascii-box cyan">' +
-        '<div class="ascii-box-hdr"><span>HAND [DRAW:' + st.drawPile.length + ' DISC:' + st.discardPile.length + ']</span><button class="primary" onclick="endTurn()">END TURN</button></div>' +
-        '<div class="card-grid">' +
-          st.hand.map((c, i) =>
-            '<div class="card ' + c.type + ' ' + (c.cost > st.ram ? "low-ram" : "") + '" onclick="playCard(' + i + ')">' +
-              '<div class="card-hdr"><span>' + c.name + '</span><span class="ram-tag">' + c.cost + 'R</span></div>' +
-              '<div style="color:var(--muted);font-size:9px;">' + c.desc + '</div>' +
-            '</div>'
-          ).join("") +
-        '</div>' +
-      '</div>';
-    fitArt("enemy-outer", "enemy-inner");
-    fitArt("v-outer", "v-inner");
+      '<div id="enemy-box" class="ascii-box pink ' + statusAnimClass(target.status) + '"><div class="ascii-box-hdr"><span>[' + target.faction.toUpperCase() + ' // ' + target.tier + '] ' + target.name + '</span><span>STAGE ' + st.battleIdx + '/' + st.battleTotal + '</span></div><div id="enemy-outer" class="art-outer enemy-frame"><div id="enemy-vfx" class="vfx-layer"></div><div id="enemy-inner" class="art-inner">' + eArt + '</div></div></div>' +
+      '<div class="ascii-box pink"><div class="ascii-box-hdr"><span>HOSTILES [TAP TO TARGET]</span></div><div class="enemy-list">' +
+      st.enemies.map((e, i) => {
+        const dead = e.hp <= 0, sel = !dead && i === st.targetIdx;
+        const bar = "█".repeat(Math.round((e.hp / e.maxHp) * 12)) + "░".repeat(12 - Math.round((e.hp / e.maxHp) * 12));
+        return '<div class="enemy-row ' + (sel ? "target" : "") + ' ' + (dead ? "defeated" : "") + '" onclick="if(' + !dead + '){window.state.targetIdx=' + i + ';window.renderApp();}">' +
+          '<div><strong>' + (sel ? "[X] " : "") + (dead ? crypticName(e.name) : e.name) + '</strong> [' + e.tier + '] HP:' + e.hp + '/' + e.maxHp + ' ARM:' + e.armor + '</div>' +
+          '<div class="meter-line hp-low">[' + bar + ']</div>' + renderStatusPills(e.status) +
+          '<div class="enemy-intent-line">' + (dead ? "// SIGNAL LOST //" : "INTENT: " + e.intentDetail) + '</div></div>';
+      }).join("") + '</div></div>' + renderVHudHtml() +
+      '<div class="ascii-box cyan"><div class="ascii-box-hdr"><span>HAND [DRAW:' + st.drawPile.length + ' DISC:' + st.discardPile.length + ']</span><button class="primary" onclick="endTurn()">END TURN</button></div><div class="card-grid">' +
+      st.hand.map((c, i) => '<div class="card ' + c.type + ' ' + (c.cost > st.ram ? "low-ram" : "") + '" onclick="playCard(' + i + ')"><div class="card-hdr"><span>' + c.name + '</span><span class="ram-tag">' + c.cost + 'R</span></div><div style="color:var(--muted);font-size:9px;">' + c.desc + '</div></div>').join("") + '</div></div>';
+    fitArt("enemy-outer", "enemy-inner"); fitArt("v-outer", "v-inner");
   } else if (st.phase === "VICTORY_SCREEN") {
     const w = st.victory;
-    v.innerHTML =
-      '<div class="ascii-box green">' +
-        '<div class="ascii-box-hdr"><span>╔═BATTLE VICTORY═╗</span><button onclick="skipCard()">SKIP</button></div>' +
-        '<div style="font-size:10px;color:var(--green);margin-bottom:5px;">+E$' + w.ed + ' | +' + w.xp + ' XP | PICK 1 (' + w.cards.length + ')</div>' +
-        '<div class="card-grid">' +
-          w.cards.map((c, i) =>
-            '<div class="card ' + c.type + '" onclick="claimCard(' + i + ')">' +
-              '<div class="card-hdr"><span>' + c.name + '</span><span class="ram-tag">' + c.cost + 'R</span></div>' +
-              '<div style="font-size:9px;color:var(--muted);">' + c.desc + '</div>' +
-            '</div>'
-          ).join("") +
-        '</div>' +
-      '</div>';
+    v.innerHTML = '<div class="ascii-box green"><div class="ascii-box-hdr"><span>╔═BATTLE VICTORY═╗</span><button onclick="skipCard()">SKIP</button></div>' +
+      '<div class="victory-banner">>>> HOSTILES FLATLINED // +E$' + w.ed + ' // +' + w.xp + ' XP <<<</div><div class="card-grid">' +
+      w.cards.map((c, i) => '<div class="card ' + c.type + '" onclick="claimCard(' + i + ')"><div class="card-hdr"><span>' + c.name + '</span><span class="ram-tag">' + c.cost + 'R</span></div><div style="font-size:9px;color:var(--muted);">' + c.desc + '</div></div>').join("") + '</div></div>';
   } else if (st.phase === "HUB") {
-    v.innerHTML =
-      '<div class="ascii-box green">' +
-        '<div class="ascii-box-hdr"><span>HUBS [PICKS:' + st.hubPicks + ']</span></div>' +
-        '<div class="choice-stack">' +
-          st.hubs.map(h =>
-            '<button class="choice-btn" ' + (!st.postHeistFree && st.hubsUsed.includes(h) ? "disabled" : "") + ' onclick="useHub(\'' + h + '\')">' + h + '</button>'
-          ).join("") +
-        '</div>' +
-      '</div>';
+    v.innerHTML = '<div class="ascii-box green"><div class="ascii-box-hdr"><span>HUBS [PICKS:' + st.hubPicks + ']</span></div><div class="choice-stack">' +
+      st.hubs.map(h => '<button class="choice-btn" ' + (!st.postHeistFree && st.hubsUsed.includes(h) ? "disabled" : "") + ' onclick="useHub(\'' + h + '\')">' + h + '</button>').join("") + '</div></div>';
   } else if (st.phase === "FLATLINE") {
-    v.innerHTML =
-      '<div class="ascii-box pink">' +
-        '<div class="ascii-box-hdr"><span>[ SIGNAL LOST // FLATLINE ]</span><button class="primary" onclick="window.state=makeState(\'Corpo\');window.renderApp();">REBOOT</button></div>'
-        '<div id="flatline-ecg" class="flatline-ecg">' + ECG_FRAMES[0] + '</div>' +
-      '</div>';
+    v.innerHTML = '<div class="ascii-box pink"><div class="ascii-box-hdr"><span>[ SIGNAL LOST // FLATLINE ]</span><button class="primary" onclick="window.state=makeState(\'Corpo\');window.renderApp();">REBOOT</button></div><div id="flatline-ecg" class="flatline-ecg">' + ECG_FRAMES[0] + '</div></div>';
   } else {
     v.innerHTML = '<div class="ascii-box green"><strong>ACT 1 COMPLETE</strong></div>';
   }
@@ -311,11 +224,10 @@ document.getElementById("btnCrt").onclick = () => {
 document.getElementById("btnDeck").onclick = () => {
   const st = window.state;
   document.getElementById("deck-cnt").textContent = st.deck.length;
-  document.getElementById("deck-grid").innerHTML = st.deck.map(c =>
-    '<div class="card ' + c.type + '"><div class="card-hdr"><span>' + c.name + '</span><span class="ram-tag">' + c.cost + 'R</span></div><div style="font-size:9px;color:var(--muted);">' + c.desc + '</div></div>'
-  ).join("");
+  document.getElementById("deck-grid").innerHTML = st.deck.map(c => '<div class="card ' + c.type + '"><div class="card-hdr"><span>' + c.name + '</span><span class="ram-tag">' + c.cost + 'R</span></div><div style="font-size:9px;color:var(--muted);">' + c.desc + '</div></div>').join("");
   document.getElementById("drawer-deck").classList.add("open");
 };
+document.getElementById("btnCloseDeck").onclick = () => document.getElementById("drawer-deck").classList.remove("open");
 document.getElementById("btnGlitch").onclick = toggleGlitch;
 document.getElementById("btnReset").onclick = () => { window.state = makeState("Corpo"); window.renderApp(); };
 window.addEventListener("resize", () => { fitArt("header-outer", "header-inner"); fitArt("enemy-outer", "enemy-inner"); fitArt("v-outer", "v-inner"); });

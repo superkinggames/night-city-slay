@@ -1,7 +1,4 @@
 // Night City Slay - Core Game Engine (src/engine.js)
-// Strictly enforces: 3 starting RAM, 0 starting consumables/items, reusable deck cycle,
-// sequential numbered main quests + rollable unnumbered gigs, status effects on V & enemies.
-
 const CRYPTIC = ["░","▒","▓","§","Ø","҂","╳","╬","⌘","¿"];
 const ECG_FRAMES = [
   "───/\\/\\───|___________|───/\\/\\───",
@@ -45,7 +42,7 @@ const REWARD_POOL = [
   { name: "Satori", type: "WEAPON", cost: 2, dmg: 14, hits: 1, status: "BLEED", stacks: 4, vfx: "slash", desc: "14 DMG, +4 BLEED." },
   { name: "Gorilla Arms", type: "WEAPON", cost: 1, dmg: 7, hits: 2, status: "BURN", stacks: 2, vfx: "burn", desc: "7x2 DMG, +2 BURN." },
   { name: "Iconic Crowbar", type: "WEAPON", cost: 1, dmg: 9, hits: 1, stripArmor: 8, vfx: "burst", desc: "Strip 8 ARM, 9 DMG." },
-  { name: "Contagion", type: "HACK", cost: 2, dmg: 7, aoe: true, status: "BURN", stacks: 2, vfx: "burn", desc: "7 AoE, +2 BURN." },
+  { name: "Contagion", type: "HACK", cost: 2, dmg: 7, aoe: true, status: "CONTAGION", stacks: 2, vfx: "burn", desc: "7 AoE, +2 CONTAGION." },
   { name: "Synapse Burnout", type: "HACK", cost: 2, dmg: 15, status: "SHOCK", stacks: 2, vfx: "shock", desc: "15 Neural DMG." },
   { name: "Arasaka Tac-Vest", type: "CLOTHING", cost: 2, block: 14, vfx: "shield", desc: "+14 BLK." },
   { name: "Exo-Jacks", type: "CLOTHING", cost: 1, block: 6, draw: 1, vfx: "shield", desc: "+6 BLK, Draw 1." }
@@ -75,36 +72,12 @@ function makeState(lpKey = "Corpo") {
     ...BASE_DECK.map((c, i) => ({ ...c, uid: "b" + i }))
   ];
   return {
-    phase: "TITLE",
-    lifepath: lpKey,
-    hp: 75 + lp.hpBonus,
-    maxHp: 75 + lp.hpBonus,
-    block: 0,
-    ram: 3,
-    maxRam: 3,
-    eddies: 100,
-    xp: 0,
-    level: 1,
-    playerStatus: {},
-    belt: [null, null, null, null],
-    deck,
-    drawPile: [],
-    hand: [],
-    discardPile: [],
-    mainIdx: 0,
-    gigPool: [...SIDE_GIGS],
-    options: [],
-    active: null,
-    battleIdx: 1,
-    battleTotal: 1,
-    enemies: [],
-    targetIdx: 0,
-    glitchTier: 0,
-    victory: null,
-    hubs: [],
-    hubPicks: 0,
-    hubsUsed: [],
-    postHeistFree: false,
+    phase: "TITLE", lifepath: lpKey, hp: 75 + lp.hpBonus, maxHp: 75 + lp.hpBonus,
+    block: 0, ram: 3, maxRam: 3, eddies: 100, xp: 0, level: 1,
+    playerStatus: {}, belt: [null, null, null, null], deck, drawPile: [], hand: [], discardPile: [],
+    mainIdx: 0, gigPool: [...SIDE_GIGS], options: [], active: null,
+    battleIdx: 1, battleTotal: 1, enemies: [], targetIdx: 0, glitchTier: 0,
+    victory: null, hubs: [], hubPicks: 0, hubsUsed: [], postHeistFree: false,
     logs: ["SYS READY // 3 RAM • 0 ITEMS."]
   };
 }
@@ -168,22 +141,16 @@ function setupBattle() {
     const name = isBoss ? q.boss : (isEl ? q.elite : `${q.faction} #${i + 1}`);
     const intentDmg = isBoss ? 15 : (isEl ? 10 : 7);
     return {
-      name,
-      faction: q.faction,
-      tier,
-      hp: isBoss ? 120 : (isEl ? 66 : 36),
-      maxHp: isBoss ? 120 : (isEl ? 66 : 36),
-      armor: isBoss ? 20 : (isEl ? 8 : 4),
-      intentDmg,
+      name, faction: q.faction, tier, spriteVariant: i,
+      hp: isBoss ? 120 : (isEl ? 66 : 36), maxHp: isBoss ? 120 : (isEl ? 66 : 36),
+      armor: isBoss ? 20 : (isEl ? 8 : 4), intentDmg,
       intentDetail: `${i % 2 === 0 ? "STRIKE" : "VOLLEY (2x" + Math.ceil(intentDmg / 2) + ")"} -> ${intentDmg} DMG`,
       status: {}
     };
   });
-  st.targetIdx = 0;
-  st.block = 0;
+  st.targetIdx = 0; st.block = 0;
   st.drawPile = shuffle(st.deck.map(c => ({ ...c })));
-  st.discardPile = [];
-  st.hand = [];
+  st.discardPile = []; st.hand = [];
   startTurn();
 }
 
@@ -202,12 +169,8 @@ function drawCards(n) {
 
 function startTurn() {
   const st = window.state;
-  st.ram = st.maxRam;
-  st.block = 0;
-  if (st.hand.length) {
-    st.discardPile.push(...st.hand);
-    st.hand = [];
-  }
+  st.ram = st.maxRam; st.block = 0;
+  if (st.hand.length) { st.discardPile.push(...st.hand); st.hand = []; }
   drawCards(5);
 }
 
@@ -215,21 +178,14 @@ function autoTarget() {
   const st = window.state;
   if (!st.enemies[st.targetIdx] || st.enemies[st.targetIdx].hp <= 0) {
     const nxt = st.enemies.findIndex(e => e.hp > 0);
-    if (nxt !== -1) {
-      st.targetIdx = nxt;
-      logMsg(">> AUTO-TARGET: " + st.enemies[nxt].name);
-    }
+    if (nxt !== -1) { st.targetIdx = nxt; logMsg(">> AUTO-TARGET: " + st.enemies[nxt].name); }
   }
 }
 
 function hitEnemy(e, dmg) {
   if (!e || e.hp <= 0) return;
   let r = dmg;
-  if (e.armor > 0) {
-    const a = Math.min(e.armor, r);
-    e.armor -= a;
-    r -= a;
-  }
+  if (e.armor > 0) { const a = Math.min(e.armor, r); e.armor -= a; r -= a; }
   e.hp = Math.max(0, e.hp - r);
 }
 
@@ -282,36 +238,18 @@ function endTurn() {
   let incoming = 0;
   for (const e of st.enemies) {
     if (e.hp <= 0) continue;
-    // Tick enemy status DoT
-    if (e.status.BURN) {
-      hitEnemy(e, e.status.BURN * 2);
-      logMsg(">> BURN tick on " + e.name);
-      e.status.BURN--;
-      if (e.status.BURN <= 0) delete e.status.BURN;
-    }
-    if (e.status.BLEED) {
-      hitEnemy(e, e.status.BLEED);
-      e.status.BLEED--;
-      if (e.status.BLEED <= 0) delete e.status.BLEED;
-    }
+    if (e.status.BURN) { hitEnemy(e, e.status.BURN * 2); e.status.BURN--; if (e.status.BURN <= 0) delete e.status.BURN; }
+    if (e.status.BLEED) { hitEnemy(e, e.status.BLEED); e.status.BLEED--; if (e.status.BLEED <= 0) delete e.status.BLEED; }
+    if (e.status.CONTAGION) { hitEnemy(e, e.status.CONTAGION * 3); e.status.CONTAGION--; if (e.status.CONTAGION <= 0) delete e.status.CONTAGION; }
     if (e.hp <= 0) continue;
     let d = e.intentDmg;
-    if (st.block > 0) {
-      const a = Math.min(st.block, d);
-      st.block -= a;
-      d -= a;
-    }
+    if (st.block > 0) { const a = Math.min(st.block, d); st.block -= a; d -= a; }
     incoming += d;
     st.hp = Math.max(0, st.hp - d);
     logMsg("<< " + e.name + " -" + e.intentDmg);
   }
-  if (st.hp <= 0) {
-    st.phase = "FLATLINE";
-    if (window.renderApp) window.renderApp();
-    return;
-  }
-  autoTarget();
-  checkClear();
+  if (st.hp <= 0) { st.phase = "FLATLINE"; if (window.renderApp) window.renderApp(); return; }
+  autoTarget(); checkClear();
   if (st.phase === "BATTLE") startTurn();
   if (window.renderApp) window.renderApp();
   if (incoming > 0 && window.fireVfx) window.fireVfx("v-vfx", "v-box", "hitV");
@@ -320,51 +258,32 @@ function endTurn() {
 function checkClear() {
   const st = window.state;
   if (st.enemies.every(e => e.hp <= 0)) {
-    const ed = 30 + st.battleIdx * 8;
-    const xp = 25 + st.battleIdx * 5;
-    st.eddies += ed;
-    st.xp += xp;
+    const ed = 30 + st.battleIdx * 8, xp = 25 + st.battleIdx * 5;
+    st.eddies += ed; st.xp += xp;
     const pool = shuffle(REWARD_POOL).slice(0, 1 + Math.floor(Math.random() * 3));
     st.victory = { ed, xp, cards: pool, final: st.battleIdx >= st.battleTotal };
     st.phase = "VICTORY_SCREEN";
   }
 }
 
-function claimCard(i) {
-  const st = window.state;
-  st.deck.push({ ...st.victory.cards[i], uid: "rw_" + Date.now() });
-  nextAfterVictory();
-}
-
-function skipCard() {
-  nextAfterVictory();
-}
-
+function claimCard(i) { window.state.deck.push({ ...window.state.victory.cards[i], uid: "rw_" + Date.now() }); nextAfterVictory(); }
+function skipCard() { nextAfterVictory(); }
 function nextAfterVictory() {
   const st = window.state;
   const wasFinal = st.victory.final;
   st.victory = null;
-  if (!wasFinal) {
-    st.battleIdx++;
-    setupBattle();
-    st.phase = "BATTLE";
-  } else {
+  if (!wasFinal) { st.battleIdx++; setupBattle(); st.phase = "BATTLE"; }
+  else {
     const opt = st.active;
     if (opt.kind === "MAIN") {
-      st.mainIdx++;
-      st.postHeistFree = opt.quest.id === "q4";
+      st.mainIdx++; st.postHeistFree = opt.quest.id === "q4";
       st.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica"];
       st.hubPicks = st.postHeistFree ? 3 : (opt.quest.pickCount || 1);
     } else {
-      if (opt.quest.rewardItem) {
-        const slot = st.belt.findIndex(x => x === null);
-        if (slot !== -1) st.belt[slot] = opt.quest.rewardItem;
-      }
-      st.hubs = ["Viktor's Clinic"];
-      st.hubPicks = 1;
+      if (opt.quest.rewardItem) { const slot = st.belt.findIndex(x => x === null); if (slot !== -1) st.belt[slot] = opt.quest.rewardItem; }
+      st.hubs = ["Viktor's Clinic"]; st.hubPicks = 1;
     }
-    st.hubsUsed = [];
-    st.phase = "HUB";
+    st.hubsUsed = []; st.phase = "HUB";
   }
   if (window.renderApp) window.renderApp();
 }
@@ -372,18 +291,12 @@ function nextAfterVictory() {
 function useHub(h) {
   const st = window.state;
   if (h === "V's Apartment") st.hp = st.maxHp;
-  else if (h === "Viktor's Clinic") {
-    st.maxHp += 5;
-    st.hp = Math.min(st.maxHp, st.hp + 15);
-  } else st.eddies += 45;
-  st.hubsUsed.push(h);
-  st.hubPicks--;
+  else if (h === "Viktor's Clinic") { st.maxHp += 5; st.hp = Math.min(st.maxHp, st.hp + 15); }
+  else st.eddies += 45;
+  st.hubsUsed.push(h); st.hubPicks--;
   if (st.hubPicks <= 0) {
     if (st.mainIdx >= MAIN_QUESTS.length) st.phase = "ACT_DONE";
-    else {
-      rollOptions();
-      st.phase = "BOARD";
-    }
+    else { rollOptions(); st.phase = "BOARD"; }
   }
   if (window.renderApp) window.renderApp();
 }
