@@ -6,8 +6,7 @@ const VFX = {
   burn:   { color: "#ff4d00", text: "^~^ BURN ^~^\n  THERMAL DOT" },
   ping:   { color: "#00ff9d", text: "[o_o] PING!\n  WEAKPOINT" },
   shield: { color: "#b829ff", text: "╔═[BLOCK]═╗\n║ ARMOR+  ║" },
- hitV:   { color: "#ff0055", text: "!! HIT !!\\n  [...]" }
-  [░▒▓]" }
+  hitV:   { color: "#ff0055", text: "!! HIT !!\n  [...]" }
 };
 
 let manifest = null;
