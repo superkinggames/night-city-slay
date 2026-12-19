@@ -1,1 +1,691 @@
-{}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIGHT CITY // ASCII &amp; Half-Block Studio V2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/studio.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER (Demos removed; Upload, Paste, Pixel 7 + Combat Preview) -->
+  <header class="border-b border-[#1F2638] bg-[#0D1018] px-3 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30">
+    <div class="flex items-center gap-2">
+      <div class="px-2 py-1 rounded bg-[#FCEE0A] text-[#090A0F] font-black text-xs tracking-wider">NCS//STUDIO V2</div>
+      <div>
+        <h1 class="text-xs sm:text-sm font-bold tracking-wide text-[#00F0FF]">NIGHT CITY ASCII &amp; HALF-BLOCK STUDIO</h1>
+        <p class="text-[10px] text-[#8492AE]">night-city-slay/studio · Pixel 7 (412×915) Modular Asset Pipeline</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <label class="px-2.5 py-1 text-[10px] font-bold rounded bg-[#00F0FF] text-[#090A0F] hover:bg-[#38F5FF] cursor-pointer transition">
+        Upload Image
+        <input id="fileInput" type="file" accept="image/*" class="hidden" />
+      </label>
+      <button id="pasteImgBtn" class="px-2.5 py-1 text-[10px] font-bold rounded border border-[#FCEE0A] bg-[#FCEE0A1A] text-[#FCEE0A] hover:bg-[#FCEE0A] hover:text-[#090A0F] transition" title="Paste image from clipboard (Ctrl+V)">Paste</button>
+      <button id="togglePixel7Btn" class="px-2.5 py-1 text-[10px] font-bold rounded border border-[#FF0055] text-[#FF0055] hover:bg-[#FF0055] hover:text-white transition">Pixel 7: OFF</button>
+      <button id="toggleP7CombatBtn" class="hidden px-2 py-1 text-[10px] font-bold rounded border border-[#00F0FF] text-[#00F0FF] hover:bg-[#00F0FF] hover:text-[#090A0F] transition">Battle Mockup: OFF</button>
+      <button id="toggleP7CrtBtn" class="hidden px-2 py-1 text-[10px] font-bold rounded border border-[#8492AE] text-[#8492AE] hover:text-white transition">CRT: OFF</button>
+    </div>
+  </header>
+
+  <!-- 3-COLUMN STUDIO WORKSPACE -->
+  <div class="studio-shell flex-1 min-h-0">
+
+    <!-- LEFT SIDEBAR: Asset, Filename Tags, Slot Preset, Render Mode, Size, Profiles, Manifest -->
+    <aside class="studio-sidebar left-sidebar border-r border-[#1F2638] bg-[#0D1018] p-2.5 flex flex-col gap-2.5 overflow-y-auto">
+
+      <!-- ASSET NAME, FILENAME TAGS & CANVAS PRESET -->
+      <div class="bg-[#10131C] border border-[#1F2638] rounded-lg p-2.5 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-bold tracking-wider text-[#FCEE0A]">ASSET &amp; SLOT PRESET</span>
+          <div class="flex items-center gap-1">
+            <span id="rectOkBadge" class="text-[9px] px-1.5 py-0.5 rounded bg-[#00FF9D1A] border border-[#00FF9D55] text-[#00FF9D] font-bold">RECT OK</span>
+            <span id="dimBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-[#00F0FF1A] border border-[#00F0FF44] text-[#00F0FF]">80 × 22</span>
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-0.5 text-[10px] text-[#8492AE]">
+          Asset Name
+          <input id="assetNameInput" type="text" value="militech_unit" class="bg-[#090A0F] border border-[#252C40] rounded px-2 py-1 text-white text-xs focus:border-[#00F0FF] outline-none" />
+        </label>
+
+        <!-- Filename metadata checkboxes (dash-safe abbreviations) -->
+        <div class="bg-[#090A0F] border border-[#1F2638] rounded p-1.5 flex flex-col gap-1">
+          <span class="text-[9px] font-bold text-[#8492AE] uppercase tracking-wider">Append to Filename:</span>
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-[#E2E8F0]">
+            <label class="flex items-center gap-1 cursor-pointer" title="Appends first letter + value for non-default Tone &amp; Dither settings (e.g. b15_dRust)">
+              <input id="tagToneChk" type="checkbox" class="accent-[#00F0FF]" /> Tone/Dither
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer" title="Appends abbreviated Color / Gradient style">
+              <input id="tagColorChk" type="checkbox" class="accent-[#FF0055]" /> Color Style
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer" title="Appends active Text Font name when Text Layer is enabled">
+              <input id="tagTextChk" type="checkbox" class="accent-[#FCEE0A]" /> Text Font
+            </label>
+          </div>
+        </div>
+
+        <label class="flex flex-col gap-0.5 text-[10px] text-[#8492AE]">
+          Canvas Size Preset (Night City Slay)
+          <select id="canvasPresetSelect" class="bg-[#090A0F] border border-[#252C40] rounded px-2 py-1 text-white text-[11px] focus:border-[#FCEE0A] outline-none"></select>
+        </label>
+      </div>
+
+      <!-- RENDER MODE -->
+      <details open class="bg-[#10131C] border border-[#1F2638] rounded-lg p-2.5">
+        <summary class="text-[10px] font-bold tracking-wider text-[#00F0FF] flex items-center justify-between">
+          <span>RENDER MODE</span>
+          <span class="text-[#8492AE]">▾</span>
+        </summary>
+        <div class="mt-2 flex flex-col gap-2">
+          <div class="grid grid-cols-3 gap-1 text-[10px]">
+            <button data-mode="halfblock" class="mode-btn py-1 rounded bg-[#00F0FF22] border border-[#00F0FF] text-[#00F0FF] font-bold">Half Blocks</button>
+            <button data-mode="blocks" class="mode-btn py-1 rounded bg-[#090A0F] border border-[#252C40] text-[#8492AE]">Blocks</button>
+            <button data-mode="braille" class="mode-btn py-1 rounded bg-[#090A0F] border border-[#252C40] text-[#8492AE]">Braille</button>
+            <button data-mode="ascii" class="mode-btn py-1 rounded bg-[#090A0F] border border-[#252C40] text-[#8492AE]">Standard</button>
+            <button data-mode="detailed" class="mode-btn py-1 rounded bg-[#090A0F] border border-[#252C40] text-[#8492AE]">Detailed 70</button>
+            <button data-mode="edges" class="mode-btn py-1 rounded bg-[#090A0F] border border-[#252C40] text-[#8492AE]">Line Art</button>
+          </div>
+          <label class="flex flex-col gap-0.5 text-[10px] text-[#8492AE]">
+            Custom Ramp (dark → light)
+            <input id="customRampInput" type="text" placeholder="e.g. @#%*+=-:. " class="bg-[#090A0F] border border-[#252C40] rounded px-2 py-1 text-white text-[11px]" />
+          </label>
+        </div>
+      </details>
+
+      <!-- SIZE (COLS & ROWS) -->
+      <details open class="bg-[#10131C] border border-[#1F2638] rounded-lg p-2.5">
+        <summary class="text-[10px] font-bold tracking-wider text-[#00F0FF] flex items-center justify-between">
+          <span>SIZE (COLS × ROWS)</span>
+          <span class="text-[#8492AE]">▾</span>
+        </summary>
+        <div class="mt-2 flex flex-col gap-2">
+          <div>
+            <div class="flex items-center justify-between text-[10px] text-[#8492AE] mb-1">
+              <span>Columns</span>
+              <input id="colsNum" type="number" min="8" max="200" value="80" class="w-14 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" />
+            </div>
+            <input id="colsSlider" type="range" min="8" max="200" value="80" class="w-full" />
+            <div class="flex gap-1 mt-1">
+              <button data-cols="40" class="preset-col-btn flex-1 text-[10px] py-0.5 rounded bg-[#090A0F] border border-[#252C40] hover:border-[#00F0FF] hover:text-[#00F0FF]">40</button>
+              <button data-cols="44" class="preset-col-btn flex-1 text-[10px] py-0.5 rounded bg-[#090A0F] border border-[#252C40] hover:border-[#00F0FF] hover:text-[#00F0FF]">44</button>
+              <button data-cols="60" class="preset-col-btn flex-1 text-[10px] py-0.5 rounded bg-[#090A0F] border border-[#252C40] hover:border-[#00F0FF] hover:text-[#00F0FF]">60</button>
+              <button data-cols="80" class="preset-col-btn flex-1 text-[10px] py-0.5 rounded bg-[#00F0FF22] border border-[#00F0FF] text-[#00F0FF]">80</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between text-[10px] text-[#8492AE] mb-1">
+              <span>Rows</span>
+              <input id="rowsNum" type="number" min="4" max="120" value="22" class="w-14 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" />
+            </div>
+            <input id="rowsSlider" type="range" min="4" max="120" value="22" class="w-full" />
+          </div>
+
+          <div class="flex flex-col gap-1.5 text-[10px] text-[#8492AE]">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="lockAspectChk" type="checkbox" class="accent-[#FCEE0A]" />
+              Lock Aspect Ratio
+            </label>
+            <div class="flex items-center justify-between gap-1">
+              <span>Char Shape</span>
+              <input id="charAspectSlider" type="range" min="0.35" max="1.0" step="0.05" value="0.5" class="flex-1" />
+              <input id="charAspectNum" type="number" min="0.35" max="1.0" step="0.05" value="0.50" class="w-12 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- MANIFEST.JSON ENTRY HELPER (Night City Slay) -->
+      <details open class="bg-[#10131C] border border-[#1F2638] rounded-lg p-2.5">
+        <summary class="text-[10px] font-bold tracking-wider text-[#00FF9D] flex items-center justify-between">
+          <span>MANIFEST.JSON HELPER</span>
+          <span class="text-[#8492AE]">▾</span>
+        </summary>
+        <div class="mt-2 flex flex-col gap-1.5 text-[10px] text-[#8492AE]">
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="manifestFactionSelect" class="bg-[#090A0F] border border-[#252C40] rounded px-1.5 py-1 text-white text-[10px]">
+              <option value="Militech">Militech</option>
+              <option value="Tyger Claws">Tyger Claws</option>
+              <option value="Maelstrom">Maelstrom</option>
+              <option value="Scavengers">Scavengers</option>
+              <option value="Arasaka">Arasaka</option>
+              <option value="UI">UI / Banner</option>
+            </select>
+            <select id="manifestTierSelect" class="bg-[#090A0F] border border-[#252C40] rounded px-1.5 py-1 text-white text-[10px]">
+              <option value="NORM">NORM</option>
+              <option value="ELITE">ELITE</option>
+              <option value="BOSS">BOSS</option>
+              <option value="header">header</option>
+              <option value="v_avatar">v_avatar</option>
+              <option value="district">district</option>
+              <option value="victory">victory</option>
+              <option value="defeat">defeat</option>
+            </select>
+          </div>
+          <div id="manifestSnippetPreview" class="bg-[#06070B] border border-[#1F2638] rounded px-2 py-1 text-[9px] text-[#00FF9D] break-all font-mono"></div>
+          <button id="copyManifestBtn" class="py-1 rounded bg-[#00FF9D1A] border border-[#00FF9D55] text-[#00FF9D] font-bold hover:bg-[#00FF9D33] transition">Copy Manifest Entry</button>
+        </div>
+      </details>
+
+      <!-- STUDIO STYLE PROFILES (Save / Load Faction Presets) -->
+      <details class="bg-[#10131C] border border-[#1F2638] rounded-lg p-2.5">
+        <summary class="text-[10px] font-bold tracking-wider text-[#FCEE0A] flex items-center justify-between">
+          <span>STUDIO PROFILES (SAVE / LOAD)</span>
+          <span class="text-[#8492AE]">▾</span>
+        </summary>
+        <div class="mt-2 flex flex-col gap-1.5 text-[10px] text-[#8492AE]">
+          <div class="flex gap-1">
+            <input id="studioPresetNameInput" type="text" placeholder="e.g. Militech Rust" class="flex-1 bg-[#090A0F] border border-[#252C40] rounded px-2 py-1 text-white text-[10px]" />
+            <button id="saveStudioPresetBtn" class="px-2 py-1 rounded bg-[#FCEE0A] text-[#090A0F] font-bold">Save</button>
+          </div>
+          <div class="flex gap-1">
+            <select id="studioPresetSelect" class="flex-1 bg-[#090A0F] border border-[#252C40] rounded px-1.5 py-1 text-white text-[10px]">
+              <option value="">-- Saved Profiles --</option>
+            </select>
+            <button id="loadStudioPresetBtn" class="px-2 py-1 rounded bg-[#141926] border border-[#00F0FF] text-[#00F0FF]">Load</button>
+            <button id="deleteStudioPresetBtn" class="px-1.5 py-1 rounded bg-[#141926] border border-[#FF0055] text-[#FF0055]" title="Delete profile">✕</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1 pt-1 border-t border-[#1D2436]">
+            <button id="exportPresetJsonBtn" class="py-1 rounded bg-[#141926] border border-[#252C40] hover:border-[#FCEE0A] text-[#E2E8F0]">Export JSON</button>
+            <label class="py-1 rounded bg-[#141926] border border-[#252C40] hover:border-[#00F0FF] text-[#E2E8F0] text-center cursor-pointer">
+              Import JSON
+              <input id="importPresetJsonInput" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </details>
+    </aside>
+
+    <!-- CENTER WORKSPACE: Main Canvas + Export Bar + Bottom Dock (Crop & Placement) -->
+    <main class="studio-center flex flex-col min-w-0 bg-[#07080D] overflow-hidden">
+
+      <!-- PAINT, GUIDES, FX SIMULATOR & ZOOM TOOLBAR -->
+      <div class="border-b border-[#1F2638] bg-[#0B0E16] px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="togglePaintBtn" class="px-2 py-1 text-[10px] font-bold rounded border border-[#FCEE0A] text-[#FCEE0A] hover:bg-[#FCEE0A] hover:text-[#090A0F] transition">Paint: OFF</button>
+          <div id="paintToolsBar" class="hidden flex flex-wrap items-center gap-1 pl-1.5 border-l border-[#252C40]">
+            <button data-ptool="brush" class="ptool-btn px-1.5 py-0.5 text-[10px] rounded bg-[#00F0FF] text-[#090A0F] font-bold">Brush</button>
+            <button data-ptool="erase" class="ptool-btn px-1.5 py-0.5 text-[10px] rounded bg-[#141926] border border-[#252C40] text-[#8492AE]">Erase</button>
+            <button data-ptool="pick" class="ptool-btn px-1.5 py-0.5 text-[10px] rounded bg-[#141926] border border-[#252C40] text-[#8492AE]">Pick</button>
+            <button data-ptool="fill" class="ptool-btn px-1.5 py-0.5 text-[10px] rounded bg-[#141926] border border-[#252C40] text-[#8492AE]">Fill</button>
+            <button id="undoPaintBtn" class="px-1.5 py-0.5 text-[10px] rounded bg-[#141926] border border-[#252C40] hover:text-white" title="Undo (Ctrl+Z)">↶</button>
+            <button id="redoPaintBtn" class="px-1.5 py-0.5 text-[10px] rounded bg-[#141926] border border-[#252C40] hover:text-white" title="Redo (Ctrl+Y)">↷</button>
+            <input id="paintGlyphInput" type="text" maxlength="2" value="█" class="w-6 text-center bg-[#090A0F] border border-[#252C40] rounded text-white text-xs" />
+            <div id="quickGlyphs" class="flex gap-0.5"></div>
+            <span class="text-[9px] text-[#8492AE]">FG</span>
+            <input id="paintFgPicker" type="color" value="#FCEE0A" class="w-5 h-5 bg-transparent border-0 cursor-pointer" />
+            <span class="text-[9px] text-[#8492AE]">BG</span>
+            <input id="paintBgPicker" type="color" value="#090A0F" class="w-5 h-5 bg-transparent border-0 cursor-pointer" />
+            <label class="flex items-center gap-0.5 text-[9px] text-[#8492AE] cursor-pointer"><input id="paintBgTransChk" type="checkbox" checked class="accent-[#00F0FF]" />NoBG</label>
+            <div id="paintNeonSwatches" class="flex gap-0.5"></div>
+          </div>
+
+          <!-- Canvas Boundary & Guide Toggles -->
+          <div class="flex items-center gap-2 pl-1.5 border-l border-[#252C40] text-[10px] text-[#8492AE]">
+            <label class="flex items-center gap-1 cursor-pointer"><input id="toggleBoundsChk" type="checkbox" checked class="accent-[#00F0FF]" />Box</label>
+            <label class="flex items-center gap-1 cursor-pointer"><input id="toggleCrosshairChk" type="checkbox" class="accent-[#FCEE0A]" />Center</label>
+            <label class="flex items-center gap-1 cursor-pointer"><input id="toggleRulerChk" type="checkbox" checked class="accent-[#00F0FF]" />Ruler</label>
+          </div>
+
+          <!-- In-Game FX Simulator -->
+          <div class="flex items-center gap-1 pl-1.5 border-l border-[#252C40] text-[10px]">
+            <select id="fxPreviewSelect" class="bg-[#090A0F] border border-[#252C40] rounded px-1.5 py-0.5 text-white text-[10px]">
+              <option value="none">FX: None</option>
+              <option value="flatline">FX: Flatline</option>
+              <option value="burn">FX: Burn</option>
+              <option value="shock">FX: Shock</option>
+              <option value="dead">FX: Dead Glitch</option>
+            </select>
+            <button id="triggerFxBtn" class="px-1.5 py-0.5 rounded bg-[#FF005522] border border-[#FF0055] text-[#FF0055] font-bold hover:bg-[#FF0055] hover:text-white transition">Hit FX</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 text-[10px] text-[#8492AE]">
+          <span id="hoverCoordBadge" class="text-[#00F0FF]">C:- R:-</span>
+          <label class="flex items-center gap-1">
+            Font
+            <input id="zoomSlider" type="range" min="4" max="24" value="10" class="w-16" />
+            <input id="zoomNum" type="number" min="4" max="24" value="10" class="w-11 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" />
+            <span>px</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- MAIN CANVAS PREVIEW STAGE -->
+      <div id="previewStage" class="flex-1 overflow-auto p-3 flex items-center justify-center min-h-[240px]">
+        <div id="previewFrame" class="transition-all">
+          <!-- Pixel 7 In-Game Battle Mockup Header (Visible when Battle Mockup ON) -->
+          <div id="p7CombatTop" class="hidden p7-combat-bar mb-1">
+            <span id="p7MockTitle" class="text-[#FCEE0A] font-bold">[MILITECH // NORM]</span>
+            <span class="text-[#00F0FF]">STAGE 1/4</span>
+          </div>
+
+          <!-- Column Ruler -->
+          <div id="colRuler" class="col-ruler"></div>
+
+          <!-- Visible Canvas Boundary Box -->
+          <div id="canvasBoundaryBox" class="canvas-boundary show-bounds">
+            <div id="centerCrosshair" class="center-crosshair hidden"></div>
+            <div id="fxOverlay" class="fx-overlay"></div>
+            <pre id="asciiOutput" style="font-size: 10px;"></pre>
+          </div>
+
+          <!-- Pixel 7 In-Game Battle Mockup Footer -->
+          <div id="p7CombatBottom" class="hidden p7-combat-hud mt-2">
+            <div class="text-[10px] text-[#FF0055] font-bold">HP [████████░░░░] 36/36 · ARM: 4</div>
+            <div class="text-[9px] text-[#FCEE0A]">INTENT: STRIKE → 7 DMG</div>
+            <div class="mt-1.5 pt-1.5 border-t border-[#1F2638] flex justify-between text-[10px]">
+              <span class="text-[#00FF9D] font-bold">V HP [████████████] 75/75</span>
+              <span class="text-[#00F0FF] font-bold">RAM ▮▮▮ 3/3</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPORT BAR (with NCS Dual Download Button) -->
+      <div class="border-y border-[#1F2638] bg-[#0D1018] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-[10px] text-[#8492AE] truncate max-w-full">
+          File: <span id="exportNamePreview" class="text-[#FCEE0A] font-bold">militech_unit_enemy_sprite_full_width_stacked_80x22</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="exportNcsBtn" class="px-3 py-1 text-[10px] font-black rounded bg-[#FCEE0A] text-[#090A0F] hover:bg-[#FFF555] shadow transition" title="Download both .TXT and .HTML for Night City Slay">NCS (.TXT + .HTML)</button>
+          <button id="exportTxtBtn" class="px-2 py-1 text-[10px] font-bold rounded bg-[#141926] border border-[#252C40] hover:border-[#00F0FF] hover:text-[#00F0FF] transition">.TXT</button>
+          <button id="exportHtmlBtn" class="px-2 py-1 text-[10px] font-bold rounded bg-[#141926] border border-[#252C40] hover:border-[#FCEE0A] hover:text-[#FCEE0A] transition">.HTML</button>
+          <button id="exportAnsiBtn" class="px-2 py-1 text-[10px] font-bold rounded bg-[#141926] border border-[#252C40] hover:border-[#00F0FF] hover:text-[#00F0FF] transition">.SH</button>
+          <button id="exportJsonBtn" class="px-2 py-1 text-[10px] font-bold rounded bg-[#141926] border border-[#252C40] hover:border-[#FCEE0A] hover:text-[#FCEE0A] transition">.JSON</button>
+          <button id="exportJsBtn" class="px-2 py-1 text-[10px] font-bold rounded bg-[#00F0FF] text-[#090A0F] hover:bg-[#3BF5FF] transition">Copy JS</button>
+          <button id="exportPngBtn" class="px-2 py-1 text-[10px] font-bold rounded bg-[#FF0055] text-white hover:bg-[#FF2A6D] transition">.PNG</button>
+        </div>
+      </div>
+
+      <!-- BOTTOM DOCK: 50/50 Split — Crop & Trim (Left) | Canvas Placement (Right) -->
+      <section class="bottom-dock bg-[#0B0E16] p-2.5 grid grid-cols-1 xl:grid-cols-2 gap-2.5">
+
+        <!-- DEDICATED CROP & TRIM MODULE -->
+        <div class="bg-[#10131C] border border-[#1F2638] rounded-lg p-2.5 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-[10px] font-bold tracking-wider text-[#FCEE0A]">CROP &amp; TRIM MODULE</span>
+            <div class="flex items-center gap-1 text-[10px]">
+              <button id="cropZoomOutBtn" class="px-1.5 py-0.5 rounded bg-[#141926] border border-[#252C40] hover:border-[#00F0FF]">−</button>
+              <input id="cropZoomSlider" type="range" min="50" max="400" step="10" value="100" class="w-16" />
+              <input id="cropZoomNum" type="number" min="50" max="400" step="10" value="100" class="w-12 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" />
+              <span class="text-[#8492AE]">%</span>
+              <button id="cropZoomInBtn" class="px-1.5 py-0.5 rounded bg-[#141926] border border-[#252C40] hover:border-[#00F0FF]">+</button>
+              <button id="cropZoomFitBtn" class="px-1.5 py-0.5 rounded bg-[#141926] border border-[#252C40] hover:border-[#FCEE0A] text-[#FCEE0A]">Fit</button>
+            </div>
+          </div>
+
+          <div id="cropViewport" class="crop-viewport">
+            <div id="cropStage" class="relative inline-block">
+              <img id="cropPreviewImg" alt="Crop source" class="block select-none pointer-events-none" />
+              <div id="cropBox">
+                <div class="crop-handle nw" data-handle="nw"></div>
+                <div class="crop-handle ne" data-handle="ne"></div>
+                <div class="crop-handle sw" data-handle="sw"></div>
+                <div class="crop-handle se" data-handle="se"></div>
+                <div class="crop-handle n" data-handle="n" title="Top edge (Y-axis only)"></div>
+                <div class="crop-handle s" data-handle="s" title="Bottom edge (Y-axis only)"></div>
+                <div class="crop-handle w" data-handle="w" title="Left edge (X-axis only)"></div>
+                <div class="crop-handle e" data-handle="e" title="Right edge (X-axis only)"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 text-[10px]">
+            <label class="flex items-center gap-1 text-[#8492AE]">X<input id="cropX" type="number" min="0" value="0" class="w-full bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></label>
+            <label class="flex items-center gap-1 text-[#8492AE]">Y<input id="cropY" type="number" min="0" value="0" class="w-full bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></label>
+            <label class="flex items-center gap-1 text-[#8492AE]">W<input id="cropW" type="number" min="1" value="240" class="w-full bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></label>
+            <label class="flex items-center gap-1 text-[#8492AE]">H<input id="cropH" type="number" min="1" value="180" class="w-full bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></label>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1 text-[10px]">
+            <button id="trimTransparentBtn" class="py-1 rounded bg-[#00F0FF1A] border border-[#00F0FF55] text-[#00F0FF] hover:bg-[#00F0FF33]">Trim Alpha</button>
+            <button id="trimSolidBtn" class="py-1 rounded bg-[#FCEE0A1A] border border-[#FCEE0A55] text-[#FCEE0A] hover:bg-[#FCEE0A33]">Trim Edge BG</button>
+            <button id="matchAspectCropBtn" class="py-1 rounded bg-[#141926] border border-[#252C40] hover:border-[#00F0FF]">Match Slot</button>
+            <button id="resetCropBtn" class="py-1 rounded bg-[#1C2333] text-[#8492AE] hover:text-white">Reset</button>
+          </div>
+
+          <!-- Chroma Key Background Remover -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#1D2436] text-[10px] text-[#8492AE]">
+            <label class="flex items-center gap-1 cursor-pointer text-white">
+              <input id="chromaEnableChk" type="checkbox" class="accent-[#FF0055]" /> Remove BG
+            </label>
+            <input id="chromaColorPicker" type="color" value="#000000" class="w-6 h-5 bg-transparent border-0 cursor-pointer" title="Background color to key out" />
+            <button id="chromaSampleCornerBtn" class="px-1.5 py-0.5 rounded bg-[#141926] border border-[#252C40] hover:border-[#00F0FF] text-[9px]">Auto Corner</button>
+            <span class="text-[9px]">Tol</span>
+            <input id="chromaTolSlider" type="range" min="0" max="150" value="30" class="w-16" />
+            <input id="chromaTolNum" type="number" min="0" max="150" value="30" class="w-11 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" />
+          </div>
+        </div>
+
+        <!-- CANVAS PLACEMENT MODULE -->
+        <div class="bg-[#10131C] border border-[#1F2638] rounded-lg p-2.5 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span class="text-[10px] font-bold tracking-wider text-[#00F0FF]">CANVAS PLACEMENT &amp; TRANSFORM</span>
+            <div class="flex flex-wrap gap-1 text-[10px]">
+              <button id="rotateLeftBtn" class="px-1.5 py-0.5 rounded bg-[#141926] border border-[#252C40] hover:border-[#FCEE0A]" title="Rotate -90°">↺ -90°</button>
+              <button id="rotateRightBtn" class="px-1.5 py-0.5 rounded bg-[#141926] border border-[#252C40] hover:border-[#FCEE0A]" title="Rotate +90°">↻ +90°</button>
+              <button id="flipHBtn" class="px-1.5 py-0.5 rounded bg-[#141926] border border-[#252C40] hover:border-[#00F0FF]" title="Flip Horizontal">⇄ Flip H</button>
+              <button id="flipVBtn" class="px-1.5 py-0.5 rounded bg-[#141926] border border-[#252C40] hover:border-[#00F0FF]" title="Flip Vertical">⇅ Flip V</button>
+            </div>
+          </div>
+
+          <div id="placementStage">
+            <div id="placementBox">
+              <img id="placementImgPreview" alt="Placement preview" />
+              <div class="crop-handle nw" data-phandle="nw"></div>
+              <div class="crop-handle ne" data-phandle="ne"></div>
+              <div class="crop-handle sw" data-phandle="sw"></div>
+              <div class="crop-handle se" data-phandle="se"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-1.5 text-[10px] text-[#8492AE]">
+            <span>Angle (°)</span>
+            <input id="placementAngleSlider" type="range" min="-180" max="180" value="0" class="flex-1" />
+            <input id="placementAngleNum" type="number" min="-180" max="180" value="0" class="w-12 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" />
+            <button id="resetAngleBtn" class="px-1.5 py-0.5 rounded bg-[#1C2333] hover:text-white text-[9px]">0°</button>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1 text-[10px]">
+            <button id="centerFitPlacementBtn" class="py-1 rounded bg-[#00F0FF22] border border-[#00F0FF55] text-[#00F0FF] hover:bg-[#00F0FF33]">Center Fit</button>
+            <button id="fitWidthPlacementBtn" class="py-1 rounded bg-[#141926] border border-[#252C40] hover:border-[#00F0FF]">Fit W</button>
+            <button id="fitHeightPlacementBtn" class="py-1 rounded bg-[#141926] border border-[#252C40] hover:border-[#00F0FF]">Fit H</button>
+            <button id="fillCanvasPlacementBtn" class="py-1 rounded bg-[#141926] border border-[#252C40] hover:border-[#FCEE0A]">Fill</button>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- RIGHT SIDEBAR: Text Module, Color/Gradients/16-Color Palette, Tone & Dithering -->
+    <aside class="studio-sidebar right-sidebar border-l border-[#1F2638] bg-[#0D1018] p-2.5 flex flex-col gap-2.5 overflow-y-auto">
+
+      <!-- 1. TEXT MODULE (20 Warez + 20 TAAG + Render Modes) -->
+      <details open class="bg-[#10131C] border border-[#1F2638] rounded-lg p-2.5">
+        <summary class="text-[10px] font-bold tracking-wider text-[#FCEE0A] flex items-center justify-between">
+          <span>TEXT MODULE (WAREZ &amp; TAAG)</span>
+          <span class="text-[#8492AE]">▾</span>
+        </summary>
+        <div class="mt-2 flex flex-col gap-2 text-[10px] text-[#8492AE]">
+          <div class="flex items-center justify-between">
+            <label class="flex items-center gap-1.5 cursor-pointer text-white font-bold">
+              <input id="textEnableChk" type="checkbox" class="accent-[#FCEE0A]" /> Enable Text Layer
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input id="textOnlyChk" type="checkbox" class="accent-[#00F0FF]" /> Text Only
+            </label>
+          </div>
+
+          <textarea id="textContentInput" rows="2" placeholder="Type ASCII banner text..." class="bg-[#090A0F] border border-[#252C40] rounded px-2 py-1 text-white text-xs focus:border-[#FCEE0A] outline-none resize-y">NIGHT CITY</textarea>
+
+          <!-- Dual Font Dropdowns (20 Warez + 20 TAAG) -->
+          <div class="grid grid-cols-1 gap-1.5">
+            <label class="flex flex-col gap-0.5">
+              <span>Warez Fonts (20)</span>
+              <select id="textFontWarezSelect" class="font-dropdown bg-[#090A0F] border border-[#FCEE0A] rounded px-2 py-1 text-white text-[11px]"></select>
+            </label>
+            <label class="flex flex-col gap-0.5">
+              <span>TAAG Fonts — Pic &amp; Compact (20)</span>
+              <select id="textFontTaagSelect" class="font-dropdown bg-[#090A0F] border border-[#252C40] rounded px-2 py-1 text-white text-[11px]"></select>
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-0.5">
+            Text Render Mode
+            <select id="textRenderModeSelect" class="bg-[#090A0F] border border-[#252C40] rounded px-2 py-1 text-white text-[11px]">
+              <option value="native" selected>Font Native</option>
+              <option value="halfblock">Half Blocks (▀▄)</option>
+              <option value="blocks">Blocks (█▓▒░)</option>
+              <option value="braille">Braille (⣿)</option>
+              <option value="ascii">Standard ASCII</option>
+              <option value="detailed">Detailed 70</option>
+              <option value="edges">Line Art / Outline</option>
+            </select>
+          </label>
+
+          <div class="flex flex-wrap items-center gap-2.5 text-white">
+            <label class="flex items-center gap-1 cursor-pointer text-[#00F0FF] font-bold"><input id="textFitChk" type="checkbox" checked class="accent-[#00F0FF]" /> Fit Canvas</label>
+            <label class="flex items-center gap-1 cursor-pointer"><input id="textOutlineChk" type="checkbox" class="accent-[#FCEE0A]" /> Outline</label>
+            <label class="flex items-center gap-1 cursor-pointer"><input id="textShadowChk" type="checkbox" class="accent-[#FF0055]" /> Shadow</label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="textAlignSelect" class="bg-[#090A0F] border border-[#252C40] rounded px-1.5 py-1 text-white">
+              <option value="center" selected>H: Center</option>
+              <option value="left">H: Left</option>
+              <option value="right">H: Right</option>
+            </select>
+            <select id="textVAlignSelect" class="bg-[#090A0F] border border-[#252C40] rounded px-1.5 py-1 text-white">
+              <option value="middle" selected>V: Middle</option>
+              <option value="top">V: Top</option>
+              <option value="bottom">V: Bottom</option>
+            </select>
+          </div>
+
+          <label class="flex flex-col gap-0.5">
+            Overlay Blend Mode
+            <select id="textBlendSelect" class="bg-[#090A0F] border border-[#252C40] rounded px-2 py-1 text-white">
+              <option value="normal" selected>Normal</option>
+              <option value="multiply">Multiply</option>
+              <option value="screen">Screen</option>
+              <option value="overlay">Overlay</option>
+              <option value="difference">Difference</option>
+              <option value="exclusion">Exclusion</option>
+              <option value="darken">Darken</option>
+              <option value="lighten">Lighten</option>
+              <option value="hard-light">Hard Light</option>
+              <option value="color-dodge">Color Dodge</option>
+              <option value="subtract">Subtract</option>
+            </select>
+          </label>
+
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center justify-between"><span>Opacity (%)</span><input id="textOpacityNum" type="number" min="0" max="100" value="100" class="w-12 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+            <input id="textOpacitySlider" type="range" min="0" max="100" value="100" />
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center justify-between"><span>Scale (%)</span><input id="textScaleNum" type="number" min="20" max="300" value="100" class="w-12 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+            <input id="textScaleSlider" type="range" min="20" max="300" value="100" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center justify-between"><span>Spacing</span><input id="textSpacingNum" type="number" min="0" max="5" value="1" class="w-10 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+              <input id="textSpacingSlider" type="range" min="0" max="5" value="1" />
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center justify-between"><span>Line Gap</span><input id="textLineHeightNum" type="number" min="0" max="6" value="2" class="w-10 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+              <input id="textLineHeightSlider" type="range" min="0" max="6" value="2" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center justify-between"><span>Offset X</span><input id="textOffsetXNum" type="number" min="-100" max="100" value="0" class="w-11 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+              <input id="textOffsetXSlider" type="range" min="-100" max="100" value="0" />
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center justify-between"><span>Offset Y</span><input id="textOffsetYNum" type="number" min="-100" max="100" value="0" class="w-11 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+              <input id="textOffsetYSlider" type="range" min="-100" max="100" value="0" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- 2. COLOR, GRADIENTS & 16-COLOR PALETTE (4 Dropdowns) -->
+      <details open class="bg-[#10131C] border border-[#1F2638] rounded-lg p-2.5">
+        <summary class="text-[10px] font-bold tracking-wider text-[#FF0055] flex items-center justify-between">
+          <span>COLOR, GRADIENTS &amp; 16-COLOR PALETTE</span>
+          <span class="text-[#8492AE]">▾</span>
+        </summary>
+        <div class="mt-2 flex flex-col gap-2 text-[10px] text-[#8492AE]">
+          <label class="flex flex-col gap-0.5">
+            <span>Core Style (3)</span>
+            <select id="colorCoreSelect" class="color-cat-select bg-[#090A0F] border border-[#FF0055] rounded px-2 py-1 text-white text-[11px]"></select>
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <span>Warez Demos — Non-Gradient (20)</span>
+            <select id="colorWarezSelect" class="color-cat-select bg-[#090A0F] border border-[#252C40] rounded px-2 py-1 text-white text-[11px]"></select>
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <span>Patorjk / TAAG Color Styles (20)</span>
+            <select id="colorPatorjkSelect" class="color-cat-select bg-[#090A0F] border border-[#252C40] rounded px-2 py-1 text-white text-[11px]"></select>
+          </label>
+          <label class="flex flex-col gap-0.5">
+            <span>Cyberpunk 2077 Gradients (20)</span>
+            <select id="colorGradSelect" class="color-cat-select bg-[#090A0F] border border-[#252C40] rounded px-2 py-1 text-white text-[11px]"></select>
+          </label>
+
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center justify-between"><span>Gradient Angle (°)</span><input id="gradAngleNum" type="number" min="0" max="360" value="45" class="w-12 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+            <input id="gradAngleSlider" type="range" min="0" max="360" value="45" />
+          </div>
+
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center justify-between"><span>Overlay Opacity (%)</span><input id="colorOpacityNum" type="number" min="0" max="100" value="100" class="w-12 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+            <input id="colorOpacitySlider" type="range" min="0" max="100" value="100" />
+          </div>
+
+          <label class="flex flex-col gap-0.5">
+            Color Overlay Blend Mode
+            <select id="colorBlendSelect" class="bg-[#090A0F] border border-[#252C40] rounded px-2 py-1 text-white">
+              <option value="normal" selected>Normal</option>
+              <option value="multiply">Multiply</option>
+              <option value="screen">Screen</option>
+              <option value="overlay">Overlay</option>
+              <option value="difference">Difference</option>
+              <option value="exclusion">Exclusion</option>
+              <option value="darken">Darken</option>
+              <option value="lighten">Lighten</option>
+              <option value="hard-light">Hard Light</option>
+              <option value="color-dodge">Color Dodge</option>
+            </select>
+          </label>
+
+          <div class="flex items-center justify-between">
+            <span>Solid Color</span>
+            <input id="solidColorPicker" type="color" value="#00F0FF" class="w-8 h-5 bg-transparent border-0 cursor-pointer" />
+          </div>
+
+          <label class="flex items-center gap-1.5 cursor-pointer text-white">
+            <input id="reduce16Chk" type="checkbox" class="accent-[#FCEE0A]" /> Quantize to 16 Colors (Median-Cut)
+          </label>
+
+          <div class="flex gap-1.5">
+            <button id="extractPaletteBtn" class="flex-1 py-1 rounded bg-[#00F0FF1A] border border-[#00F0FF44] text-[#00F0FF] hover:bg-[#00F0FF33]">Extract 16</button>
+            <button id="useNcPaletteBtn" class="flex-1 py-1 rounded bg-[#FCEE0A1A] border border-[#FCEE0A44] text-[#FCEE0A] hover:bg-[#FCEE0A33]">Night City 16</button>
+          </div>
+          <div id="paletteSwatches" class="grid grid-cols-8 gap-1 pt-1"></div>
+        </div>
+      </details>
+
+      <!-- 3. TONE & DITHERING (Works on Half-Blocks + Grunge/Wear/Rust/Camo + Affect Text) -->
+      <details open class="bg-[#10131C] border border-[#1F2638] rounded-lg p-2.5">
+        <summary class="text-[10px] font-bold tracking-wider text-[#00F0FF] flex items-center justify-between">
+          <span>TONE, DITHER &amp; WEATHERING</span>
+          <span class="text-[#8492AE]">▾</span>
+        </summary>
+        <div class="mt-2 flex flex-col gap-2 text-[10px] text-[#8492AE]">
+          <label class="flex items-center gap-1.5 cursor-pointer text-[#FCEE0A] font-bold">
+            <input id="toneAffectTextChk" type="checkbox" class="accent-[#FCEE0A]" /> Affect Text Layer Too
+          </label>
+
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center justify-between"><span>Brightness</span><input id="brightnessNum" type="number" min="-100" max="100" value="0" class="w-12 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+            <input id="brightnessSlider" type="range" min="-100" max="100" value="0" />
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center justify-between"><span>Contrast</span><input id="contrastNum" type="number" min="-100" max="100" value="0" class="w-12 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+            <input id="contrastSlider" type="range" min="-100" max="100" value="0" />
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center justify-between"><span>Gamma</span><input id="gammaNum" type="number" min="0.2" max="3.0" step="0.1" value="1.0" class="w-12 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+            <input id="gammaSlider" type="range" min="0.2" max="3.0" step="0.1" value="1.0" />
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center justify-between"><span>Hue (°)</span><input id="hueNum" type="number" min="-180" max="180" value="0" class="w-12 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+            <input id="hueSlider" type="range" min="-180" max="180" value="0" />
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center justify-between"><span>Saturation (%)</span><input id="saturationNum" type="number" min="0" max="200" value="100" class="w-12 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+            <input id="saturationSlider" type="range" min="0" max="200" value="100" />
+          </div>
+          <div class="flex items-center justify-between gap-1.5">
+            <label class="flex items-center gap-1 cursor-pointer"><input id="thresholdEnableChk" type="checkbox" class="accent-[#FCEE0A]" />Thresh</label>
+            <input id="thresholdSlider" type="range" min="0" max="255" value="128" class="flex-1" />
+            <input id="thresholdNum" type="number" min="0" max="255" value="128" class="w-12 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" />
+          </div>
+
+          <label class="flex flex-col gap-0.5">
+            Dithering &amp; Surface Weathering
+            <select id="ditherSelect" class="bg-[#090A0F] border border-[#252C40] rounded px-2 py-1 text-white text-[11px]">
+              <option value="none" selected>Off</option>
+              <optgroup label="Classic Dithering">
+                <option value="floyd">Floyd–Steinberg (Smooth)</option>
+                <option value="atkinson">Atkinson (Crisp Retro)</option>
+                <option value="bayer2">Bayer 2×2 Ordered</option>
+                <option value="bayer4">Bayer 4×4 Ordered</option>
+                <option value="bayer8">Bayer 8×8 Ordered</option>
+                <option value="halftone">Halftone Dot Screen</option>
+                <option value="scanline">CRT Scanline Stipple</option>
+              </optgroup>
+              <optgroup label="Grunge, Wear, Rust &amp; Camo">
+                <option value="grunge">Grunge Noise</option>
+                <option value="wear">Scratched Wear</option>
+                <option value="rust">Rust &amp; Corrosion</option>
+                <option value="digicamo">Digital Camo</option>
+                <option value="urbancamo">Urban Camo</option>
+                <option value="glitch">Glitch Tear</option>
+                <option value="static">Static Grain</option>
+              </optgroup>
+            </select>
+          </label>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center justify-between"><span>Strength</span><input id="ditherIntensityNum" type="number" min="0" max="100" value="55" class="w-11 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+              <input id="ditherIntensitySlider" type="range" min="0" max="100" value="55" />
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center justify-between"><span>Seed</span><input id="ditherSeedNum" type="number" min="1" max="999" value="42" class="w-11 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" /></div>
+              <input id="ditherSeedSlider" type="range" min="1" max="999" value="42" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 pt-1">
+            <label class="flex items-center gap-1 cursor-pointer"><input id="invertChk" type="checkbox" class="accent-[#FF0055]" /> Invert</label>
+            <label class="flex items-center gap-1 cursor-pointer"><input id="mirrorChk" type="checkbox" class="accent-[#00F0FF]" /> Mirror</label>
+          </div>
+
+          <button id="resetToneBtn" class="py-1.5 rounded bg-[#FF00551A] border border-[#FF005555] text-[#FF0055] font-bold hover:bg-[#FF0055] hover:text-white transition">Reset All Tone &amp; Dither</button>
+        </div>
+      </details>
+
+    </aside>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-4 right-4 px-3 py-2 rounded bg-[#00F0FF] text-[#090A0F] text-xs font-bold shadow-lg opacity-0 pointer-events-none translate-y-2 z-50"></div>
+
+  <!-- MODULAR DRIFT-PROOF SCRIPTS (Strict load order; works on GitHub Pages & local file://) -->
+  <script src="data/presets.js"></script>
+  <script src="data/palettes_core.js"></script>
+  <script src="data/styles_warez.js"></script>
+  <script src="data/styles_patorjk.js"></script>
+  <script src="data/styles_gradients.js"></script>
+  <script src="data/fonts_warez.js"></script>
+  <script src="data/fonts_taag.js"></script>
+  <script src="src/state.js"></script>
+  <script src="src/tone_dither.js"></script>
+  <script src="src/color_engine.js"></script>
+  <script src="src/text_engine.js"></script>
+  <script src="src/crop_module.js"></script>
+  <script src="src/placement_module.js"></script>
+  <script src="src/exporters.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/ui_bindings.js"></script>
+</body>
+</html>
