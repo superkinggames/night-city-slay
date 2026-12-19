@@ -1,10 +1,4 @@
 // Night City Slay - Modular Canvas Renderer (src/render.js)
-
-  "───/\\/\\───|___________|───/\\/\\───",
-  "________|───/\\/\\───|___________|__",
-  "___________________|___FLATLINE___"
-];
-
 let manifest = null;
 const assetCache = {};
 let tick = 0;
