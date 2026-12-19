@@ -1,56 +1,110 @@
 window.STATUS_EFFECTS = {
   "BURN": {
     "label": "BURN",
-    "hud": "[^~^] [BURN]",
+    "hud": "[BURN]",
+    "intro": "[^~^]",
     "color": "#ff6a00",
-    "anim": "fire-flicker"
+    "glyphs": [
+      "^",
+      "~",
+      "*",
+      "/"
+    ]
   },
   "OVERHEAT": {
     "label": "OVERHEAT",
-    "hud": "[!RAM!] [OVERHEAT]",
+    "hud": "[OVERHEAT]",
+    "intro": "[!R!]",
     "color": "#ff3b00",
-    "anim": "heat-shimmer"
+    "glyphs": [
+      "#",
+      "%",
+      "!",
+      "\u2591"
+    ]
   },
   "SHOCK": {
     "label": "SHOCK",
-    "hud": "[\u26a1\u26a1] [SHOCK]",
+    "hud": "[SHOCK]",
+    "intro": "[\u26a1]",
     "color": "#00f0ff",
-    "anim": "emp-strobe"
+    "glyphs": [
+      "\u26a1",
+      "+",
+      "|",
+      "\u2573"
+    ]
   },
   "BLEED": {
     "label": "BLEED",
-    "hud": "[///] [BLEED]",
+    "hud": "[BLEED]",
+    "intro": "[///]",
     "color": "#ff0055",
-    "anim": "drip-fall"
+    "glyphs": [
+      "/",
+      "|",
+      "!",
+      "\u2593"
+    ]
   },
   "PING": {
     "label": "PING",
-    "hud": "[o_o] [PING]",
+    "hud": "[PING]",
+    "intro": "[o_o]",
     "color": "#00ff9d",
-    "anim": "radar-pulse"
+    "glyphs": [
+      "+",
+      ":",
+      ".",
+      "\u256c"
+    ]
   },
   "BLIND": {
     "label": "BLIND",
-    "hud": "[X_X] [BLIND]",
+    "hud": "[BLIND]",
+    "intro": "[X_X]",
     "color": "#94a3b8",
-    "anim": "fade-out"
+    "glyphs": [
+      "\u2591",
+      ".",
+      " ",
+      "\u2592"
+    ]
   },
   "CONTAGION": {
     "label": "CONTAGION",
-    "hud": "[\u2623\u2623] [CONTAGION]",
+    "hud": "[CONTAGION]",
+    "intro": "[\u2623]",
     "color": "#39ff14",
-    "anim": "bio-pulse"
+    "glyphs": [
+      "\u2623",
+      "%",
+      "\u2591",
+      "\u00a7"
+    ]
   },
   "MALFUNCTION": {
     "label": "MALFUNCTION",
-    "hud": "[ERR!] [MALFUNCTION]",
+    "hud": "[MALFUNCTION]",
+    "intro": "[ERR]",
     "color": "#fcee0a",
-    "anim": "chunk-strobe"
+    "glyphs": [
+      "?",
+      "!",
+      "\u2593",
+      "\u256c"
+    ]
   },
   "GLITCH": {
     "label": "GLITCH",
-    "hud": "[\u2591\u2592\u2593] [RELIC]",
+    "hud": "[GLITCH]",
+    "intro": "[\u2591\u2592\u2593]",
     "color": "#b829ff",
-    "anim": "relic-tear"
+    "glyphs": [
+      "\u2591",
+      "\u2592",
+      "\u2593",
+      "\u00d8"
+    ]
   }
 };
