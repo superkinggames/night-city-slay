@@ -13,6 +13,7 @@
       <button id="btnView" class="primary">PIXEL 7</button>
       <button id="btnCrt">CRT:ON</button>
       <button id="btnDeck">DECK</button>
+      <button id="btnFxLab" class="primary">FX LAB</button>
     </div>
     <div class="topbar-group">
       <button id="btnGlitch" class="danger">GLITCH</button>
@@ -28,6 +29,9 @@
       </div>
       <div class="canvas-slot header-slot">
         <canvas id="canvas-header" class="sprite-canvas"></canvas>
+      </div>
+      <div class="canvas-slot district-slot">
+        <canvas id="canvas-district" class="sprite-canvas"></canvas>
       </div>
       <div id="run-strip" class="run-ascii-strip"></div>
     </div>
@@ -61,10 +65,21 @@
     </div>
   </div>
 
+  <div id="drawer-fx" class="drawer">
+    <div class="drawer-box">
+      <div class="ascii-box-hdr">
+        <span>FX LAB // TEST ALL STATUS &amp; 17 QUICK HACK ANIMATIONS</span>
+        <button id="btnCloseFx">X</button>
+      </div>
+      <div id="fx-lab-body"></div>
+    </div>
+  </div>
+
   <script src="data/status_effects.js"></script>
   <script src="data/vfx_registry.js"></script>
   <script src="src/engine.js"></script>
   <script src="src/sprite_fx.js"></script>
+  <script src="src/anim_patterns.js"></script>
   <script src="src/sprite_canvas.js"></script>
   <script src="src/render.js"></script>
   <script src="src/ui_controls.js"></script>
