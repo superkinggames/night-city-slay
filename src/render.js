@@ -1,5 +1,5 @@
 // Night City Slay - Modular Canvas Renderer (src/render.js)
-const ECG_FRAMES = [
+
   "───/\\/\\───|___________|───/\\/\\───",
   "________|───/\\/\\───|___________|__",
   "___________________|___FLATLINE___"
