@@ -2,6 +2,8 @@
 let manifest = null;
 const assetCache = {};
 let tick = 0;
+let typingTimer = null;
+let activeTypingText = "";
 
 async function loadManifestAndUi() {
   const pill = document.getElementById("hdr-pill");
@@ -9,10 +11,15 @@ async function loadManifestAndUi() {
     const res = await fetch("./data/manifest.json");
     if (!res.ok) throw new Error("manifest HTTP " + res.status);
     manifest = await res.json();
-    await Promise.all([
-      fetchAsset(manifest.ui.header),
-      fetchAsset(manifest.ui.v_avatar)
-    ]);
+    const preload = [
+      manifest.ui.header,
+      manifest.ui.v_avatar,
+      manifest.ui.victory,
+      manifest.ui.defeat,
+      manifest.districts && manifest.districts.Watson,
+      manifest.districts && manifest.districts.Japantown
+    ].filter(Boolean);
+    await Promise.all(preload.map(fetchAsset));
     if (pill) pill.textContent = "ASSETS:OK";
     window.renderApp();
   } catch (err) {
@@ -47,9 +54,25 @@ window.fitArt = function () {
   drawAllCanvases();
 };
 
-window.fireVfx = function (targetId, frameId, type) {
+window.startDaemonTyping = function (fullText) {
+  if (typingTimer) clearInterval(typingTimer);
+  let i = 0;
+  activeTypingText = "";
+  typingTimer = setInterval(() => {
+    i++;
+    activeTypingText = fullText.slice(0, i);
+    renderLog();
+    if (i >= fullText.length) {
+      clearInterval(typingTimer);
+      typingTimer = null;
+      setTimeout(() => { activeTypingText = ""; renderLog(); }, 900);
+    }
+  }, 30);
+};
+
+window.fireVfx = function (targetId, frameId, type, isCrit) {
   const reg = window.VFX_REGISTRY || {};
-  const fx = reg[type] || { color: "#fcee0a", lines: ["/// HIT ///"] };
+  const fx = reg[type] || { color: "#fcee0a", lines: ["[===>] >> HIT!"] };
   const targetEl = document.getElementById(targetId);
   const frameEl = document.getElementById(frameId);
   if (targetEl) {
@@ -61,16 +84,17 @@ window.fireVfx = function (targetId, frameId, type) {
     targetEl.classList.add("go");
   }
   if (frameEl) {
-    frameEl.classList.remove("shake-now");
+    frameEl.classList.remove("shake-now", "crit-flash");
     void frameEl.offsetWidth;
     frameEl.classList.add("shake-now");
+    if (isCrit) frameEl.classList.add("crit-flash");
   }
 };
 
 function incomingThreatTotal() {
   const st = window.state;
   if (!st || st.phase !== "BATTLE") return 0;
-  const sum = st.enemies.filter(e => e.hp > 0).reduce((a, b) => a + b.intentDmg, 0);
+  const sum = st.enemies.filter(e => e.hp > 0).reduce((a, b) => a + (b.status.BLIND ? Math.floor(b.intentDmg * 0.5) : b.intentDmg), 0);
   return Math.max(0, sum - st.block);
 }
 
@@ -91,13 +115,53 @@ function buildRamBar() {
   return '<div class="ram-2077"><span>RAM</span>' + segs + "<strong>" + st.ram + "/" + st.maxRam + "</strong></div>";
 }
 
-function renderStatusPills(statusObj) {
+// Plays sheet-exact f1 -> f2 -> f3 intro once (260ms per frame), then settles on [STATUS] xN
+function formatBadgeLabel(k, stacks, appliedAt, now) {
+  const meta = (window.STATUS_EFFECTS && window.STATUS_EFFECTS[k]) || { hud: "[" + k + "]" };
+  const frames = meta.frames;
+  if (frames && frames.length && appliedAt) {
+    const elapsed = now - appliedAt;
+    const stepMs = 260;
+    const totalIntro = frames.length * stepMs;
+    if (elapsed >= 0 && elapsed < totalIntro) {
+      const idx = Math.min(frames.length - 1, Math.floor(elapsed / stepMs));
+      return { text: frames[idx], intro: true };
+    }
+  }
+  return { text: meta.hud + " x" + stacks, intro: false };
+}
+
+function renderStatusPills(statusObj, statusAtMap, unitKey) {
   const keys = Object.keys(statusObj || {});
   if (!keys.length) return "";
+  const now = performance.now();
   return '<div class="status-row">' + keys.map(k => {
     const meta = (window.STATUS_EFFECTS && window.STATUS_EFFECTS[k]) || { hud: "[" + k + "]", color: "#00f0ff" };
-    return '<span class="st-badge intro-pulse" style="color:' + meta.color + ';border-color:' + meta.color + ';">' + meta.hud + " x" + statusObj[k] + "</span>";
+    const badge = formatBadgeLabel(k, statusObj[k], statusAtMap && statusAtMap[k], now);
+    return '<span class="st-badge ' + (badge.intro ? "intro-active" : "") + '" data-unit="' + unitKey + '" data-status="' + k + '" style="color:' + meta.color + ';border-color:' + meta.color + ';">' + badge.text + "</span>";
   }).join("") + "</div>";
+}
+
+function updateLiveStatusBadges() {
+  const st = window.state;
+  if (!st) return;
+  const now = performance.now();
+  document.querySelectorAll(".st-badge[data-status]").forEach(el => {
+    const uKey = el.getAttribute("data-unit");
+    const sKey = el.getAttribute("data-status");
+    let map = null, atMap = null;
+    if (uKey === "player-v") {
+      map = st.playerStatus; atMap = st.playerStatusAt;
+    } else if (uKey && uKey.indexOf("enemy-") === 0) {
+      const eId = uKey.slice(6);
+      const found = st.enemies.find(e => e.id === eId);
+      if (found) { map = found.status; atMap = found.statusAt; }
+    }
+    if (!map || !map[sKey]) return;
+    const badge = formatBadgeLabel(sKey, map[sKey], atMap && atMap[sKey], now);
+    if (el.textContent !== badge.text) el.textContent = badge.text;
+    el.classList.toggle("intro-active", badge.intro);
+  });
 }
 
 function renderRunStrip() {
@@ -106,23 +170,47 @@ function renderRunStrip() {
   if (!el || !st) return;
   const qName = st.active ? st.active.quest.name : ("MAIN " + st.mainIdx + "/4");
   const stage = st.phase === "BATTLE" ? ("STAGE " + st.battleIdx + "/" + st.battleTotal) : st.phase;
-  el.textContent = "╔═ RUN: " + st.lifepath.toUpperCase() + " // " + qName + " // " + stage + " ═╗";
+  el.textContent = "╔═ " + (st.district || "WATSON").toUpperCase() + " // " + st.lifepath.toUpperCase() + " // " + qName + " // " + stage + " ═╗";
 }
 
-function drawAllCanvases() {
+function renderLog() {
+  const st = window.state;
+  const el = document.getElementById("log");
+  if (!st || !el) return;
+  const top = activeTypingText ? '<div class="typing-line">' + activeTypingText + "</div>" : "";
+  el.innerHTML = top + st.logs.map(l => "<div>" + l + "</div>").join("");
+}
+
+function scrambleTitle(name) {
+  const chars = name.split("");
+  const glyphs = window.NCS_CRYPTIC || ["░", "▒", "▓"];
+  for (let i = 0; i < Math.min(3, chars.length); i++) {
+    const pos = (i * 3 + tick) % chars.length;
+    if (chars[pos] !== " ") chars[pos] = glyphs[(pos + tick) % glyphs.length];
+  }
+  return chars.join("");
+}
+
+function drawAllCanvases(now) {
   const st = window.state;
   if (!st || !window.SpriteCanvas) return;
+  const ts = now || performance.now();
 
   const isFlatline = st.phase === "FLATLINE";
   const hdrFile = manifest && manifest.ui ? manifest.ui.header : null;
   const hdrGrid = window.SpriteCanvas.getGrid(hdrFile || "header", hdrFile ? assetCache[hdrFile] : null, "NIGHT CITY SLAY");
-  window.SpriteCanvas.draw("canvas-header", hdrGrid, { tick, flatlineTint: isFlatline });
+  window.SpriteCanvas.draw("canvas-header", hdrGrid, { now: ts, unitId: "header", flatlineTint: isFlatline });
+
+  const distName = st.district || "Watson";
+  const distFile = manifest && manifest.districts ? (manifest.districts[distName] || manifest.districts.Watson) : null;
+  const distGrid = window.SpriteCanvas.getGrid(distFile || ("dist_" + distName), distFile ? assetCache[distFile] : null, distName.toUpperCase());
+  window.SpriteCanvas.draw("canvas-district", distGrid, { now: ts, unitId: "district", flatlineTint: isFlatline });
 
   const vCanvas = document.getElementById("canvas-v");
   if (vCanvas) {
     const vFile = manifest && manifest.ui ? manifest.ui.v_avatar : null;
     const vGrid = window.SpriteCanvas.getGrid(vFile || "v_avatar", vFile ? assetCache[vFile] : null, "V");
-    window.SpriteCanvas.draw("canvas-v", vGrid, { tick, status: st.playerStatus });
+    window.SpriteCanvas.draw("canvas-v", vGrid, { now: ts, unitId: "player-v", status: st.playerStatus });
   }
 
   const eCanvas = document.getElementById("canvas-enemy");
@@ -131,10 +219,25 @@ function drawAllCanvases() {
     const assetFile = getEnemyAssetName(target);
     const eGrid = window.SpriteCanvas.getGrid(assetFile || "enemy", assetFile ? assetCache[assetFile] : null, target ? target.name : "HOSTILE");
     window.SpriteCanvas.draw("canvas-enemy", eGrid, {
-      tick,
+      now: ts,
+      unitId: target ? ("enemy-" + target.id) : "enemy-0",
       status: target ? target.status : {},
       isDead: target ? target.hp <= 0 : false
     });
+  }
+
+  const vicCanvas = document.getElementById("canvas-victory");
+  if (vicCanvas && st.phase === "VICTORY_SCREEN") {
+    const vicFile = manifest && manifest.ui ? manifest.ui.victory : null;
+    const vicGrid = window.SpriteCanvas.getGrid(vicFile || "victory", vicFile ? assetCache[vicFile] : null, "VICTORY");
+    window.SpriteCanvas.draw("canvas-victory", vicGrid, { now: ts, unitId: "victory-banner" });
+  }
+
+  const defCanvas = document.getElementById("canvas-defeat");
+  if (defCanvas && st.phase === "FLATLINE") {
+    const defFile = manifest && manifest.ui ? manifest.ui.defeat : null;
+    const defGrid = window.SpriteCanvas.getGrid(defFile || "defeat", defFile ? assetCache[defFile] : null, "FLATLINED");
+    window.SpriteCanvas.draw("canvas-defeat", defGrid, { now: ts, unitId: "defeat-banner", isDead: true });
   }
 }
 
@@ -143,7 +246,7 @@ function renderVHudHtml() {
   return (
     '<div id="v-box" class="ascii-box cyan">' +
       '<div class="ascii-box-hdr"><span>╟─V [' + st.lifepath.toUpperCase() + ']─╢</span><span class="pill">BLK:' + st.block + ' | E$:' + st.eddies + ' | L' + st.level + '</span></div>' +
-      '<div class="v-grid"><div>' + buildHpBar() + buildRamBar() + renderStatusPills(st.playerStatus) +
+      '<div class="v-grid"><div>' + buildHpBar() + buildRamBar() + renderStatusPills(st.playerStatus, st.playerStatusAt, "player-v") +
         '<div class="v-mini-row"><div class="v-mini-cell">DECK:' + st.deck.length + '</div><div class="v-mini-cell">DISC:' + st.discardPile.length + '</div><div class="v-mini-cell">GLITCH:T' + st.glitchTier + '</div></div>' +
       '</div><div class="v-avatar-box"><div id="v-vfx" class="vfx-layer"></div><canvas id="canvas-v" class="sprite-canvas"></canvas></div></div></div>'
   );
@@ -170,7 +273,7 @@ window.renderApp = function () {
       Object.keys(LIFEPATHS).map(k => '<button class="choice-btn main" onclick="startRun(\'' + k + '\')"><strong>' + LIFEPATHS[k].label + '</strong></button>').join("") + '</div></div>';
   } else if (st.phase === "BOARD") {
     v.innerHTML = renderVHudHtml() + '<div class="ascii-box"><div class="ascii-box-hdr"><span>WATSON BOARD [GIGS:' + st.gigPool.length + ']</span></div><div class="choice-stack">' +
-      st.options.map((o, i) => '<button class="choice-btn ' + (o.kind === "MAIN" ? "main" : "") + '" onclick="startQuest(' + i + ')">[' + o.kind + '] ' + o.quest.name + ' (' + o.quest.battles + ' battles)</button>').join("") + '</div></div>';
+      st.options.map((o, i) => '<button class="choice-btn ' + (o.kind === "MAIN" ? "main" : "") + '" onclick="startQuest(' + i + ')">[' + o.kind + '] ' + o.quest.name + ' [' + (o.quest.district || "Watson") + ' • ' + o.quest.battles + ' battles]</button>').join("") + '</div></div>';
   } else if (st.phase === "BATTLE") {
     const target = st.enemies[st.targetIdx] || st.enemies[0];
     const assetFile = getEnemyAssetName(target);
@@ -183,57 +286,69 @@ window.renderApp = function () {
         const dead = e.hp <= 0, sel = !dead && i === st.targetIdx;
         const bar = "█".repeat(Math.round((e.hp / e.maxHp) * 12)) + "░".repeat(12 - Math.round((e.hp / e.maxHp) * 12));
         const displayName = dead && window.SpriteFX ? window.SpriteFX.crypticName(e.name, tick) : e.name;
+        const isDisabled = !dead && (e.status.BLIND || e.status.MALFUNCTION);
+        const intentText = dead ? "// SIGNAL LOST //" : (isDisabled ? "[DISABLED] " + e.intentDetail : "INTENT: " + e.intentDetail);
         return '<div class="enemy-row ' + (sel ? "target" : "") + ' ' + (dead ? "defeated" : "") + '" onclick="if(' + !dead + '){window.state.targetIdx=' + i + ';window.renderApp();}">' +
           '<div><strong>' + (sel ? "[X] " : "") + displayName + '</strong> [' + e.tier + '] HP:' + e.hp + '/' + e.maxHp + ' ARM:' + e.armor + '</div>' +
-          '<div class="meter-line hp-low">[' + bar + ']</div>' + renderStatusPills(e.status) +
-          '<div class="enemy-intent-line">' + (dead ? "// SIGNAL LOST //" : "INTENT: " + e.intentDetail) + '</div></div>';
+          '<div class="meter-line hp-low">[' + bar + ']</div>' + renderStatusPills(e.status, e.statusAt, "enemy-" + e.id) +
+          '<div class="enemy-intent-line ' + (isDisabled ? "disabled-intent" : "") + '">' + intentText + '</div></div>';
       }).join("") + '</div></div>' + renderVHudHtml() +
       '<div class="ascii-box cyan"><div class="ascii-box-hdr"><span>HAND [DRAW:' + st.drawPile.length + ' DISC:' + st.discardPile.length + ']</span><button class="primary" onclick="endTurn()">END TURN</button></div><div class="card-grid">' +
-      st.hand.map((c, i) => '<div class="card ' + c.type + ' ' + (c.cost > st.ram ? "low-ram" : "") + '" onclick="playCard(' + i + ')"><div class="card-hdr"><span>' + c.name + '</span><span class="ram-tag">' + c.cost + 'R</span></div><div style="color:var(--muted);font-size:9px;">' + c.desc + '</div></div>').join("") + '</div></div>';
+      st.hand.map((c, i) => {
+        const effCost = cardEffectiveCost(c);
+        const labelName = c.glitchScramble ? scrambleTitle(c.name) : c.name;
+        const glitchCls = (c.glitchScramble || typeof c.tempCost === "number") ? "glitch-card" : "";
+        return '<div class="card ' + c.type + ' ' + glitchCls + ' ' + (effCost > st.ram ? "low-ram" : "") + '" onclick="playCard(' + i + ')"><div class="card-hdr"><span>' + labelName + '</span><span class="ram-tag">' + effCost + 'R</span></div><div style="color:var(--muted);font-size:9px;">' + c.desc + '</div></div>';
+      }).join("") + '</div></div>';
   } else if (st.phase === "VICTORY_SCREEN") {
     const w = st.victory;
-    const banner = window.SpriteFX ? window.SpriteFX.buildVictoryAscii(w.ed, w.xp, tick) : ("VICTORY +E$" + w.ed + " +" + w.xp + " XP");
     v.innerHTML = '<div class="ascii-box green"><div class="ascii-box-hdr"><span>╔═BATTLE VICTORY═╗</span><button onclick="skipCard()">SKIP</button></div>' +
-      '<div id="victory-ascii" class="victory-ascii-box">' + banner + '</div><div class="card-grid">' +
+      '<div class="canvas-slot banner-slot"><canvas id="canvas-victory" class="sprite-canvas"></canvas></div>' +
+      '<div class="victory-ascii-box">PAYOUT: +E$' + w.ed + '  //  XP: +' + w.xp + '  //  SELECT 1 CARD REWARD</div><div class="card-grid">' +
       w.cards.map((c, i) => '<div class="card ' + c.type + '" onclick="claimCard(' + i + ')"><div class="card-hdr"><span>' + c.name + '</span><span class="ram-tag">' + c.cost + 'R</span></div><div style="font-size:9px;color:var(--muted);">' + c.desc + '</div></div>').join("") + '</div></div>';
   } else if (st.phase === "HUB") {
     v.innerHTML = '<div class="ascii-box green"><div class="ascii-box-hdr"><span>HUBS [PICKS:' + st.hubPicks + ']</span></div><div class="choice-stack">' +
       st.hubs.map(h => '<button class="choice-btn" ' + (!st.postHeistFree && st.hubsUsed.includes(h) ? "disabled" : "") + ' onclick="useHub(\'' + h + '\')">' + h + '</button>').join("") + '</div></div>';
   } else if (st.phase === "FLATLINE") {
-    v.innerHTML = '<div class="ascii-box pink"><div class="ascii-box-hdr"><span>[ SIGNAL LOST // FLATLINE ]</span><button class="primary" onclick="window.state=makeState(\'Corpo\');window.renderApp();">REBOOT</button></div><div id="flatline-ecg" class="flatline-ecg">' + (window.ECG_FRAMES || []) [0] + '</div></div>';
+    const firstEcg = (window.ECG_FRAMES && window.ECG_FRAMES[0]) || "___FLATLINE___";
+    v.innerHTML = '<div class="ascii-box pink"><div class="ascii-box-hdr"><span>[ SIGNAL LOST // FLATLINE ]</span><button class="primary" onclick="window.state=makeState(\'Corpo\');window.renderApp();">REBOOT</button></div>' +
+      '<div class="canvas-slot banner-slot"><canvas id="canvas-defeat" class="sprite-canvas"></canvas></div>' +
+      '<div id="flatline-ecg" class="flatline-ecg">' + firstEcg + '</div></div>';
   } else {
     v.innerHTML = '<div class="ascii-box green"><strong>ACT 1 COMPLETE</strong></div>';
   }
 
-  document.getElementById("log").innerHTML = st.logs.map(l => "<div>" + l + "</div>").join("");
+  renderLog();
   drawAllCanvases();
 };
 
+// Smooth 10fps sprite canvas & 3-frame HUD badge loop
 setInterval(() => {
   tick++;
+  const now = performance.now();
   const spin = ["[|]", "[/]", "[-]", "[\\]"];
   const bs = document.getElementById("belt-spin");
-  if (bs) bs.textContent = spin[tick % 4];
+  if (bs && tick % 2 === 0) bs.textContent = spin[(tick >> 1) % 4];
+
   const st = window.state;
   if (!st) return;
 
-  drawAllCanvases();
+  drawAllCanvases(now);
+  updateLiveStatusBadges();
 
-  if (st.phase === "BATTLE" && window.SpriteFX) {
+  if (st.phase === "BATTLE" && window.SpriteFX && tick % 2 === 0) {
     document.querySelectorAll(".enemy-row.defeated strong").forEach((el, idx) => {
       const e = st.enemies[idx];
       if (e && e.hp <= 0) el.textContent = window.SpriteFX.crypticName(e.name, tick);
     });
   }
-  if (st.phase === "VICTORY_SCREEN" && st.victory && window.SpriteFX) {
-    const va = document.getElementById("victory-ascii");
-    if (va) va.textContent = window.SpriteFX.buildVictoryAscii(st.victory.ed, st.victory.xp, tick);
-  }
-  if (st.phase === "FLATLINE") {
+  if (st.phase === "FLATLINE" && tick % 3 === 0) {
     const ecg = document.getElementById("flatline-ecg");
-    if (ecg) ecg.textContent = (window.ECG_FRAMES || [])[tick % (window.ECG_FRAMES || []).length];
+    if (ecg && window.ECG_FRAMES && window.ECG_FRAMES.length) {
+      ecg.textContent = window.ECG_FRAMES[tick % window.ECG_FRAMES.length];
+    }
   }
-}, 240);
+}, 110);
 
 window.state = makeState("Corpo");
 window.renderApp();

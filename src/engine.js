@@ -1,6 +1,6 @@
 // Night City Slay - Core Game Engine (src/engine.js)
-const CRYPTIC = ["░","▒","▓","§","Ø","҂","╳","╬","⌘","¿"];
-const ECG_FRAMES = [
+window.NCS_CRYPTIC = ["░", "▒", "▓", "§", "Ø", "҂", "╳", "╬", "⌘", "¿"];
+window.ECG_FRAMES = [
   "───/\\/\\───|___________|───/\\/\\───",
   "________|───/\\/\\───|___________|__",
   "___________________|___FLATLINE___"
@@ -42,41 +42,47 @@ const REWARD_POOL = [
   { name: "Satori", type: "WEAPON", cost: 2, dmg: 14, hits: 1, status: "BLEED", stacks: 4, vfx: "slash", desc: "14 DMG, +4 BLEED." },
   { name: "Gorilla Arms", type: "WEAPON", cost: 1, dmg: 7, hits: 2, status: "BURN", stacks: 2, vfx: "burn", desc: "7x2 DMG, +2 BURN." },
   { name: "Iconic Crowbar", type: "WEAPON", cost: 1, dmg: 9, hits: 1, stripArmor: 8, vfx: "burst", desc: "Strip 8 ARM, 9 DMG." },
-  { name: "Contagion", type: "HACK", cost: 2, dmg: 7, aoe: true, status: "CONTAGION", stacks: 2, vfx: "burn", desc: "7 AoE, +2 CONTAGION." },
-  { name: "Synapse Burnout", type: "HACK", cost: 2, dmg: 15, status: "SHOCK", stacks: 2, vfx: "shock", desc: "15 Neural DMG." },
+  { name: "Contagion", type: "HACK", cost: 2, dmg: 7, aoe: true, status: "CONTAGION", stacks: 2, vfx: "hack", desc: "7 AoE, +2 CONTAGION." },
+  { name: "Synapse Burnout", type: "HACK", cost: 2, dmg: 15, vfx: "hack", desc: "15 Neural DMG." },
+  { name: "Reboot Optics", type: "HACK", cost: 1, status: "BLIND", stacks: 1, vfx: "hack", desc: "Apply BLIND 1T." },
+  { name: "Cyberware Malfunction", type: "HACK", cost: 1, stripArmor: 10, status: "MALFUNCTION", stacks: 2, vfx: "hack", desc: "Strip 10 ARM, MALFUNCTION." },
   { name: "Arasaka Tac-Vest", type: "CLOTHING", cost: 2, block: 14, vfx: "shield", desc: "+14 BLK." },
   { name: "Exo-Jacks", type: "CLOTHING", cost: 1, block: 6, draw: 1, vfx: "shield", desc: "+6 BLK, Draw 1." }
 ];
 
 const MAIN_QUESTS = [
-  { id: "q1", name: "1. The Rescue", faction: "Scavengers", battles: 5, elite: "Peter Upmann", boss: "Cyber-Butcher", pickCount: 1 },
-  { id: "q2", name: "2. The Ripperdoc", faction: "Maelstrom", battles: 4, elite: null, boss: null, pickCount: 3 },
-  { id: "q3", name: "3. The Pickup", faction: "Maelstrom", battles: 8, elite: "Dum Dum", boss: "Royce", pickCount: 1 },
-  { id: "q4", name: "4. The Heist", faction: "Arasaka", battles: 10, elite: "Arasaka Enforcer", boss: "Arasaka Heavy Mech", pickCount: 3 }
+  { id: "q1", name: "1. The Rescue", district: "Watson", faction: "Scavengers", battles: 5, elite: "Peter Upmann", boss: "Cyber-Butcher", pickCount: 1 },
+  { id: "q2", name: "2. The Ripperdoc", district: "Watson", faction: "Maelstrom", battles: 4, elite: null, boss: null, pickCount: 3 },
+  { id: "q3", name: "3. The Pickup", district: "Watson", faction: "Maelstrom", battles: 8, elite: "Dum Dum", boss: "Royce", pickCount: 1 },
+  { id: "q4", name: "4. The Heist", district: "Watson", faction: "Arasaka", battles: 10, elite: "Arasaka Enforcer", boss: "Arasaka Heavy Mech", pickCount: 3 }
 ];
 
 const SIDE_GIGS = [
-  { id: "g1", name: "Assault: Pinewood St.", faction: "Tyger Claws", battles: 3, elite: "Blitzer", boss: "Hiroto Saiki", rewardItem: "Tyrosine Injector" },
-  { id: "g2", name: "Gig: Hippocratic Oath", faction: "Maelstrom", battles: 4, elite: "Hans Otto", boss: null },
-  { id: "g3", name: "Gig: Monster Hunt", faction: "Tyger Claws", battles: 5, elite: "Hunter", boss: "Jotaro Shobo" },
-  { id: "g4", name: "Gig: Rite of Passage", faction: "Maelstrom", battles: 4, elite: "Othmar Brasi", boss: "Brandon Frost" },
-  { id: "g5", name: "Assault: Charter St.", faction: "Tyger Claws", battles: 3, elite: "Blitzer", rewardItem: "Health Booster" }
+  { id: "g1", name: "Assault: Pinewood St.", district: "Watson", faction: "Tyger Claws", battles: 3, elite: "Blitzer", boss: "Hiroto Saiki", rewardItem: "Tyrosine Injector" },
+  { id: "g2", name: "Gig: Hippocratic Oath", district: "Watson", faction: "Maelstrom", battles: 4, elite: "Hans Otto", boss: null },
+  { id: "g3", name: "Gig: Monster Hunt", district: "Japantown", faction: "Tyger Claws", battles: 5, elite: "Hunter", boss: "Jotaro Shobo" },
+  { id: "g4", name: "Gig: Rite of Passage", district: "Watson", faction: "Militech", battles: 4, elite: "Militech Heavy", boss: "Militech Squad" },
+  { id: "g5", name: "Assault: Charter St.", district: "Japantown", faction: "Tyger Claws", battles: 3, elite: "Blitzer", rewardItem: "Health Booster" }
 ];
 
 window.state = null;
 
-function makeState(lpKey = "Corpo") {
-  const lp = LIFEPATHS[lpKey] || LIFEPATHS.Corpo;
+function makeState(lpKey) {
+  const key = lpKey || "Corpo";
+  const lp = LIFEPATHS[key] || LIFEPATHS.Corpo;
   const deck = [
     ...lp.weapons.map((c, i) => ({ ...c, uid: "w" + i })),
     ...BASE_DECK.map((c, i) => ({ ...c, uid: "b" + i }))
   ];
   return {
-    phase: "TITLE", lifepath: lpKey, hp: 75 + lp.hpBonus, maxHp: 75 + lp.hpBonus,
+    phase: "TITLE", lifepath: key, district: "Watson",
+    hp: 75 + lp.hpBonus, maxHp: 75 + lp.hpBonus,
     block: 0, ram: 3, maxRam: 3, eddies: 100, xp: 0, level: 1,
-    playerStatus: {}, belt: [null, null, null, null], deck, drawPile: [], hand: [], discardPile: [],
+    playerStatus: {}, playerStatusAt: {},
+    belt: [null, null, null, null], deck: deck, drawPile: [], hand: [], discardPile: [],
     mainIdx: 0, gigPool: [...SIDE_GIGS], options: [], active: null,
-    battleIdx: 1, battleTotal: 1, enemies: [], targetIdx: 0, glitchTier: 0,
+    battleIdx: 1, battleTotal: 1, enemies: [], targetIdx: 0,
+    glitchTier: 0, lethalOverrideUsed: false,
     victory: null, hubs: [], hubPicks: 0, hubsUsed: [], postHeistFree: false,
     logs: ["SYS READY // 3 RAM • 0 ITEMS."]
   };
@@ -88,11 +94,34 @@ function logMsg(msg) {
   if (window.state.logs.length > 40) window.state.logs.pop();
 }
 
+function logDaemonUpload(hackName, targetName) {
+  logMsg(">> BREACH PROTOCOL: " + hackName + " executed on [" + targetName + "]");
+  if (window.startDaemonTyping) {
+    window.startDaemonTyping("[>..] UPLOADING_DAEMON: " + hackName.toUpperCase() + "...");
+  }
+}
+
+function applyStatusToUnit(unit, statusKey, stacks, isPlayer) {
+  if (!unit || !statusKey) return;
+  const map = isPlayer ? unit.playerStatus : unit.status;
+  const tsMap = isPlayer ? unit.playerStatusAt : unit.statusAt;
+  const isNew = !map[statusKey];
+  map[statusKey] = (map[statusKey] || 0) + (stacks || 1);
+  if (isNew || statusKey === "PING") {
+    tsMap[statusKey] = performance.now();
+  }
+  const meta = window.STATUS_EFFECTS && window.STATUS_EFFECTS[statusKey];
+  if (meta && window.SpriteAnim) {
+    const uid = isPlayer ? "player-v" : ("enemy-" + unit.id);
+    window.SpriteAnim.triggerCast(uid, meta.pattern, { duration: statusKey === "PING" ? 900 : 1050, cryptic: meta.cryptic });
+  }
+}
+
 function shuffle(a) {
   const arr = [...a];
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
   }
   return arr;
 }
@@ -121,6 +150,7 @@ function startQuest(idx) {
   const opt = st.options[idx];
   if (!opt) return;
   st.active = opt;
+  st.district = opt.quest.district || "Watson";
   st.battleTotal = Math.min(opt.kind === "MAIN" ? 20 : 10, opt.quest.battles);
   st.battleIdx = 1;
   if (opt.kind === "GIG") st.gigPool = st.gigPool.filter(g => g.id !== opt.quest.id);
@@ -138,14 +168,16 @@ function setupBattle() {
     const isBoss = isFinal && q.boss && i === 0;
     const isEl = isElite && i === 0;
     const tier = isBoss ? "BOSS" : (isEl ? "ELITE" : "NORM");
-    const name = isBoss ? q.boss : (isEl ? q.elite : `${q.faction} #${i + 1}`);
+    const name = isBoss ? q.boss : (isEl ? q.elite : (q.faction + " #" + (i + 1)));
     const intentDmg = isBoss ? 15 : (isEl ? 10 : 7);
+    const id = "b" + st.battleIdx + "_" + i;
+    if (window.SpriteAnim) window.SpriteAnim.clearUnit("enemy-" + id);
     return {
-      name, faction: q.faction, tier, spriteVariant: i,
+      id: id, name: name, faction: q.faction, tier: tier, spriteVariant: i,
       hp: isBoss ? 120 : (isEl ? 66 : 36), maxHp: isBoss ? 120 : (isEl ? 66 : 36),
-      armor: isBoss ? 20 : (isEl ? 8 : 4), intentDmg,
-      intentDetail: `${i % 2 === 0 ? "STRIKE" : "VOLLEY (2x" + Math.ceil(intentDmg / 2) + ")"} -> ${intentDmg} DMG`,
-      status: {}
+      armor: isBoss ? 20 : (isEl ? 8 : 4), intentDmg: intentDmg,
+      intentDetail: (i % 2 === 0 ? "STRIKE" : "VOLLEY (2x" + Math.ceil(intentDmg / 2) + ")") + " -> " + intentDmg + " DMG",
+      status: {}, statusAt: {}
     };
   });
   st.targetIdx = 0; st.block = 0;
@@ -167,11 +199,28 @@ function drawCards(n) {
   }
 }
 
+function applyTurnRelicGlitch() {
+  const st = window.state;
+  // Reset any prior turn temp cost flux
+  st.hand.forEach(c => { delete c.tempCost; delete c.glitchScramble; });
+  if (st.glitchTier >= 1 && st.hand.length) {
+    const pick = st.hand[Math.floor(Math.random() * st.hand.length)];
+    pick.glitchScramble = true;
+  }
+  if (st.glitchTier >= 2 && st.hand.length) {
+    const pick = st.hand[Math.floor(Math.random() * st.hand.length)];
+    const delta = Math.random() < 0.5 ? -1 : 1;
+    pick.tempCost = Math.max(0, pick.cost + delta);
+    logMsg("[!RELIC!] RAM_FLUX // " + pick.name + " cost -> " + pick.tempCost + "R");
+  }
+}
+
 function startTurn() {
   const st = window.state;
   st.ram = st.maxRam; st.block = 0;
   if (st.hand.length) { st.discardPile.push(...st.hand); st.hand = []; }
   drawCards(5);
+  applyTurnRelicGlitch();
 }
 
 function autoTarget() {
@@ -189,42 +238,55 @@ function hitEnemy(e, dmg) {
   e.hp = Math.max(0, e.hp - r);
 }
 
+function cardEffectiveCost(c) {
+  return (typeof c.tempCost === "number") ? c.tempCost : c.cost;
+}
+
 function playCard(idx) {
   const st = window.state;
   const card = st.hand[idx];
-  if (!card || card.cost > st.ram) return;
+  if (!card) return;
+  const cost = cardEffectiveCost(card);
+  if (cost > st.ram) return;
   autoTarget();
-  st.ram -= card.cost;
+  st.ram -= cost;
   const e = st.enemies[st.targetIdx] || st.enemies.find(x => x.hp > 0);
 
-  if (window.fireVfx) {
-    if (card.type === "CLOTHING") window.fireVfx("v-vfx", "v-box", card.vfx || "shield");
-    else window.fireVfx("enemy-vfx", "enemy-box", card.vfx || "slash");
-  }
-
   if (card.type === "WEAPON") {
+    const isCrit = Math.random() < 0.15;
+    if (window.fireVfx) window.fireVfx("enemy-vfx", "enemy-box", isCrit ? "crit" : (card.vfx || "slash"), isCrit);
     if (card.stripArmor && e) e.armor = Math.max(0, e.armor - card.stripArmor);
-    for (let h = 0; h < (card.hits || 1); h++) hitEnemy(e, card.dmg);
-    if (card.status && e) e.status[card.status] = (e.status[card.status] || 0) + (card.stacks || 1);
-    logMsg(">> " + card.name + " -> " + (e ? e.name : ""));
+    const hitDmg = isCrit ? card.dmg * 2 : card.dmg;
+    for (let h = 0; h < (card.hits || 1); h++) hitEnemy(e, hitDmg);
+    if (card.status && e) applyStatusToUnit(e, card.status, card.stacks || 1, false);
+    if (isCrit) logMsg("[*X*] CRIT!! >> WEAKPOINT BREACHED: " + card.name + " (" + hitDmg + " DMG)");
+    else logMsg("[===>] STRIKE CONFIRMED: " + (e ? e.name : "") + " -" + hitDmg + " DMG");
   } else if (card.type === "CLOTHING") {
+    if (window.fireVfx) window.fireVfx("v-vfx", "v-box", card.vfx || "shield", false);
     st.block += card.block || 0;
     if (card.draw) drawCards(card.draw);
     logMsg(">> +" + card.block + " BLK (" + card.name + ")");
   } else if (card.type === "HACK") {
+    const hackFx = window.QUICK_HACK_FX && window.QUICK_HACK_FX[card.name];
+    if (window.fireVfx) window.fireVfx("enemy-vfx", "enemy-box", card.vfx || "hack", false);
     if (card.aoe) {
       st.enemies.forEach(x => {
         if (x.hp > 0) {
+          if (card.stripArmor) x.armor = Math.max(0, x.armor - card.stripArmor);
           hitEnemy(x, card.dmg || 0);
-          if (card.status) x.status[card.status] = (x.status[card.status] || 0) + (card.stacks || 1);
+          if (card.status) applyStatusToUnit(x, card.status, card.stacks || 1, false);
+          else if (hackFx && window.SpriteAnim) window.SpriteAnim.triggerCast("enemy-" + x.id, hackFx.pattern, { duration: 1000 });
         }
       });
-    } else {
-      if (card.dmg && e) hitEnemy(e, card.dmg);
-      if (card.status && e) e.status[card.status] = (e.status[card.status] || 0) + (card.stacks || 1);
+      logDaemonUpload(card.name, "ALL HOSTILES");
+    } else if (e) {
+      if (card.stripArmor) e.armor = Math.max(0, e.armor - card.stripArmor);
+      if (card.dmg) hitEnemy(e, card.dmg);
+      if (card.status) applyStatusToUnit(e, card.status, card.stacks || 1, false);
+      if (hackFx && window.SpriteAnim) window.SpriteAnim.triggerCast("enemy-" + e.id, hackFx.pattern, { duration: 1000 });
+      logDaemonUpload(card.name, e.name);
     }
     if (card.draw) drawCards(card.draw);
-    logMsg(">> HACK: " + card.name);
   }
 
   st.discardPile.push(st.hand.splice(idx, 1)[0]);
@@ -238,21 +300,58 @@ function endTurn() {
   let incoming = 0;
   for (const e of st.enemies) {
     if (e.hp <= 0) continue;
-    if (e.status.BURN) { hitEnemy(e, e.status.BURN * 2); e.status.BURN--; if (e.status.BURN <= 0) delete e.status.BURN; }
-    if (e.status.BLEED) { hitEnemy(e, e.status.BLEED); e.status.BLEED--; if (e.status.BLEED <= 0) delete e.status.BLEED; }
-    if (e.status.CONTAGION) { hitEnemy(e, e.status.CONTAGION * 3); e.status.CONTAGION--; if (e.status.CONTAGION <= 0) delete e.status.CONTAGION; }
+    if (e.status.BURN) {
+      const dmg = e.status.BURN * 2;
+      hitEnemy(e, dmg);
+      logMsg("[^~^] STATUS TICK: " + e.name + " -" + dmg + " BURN");
+      e.status.BURN--; if (e.status.BURN <= 0) delete e.status.BURN;
+    }
+    if (e.status.OVERHEAT) {
+      hitEnemy(e, 4);
+      logMsg("[!RAM!] STATUS TICK: " + e.name + " -4 OVERHEAT");
+      e.status.OVERHEAT--; if (e.status.OVERHEAT <= 0) delete e.status.OVERHEAT;
+    }
+    if (e.status.BLEED) {
+      hitEnemy(e, 3);
+      logMsg("[///] STATUS TICK: " + e.name + " -3 BLEED");
+      e.status.BLEED--; if (e.status.BLEED <= 0) delete e.status.BLEED;
+    }
+    if (e.status.CONTAGION) {
+      hitEnemy(e, 3);
+      logMsg("[☣☣] STATUS TICK: " + e.name + " -3 CONTAGION");
+      e.status.CONTAGION--; if (e.status.CONTAGION <= 0) delete e.status.CONTAGION;
+    }
     if (e.hp <= 0) continue;
+
     let d = e.intentDmg;
+    if (e.status.BLIND) {
+      d = Math.floor(d * 0.5);
+      logMsg("[X_X] SYSTEM_ERR: " + e.name + " optics offline (-50% DMG)");
+      e.status.BLIND--; if (e.status.BLIND <= 0) delete e.status.BLIND;
+    }
+    if (e.status.MALFUNCTION) {
+      e.status.MALFUNCTION--; if (e.status.MALFUNCTION <= 0) delete e.status.MALFUNCTION;
+    }
     if (st.block > 0) { const a = Math.min(st.block, d); st.block -= a; d -= a; }
     incoming += d;
     st.hp = Math.max(0, st.hp - d);
-    logMsg("<< " + e.name + " -" + e.intentDmg);
+    logMsg("<< " + e.name + " -" + d + " HP");
   }
+
+  // Severe Relic Glitch: Johnny Override (survive lethal at 1 HP once/run)
+  if (st.hp <= 0 && st.glitchTier >= 3 && !st.lethalOverrideUsed) {
+    st.lethalOverrideUsed = true;
+    st.hp = 1;
+    st.ram = Math.min(st.maxRam + 2, st.ram + 2);
+    applyStatusToUnit(st, "BURN", 2, true);
+    logMsg('[█▓▒░] JOHNNY_OVERRIDE: "Wake the f*** up, Samurai." (1 HP, +2 RAM)');
+  }
+
   if (st.hp <= 0) { st.phase = "FLATLINE"; if (window.renderApp) window.renderApp(); return; }
   autoTarget(); checkClear();
   if (st.phase === "BATTLE") startTurn();
   if (window.renderApp) window.renderApp();
-  if (incoming > 0 && window.fireVfx) window.fireVfx("v-vfx", "v-box", "hitV");
+  if (incoming > 0 && window.fireVfx) window.fireVfx("v-vfx", "v-box", "hitV", false);
 }
 
 function checkClear() {
@@ -261,7 +360,7 @@ function checkClear() {
     const ed = 30 + st.battleIdx * 8, xp = 25 + st.battleIdx * 5;
     st.eddies += ed; st.xp += xp;
     const pool = shuffle(REWARD_POOL).slice(0, 1 + Math.floor(Math.random() * 3));
-    st.victory = { ed, xp, cards: pool, final: st.battleIdx >= st.battleTotal };
+    st.victory = { ed: ed, xp: xp, cards: pool, final: st.battleIdx >= st.battleTotal };
     st.phase = "VICTORY_SCREEN";
   }
 }
@@ -304,8 +403,8 @@ function useHub(h) {
 function toggleGlitch() {
   const st = window.state;
   st.glitchTier = (st.glitchTier % 3) + 1;
-  st.playerStatus.GLITCH = st.glitchTier;
-  logMsg("RELIC GLITCH T" + st.glitchTier);
+  applyStatusToUnit(st, "GLITCH", st.glitchTier, true);
+  logMsg("[░▒▓] RELIC GLITCH T" + st.glitchTier + " ACTIVE");
+  applyTurnRelicGlitch();
   if (window.renderApp) window.renderApp();
 }
-window.ECG_FRAMES = ECG_FRAMES;
