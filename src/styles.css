@@ -47,23 +47,13 @@ button.danger { border-color: var(--pink); color: var(--pink); }
   z-index: 60;
 }
 
-/* Flatline Red Glitch Header ONLY */
 .shell.flatline-mode .hdr-box {
   border-color: var(--pink);
   animation: flatlineGlitch 0.22s infinite alternate;
 }
-.shell.flatline-mode #header-outer {
-  filter: hue-rotate(-55deg) saturate(3.2) contrast(1.45);
-  animation: headerTear 0.32s steps(2) infinite;
-}
 @keyframes flatlineGlitch {
   0%   { box-shadow: -3px 0 var(--pink), 3px 0 #7a0019; }
   100% { box-shadow: 3px 0 var(--pink), -3px 0 #ff4d79; }
-}
-@keyframes headerTear {
-  0%   { transform: translateX(-3px) skewX(-2deg); }
-  50%  { transform: translateX(4px) skewX(3deg); }
-  100% { transform: translateX(-1px) skewX(0deg); }
 }
 
 .ascii-box { background: var(--panel); border: 1px solid var(--border); padding: 5px 6px; position: relative; min-width: 0; }
@@ -78,7 +68,25 @@ button.danger { border-color: var(--pink); color: var(--pink); }
 .ascii-box.pink { border-color: var(--pink); }
 .ascii-box.green { border-color: var(--green); }
 
-/* Cyberpunk ASCII run info strip directly beneath header */
+/* Canvas sprite slots — crisp pixel/cell alignment across PC and Pixel 7 */
+.canvas-slot {
+  width: 100%;
+  background: #090A0F;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.header-slot { min-height: 56px; }
+.enemy-slot { min-height: 120px; }
+.sprite-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
 .run-ascii-strip {
   margin-top: 4px;
   padding: 4px 6px;
@@ -92,29 +100,6 @@ button.danger { border-color: var(--pink); color: var(--pink); }
   font-weight: 800;
 }
 
-/* Framing & scaling */
-.art-outer {
-  width: 100%; overflow: hidden; display: flex; justify-content: center;
-  align-items: center; position: relative; background: #090A0F;
-}
-.header-frame { min-height: 52px; }
-.enemy-frame { min-height: 120px; }
-.art-inner { transform-origin: top center; display: inline-block; line-height: 1.0; }
-.art-inner pre {
-  margin: 0 !important; padding: 4px !important; line-height: 1.0 !important;
-  background: transparent !important; display: inline-block; white-space: pre !important;
-}
-
-/* Sprite ASCII glyph-swap overlay */
-.glyph-overlay {
-  position: absolute; inset: 0; pointer-events: none; z-index: 15;
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--mono); font-size: 11px; font-weight: 900; line-height: 1.0;
-  white-space: pre; text-align: center; mix-blend-mode: screen;
-}
-.glyph-overlay.glitch-shift { transform: translate(3px, -1px) skewX(-3deg); }
-
-/* Card & combat VFX */
 .vfx-layer {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   pointer-events: none; z-index: 20; font-family: var(--mono); font-weight: 900;
@@ -134,7 +119,6 @@ button.danger { border-color: var(--pink); color: var(--pink); }
 }
 .shake-now { animation: shakeBox 0.28s linear; }
 
-/* Animated Victory ASCII Box */
 .victory-ascii-box {
   border: 1px solid var(--green);
   background: #04100b;
@@ -170,7 +154,7 @@ button.danger { border-color: var(--pink); color: var(--pink); }
 .v-mini-cell { border: 1px solid rgba(0, 240, 255, 0.28); padding: 2px 5px; background: #050810; font-weight: 800; }
 .v-avatar-box {
   border: 1px solid var(--yellow); background: #090A0F; padding: 2px;
-  position: relative; overflow: hidden; width: 104px; height: 84px;
+  position: relative; overflow: hidden; width: 96px; height: 78px;
   display: flex; align-items: center; justify-content: center;
 }
 
