@@ -2,7 +2,13 @@
   "assetsBaseUrl": "./assets/",
   "ui": {
     "header": "ncs_cocogoose_01_top_header_logo_80x12.html",
-    "v_avatar": "v_avatar_02_runner_v_emblem_22x16.html"
+    "v_avatar": "v_avatar_02_runner_v_emblem_22x16.html",
+    "victory": "victory01_top_header_logo_80x12.html",
+    "defeat": "defeat_bloody_top_header_logo_80x12.html"
+  },
+  "districts": {
+    "Watson": "watson_top_header_logo_80x12.html",
+    "Japantown": "japantown_top_header_logo_80x12.html"
   },
   "enemies": {
     "Scavengers": {
@@ -31,6 +37,14 @@
       ],
       "ELITE": "maelstrom_logo_c_ezgif_com_crop_enemy_sprite_full_width_stacked_80x22.html",
       "BOSS": "maelstrom_logo_b_ezgif_com_crop_enemy_sprite_full_width_stacked_80x22.html"
+    },
+    "Militech": {
+      "NORM": [
+        "militechblock01_enemy_sprite_full_width_stacked_80x22.html",
+        "militechm01_enemy_sprite_full_width_stacked_80x22.html"
+      ],
+      "ELITE": "militechm01_enemy_sprite_full_width_stacked_80x22.html",
+      "BOSS": "militechblock01_enemy_sprite_full_width_stacked_80x22.html"
     },
     "Arasaka": {
       "NORM": [

@@ -1,110 +1,227 @@
+// Night City Slay - Status Effects & 17 Quick Hack Animation Registry (data/status_effects.js)
 window.STATUS_EFFECTS = {
   "BURN": {
     "label": "BURN",
     "hud": "[BURN]",
-    "intro": "[^~^]",
+    "frames": [
+      "(^^^)",
+      "(^*^)",
+      "(^~^)"
+    ],
     "color": "#ff6a00",
-    "glyphs": [
-      "^",
-      "~",
-      "*",
-      "/"
-    ]
+    "pattern": "burn",
+    "mode": "loop",
+    "cryptic": true
   },
   "OVERHEAT": {
     "label": "OVERHEAT",
     "hud": "[OVERHEAT]",
-    "intro": "[!R!]",
+    "frames": [
+      "[!..]",
+      "[!!.]",
+      "[!RAM!]"
+    ],
     "color": "#ff3b00",
-    "glyphs": [
-      "#",
-      "%",
-      "!",
-      "\u2591"
-    ]
+    "pattern": "overheat",
+    "mode": "loop",
+    "cryptic": true
   },
   "SHOCK": {
     "label": "SHOCK",
     "hud": "[SHOCK]",
-    "intro": "[\u26a1]",
+    "frames": [
+      "[ / ]",
+      "[ ⚡ ]",
+      "[⚡⚡]"
+    ],
     "color": "#00f0ff",
-    "glyphs": [
-      "\u26a1",
-      "+",
-      "|",
-      "\u2573"
-    ]
+    "pattern": "shock",
+    "mode": "loop",
+    "cryptic": true
   },
   "BLEED": {
     "label": "BLEED",
     "hud": "[BLEED]",
-    "intro": "[///]",
+    "frames": [
+      "[/  ]",
+      "[// ]",
+      "[///]"
+    ],
     "color": "#ff0055",
-    "glyphs": [
-      "/",
-      "|",
-      "!",
-      "\u2593"
-    ]
+    "pattern": "bleed",
+    "mode": "loop",
+    "cryptic": false
   },
   "PING": {
     "label": "PING",
     "hud": "[PING]",
-    "intro": "[o_o]",
+    "frames": [
+      "[o..]",
+      "[o_o]",
+      "[O_O]"
+    ],
     "color": "#00ff9d",
-    "glyphs": [
-      "+",
-      ":",
-      ".",
-      "\u256c"
-    ]
+    "pattern": "ping",
+    "mode": "oneshot",
+    "cryptic": true
   },
   "BLIND": {
     "label": "BLIND",
     "hud": "[BLIND]",
-    "intro": "[X_X]",
+    "frames": [
+      "[o_o]",
+      "[-_-]",
+      "[X_X]"
+    ],
     "color": "#94a3b8",
-    "glyphs": [
-      "\u2591",
-      ".",
-      " ",
-      "\u2592"
-    ]
+    "pattern": "blind",
+    "mode": "loop",
+    "cc": true,
+    "cryptic": true
   },
   "CONTAGION": {
     "label": "CONTAGION",
     "hud": "[CONTAGION]",
-    "intro": "[\u2623]",
+    "frames": [
+      "[.*.]",
+      "[☣..]",
+      "[☣☣]"
+    ],
     "color": "#39ff14",
-    "glyphs": [
-      "\u2623",
-      "%",
-      "\u2591",
-      "\u00a7"
-    ]
+    "pattern": "contagion",
+    "mode": "loop",
+    "cryptic": true
   },
   "MALFUNCTION": {
     "label": "MALFUNCTION",
     "hud": "[MALFUNCTION]",
-    "intro": "[ERR]",
+    "frames": [
+      "[SYS]",
+      "[E#R]",
+      "[ERR!]"
+    ],
     "color": "#fcee0a",
-    "glyphs": [
-      "?",
-      "!",
-      "\u2593",
-      "\u256c"
-    ]
+    "pattern": "malfunction",
+    "mode": "loop",
+    "cc": true,
+    "cryptic": true
   },
   "GLITCH": {
     "label": "GLITCH",
     "hud": "[GLITCH]",
-    "intro": "[\u2591\u2592\u2593]",
+    "frames": [
+      "[░..]",
+      "[░▒.]",
+      "[░▒▓]"
+    ],
     "color": "#b829ff",
-    "glyphs": [
-      "\u2591",
-      "\u2592",
-      "\u2593",
-      "\u00d8"
-    ]
+    "pattern": "cyberpsychosis",
+    "mode": "loop",
+    "cryptic": true
+  }
+};
+
+window.QUICK_HACK_FX = {
+  "Short Circuit": {
+    "pattern": "shock",
+    "type": "Combat",
+    "mode": "loop",
+    "status": "SHOCK"
+  },
+  "Overheat": {
+    "pattern": "overheat",
+    "type": "Combat",
+    "mode": "loop",
+    "status": "OVERHEAT"
+  },
+  "Contagion": {
+    "pattern": "contagion",
+    "type": "Combat",
+    "mode": "loop",
+    "status": "CONTAGION"
+  },
+  "Synapse Burnout": {
+    "pattern": "synapse_burnout",
+    "type": "Combat",
+    "mode": "loop",
+    "status": null
+  },
+  "Reboot Optics": {
+    "pattern": "blind",
+    "type": "Control",
+    "mode": "loop",
+    "status": "BLIND"
+  },
+  "Cripple Movement": {
+    "pattern": "cripple",
+    "type": "Control",
+    "mode": "loop",
+    "status": null
+  },
+  "Weapon Glitch": {
+    "pattern": "weapon_glitch",
+    "type": "Control",
+    "mode": "loop",
+    "status": null
+  },
+  "Cyberware Malfunction": {
+    "pattern": "malfunction",
+    "type": "Control",
+    "mode": "loop",
+    "status": "MALFUNCTION"
+  },
+  "Ping": {
+    "pattern": "ping",
+    "type": "Covert",
+    "mode": "oneshot",
+    "status": "PING"
+  },
+  "Bait": {
+    "pattern": "bait",
+    "type": "Covert",
+    "mode": "turn",
+    "status": null
+  },
+  "Sonic Shock": {
+    "pattern": "sonic_shock",
+    "type": "Covert",
+    "mode": "loop",
+    "status": null
+  },
+  "Memory Wipe": {
+    "pattern": "memory_wipe",
+    "type": "Covert",
+    "mode": "turn",
+    "status": null
+  },
+  "Request Backup": {
+    "pattern": "request_backup",
+    "type": "Covert",
+    "mode": "turn",
+    "status": null
+  },
+  "Detonate Grenade": {
+    "pattern": "detonate",
+    "type": "Ultimate",
+    "mode": "oneshot",
+    "status": null
+  },
+  "Cyberpsychosis": {
+    "pattern": "cyberpsychosis",
+    "type": "Ultimate",
+    "mode": "turn",
+    "status": null
+  },
+  "Suicide": {
+    "pattern": "suicide",
+    "type": "Ultimate",
+    "mode": "turn",
+    "status": null
+  },
+  "System Collapse": {
+    "pattern": "system_collapse",
+    "type": "Ultimate",
+    "mode": "turn",
+    "status": null
   }
 };

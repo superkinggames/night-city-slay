@@ -1,51 +1,66 @@
+// Night City Slay - Combat Callout VFX Registry (data/vfx_registry.js)
 window.VFX_REGISTRY = {
   "slash": {
     "color": "#fcee0a",
     "lines": [
-      "/// SLASH! ///",
-      "  CRITICAL HIT"
+      "[===>] >> HIT!",
+      "  STRIKE CONFIRMED"
+    ]
+  },
+  "crit": {
+    "color": "#00f0ff",
+    "lines": [
+      "[*X*] CRIT!! >> 2X",
+      "  WEAKPOINT BREACHED"
     ]
   },
   "burst": {
     "color": "#ffaa00",
     "lines": [
-      "*+* BURST *+*",
+      "[===>] >> BURST!",
       "  DOUBLE TAP"
     ]
   },
   "shock": {
     "color": "#00f0ff",
     "lines": [
-      ">> SHOCK <<",
+      "[⚡⚡] SHORT CIRCUIT",
       "  EMP SURGE"
     ]
   },
   "burn": {
-    "color": "#ff4d00",
+    "color": "#ff6a00",
     "lines": [
-      "^~^ BURN ^~^",
-      "  THERMAL DOT"
+      "[^~^] THERMAL SPIKE",
+      "  BURN APPLIED"
     ]
   },
   "ping": {
     "color": "#00ff9d",
     "lines": [
-      "[o_o] PING!",
-      "  WEAKPOINT"
+      "[O_O] PING SWEEP",
+      "  WEAKPOINT LOCKED"
+    ]
+  },
+  "hack": {
+    "color": "#00f0ff",
+    "lines": [
+      "[>..] DAEMON UPLOAD",
+      "  BREACH EXECUTED"
     ]
   },
   "shield": {
     "color": "#b829ff",
     "lines": [
-      "\u2554\u2550[BLOCK]\u2550\u2557",
-      "\u2551 ARMOR+  \u2551"
+      "╔═[BLOCK]═╗",
+      "║ ARMOR+  ║"
     ]
   },
   "hitV": {
     "color": "#ff0055",
     "lines": [
       "!! HIT !!",
-      "  [\u2591\u2592\u2593]"
+      "  [░▒▓]"
     ]
   }
 };
