@@ -206,7 +206,7 @@ window.renderApp = function () {
     v.innerHTML = '<div class="ascii-box green"><div class="ascii-box-hdr"><span>HUBS [PICKS:' + st.hubPicks + ']</span></div><div class="choice-stack">' +
       st.hubs.map(h => '<button class="choice-btn" ' + (!st.postHeistFree && st.hubsUsed.includes(h) ? "disabled" : "") + ' onclick="useHub(\'' + h + '\')">' + h + '</button>').join("") + '</div></div>';
   } else if (st.phase === "FLATLINE") {
-    v.innerHTML = '<div class="ascii-box pink"><div class="ascii-box-hdr"><span>[ SIGNAL LOST // FLATLINE ]</span><button class="primary" onclick="window.state=makeState(\'Corpo\');window.renderApp();">REBOOT</button></div><div id="flatline-ecg" class="flatline-ecg">' + ECG_FRAMES[0] + '</div></div>';
+    v.innerHTML = '<div class="ascii-box pink"><div class="ascii-box-hdr"><span>[ SIGNAL LOST // FLATLINE ]</span><button class="primary" onclick="window.state=makeState(\'Corpo\');window.renderApp();">REBOOT</button></div><div id="flatline-ecg" class="flatline-ecg">' + (window.ECG_FRAMES || []) [0] + '</div></div>';
   } else {
     v.innerHTML = '<div class="ascii-box green"><strong>ACT 1 COMPLETE</strong></div>';
   }
@@ -237,7 +237,7 @@ setInterval(() => {
   }
   if (st.phase === "FLATLINE") {
     const ecg = document.getElementById("flatline-ecg");
-    if (ecg) ecg.textContent = ECG_FRAMES[tick % ECG_FRAMES.length];
+    if (ecg) ecg.textContent = (window.ECG_FRAMES || [])[tick % (window.ECG_FRAMES || []).length];
   }
 }, 240);
 
