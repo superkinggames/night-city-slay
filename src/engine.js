@@ -308,3 +308,4 @@ function toggleGlitch() {
   logMsg("RELIC GLITCH T" + st.glitchTier);
   if (window.renderApp) window.renderApp();
 }
+window.ECG_FRAMES = ECG_FRAMES;
