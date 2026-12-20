@@ -644,6 +644,7 @@ window.NCS_UI = (() => {
     $('paintBgTransChk')?.addEventListener('change', e => { state.paintBgTrans = e.target.checked; });
 
     $('undoPaintBtn')?.addEventListener('click', () => { if (undo()) RENDERER.renderGridToDom(); });
+    $('clearCloneBtn')?.addEventListener('click', () => RENDERER.clearCloneStamp());
     $('redoPaintBtn')?.addEventListener('click', () => { if (redo()) RENDERER.renderGridToDom(); });
 
     // Keyboard shortcuts: Arrow-key placement nudge (when not painting) & Undo/Redo in Paint Mode

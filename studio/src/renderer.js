@@ -425,15 +425,65 @@ window.NCS_RENDERER = (() => {
   }
 
   // --------------------------------------------------------------------------
-  // INTERACTIVE PAINT / TOUCH-UP LAYER
+  // INTERACTIVE PAINT / TOUCH-UP LAYER (INCLUDING SIMPLE MARQUEE CLONE)
   // --------------------------------------------------------------------------
 
+  let cloneStamp = null; // { rows: [[{ ch, fg, bg }]] }
+  let cloneAnchor = null; // { r, c }
+
+  function captureCloneStamp(r1, c1, r2, c2) {
+    const top = Math.max(0, Math.min(r1, r2));
+    const bot = Math.min(state.grid.length - 1, Math.max(r1, r2));
+    const left = Math.max(0, Math.min(c1, c2));
+    const right = Math.min((state.grid[0] ? state.grid[0].length : 1) - 1, Math.max(c1, c2));
+    const rows = [];
+    for (let r = top; r <= bot; r++) {
+      const row = [];
+      for (let c = left; c <= right; c++) {
+        const cell = state.grid[r][c] || { ch: ' ', fg: '#E2E8F0', bg: null };
+        row.push({ ch: cell.ch, fg: cell.fg, bg: cell.bg });
+      }
+      rows.push(row);
+    }
+    cloneStamp = { rows, h: rows.length, w: rows[0] ? rows[0].length : 0 };
+    showToast(`Captured ${cloneStamp.w}×${cloneStamp.h} clone chunk`);
+  }
+
+  function stampCloneAt(r, c) {
+    if (!cloneStamp || !cloneStamp.rows.length) {
+      showToast('Drag a marquee box first to grab a chunk');
+      return;
+    }
+    for (let dr = 0; dr < cloneStamp.h; dr++) {
+      const tr = r + dr;
+      if (!state.grid[tr]) continue;
+      for (let dc = 0; dc < cloneStamp.w; dc++) {
+        const tc = c + dc;
+        if (!state.grid[tr][tc]) continue;
+        const src = cloneStamp.rows[dr][dc];
+        state.grid[tr][tc] = { ch: src.ch, fg: src.fg, bg: src.bg };
+      }
+    }
+    renderGridToDom();
+  }
+
+  function clearCloneStamp() {
+    cloneStamp = null;
+    cloneAnchor = null;
+    showToast('Cleared clone chunk');
+  }
+
   /**
-   * Apply the active paint tool (brush, erase, pick, fill) at cell `(r, c)`.
+   * Apply the active paint tool (brush, erase, pick, fill, clone) at cell `(r, c)`.
    */
   function applyPaintAt(r, c) {
     if (!state.grid[r] || !state.grid[r][c]) return;
     const cell = state.grid[r][c];
+
+    if (state.paintTool === 'clone') {
+      stampCloneAt(r, c);
+      return;
+    }
 
     if (state.paintTool === 'brush') {
       cell.ch = state.paintGlyph || ' ';
@@ -497,19 +547,29 @@ window.NCS_RENDERER = (() => {
   }
 
   /**
-   * Bind mouse/touch paint strokes and live C/R hover coordinates onto `#asciiOutput`.
+   * Bind mouse/touch paint strokes, marquee clone capture, and C/R hover coords.
    */
   function initPaintCanvasEvents() {
     const pre = $('asciiOutput');
     if (!pre) return;
 
     let painting = false;
+    let capturingClone = false;
 
     pre.addEventListener('mousedown', e => {
       if (!state.paintMode || !e.target.classList.contains('cell')) return;
+      const r = parseInt(e.target.dataset.r, 10);
+      const c = parseInt(e.target.dataset.c, 10);
+
+      if (state.paintTool === 'clone_select' || (state.paintTool === 'clone' && e.shiftKey)) {
+        capturingClone = true;
+        cloneAnchor = { r, c };
+        return;
+      }
+
       painting = true;
       if (state.paintTool !== 'pick') pushUndo();
-      applyPaintAt(parseInt(e.target.dataset.r, 10), parseInt(e.target.dataset.c, 10));
+      applyPaintAt(r, c);
     });
 
     pre.addEventListener('mousemove', e => {
@@ -517,12 +577,27 @@ window.NCS_RENDERER = (() => {
       const r = parseInt(e.target.dataset.r, 10);
       const c = parseInt(e.target.dataset.c, 10);
       if ($('hoverCoordBadge')) $('hoverCoordBadge').textContent = `C:${c + 1} R:${r + 1}`;
-      if (painting && state.paintMode && (state.paintTool === 'brush' || state.paintTool === 'erase')) {
+      if (painting && state.paintMode && (state.paintTool === 'brush' || state.paintTool === 'erase' || state.paintTool === 'clone')) {
         applyPaintAt(r, c);
       }
     });
 
-    window.addEventListener('mouseup', () => {
+    window.addEventListener('mouseup', e => {
+      if (capturingClone && cloneAnchor) {
+        const target = e.target && e.target.classList && e.target.classList.contains('cell') ? e.target : null;
+        const r2 = target ? parseInt(target.dataset.r, 10) : cloneAnchor.r;
+        const c2 = target ? parseInt(target.dataset.c, 10) : cloneAnchor.c;
+        captureCloneStamp(cloneAnchor.r, cloneAnchor.c, r2, c2);
+        state.paintTool = 'clone';
+        document.querySelectorAll('.ptool-btn').forEach(b => {
+          const active = b.dataset.ptool === 'clone';
+          b.className = active
+            ? 'ptool-btn px-1.5 py-0.5 text-[10px] rounded bg-[#00F0FF] text-[#090A0F] font-bold'
+            : 'ptool-btn px-1.5 py-0.5 text-[10px] rounded bg-[#141926] border border-[#252C40] text-[#8492AE]';
+        });
+      }
+      capturingClone = false;
+      cloneAnchor = null;
       painting = false;
     });
   }
@@ -534,6 +609,7 @@ window.NCS_RENDERER = (() => {
     applyFxMode,
     triggerHitFx,
     applyPaintAt,
+    clearCloneStamp,
     initPaintCanvasEvents
   };
 })();
