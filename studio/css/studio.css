@@ -97,25 +97,27 @@ html, body {
 
 .canvas-boundary {
   position: relative;
-  display: inline-block;
+  display: block;
+  box-sizing: content-box;
   background: #05060B;
   line-height: 1;
   padding: 0;
+  overflow: hidden;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
   border: 1px solid transparent;
 }
 
 /* Visible boundary box clearly outlining exact cols x rows usable perimeter */
 .canvas-boundary.show-bounds {
-  border: 1.5px dashed rgba(0, 240, 255, 0.7);
+  border: 1.5px dashed rgba(0, 240, 255, 0.75);
   box-shadow:
-    0 0 0 1px rgba(252, 238, 10, 0.2),
+    0 0 0 1px rgba(252, 238, 10, 0.25),
     0 0 20px rgba(0, 240, 255, 0.12),
     inset 0 0 24px rgba(0, 240, 255, 0.04);
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 16px 16px;
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: var(--cell-w, 6px) var(--cell-h, 12px);
 }
 
 /* Corner ticks on visible boundary box */
