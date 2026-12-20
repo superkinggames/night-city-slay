@@ -4,24 +4,27 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>NIGHT CITY SLAY // ACT 1: WATSON</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png" />
+<link rel="apple-touch-icon" sizes="512x512" href="assets/NCS%20Icon%20512x512.png" />
 <link rel="stylesheet" href="src/styles.css" />
 </head>
 <body class="crt">
   <div class="topbar">
     <div class="topbar-group">
       <span class="brand">┌─NCS─┐</span>
-      <button id="btnView" class="primary">PIXEL 7</button>
+      <button id="btnView" class="primary">PIXEL 11 XL</button>
       <button id="btnCrt">CRT:ON</button>
       <button id="btnDeck">DECK</button>
       <button id="btnFxLab" class="primary">FX LAB</button>
     </div>
     <div class="topbar-group">
+      <span id="studio-live-pill" class="pill studio-pill hidden">STUDIO:LIVE</span>
       <button id="btnGlitch" class="danger">GLITCH</button>
       <button id="btnReset">RESET</button>
     </div>
   </div>
 
-  <div id="shell" class="shell pixel7">
+  <div id="shell" class="shell pixel11xl">
     <div class="ascii-box cyan hdr-box">
       <div class="ascii-box-hdr">
         <span id="hdr-ticker">╔═[SYS.OS]═╗</span>
@@ -68,7 +71,7 @@
   <div id="drawer-fx" class="drawer">
     <div class="drawer-box">
       <div class="ascii-box-hdr">
-        <span>FX LAB // TEST ALL STATUS &amp; 17 QUICK HACK ANIMATIONS</span>
+        <span>FX LAB // STATUSES, 17 HACKS &amp; WEATHERING SHADERS</span>
         <button id="btnCloseFx">X</button>
       </div>
       <div id="fx-lab-body"></div>
@@ -79,6 +82,7 @@
   <script src="data/vfx_registry.js"></script>
   <script src="src/engine.js"></script>
   <script src="src/sprite_fx.js"></script>
+  <script src="src/cell_shaders.js"></script>
   <script src="src/anim_patterns.js"></script>
   <script src="src/sprite_canvas.js"></script>
   <script src="src/render.js"></script>
