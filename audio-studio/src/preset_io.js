@@ -168,10 +168,21 @@ window.NCS_PRESET_IO = (() => {
 
     const refs = studioRefs || {};
 
-    // Case A: Auto-discoverable Music / Drum Pattern Bank JSON
-    if ((Array.isArray(parsed.chords) || Array.isArray(parsed.patterns)) && parsed.bankId && window.NCS_BANK_LOADER) {
-      const kind = window.NCS_BANK_LOADER.registerDroppedBankJson(parsed);
-      return kind ? { type: 'pattern_bank', kind } : null;
+    // Case A: Auto-discoverable Synth or Drum Pattern Bank JSON
+    if (parsed.bankId && parsed.genre) {
+      if (Array.isArray(parsed.chords) && window.NCS_SYNTH_BANKS) {
+        if (window.NCS_SYNTH_BANKS.registerDroppedBank(parsed)) {
+          return { type: 'pattern_bank', kind: 'music' };
+        }
+      }
+      if (Array.isArray(parsed.patterns) && window.NCS_DRUM_BANKS) {
+        const isDrum = parsed.patterns.length === 0 || parsed.patterns[0].kick !== undefined || parsed.patterns[0].snare !== undefined;
+        if (isDrum && window.NCS_DRUM_BANKS.registerDroppedBank(parsed)) {
+          return { type: 'pattern_bank', kind: 'drums' };
+        } else if (window.NCS_SYNTH_BANKS && window.NCS_SYNTH_BANKS.registerDroppedBank(parsed)) {
+          return { type: 'pattern_bank', kind: 'music' };
+        }
+      }
     }
 
     // Case B: SFX Bank JSON

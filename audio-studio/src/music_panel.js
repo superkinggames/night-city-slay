@@ -20,7 +20,8 @@ window.NCS_MUSIC_PANEL = (() => {
   const EXP = window.NCS_AUDIO_EXPORT;
   const SYN_P = window.NCS_SYNTH_PRESETS;
   const DRM_P = window.NCS_DRUM_PRESETS;
-  const BANKS = window.NCS_BANK_LOADER;
+  const SYN_BANKS = window.NCS_SYNTH_BANKS;
+  const DRM_BANKS = window.NCS_DRUM_BANKS;
   const MIDI = window.NCS_MIDI_IO;
   const PRESET_IO = window.NCS_PRESET_IO;
 
@@ -35,10 +36,12 @@ window.NCS_MUSIC_PANEL = (() => {
     onBeforeEdit: null,
     onTrackChanged: null,
     selectedDrumCh: 'kick',
-    selectedMusicBankId: '',
-    selectedChordId: '',
-    selectedDrumBankId: '',
+    selectedSynthGenre: '',
+    selectedSynthInstrument: '',
+    selectedSynthPatternId: '',
+    selectedDrumGenre: '',
     selectedDrumPatternId: '',
+    selectedDrumInstrument: 'all',
     insertMode: 'overwrite', // overwrite | shift
     busFxTab: 'synthBus',    // synthBus | drumBus
     midiQuantize: '1/16'
@@ -201,23 +204,33 @@ window.NCS_MUSIC_PANEL = (() => {
     const activeLane = getActiveLane(track);
     const activeLaneId = ui.getActiveLaneId ? ui.getActiveLaneId() : track.synthLanes[0].laneId;
 
-    // Auto-discovered pattern banks
-    const musicBanks = BANKS.getMusicBanks();
-    const drumBanks = BANKS.getDrumBanks();
-    if (!ui.selectedMusicBankId && musicBanks.length) ui.selectedMusicBankId = musicBanks[0].bankId;
-    if (!ui.selectedDrumBankId && drumBanks.length) ui.selectedDrumBankId = drumBanks[0].bankId;
+    // Module 1: Synth Bank (1. Genre -> 2. Instrument -> 3. Pattern)
+    const synthGenres = SYN_BANKS.listGenres();
+    if (!ui.selectedSynthGenre && synthGenres.length) ui.selectedSynthGenre = synthGenres[0];
+    const synthInstruments = SYN_BANKS.listInstrumentsForGenre(ui.selectedSynthGenre);
+    if (!synthInstruments.includes(ui.selectedSynthInstrument)) {
+      ui.selectedSynthInstrument = synthInstruments[0] || 'Lead';
+    }
+    const synthPatterns = SYN_BANKS.listPatternsFor(ui.selectedSynthGenre, ui.selectedSynthInstrument);
+    if (!synthPatterns.some(p => p.id === ui.selectedSynthPatternId)) {
+      ui.selectedSynthPatternId = synthPatterns[0] ? synthPatterns[0].id : '';
+    }
 
-    const curMusicBank = musicBanks.find(b => b.bankId === ui.selectedMusicBankId) || musicBanks[0];
-    const curDrumBank = drumBanks.find(b => b.bankId === ui.selectedDrumBankId) || drumBanks[0];
+    // Module 2: Drum Bank (1. Genre -> 2. Pattern -> 3. Instrument)
+    const drumGenres = DRM_BANKS.listGenres();
+    if (!ui.selectedDrumGenre && drumGenres.length) ui.selectedDrumGenre = drumGenres[0];
+    const drumPatterns = DRM_BANKS.listPatternsForGenre(ui.selectedDrumGenre);
+    if (!drumPatterns.some(p => p.id === ui.selectedDrumPatternId)) {
+      ui.selectedDrumPatternId = drumPatterns[0] ? drumPatterns[0].id : '';
+    }
+    const activeDrumPat = drumPatterns.find(p => p.id === ui.selectedDrumPatternId) || drumPatterns[0] || null;
+    const drumInstruments = DRM_BANKS.listInstrumentsForPattern(activeDrumPat);
+    if (!drumInstruments.some(i => i.id === ui.selectedDrumInstrument)) {
+      ui.selectedDrumInstrument = 'all';
+    }
 
-    const chordOpts = (curMusicBank && Array.isArray(curMusicBank.chords) ? curMusicBank.chords : [])
-      .map(c => `<option value="${c.id}" ${ui.selectedChordId === c.id ? 'selected' : ''}>${c.name}</option>`)
-      .join('');
-    const drumPatOpts = (curDrumBank && Array.isArray(curDrumBank.patterns) ? curDrumBank.patterns : [])
-      .map(p => `<option value="${p.id}" ${ui.selectedDrumPatternId === p.id ? 'selected' : ''}>${p.name}</option>`)
-      .join('');
-
-    const scanMeta = BANKS.getScanMeta();
+    const synMeta = SYN_BANKS.getMeta();
+    const drmMeta = DRM_BANKS.getMeta();
     const scope = (track.saveScopes && track.saveScopes.scope) ? track.saveScopes.scope : 'full_track';
     const savedList = PRESET_IO.listSetups(scope);
 
@@ -269,30 +282,37 @@ window.NCS_MUSIC_PANEL = (() => {
         (activeLane ? renderSynthEditorHtml(activeLane) : renderDrumEditorHtml(track)) +
       `</details>` +
 
-      // 3. AUTO-DISCOVERABLE PATTERN BANKS (GENRE CHORDS & DRUMS AT PLAYHEAD)
+      // 3A. SYNTH PATTERN BANK MODULE (1. Genre -> 2. Instrument -> 3. Pattern)
       `<details open class="studio-card">` +
         `<summary class="card-title-row">` +
-          `<span class="title-green">PATTERN BANKS (${scanMeta.count} AUTO-FOUND)</span>` +
-          `<button type="button" id="musRefreshBanksBtn" class="btn-dark tiny" title="Rescan audio-studio/banks/ for newly dropped JSON banks">↻ Scan</button>` +
+          `<span class="title-cyan">SYNTH PATTERN BANK (${synMeta.count} AUTO-FOUND)</span>` +
+          `<button type="button" id="musRefreshSynthBanksBtn" class="btn-dark tiny" title="Rescan audio-studio/banks/music/">↻ Scan</button>` +
         `</summary>` +
         `<div class="stack-xs mt-1">` +
+          `<label class="mini-field">1. Genre<select id="musSynthGenreSel" class="full-select">${synthGenres.map(g => `<option value="${g}" ${g === ui.selectedSynthGenre ? 'selected' : ''}>${g}</option>`).join('')}</select></label>` +
+          `<label class="mini-field">2. Instrument<select id="musSynthInstSel" class="full-select">${synthInstruments.map(inst => `<option value="${inst}" ${inst === ui.selectedSynthInstrument ? 'selected' : ''}>${inst}</option>`).join('')}</select></label>` +
+          `<label class="mini-field">3. Pattern<select id="musSynthPatSel" class="full-select">${synthPatterns.map(p => `<option value="${p.id}" ${p.id === ui.selectedSynthPatternId ? 'selected' : ''}>${p.name}</option>`).join('')}</select></label>` +
           `<div class="btn-row">` +
-            `<span class="ctrl-lbl">Mode:</span>` +
             `<select id="musInsertModeSel" class="mini-select flex-1">` +
               `<option value="overwrite" ${ui.insertMode === 'overwrite' ? 'selected' : ''}>Overwrite at Playhead</option>` +
-              `<option value="shift" ${ui.insertMode === 'shift' ? 'selected' : ''}>Insert &amp; Shift Downstream</option>` +
+              `<option value="shift" ${ui.insertMode === 'shift' ? 'selected' : ''}>Insert &amp; Shift</option>` +
             `</select>` +
+            `<button type="button" id="musInsertSynthBtn" class="btn-neon-cyan tiny">+ Insert</button>` +
           `</div>` +
-          `<div class="sub-hdr">GENRE CHORDS &amp; ARPS → ACTIVE SYNTH LANE</div>` +
-          `<select id="musChordBankSel" class="full-select">${musicBanks.map(b => `<option value="${b.bankId}" ${b.bankId === ui.selectedMusicBankId ? 'selected' : ''}>${b.genre} — ${b.name}</option>`).join('')}</select>` +
+        `</div>` +
+      `</details>` +
+
+      // 3B. DRUM PATTERN BANK MODULE (1. Genre -> 2. Pattern -> 3. Instrument)
+      `<details open class="studio-card">` +
+        `<summary class="card-title-row">` +
+          `<span class="title-yellow">DRUM PATTERN BANK (${drmMeta.count} AUTO-FOUND)</span>` +
+          `<button type="button" id="musRefreshDrumBanksBtn" class="btn-dark tiny" title="Rescan audio-studio/banks/drums/">↻ Scan</button>` +
+        `</summary>` +
+        `<div class="stack-xs mt-1">` +
+          `<label class="mini-field">1. Genre<select id="musDrumGenreSel" class="full-select">${drumGenres.map(g => `<option value="${g}" ${g === ui.selectedDrumGenre ? 'selected' : ''}>${g}</option>`).join('')}</select></label>` +
+          `<label class="mini-field">2. Pattern<select id="musDrumPatSel" class="full-select">${drumPatterns.map(p => `<option value="${p.id}" ${p.id === ui.selectedDrumPatternId ? 'selected' : ''}>${p.name}</option>`).join('')}</select></label>` +
           `<div class="btn-row">` +
-            `<select id="musChordPatSel" class="mini-select flex-1">${chordOpts}</select>` +
-            `<button type="button" id="musInsertChordBtn" class="btn-neon-cyan tiny">+ Insert</button>` +
-          `</div>` +
-          `<div class="sub-hdr">GENRE DRUM PATTERNS → 4-CH DRUM BUS</div>` +
-          `<select id="musDrumBankSel" class="full-select">${drumBanks.map(b => `<option value="${b.bankId}" ${b.bankId === ui.selectedDrumBankId ? 'selected' : ''}>${b.genre} — ${b.name}</option>`).join('')}</select>` +
-          `<div class="btn-row">` +
-            `<select id="musDrumPatSel" class="mini-select flex-1">${drumPatOpts}</select>` +
+            `<select id="musDrumInstSel" class="mini-select flex-1">${drumInstruments.map(i => `<option value="${i.id}" ${i.id === ui.selectedDrumInstrument ? 'selected' : ''}>${i.label}</option>`).join('')}</select>` +
             `<button type="button" id="musInsertDrumBtn" class="btn-neon-yellow tiny">+ Insert</button>` +
           `</div>` +
         `</div>` +
@@ -415,6 +435,7 @@ window.NCS_MUSIC_PANEL = (() => {
     try {
       if (ui.onBeforeEdit) ui.onBeforeEdit();
       await MIDI.importMidiFile(file, track, { quantizeGrid: ui.midiQuantize });
+      S.syncActiveSlotFromTrack(track);
       if (ui.onTrackChanged) ui.onTrackChanged();
       render();
     } catch (err) {
@@ -574,62 +595,81 @@ window.NCS_MUSIC_PANEL = (() => {
       });
     });
 
-    // Pattern Bank Controls
-    root.querySelector('#musRefreshBanksBtn')?.addEventListener('click', async e => {
+    // Synth Pattern Bank Controls (1. Genre -> 2. Instrument -> 3. Pattern)
+    root.querySelector('#musRefreshSynthBanksBtn')?.addEventListener('click', async e => {
       e.preventDefault();
       e.stopPropagation();
-      const res = await BANKS.scanAllBanks();
-      S.showToast(`Scanned banks: ${res.musicBanks.length} music, ${res.drumBanks.length} drum`);
+      const list = await SYN_BANKS.scan();
+      S.showToast(`Scanned Synth Banks: ${list.length} found`);
       render();
     });
     root.querySelector('#musInsertModeSel')?.addEventListener('change', e => { ui.insertMode = e.target.value; });
-    root.querySelector('#musChordBankSel')?.addEventListener('change', e => {
-      ui.selectedMusicBankId = e.target.value;
-      ui.selectedChordId = '';
+    root.querySelector('#musSynthGenreSel')?.addEventListener('change', e => {
+      ui.selectedSynthGenre = e.target.value;
+      ui.selectedSynthInstrument = '';
+      ui.selectedSynthPatternId = '';
       render();
     });
-    root.querySelector('#musChordPatSel')?.addEventListener('change', e => { ui.selectedChordId = e.target.value; });
-    root.querySelector('#musInsertChordBtn')?.addEventListener('click', () => {
-      const mBanks = BANKS.getMusicBanks();
-      const bank = mBanks.find(b => b.bankId === ui.selectedMusicBankId) || mBanks[0];
-      if (!bank || !bank.chords || !bank.chords.length) return;
-      const selId = root.querySelector('#musChordPatSel')?.value;
-      const chordPat = bank.chords.find(c => c.id === selId) || bank.chords[0];
+    root.querySelector('#musSynthInstSel')?.addEventListener('change', e => {
+      ui.selectedSynthInstrument = e.target.value;
+      ui.selectedSynthPatternId = '';
+      render();
+    });
+    root.querySelector('#musSynthPatSel')?.addEventListener('change', e => {
+      ui.selectedSynthPatternId = e.target.value;
+    });
+    root.querySelector('#musInsertSynthBtn')?.addEventListener('click', () => {
+      const selId = root.querySelector('#musSynthPatSel')?.value || ui.selectedSynthPatternId;
+      const pat = SYN_BANKS.findPatternById(selId);
       const targetLane = activeLane || track.synthLanes[0];
-      if (!targetLane) return;
+      if (!pat || !targetLane) return;
 
       if (ui.onBeforeEdit) ui.onBeforeEdit();
       const playhead = ui.getPlayheadStep ? ui.getPlayheadStep() : 0;
       const loopSteps = Math.max(16, (track.header.loopBars || 4) * 16);
-      const count = BANKS.insertChordPatternAtPlayhead(targetLane, chordPat, playhead, ui.insertMode, loopSteps);
-      track.bankRefs.musicBankId = bank.bankId;
-      track.bankRefs.chordPresetId = chordPat.id;
-      if (chordPat.key) track.header.key = chordPat.key;
-      S.showToast(`Inserted "${chordPat.name}" (${count} notes) at step ${playhead}`);
+      const count = SYN_BANKS.insertPatternAtPlayhead(targetLane, pat, playhead, ui.insertMode, loopSteps);
+      track.bankRefs.musicBankId = pat.bankId || '';
+      track.bankRefs.chordPresetId = pat.id;
+      if (pat.key) track.header.key = pat.key;
+      S.syncActiveSlotFromTrack(track);
+      S.showToast(`Inserted "${pat.name}" (${count} notes) at step ${playhead}`);
       if (ui.onTrackChanged) ui.onTrackChanged();
       render();
     });
 
-    root.querySelector('#musDrumBankSel')?.addEventListener('change', e => {
-      ui.selectedDrumBankId = e.target.value;
+    // Drum Pattern Bank Controls (1. Genre -> 2. Pattern -> 3. Instrument)
+    root.querySelector('#musRefreshDrumBanksBtn')?.addEventListener('click', async e => {
+      e.preventDefault();
+      e.stopPropagation();
+      const list = await DRM_BANKS.scan();
+      S.showToast(`Scanned Drum Banks: ${list.length} found`);
+      render();
+    });
+    root.querySelector('#musDrumGenreSel')?.addEventListener('change', e => {
+      ui.selectedDrumGenre = e.target.value;
       ui.selectedDrumPatternId = '';
       render();
     });
-    root.querySelector('#musDrumPatSel')?.addEventListener('change', e => { ui.selectedDrumPatternId = e.target.value; });
+    root.querySelector('#musDrumPatSel')?.addEventListener('change', e => {
+      ui.selectedDrumPatternId = e.target.value;
+      render();
+    });
+    root.querySelector('#musDrumInstSel')?.addEventListener('change', e => {
+      ui.selectedDrumInstrument = e.target.value;
+    });
     root.querySelector('#musInsertDrumBtn')?.addEventListener('click', () => {
-      const dBanks = BANKS.getDrumBanks();
-      const bank = dBanks.find(b => b.bankId === ui.selectedDrumBankId) || dBanks[0];
-      if (!bank || !bank.patterns || !bank.patterns.length) return;
-      const selId = root.querySelector('#musDrumPatSel')?.value;
-      const dPat = bank.patterns.find(p => p.id === selId) || bank.patterns[0];
+      const selId = root.querySelector('#musDrumPatSel')?.value || ui.selectedDrumPatternId;
+      const dPat = DRM_BANKS.findPatternById(selId);
+      if (!dPat) return;
 
       if (ui.onBeforeEdit) ui.onBeforeEdit();
       const playhead = ui.getPlayheadStep ? ui.getPlayheadStep() : 0;
       const loopSteps = Math.max(16, (track.header.loopBars || 4) * 16);
-      const count = BANKS.insertDrumPatternAtPlayhead(track.drumBus, dPat, playhead, ui.insertMode, loopSteps);
-      track.bankRefs.drumBankId = bank.bankId;
+      const count = DRM_BANKS.insertPatternAtPlayhead(track.drumBus, dPat, ui.selectedDrumInstrument, playhead, ui.insertMode, loopSteps);
+      track.bankRefs.drumBankId = dPat.bankId || '';
       track.bankRefs.drumPatternId = dPat.id;
-      S.showToast(`Inserted "${dPat.name}" (${count} hits) at step ${playhead}`);
+      S.syncActiveSlotFromTrack(track);
+      S.showToast(`Inserted "${dPat.name}" [${ui.selectedDrumInstrument.toUpperCase()}] (${count} hits)`);
       if (ui.onTrackChanged) ui.onTrackChanged();
       render();
     });
@@ -732,7 +772,8 @@ window.NCS_AUDIO_APP = (() => {
   const SYN_P = window.NCS_SYNTH_PRESETS;
   const DRM_P = window.NCS_DRUM_PRESETS;
   const SFX_P = window.NCS_SFX_PRESETS;
-  const BANKS = window.NCS_BANK_LOADER;
+  const SYN_BANKS = window.NCS_SYNTH_BANKS;
+  const DRM_BANKS = window.NCS_DRUM_BANKS;
   const PRESET_IO = window.NCS_PRESET_IO;
   const LANES = window.NCS_LANES_UI;
   const SFX_UI = window.NCS_SFX_PANEL;
@@ -787,8 +828,8 @@ window.NCS_AUDIO_APP = (() => {
       LANES.setLiveStep(-1);
       updatePlayButtonUI();
     } else {
-      ENG.startTrack(appState.track, LANES.getPlayheadStep(), step => {
-        LANES.setLiveStep(step);
+      ENG.startTrack(appState.track, LANES.getPlayheadStep(), (step, meta) => {
+        LANES.setLiveStep(step, meta);
       });
       updatePlayButtonUI();
     }
@@ -806,24 +847,22 @@ window.NCS_AUDIO_APP = (() => {
     SYN_P.applyPresetToLane(appState.track.synthLanes[3], 'snes_warm_pad');
     DRM_P.applyKitToDrumBus(appState.track.drumBus, 'kit_kabuki_synthwave');
 
-    // Populate 2 bars of starter Cyberpunk arp, bass, and drum groove
-    const mBanks = BANKS.getMusicBanks();
-    const dBanks = BANKS.getDrumBanks();
-    if (mBanks[0] && mBanks[0].chords) {
-      const arpPat = mBanks[0].chords.find(c => c.id === 'sw_cyber_arp16');
-      const bassPat = mBanks[0].chords.find(c => c.id === 'sw_driving_bass');
-      const padPat = mBanks[0].chords.find(c => c.id === 'sw_kabuki_cm');
-      if (arpPat) BANKS.insertChordPatternAtPlayhead(appState.track.synthLanes[1], arpPat, 0, 'overwrite', 64);
-      if (bassPat) BANKS.insertChordPatternAtPlayhead(appState.track.synthLanes[2], bassPat, 0, 'overwrite', 64);
-      if (padPat) BANKS.insertChordPatternAtPlayhead(appState.track.synthLanes[3], padPat, 0, 'overwrite', 64);
-      appState.track.synthLanes[2].visibleOctave = 2;
-    }
-    if (dBanks[0] && dBanks[0].patterns && dBanks[0].patterns[0]) {
-      const drv = dBanks[0].patterns[0];
+    // Populate starter Cyberpunk arp, bass, pad & drum groove into Sequence Step 1
+    const arpPat = SYN_BANKS.findPatternById('sw_cyber_arp16');
+    const bassPat = SYN_BANKS.findPatternById('sw_driving_bass');
+    const padPat = SYN_BANKS.findPatternById('sw_kabuki_cm');
+    if (arpPat) SYN_BANKS.insertPatternAtPlayhead(appState.track.synthLanes[1], arpPat, 0, 'overwrite', 64);
+    if (bassPat) SYN_BANKS.insertPatternAtPlayhead(appState.track.synthLanes[2], bassPat, 0, 'overwrite', 64);
+    if (padPat) SYN_BANKS.insertPatternAtPlayhead(appState.track.synthLanes[3], padPat, 0, 'overwrite', 64);
+    appState.track.synthLanes[2].visibleOctave = 2;
+
+    const drv = DRM_BANKS.findPatternById('nc_synthwave_drive');
+    if (drv) {
       for (let bar = 0; bar < 4; bar++) {
-        BANKS.insertDrumPatternAtPlayhead(appState.track.drumBus, drv, bar * 16, 'overwrite', 64);
+        DRM_BANKS.insertPatternAtPlayhead(appState.track.drumBus, drv, 'all', bar * 16, 'overwrite', 64);
       }
     }
+    S.syncActiveSlotFromTrack(appState.track);
   }
 
   async function handleSmartFile(file) {
@@ -852,7 +891,7 @@ window.NCS_AUDIO_APP = (() => {
   }
 
   async function boot() {
-    await BANKS.scanAllBanks();
+    await Promise.all([SYN_BANKS.scan(), DRM_BANKS.scan()]);
     seedStarterDemo();
 
     LANES.init({
