@@ -1,1 +1,66 @@
-[]
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NIGHT CITY // 8-Bit Sound &amp; Music Studio</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon.png" />
+  <link rel="stylesheet" href="css/audio_studio.css" />
+</head>
+<body>
+
+  <!-- TOP TRANSPORT & GLOBAL TOOLBAR -->
+  <header class="studio-topbar">
+    <div class="topbar-brand">
+      <div class="brand-chip">NCS//AUDIO</div>
+      <div class="brand-titles">
+        <h1>NIGHT CITY 8-BIT SOUND &amp; MUSIC STUDIO</h1>
+        <p>night-city-slay/audio-studio · Polyphonic 8-Bit Web Audio · Pixel 11 Pro XL Target</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <button type="button" id="btnPlayStop" class="btn-play-main">▶ PLAY TRACK</button>
+      <button type="button" id="btnRewind" class="btn-dark" title="Rewind playhead to Bar 1">⏮ BAR 1</button>
+      <button type="button" id="btnUndo" class="btn-dark" title="Undo (Ctrl+Z)" disabled>↶ UNDO</button>
+      <button type="button" id="btnRedo" class="btn-dark" title="Redo (Ctrl+Y)" disabled>↷ REDO</button>
+      <label class="btn-label btn-neon-cyan" title="Import .WAV, .MID, Pattern Bank, SFX Bank, or Track .JSON">
+        Import File
+        <input id="smartImportInput" type="file" accept=".wav,.mid,.midi,.json,audio/*" class="hidden" />
+      </label>
+      <span id="voiceMeterPill" class="status-pill">VOICES: 0/8</span>
+      <a href="../index.html" target="_blank" class="btn-label btn-dark" style="text-decoration:none;" title="Open Night City Slay in a new tab for live testing">Live Game ↗</a>
+    </div>
+  </header>
+
+  <!-- 3-PANE WORKSPACE: LEFT (SFX LAB) | CENTER (MULTI-TRACK LANES) | RIGHT (MUSIC LAB) -->
+  <div class="audio-shell">
+    <!-- LEFT SIDE: SOUND EFFECTS LAB (Top Waveform Viewer, WAV Converter, Synth, FX, Export) -->
+    <aside id="sfxPanelRoot" class="studio-pane sfx-pane"></aside>
+
+    <!-- CENTER: MULTI-TRACK LANES (1-Octave View, -8..+8 Shift, Strict 1/16 Snap, 4-Ch Drums) -->
+    <main id="lanesRoot" class="center-pane"></main>
+
+    <!-- RIGHT SIDE: MUSIC LAB (MIDI Import, Console Presets, Auto-Discovered Banks, 4-Tier Save, Export) -->
+    <aside id="musicPanelRoot" class="studio-pane music-pane"></aside>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="opacity-0 translate-y-2"></div>
+
+  <!-- MODULAR DRIFT-PROOF SCRIPTS (Strict load order; works on GitHub Pages & local file://) -->
+  <script src="src/audio_schema.js"></script>
+  <script src="src/fx_chain.js"></script>
+  <script src="src/audio_engine.js"></script>
+  <script src="src/exporters_audio.js"></script>
+  <script src="data/presets_synths.js"></script>
+  <script src="data/presets_drums.js"></script>
+  <script src="data/presets_sfx.js"></script>
+  <script src="src/bank_loader.js"></script>
+  <script src="src/midi_io.js"></script>
+  <script src="src/preset_io.js"></script>
+  <script src="src/lanes_ui.js"></script>
+  <script src="src/sfx_panel.js"></script>
+  <script src="src/music_panel.js"></script>
+</body>
+</html>
