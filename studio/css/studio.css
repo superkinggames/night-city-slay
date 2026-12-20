@@ -480,3 +480,7 @@ details summary::-webkit-details-marker {
   position: relative;
   z-index: 3;
 }
+#studioFxCanvas.hidden,
+#asciiOutput.hidden {
+  display: none !important;
+}
