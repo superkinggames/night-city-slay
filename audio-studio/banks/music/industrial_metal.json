@@ -1,0 +1,565 @@
+{
+  "bankId": "industrial_metal_8bit",
+  "name": "Industrial Metal 8-Bit Riffs & Chugs",
+  "genre": "Industrial Metal",
+  "bpmDefault": 144,
+  "tags": [
+    "industrial",
+    "metal",
+    "maelstrom",
+    "boss",
+    "combat",
+    "heavy"
+  ],
+  "chords": [
+    {
+      "id": "im_chug_power_dm",
+      "name": "Drop-D Hydraulic Chug (Dm - Eb - C)",
+      "instrument": "Bass",
+      "key": "Dm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 2,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 3,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 4,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 6,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 8,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 11,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 14,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 18,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 19,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 20,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 26,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 28,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "im_saw_riff_dm",
+      "name": "Maelstrom Chainsaw Lead (Dm Phrygian)",
+      "instrument": "Lead",
+      "key": "Dm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 120
+        },
+        {
+          "step": 3,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 4,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 116
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 14,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 19,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 20,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 24,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 26,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 28,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 30,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "im_cyber_shred_arp",
+      "name": "Chrome Piston 16th Arp (Dm Diminished)",
+      "instrument": "Arp",
+      "key": "Dm",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 1,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 2,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 3,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 4,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 5,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 6,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 7,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 8,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 9,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 10,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 11,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 12,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 13,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 14,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 15,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        }
+      ]
+    },
+    {
+      "id": "im_factory_pad",
+      "name": "Blackwall Iron Power-Chord Pad (D5 - Eb5 - C5)",
+      "instrument": "Pad",
+      "key": "Dm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 104
+        },
+        {
+          "step": 0,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 96
+        },
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 32,
+          "vel": 92
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 108
+        },
+        {
+          "step": 32,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 98
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 104
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 96
+        },
+        {
+          "step": 56,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 110
+        },
+        {
+          "step": 56,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 100
+        }
+      ]
+    },
+    {
+      "id": "im_djent_stabs",
+      "name": "Cyberpsycho Syncopated Stabs (Dm)",
+      "instrument": "Lead",
+      "key": "Dm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 0,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 3,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 6,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 13,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 16,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 19,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 22,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 28,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 30,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 122
+        }
+      ]
+    }
+  ]
+}
