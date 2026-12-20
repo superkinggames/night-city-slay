@@ -1,0 +1,240 @@
+{
+  "bankId": "industrial_metal_drums",
+  "name": "Industrial Metal 8-Bit Drums",
+  "genre": "Industrial Metal",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "im_piston_stomp",
+      "name": "Hydraulic Piston Stomp (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        2,
+        6,
+        8,
+        10,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          8
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "cymbal": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "im_double_kick_thrash",
+      "name": "Double-Kick Cyber Thrash (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        1,
+        2,
+        3,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        14,
+        15
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "accents": {
+        "kick": [
+          0,
+          8
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "cymbal": [
+          0,
+          8
+        ]
+      }
+    },
+    {
+      "id": "im_halftime_breakdown",
+      "name": "All Foods Half-Time Breakdown (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        6,
+        10,
+        11
+      ],
+      "snare": [
+        8
+      ],
+      "hats": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "cymbal": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "accents": {
+        "kick": [
+          0,
+          6
+        ],
+        "snare": [
+          8
+        ],
+        "cymbal": [
+          0,
+          8
+        ]
+      }
+    },
+    {
+      "id": "im_machinery_blast",
+      "name": "Cyberpsycho Machine Blast (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "snare": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "snare": [
+          5,
+          13
+        ],
+        "cymbal": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "im_metal_fill",
+      "name": "1-Bar Industrial Double-Kick Fill (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        2,
+        4,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "snare": [
+        4,
+        10,
+        12,
+        14,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "cymbal": [
+        0,
+        12,
+        14,
+        15
+      ],
+      "accents": {
+        "snare": [
+          12,
+          14,
+          15
+        ],
+        "cymbal": [
+          15
+        ]
+      }
+    }
+  ]
+}

@@ -11,6 +11,18 @@
         "boss",
         "hub"
       ]
+    },
+    {
+      "id": "industrial_metal_drums",
+      "name": "Industrial Metal 8-Bit Drums",
+      "file": "industrial_metal_drums.json",
+      "genre": "Industrial Metal",
+      "tags": [
+        "industrial",
+        "metal",
+        "thrash",
+        "breakdown"
+      ]
     }
   ]
 }
