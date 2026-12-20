@@ -291,6 +291,70 @@ window.NCS_PLACEMENT = (() => {
   }
 
   // --------------------------------------------------------------------------
+  // KEYBOARD NUDGE & PROPORTIONAL SCALE CONTROLS
+  // --------------------------------------------------------------------------
+
+  /**
+   * Nudge placed image by `(dxCols, dyRows)` in grid cells (default 1 cell),
+   * or fractional deltas if `opts.fractional` is true.
+   */
+  function nudgeBy(dxCols = 0, dyRows = 0, silent = false) {
+    if (!state.hasImage) return;
+    const cols = Math.max(1, Number(state.cols) || 80);
+    const rows = Math.max(1, Number(state.rows) || 22);
+    const dx = dxCols / cols;
+    const dy = dyRows / rows;
+    const w = state.placement.w || 0.5;
+    const h = state.placement.h || 0.5;
+
+    state.placement.x = clamp(state.placement.x + dx, -0.75, 1.75 - w);
+    state.placement.y = clamp(state.placement.y + dy, -0.75, 1.75 - h);
+
+    updateUI(false);
+    notifyChange();
+    if (!silent) {
+      showToast(`Moved (${dxCols >= 0 ? '+' : ''}${dxCols}c, ${dyRows >= 0 ? '+' : ''}${dyRows}r)`);
+    }
+  }
+
+  /**
+   * Scale the placed image proportionally around its center point.
+   */
+  function scaleBy(factor = 1.1, silent = false) {
+    if (!state.hasImage) return;
+    const f = clamp(Number(factor) || 1, 0.25, 4);
+    const oldW = Math.max(0.06, state.placement.w || 0.5);
+    const oldH = Math.max(0.06, state.placement.h || 0.5);
+    const cx = state.placement.x + oldW * 0.5;
+    const cy = state.placement.y + oldH * 0.5;
+
+    const newW = clamp(oldW * f, 0.08, 2.5);
+    const ratio = newW / oldW;
+    const newH = clamp(oldH * ratio, 0.08, 2.5);
+
+    state.placement = {
+      x: cx - newW * 0.5,
+      y: cy - newH * 0.5,
+      w: newW,
+      h: newH
+    };
+
+    updateUI(false);
+    notifyChange();
+    if (!silent) {
+      showToast(`Placement scale: ${Math.round(newW * 100)}%`);
+    }
+  }
+
+  function scaleUp(stepPct = 10) {
+    scaleBy(1 + (Number(stepPct) || 10) / 100, false);
+  }
+
+  function scaleDown(stepPct = 10) {
+    scaleBy(Math.max(0.25, 1 - (Number(stepPct) || 10) / 100), false);
+  }
+
+  // --------------------------------------------------------------------------
   // INTERACTIVE DRAG-TO-MOVE & CORNER RESIZE HANDLES
   // --------------------------------------------------------------------------
 
@@ -387,6 +451,10 @@ window.NCS_PLACEMENT = (() => {
     resetAngle,
     toggleFlipH,
     toggleFlipV,
+    nudgeBy,
+    scaleBy,
+    scaleUp,
+    scaleDown,
     drawPlacedImageToContext
   };
 })();
