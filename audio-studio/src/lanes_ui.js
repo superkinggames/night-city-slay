@@ -64,6 +64,8 @@ window.NCS_LANES_UI = (() => {
     liveStep: -1,
     liveSeqStep: -1,
     liveBarInSeq: 1,
+    liveBarsInSeq: 4,
+    liveSongMode: true,
     noteDurSteps: 2,
     collapsedLanes: {},
     selectedLaneId: null,
@@ -108,6 +110,8 @@ window.NCS_LANES_UI = (() => {
     if (meta && typeof meta.seqStep === 'number') {
       ui.liveSeqStep = meta.seqStep;
       ui.liveBarInSeq = meta.barInSeq || 1;
+      ui.liveBarsInSeq = meta.barsInSeq || 4;
+      ui.liveSongMode = !!meta.songMode;
     } else if (step < 0) {
       ui.liveSeqStep = -1;
       ui.liveBarInSeq = 1;
@@ -144,9 +148,18 @@ window.NCS_LANES_UI = (() => {
     });
     const seqBadge = ui.container.querySelector('#seqLiveBadge');
     if (seqBadge) {
-      seqBadge.textContent = ui.liveSeqStep >= 0
-        ? `PLAYING S${ui.liveSeqStep + 1} · BAR ${ui.liveBarInSeq}/16`
-        : 'IDLE · 16 BARS/STEP';
+      const track = ui.getTrack ? ui.getTrack() : null;
+      const curBars = (track && track.header && track.header.loopBars) || 4;
+      const activeIdx = (track && track.sequencer) ? track.sequencer.activeStep : 0;
+      const seqEnabled = !!(track && track.sequencer && track.sequencer.enabled);
+      if (ui.liveSeqStep >= 0) {
+        const modePrefix = ui.liveSongMode ? 'SONG' : 'LOOP';
+        seqBadge.textContent = `${modePrefix} S${ui.liveSeqStep + 1} · BAR ${ui.liveBarInSeq}/${ui.liveBarsInSeq}`;
+      } else {
+        seqBadge.textContent = seqEnabled
+          ? `IDLE · S${activeIdx + 1} (${curBars}B)`
+          : `LOOP S${activeIdx + 1} (${curBars}B)`;
+      }
     }
   }
 
@@ -195,31 +208,38 @@ window.NCS_LANES_UI = (() => {
   function renderSongSequencerHtml(track) {
     const seq = S.ensureTrackSequencer(track);
     if (!seq) return '';
+    // Keep active slot's bar length & contents synced when loopBars changes
+    S.syncActiveSlotFromTrack(track);
     const active = seq.activeStep;
+    const curBars = (track.header && track.header.loopBars) || 4;
     const chain = S.getPlayableSequenceChain(track);
 
     const cells = [];
     for (let i = 0; i < S.SEQ_STEPS; i++) {
-      const filled = (i === active)
-        ? (track.synthLanes.some(l => l.notes.length > 0) || (track.drumBus && track.drumBus.steps.length > 0))
-        : S.isSlotNonEmpty(seq.slots[i]);
+      const slot = seq.slots[i];
+      const filled = S.isSlotNonEmpty(slot);
+      const slotBars = (slot && slot.bars) ? slot.bars : curBars;
       const isAct = i === active;
       const isLive = i === ui.liveSeqStep;
       const inChain = chain.includes(i);
       const cls = `seq-step-btn ${filled ? 'is-filled' : 'is-empty'} ${isAct ? 'is-active' : ''} ${isLive ? 'is-seq-playing' : ''} ${inChain ? 'in-chain' : ''}`;
       cells.push(
-        `<button type="button" class="${cls}" data-action="select-seq-step" data-seq-step="${i}" title="Sequence Step ${i + 1} (16 bars)${filled ? ' — Has Notes/Drums' : ' — Empty (loops back to 1)'}">${i + 1}</button>`
+        `<button type="button" class="${cls}" data-action="select-seq-step" data-seq-step="${i}" title="Sequence Step ${i + 1} (${slotBars} bars)${filled ? ' — Has Notes/Drums' : ' — Empty (loops back to 1)'}">${i + 1}</button>`
       );
     }
+
+    const badgeText = ui.liveSeqStep >= 0
+      ? `${ui.liveSongMode ? 'SONG' : 'LOOP'} S${ui.liveSeqStep + 1} · BAR ${ui.liveBarInSeq}/${ui.liveBarsInSeq}`
+      : (seq.enabled ? `IDLE · S${active + 1} (${curBars}B)` : `LOOP S${active + 1} (${curBars}B)`);
 
     return (
       `<div class="seq-lane-box">` +
         `<div class="seq-lane-hdr">` +
           `<div class="lanes-toolbar-group">` +
-            `<strong class="title-yellow">SONG SEQUENCER (32 STEPS × 16 BARS)</strong>` +
+            `<strong class="title-yellow">SONG SEQUENCER (32 STEPS · UP TO 16 BARS/STEP)</strong>` +
             `<label class="tok-chk"><input type="checkbox" id="seqEnableChk" ${seq.enabled ? 'checked' : ''} /> Song Mode</label>` +
-            `<span id="seqLiveBadge" class="lanes-pill cyan">${ui.liveSeqStep >= 0 ? `PLAYING S${ui.liveSeqStep + 1} · BAR ${ui.liveBarInSeq}/16` : 'IDLE · 16 BARS/STEP'}</span>` +
-            `<span class="lanes-pill">ACTIVE: S${active + 1} · LOOP LEN: ${chain.length} STEP${chain.length > 1 ? 'S' : ''} (Empty→1)</span>` +
+            `<span id="seqLiveBadge" class="lanes-pill cyan">${badgeText}</span>` +
+            `<span class="lanes-pill">ACTIVE: S${active + 1} (${curBars}B) · CHAIN: ${chain.length} STEP${chain.length > 1 ? 'S' : ''} (Empty→1)</span>` +
           `</div>` +
           `<div class="lanes-toolbar-group">` +
             `<button type="button" class="lanes-mini-btn" data-action="clone-seq-next" title="Copy current sequence step to next step">COPY→NEXT</button>` +
@@ -882,7 +902,10 @@ window.NCS_LANES_UI = (() => {
     if (e.target && e.target.id === 'seqEnableChk') {
       const seq = S.ensureTrackSequencer(track);
       seq.enabled = e.target.checked;
-      S.showToast(seq.enabled ? 'Song Sequencer ON (32×16 bars)' : 'Single Slot Loop Mode');
+      S.showToast(seq.enabled
+        ? 'Song Mode ON (Plays S1 → S2 → ... until empty)'
+        : `Loop Mode (Loops active S${seq.activeStep + 1} only)`);
+      highlightLiveStepDom();
       return;
     }
 

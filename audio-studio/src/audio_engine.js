@@ -26,14 +26,15 @@ window.NCS_AUDIO_ENGINE = (() => {
   const activeVoices = [];
   const mut8Counters = {}; // cueId -> round-robin index
 
-  // Lookahead multi-track + 32-step x 16-bar Song Sequencer transport state
+  // Lookahead multi-track + 32-step Song Sequencer transport state
   const transport = {
     playing: false,
     trackRef: null,
-    songMode: true,         // true = 32-step Song Sequencer (16 bars/step, empty wraps to 1)
+    songMode: true,         // live mirror of seq.enabled (Song Mode vs. Single-Step Loop)
+    slotOnlyLock: false,    // true only if caller forces single-slot audition
     currentSeqStep: 0,      // 0..31 (Seq Step 1..32)
-    stepInSeq: 0,           // 0..255 (16th-note step inside current 16-bar sequence step)
-    currentStep: 0,         // Local grid step (0..slotSteps-1)
+    stepInSeq: 0,           // 16th-note step inside current sequence step (0..slotBars*16-1)
+    currentStep: 0,         // Local grid step when Song Mode is OFF
     totalSteps: 64,
     nextStepTime: 0,
     timerId: null,
@@ -730,26 +731,47 @@ window.NCS_AUDIO_ENGINE = (() => {
     return localStep;
   }
 
+  function getSlotBars(slotData, track) {
+    const raw = (slotData && slotData.bars)
+      ? slotData.bars
+      : ((track && track.header && track.header.loopBars) || 4);
+    return S.clamp(Math.round(raw), 1, S.BARS_PER_SEQ_STEP);
+  }
+
   function schedulerTick() {
     if (!transport.playing || !transport.trackRef || !liveCtx) return;
     const track = transport.trackRef;
     const seq = S.ensureTrackSequencer(track);
     const bpm = S.clamp(track.header.bpm || 136, 60, 220);
     const stepDurSec = (60 / bpm) / 4;
-    const stepsPerSeq = S.STEPS_PER_SEQ_STEP; // 16 bars * 16 = 256 sixteenth steps
+
+    // Dynamically honor live Song Mode checkbox toggles mid-playback
+    const isSongMode = !!(seq && seq.enabled && !transport.slotOnlyLock);
+    if (isSongMode !== transport.songMode) {
+      if (isSongMode) {
+        transport.currentSeqStep = seq ? seq.activeStep : 0;
+        transport.stepInSeq = transport.currentStep;
+      } else {
+        const activeSteps = Math.max(16, getSlotBars(null, track) * 16);
+        transport.currentStep = transport.stepInSeq % activeSteps;
+      }
+      transport.songMode = isSongMode;
+    }
 
     while (transport.nextStepTime < liveCtx.currentTime + transport.scheduleAheadSec) {
       const runTime = transport.nextStepTime;
       let seqStepToRun = transport.currentSeqStep;
       let localStepToShow = transport.currentStep;
       let stepInSeqNow = transport.stepInSeq;
+      let barsInSeqNow = getSlotBars(null, track);
 
       if (transport.songMode && seq) {
-        // If current sequence step is empty (and not Step 1), immediately return to Step 1 (0)!
+        // Fetch current sequence step (syncing active editor slot so edits play live)
         let slotData = (seqStepToRun === seq.activeStep)
           ? S.syncActiveSlotFromTrack(track)
           : seq.slots[seqStepToRun];
 
+        // Empty sequence steps immediately wrap back to Step 1 (index 0)
         if (!S.isSlotNonEmpty(slotData) && seqStepToRun > 0) {
           seqStepToRun = 0;
           transport.currentSeqStep = 0;
@@ -758,26 +780,35 @@ window.NCS_AUDIO_ENGINE = (() => {
           slotData = (0 === seq.activeStep) ? S.syncActiveSlotFromTrack(track) : seq.slots[0];
         }
 
+        // Play this sequence step's own bar count (e.g., 4 bars = 64 steps, up to 16 bars)
+        barsInSeqNow = getSlotBars(slotData, track);
+        const slotTotalSteps = Math.max(16, barsInSeqNow * 16);
+        if (stepInSeqNow >= slotTotalSteps) {
+          stepInSeqNow = stepInSeqNow % slotTotalSteps;
+          transport.stepInSeq = stepInSeqNow;
+        }
+
         if (S.isSlotNonEmpty(slotData)) {
           localStepToShow = scheduleTrackStep(liveCtx, track, transport.busNodes, stepInSeqNow, runTime, slotData);
         } else {
-          localStepToShow = stepInSeqNow % Math.max(16, (track.header.loopBars || 4) * 16);
+          localStepToShow = stepInSeqNow;
         }
 
-        // Advance inside 16-bar sequence step
+        // Advance step within this sequence slot; once all its bars finish, move to next step!
         transport.stepInSeq++;
-        if (transport.stepInSeq >= stepsPerSeq) {
+        if (transport.stepInSeq >= slotTotalSteps) {
           transport.stepInSeq = 0;
           const candidateNext = (transport.currentSeqStep + 1) % S.SEQ_STEPS;
           const nextSlot = (candidateNext === seq.activeStep)
             ? S.syncActiveSlotFromTrack(track)
             : seq.slots[candidateNext];
-          // Empty sequence steps go back to Step 1 (index 0)!
+          // Empty next sequence step -> wrap back to Step 1 (index 0)
           transport.currentSeqStep = S.isSlotNonEmpty(nextSlot) ? candidateNext : 0;
         }
       } else {
-        // Single active slot loop mode
-        transport.totalSteps = Math.max(16, (track.header.loopBars || 4) * 16);
+        // Song Mode UNCHECKED: loop whichever song sequencer step is currently selected
+        barsInSeqNow = getSlotBars(null, track);
+        transport.totalSteps = Math.max(16, barsInSeqNow * 16);
         localStepToShow = transport.currentStep % transport.totalSteps;
         scheduleTrackStep(liveCtx, track, transport.busNodes, localStepToShow, runTime, null);
         transport.currentStep = (localStepToShow + 1) % transport.totalSteps;
@@ -792,6 +823,7 @@ window.NCS_AUDIO_ENGINE = (() => {
           seqStep: seqStepToRun,
           stepInSeq: stepInSeqNow,
           barInSeq: Math.floor(stepInSeqNow / 16) + 1,
+          barsInSeq: barsInSeqNow,
           songMode: transport.songMode
         };
         setTimeout(() => {
@@ -811,8 +843,9 @@ window.NCS_AUDIO_ENGINE = (() => {
     if (seq) S.syncActiveSlotFromTrack(track);
 
     transport.trackRef = track;
+    transport.slotOnlyLock = !!o.slotOnly;
     transport.songMode = !!(seq && seq.enabled && !o.slotOnly);
-    transport.totalSteps = Math.max(16, (track.header.loopBars || 4) * 16);
+    transport.totalSteps = Math.max(16, getSlotBars(null, track) * 16);
 
     const initSeq = (o.startSeqStep !== undefined && o.startSeqStep !== null)
       ? S.clamp(o.startSeqStep, 0, S.SEQ_STEPS - 1)
@@ -824,7 +857,9 @@ window.NCS_AUDIO_ENGINE = (() => {
       transport.stepInSeq = 0;
     } else {
       transport.currentSeqStep = initSeq;
-      transport.stepInSeq = S.clamp(startStep || 0, 0, S.STEPS_PER_SEQ_STEP - 1);
+      const initSlot = seq ? seq.slots[initSeq] : null;
+      const initSlotSteps = Math.max(16, getSlotBars(initSlot, track) * 16);
+      transport.stepInSeq = S.clamp(startStep || 0, 0, initSlotSteps - 1);
     }
 
     transport.currentStep = S.clamp(startStep || 0, 0, transport.totalSteps - 1);
@@ -945,12 +980,13 @@ window.NCS_AUDIO_ENGINE = (() => {
 
     if (useSongSeq) {
       const chain = S.getPlayableSequenceChain(track);
-      // If only Step 1 exists and its bars < 16, render its exact bars if slotOnly, else full 16-bar sequence steps!
-      // Cap total render duration at 360 seconds to prevent mobile OOM on 32x16-bar projects
-      const stepsPerSlot = (chain.length === 1 && seq.slots[0] && seq.slots[0].bars < S.BARS_PER_SEQ_STEP && o.compactSingleSlot)
-        ? seq.slots[0].bars * 16
-        : S.STEPS_PER_SEQ_STEP;
-      const rawSteps = chain.length * stepsPerSlot;
+      // Render each sequence step for its own bar length (e.g., 4 bars each), capped at 360s for mobile safety
+      const slotPlans = chain.map(seqIdx => {
+        const slotData = seq.slots[seqIdx];
+        const steps = Math.max(16, getSlotBars(slotData, track) * 16);
+        return { seqIdx, slotData, steps };
+      });
+      const rawSteps = slotPlans.reduce((sum, p) => sum + p.steps, 0);
       const maxSafeSteps = Math.floor(360 / stepDurSec);
       const totalSteps = Math.min(rawSteps, maxSafeSteps);
       const totalFrames = Math.ceil(sr * (totalSteps * stepDurSec + tailSec));
@@ -961,11 +997,10 @@ window.NCS_AUDIO_ENGINE = (() => {
 
       const busGraph = buildTrackBusGraph(off, track, lim.input, 0);
       let globalStep = 0;
-      for (const seqIdx of chain) {
-        const slotData = seq.slots[seqIdx];
-        for (let local = 0; local < stepsPerSlot && globalStep < totalSteps; local++) {
-          if (S.isSlotNonEmpty(slotData)) {
-            scheduleTrackStep(off, track, busGraph, local, 0.01 + globalStep * stepDurSec, slotData);
+      for (const plan of slotPlans) {
+        for (let local = 0; local < plan.steps && globalStep < totalSteps; local++) {
+          if (S.isSlotNonEmpty(plan.slotData)) {
+            scheduleTrackStep(off, track, busGraph, local, 0.01 + globalStep * stepDurSec, plan.slotData);
           }
           globalStep++;
         }
