@@ -487,6 +487,8 @@ window.NCS_UI = (() => {
     $('fitWidthPlacementBtn')?.addEventListener('click', () => PLACEMENT.fitWidth());
     $('fitHeightPlacementBtn')?.addEventListener('click', () => PLACEMENT.fitHeight());
     $('fillCanvasPlacementBtn')?.addEventListener('click', () => PLACEMENT.fillCanvas());
+    $('placementScaleUpBtn')?.addEventListener('click', () => PLACEMENT.scaleUp(10));
+    $('placementScaleDownBtn')?.addEventListener('click', () => PLACEMENT.scaleDown(10));
 
     // Text Module (2 Font Dropdowns + Render Modes)
     $('textEnableChk')?.addEventListener('change', e => { state.textEnable = e.target.checked; RENDERER.render(); });
@@ -644,11 +646,20 @@ window.NCS_UI = (() => {
     $('undoPaintBtn')?.addEventListener('click', () => { if (undo()) RENDERER.renderGridToDom(); });
     $('redoPaintBtn')?.addEventListener('click', () => { if (redo()) RENDERER.renderGridToDom(); });
 
-    // Keyboard shortcuts for Undo / Redo while in Paint Mode
+    // Keyboard shortcuts: Arrow-key placement nudge (when not painting) & Undo/Redo in Paint Mode
     window.addEventListener('keydown', e => {
-      if (!state.paintMode) return;
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      if (!state.paintMode && state.hasImage && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const step = e.shiftKey ? 4 : 1;
+        if (e.key === 'ArrowLeft') { e.preventDefault(); PLACEMENT.nudgeBy(-step, 0, true); return; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); PLACEMENT.nudgeBy(step, 0, true); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); PLACEMENT.nudgeBy(0, -step, true); return; }
+        if (e.key === 'ArrowDown') { e.preventDefault(); PLACEMENT.nudgeBy(0, step, true); return; }
+      }
+
+      if (!state.paintMode) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) {
