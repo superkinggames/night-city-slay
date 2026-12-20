@@ -6,6 +6,7 @@
   },
   "ui": {
     "header": "ncs_cocogoose_01_top_header_logo_80x12.html",
+    "lifepath_header": "choose_ur_path_01_top_header_logo_pDung_fimgmnusetwidetechcut_80x12.json",
     "v_avatar": "v_avatar_02_runner_v_emblem_22x16.html",
     "victory": "victory01_top_header_logo_80x12.html",
     "defeat": "defeat_bloody_top_header_logo_80x12.html"
@@ -30,6 +31,32 @@
       "sprite": "misty_esoterica_enemy_sprite_full-width_stacked_80x22.json",
       "desc": "Tarot reading (+E$45)."
     }
+  },
+  "portraits": {
+    "Tyger Claws": [
+      "tyger_portrait_f_01_enemy_sprite_full-width_stacked_80x22.json",
+      "tyger_portrait_m_01_enemy_sprite_full-width_stacked_80x22.json",
+      "tyger_portrait_m_02_enemy_sprite_full-width_stacked_80x22.json",
+      "tyger_portrait_f_02_enemy_sprite_full-width_stacked_80x22.json"
+    ],
+    "Arasaka": [
+      "arasaka_unit_01_enemy_sprite_full-width_stacked_80x22.json",
+      "arasaka_unit_02_enemy_sprite_full-width_stacked_80x22.json",
+      "arasaka_unit_03_enemy_sprite_full-width_stacked_80x22.json",
+      "arasaka_f_unit_03_enemy_sprite_full-width_stacked_80x22.json"
+    ],
+    "Maelstrom": [
+      "maelstrom_01_enemy_sprite_full-width_stacked_80x22.json",
+      "maelstrom_02_enemy_sprite_full-width_stacked_80x22.json",
+      "maelstrom_03_enemy_sprite_full-width_stacked_80x22.json",
+      "maelstrom_04_enemy_sprite_full-width_stacked_80x22.json"
+    ],
+    "Scavengers": [
+      "scav_f_unit_01_enemy_sprite_full-width_stacked_80x22.json",
+      "scav_m_unit_02_enemy_sprite_full-width_stacked_80x22.json",
+      "scav_m_unit_03_enemy_sprite_full-width_stacked_80x22.json",
+      "scav_m_unit_04_enemy_sprite_full-width_stacked_80x22.json"
+    ]
   },
   "actions": {
     "bullet": [
