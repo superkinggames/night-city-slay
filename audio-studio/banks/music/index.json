@@ -22,6 +22,18 @@
         "hub",
         "victory"
       ]
+    },
+    {
+      "id": "industrial_metal_8bit",
+      "name": "Industrial Metal 8-Bit Riffs & Chugs",
+      "file": "industrial_metal.json",
+      "genre": "Industrial Metal",
+      "tags": [
+        "industrial",
+        "metal",
+        "maelstrom",
+        "boss"
+      ]
     }
   ]
 }
