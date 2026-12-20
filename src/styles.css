@@ -206,3 +206,40 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .pill { font-size: 9px; padding: 1px 5px; border: 1px solid var(--border); color: var(--green); flex-shrink: 0; white-space: nowrap; }
 .studio-pill { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 240, 255, 0.12); }
 .flatline-ecg { color: var(--pink); font-size: 11px; line-height: 1.15; white-space: pre; text-align: center; margin: 6px 0; }
+
+/* Hub Location Header (80x14) directly above Hub Sprite (80x22) */
+.hub-header-slot {
+  min-height: 48px;
+  border-bottom: 1px dashed rgba(0, 255, 157, 0.35);
+  margin-bottom: 4px;
+  padding-bottom: 2px;
+}
+.hub-sprite-slot {
+  min-height: 120px;
+}
+.hub-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 6px;
+}
+.hub-tab-btn {
+  padding: 5px 4px;
+  font-size: 9px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.hub-tab-btn.active {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgba(0, 255, 157, 0.12);
+}
+.hub-action-bar {
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px dotted rgba(0, 255, 157, 0.3);
+  padding-top: 6px;
+}

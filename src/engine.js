@@ -6,26 +6,35 @@ window.ECG_FRAMES = [
   "___________________|___FLATLINE___"
 ];
 
+const DAMAGE_WEATHER_STYLES = ["grunge", "wear", "rust"];
+
+function rollDamageWeather() {
+  return {
+    style: DAMAGE_WEATHER_STYLES[Math.floor(Math.random() * DAMAGE_WEATHER_STYLES.length)],
+    seed: Math.floor(Math.random() * 900) + 17
+  };
+}
+
 const LIFEPATHS = {
   Corpo: {
     label: "Corpo (Firearms)", hpBonus: 0,
     weapons: [
-      { name: "Arasaka Unity", type: "WEAPON", cost: 1, dmg: 8, hits: 1, vfx: "slash", desc: "8 DMG." },
-      { name: "Militech Saratoga", type: "WEAPON", cost: 1, dmg: 5, hits: 2, status: "BLEED", stacks: 2, vfx: "burst", desc: "5x2 DMG, +2 BLEED." }
+      { name: "Arasaka Unity", type: "WEAPON", cost: 1, dmg: 8, hits: 1, vfx: "slash", actionFx: "bullet", desc: "8 DMG." },
+      { name: "Militech Saratoga", type: "WEAPON", cost: 1, dmg: 5, hits: 2, status: "BLEED", stacks: 2, vfx: "burst", actionFx: "bullet", desc: "5x2 DMG, +2 BLEED." }
     ]
   },
   "Street Kid": {
     label: "Street Kid (Edged)", hpBonus: 0,
     weapons: [
-      { name: "Street Katana", type: "WEAPON", cost: 1, dmg: 9, hits: 1, status: "BLEED", stacks: 2, vfx: "slash", desc: "9 DMG, +2 BLEED." },
-      { name: "Punknife", type: "WEAPON", cost: 1, dmg: 6, hits: 1, status: "BLEED", stacks: 2, vfx: "slash", desc: "6 DMG, +2 BLEED." }
+      { name: "Street Katana", type: "WEAPON", cost: 1, dmg: 9, hits: 1, status: "BLEED", stacks: 2, vfx: "slash", actionFx: "blood", desc: "9 DMG, +2 BLEED." },
+      { name: "Punknife", type: "WEAPON", cost: 1, dmg: 6, hits: 1, status: "BLEED", stacks: 2, vfx: "slash", actionFx: "blood", desc: "6 DMG, +2 BLEED." }
     ]
   },
   Nomad: {
     label: "Nomad (Blunt)", hpBonus: 10,
     weapons: [
-      { name: "Reinforced Pipe", type: "WEAPON", cost: 1, dmg: 9, hits: 1, status: "SHOCK", stacks: 2, vfx: "shock", desc: "9 DMG, +2 SHOCK." },
-      { name: "Neon Bat", type: "WEAPON", cost: 1, dmg: 11, hits: 1, vfx: "burst", desc: "11 DMG blunt." }
+      { name: "Reinforced Pipe", type: "WEAPON", cost: 1, dmg: 9, hits: 1, status: "SHOCK", stacks: 2, vfx: "shock", actionFx: "shock", desc: "9 DMG, +2 SHOCK." },
+      { name: "Neon Bat", type: "WEAPON", cost: 1, dmg: 11, hits: 1, vfx: "burst", actionFx: "impact", desc: "11 DMG blunt." }
     ]
   }
 };
@@ -34,18 +43,18 @@ const BASE_DECK = [
   { name: "Edgerunner Jacket", type: "CLOTHING", cost: 1, block: 6, draw: 1, vfx: "shield", desc: "+6 BLK, Draw 1." },
   { name: "Subdermal Vest", type: "CLOTHING", cost: 1, block: 7, vfx: "shield", desc: "+7 BLK." },
   { name: "Ping", type: "HACK", cost: 0, draw: 1, status: "PING", stacks: 1, vfx: "ping", desc: "+1 PING, Draw 1." },
-  { name: "Short Circuit", type: "HACK", cost: 1, dmg: 8, status: "SHOCK", stacks: 2, vfx: "shock", desc: "8 DMG, +2 SHOCK." },
-  { name: "Overheat", type: "HACK", cost: 1, dmg: 6, status: "BURN", stacks: 3, vfx: "burn", desc: "6 DMG, +3 BURN." }
+  { name: "Short Circuit", type: "HACK", cost: 1, dmg: 8, status: "SHOCK", stacks: 2, vfx: "shock", actionFx: "shock", desc: "8 DMG, +2 SHOCK." },
+  { name: "Overheat", type: "HACK", cost: 1, dmg: 6, status: "BURN", stacks: 3, vfx: "burn", actionFx: "explode", desc: "6 DMG, +3 BURN." }
 ];
 
 const REWARD_POOL = [
-  { name: "Satori", type: "WEAPON", cost: 2, dmg: 14, hits: 1, status: "BLEED", stacks: 4, vfx: "slash", desc: "14 DMG, +4 BLEED." },
-  { name: "Gorilla Arms", type: "WEAPON", cost: 1, dmg: 7, hits: 2, status: "BURN", stacks: 2, vfx: "burn", desc: "7x2 DMG, +2 BURN." },
-  { name: "Iconic Crowbar", type: "WEAPON", cost: 1, dmg: 9, hits: 1, stripArmor: 8, vfx: "burst", desc: "Strip 8 ARM, 9 DMG." },
-  { name: "Contagion", type: "HACK", cost: 2, dmg: 7, aoe: true, status: "CONTAGION", stacks: 2, vfx: "hack", desc: "7 AoE, +2 CONTAGION." },
-  { name: "Synapse Burnout", type: "HACK", cost: 2, dmg: 15, vfx: "hack", desc: "15 Neural DMG." },
-  { name: "Reboot Optics", type: "HACK", cost: 1, status: "BLIND", stacks: 1, vfx: "hack", desc: "Apply BLIND 1T." },
-  { name: "Cyberware Malfunction", type: "HACK", cost: 1, stripArmor: 10, status: "MALFUNCTION", stacks: 2, vfx: "hack", desc: "Strip 10 ARM, MALFUNCTION." },
+  { name: "Satori", type: "WEAPON", cost: 2, dmg: 14, hits: 1, status: "BLEED", stacks: 4, vfx: "slash", actionFx: "blood", heavy: true, desc: "14 DMG, +4 BLEED." },
+  { name: "Gorilla Arms", type: "WEAPON", cost: 1, dmg: 7, hits: 2, status: "BURN", stacks: 2, vfx: "burn", actionFx: "explode", desc: "7x2 DMG, +2 BURN." },
+  { name: "Iconic Crowbar", type: "WEAPON", cost: 1, dmg: 9, hits: 1, stripArmor: 8, vfx: "burst", actionFx: "impact", desc: "Strip 8 ARM, 9 DMG." },
+  { name: "Contagion", type: "HACK", cost: 2, dmg: 7, aoe: true, status: "CONTAGION", stacks: 2, vfx: "hack", actionFx: "explode", heavy: true, desc: "7 AoE, +2 CONTAGION." },
+  { name: "Synapse Burnout", type: "HACK", cost: 2, dmg: 15, vfx: "hack", actionFx: "shock", heavy: true, desc: "15 Neural DMG." },
+  { name: "Reboot Optics", type: "HACK", cost: 1, status: "BLIND", stacks: 1, vfx: "hack", actionFx: "shock", desc: "Apply BLIND 1T." },
+  { name: "Cyberware Malfunction", type: "HACK", cost: 1, stripArmor: 10, status: "MALFUNCTION", stacks: 2, vfx: "hack", actionFx: "shock", desc: "Strip 10 ARM, MALFUNCTION." },
   { name: "Arasaka Tac-Vest", type: "CLOTHING", cost: 2, block: 14, vfx: "shield", desc: "+14 BLK." },
   { name: "Exo-Jacks", type: "CLOTHING", cost: 1, block: 6, draw: 1, vfx: "shield", desc: "+6 BLK, Draw 1." }
 ];
@@ -74,16 +83,18 @@ function makeState(lpKey) {
     ...lp.weapons.map((c, i) => ({ ...c, uid: "w" + i })),
     ...BASE_DECK.map((c, i) => ({ ...c, uid: "b" + i }))
   ];
+  const pw = rollDamageWeather();
   return {
     phase: "TITLE", lifepath: key, district: "Watson",
     hp: 75 + lp.hpBonus, maxHp: 75 + lp.hpBonus,
     block: 0, ram: 3, maxRam: 3, eddies: 100, xp: 0, level: 1,
     playerStatus: {}, playerStatusAt: {},
+    weatheringStyle: pw.style, weatheringSeed: pw.seed,
     belt: [null, null, null, null], deck: deck, drawPile: [], hand: [], discardPile: [],
     mainIdx: 0, gigPool: [...SIDE_GIGS], options: [], active: null,
     battleIdx: 1, battleTotal: 1, enemies: [], targetIdx: 0,
     glitchTier: 0, lethalOverrideUsed: false,
-    victory: null, hubs: [], hubPicks: 0, hubsUsed: [], postHeistFree: false,
+    victory: null, hubs: [], activeHub: "V's Apartment", hubPicks: 0, hubsUsed: [], postHeistFree: false,
     logs: ["SYS READY // 3 RAM • 0 ITEMS."]
   };
 }
@@ -171,12 +182,15 @@ function setupBattle() {
     const name = isBoss ? q.boss : (isEl ? q.elite : (q.faction + " #" + (i + 1)));
     const intentDmg = isBoss ? 15 : (isEl ? 10 : 7);
     const id = "b" + st.battleIdx + "_" + i;
+    const ew = rollDamageWeather();
     if (window.SpriteAnim) window.SpriteAnim.clearUnit("enemy-" + id);
     return {
       id: id, name: name, faction: q.faction, tier: tier, spriteVariant: i,
       hp: isBoss ? 120 : (isEl ? 66 : 36), maxHp: isBoss ? 120 : (isEl ? 66 : 36),
       armor: isBoss ? 20 : (isEl ? 8 : 4), intentDmg: intentDmg,
+      intentKind: (i % 2 === 0 ? "STRIKE" : "VOLLEY"),
       intentDetail: (i % 2 === 0 ? "STRIKE" : "VOLLEY (2x" + Math.ceil(intentDmg / 2) + ")") + " -> " + intentDmg + " DMG",
+      weatheringStyle: ew.style, weatheringSeed: ew.seed,
       status: {}, statusAt: {}
     };
   });
@@ -201,7 +215,6 @@ function drawCards(n) {
 
 function applyTurnRelicGlitch() {
   const st = window.state;
-  // Reset any prior turn temp cost flux
   st.hand.forEach(c => { delete c.tempCost; delete c.glitchScramble; });
   if (st.glitchTier >= 1 && st.hand.length) {
     const pick = st.hand[Math.floor(Math.random() * st.hand.length)];
@@ -242,6 +255,21 @@ function cardEffectiveCost(c) {
   return (typeof c.tempCost === "number") ? c.tempCost : c.cost;
 }
 
+function pickEnemyActionForV(enemy) {
+  if (!enemy) return "impact";
+  if (enemy.intentKind === "VOLLEY") return "bullet";
+  if (enemy.faction === "Maelstrom" || enemy.faction === "Arasaka") {
+    return Math.random() < 0.45 ? "shock" : "bullet";
+  }
+  if (enemy.faction === "Tyger Claws") {
+    return Math.random() < 0.55 ? "blood" : "impact";
+  }
+  if (enemy.faction === "Militech") {
+    return Math.random() < 0.4 ? "explode" : "bullet";
+  }
+  return Math.random() < 0.5 ? "blood" : "impact";
+}
+
 function playCard(idx) {
   const st = window.state;
   const card = st.hand[idx];
@@ -251,14 +279,32 @@ function playCard(idx) {
   autoTarget();
   st.ram -= cost;
   const e = st.enemies[st.targetIdx] || st.enemies.find(x => x.hp > 0);
+  const eUid = e ? ("enemy-" + e.id) : null;
 
   if (card.type === "WEAPON") {
     const isCrit = Math.random() < 0.15;
+    const wasAlive = e && e.hp > 0;
     if (window.fireVfx) window.fireVfx("enemy-vfx", "enemy-box", isCrit ? "crit" : (card.vfx || "slash"), isCrit);
     if (card.stripArmor && e) e.armor = Math.max(0, e.armor - card.stripArmor);
     const hitDmg = isCrit ? card.dmg * 2 : card.dmg;
     for (let h = 0; h < (card.hits || 1); h++) hitEnemy(e, hitDmg);
     if (card.status && e) applyStatusToUnit(e, card.status, card.stacks || 1, false);
+
+    if (window.ActionOverlays && eUid) {
+      const lethal = wasAlive && e.hp <= 0;
+      if (isCrit || lethal) {
+        window.ActionOverlays.trigger(eUid, "special", { variantIndex: 0, duration: 500 });
+      } else if (card.heavy || card.cost >= 2) {
+        window.ActionOverlays.trigger(eUid, "special", { variantIndex: 1, duration: 500 });
+      }
+      if (card.actionFx) {
+        window.ActionOverlays.trigger(eUid, card.actionFx, { duration: 500 });
+        if ((card.hits || 1) > 1) {
+          window.ActionOverlays.trigger(eUid, card.status === "BLEED" ? "blood" : card.actionFx, { duration: 500 });
+        }
+      }
+    }
+
     if (isCrit) logMsg("[*X*] CRIT!! >> WEAKPOINT BREACHED: " + card.name + " (" + hitDmg + " DMG)");
     else logMsg("[===>] STRIKE CONFIRMED: " + (e ? e.name : "") + " -" + hitDmg + " DMG");
   } else if (card.type === "CLOTHING") {
@@ -276,14 +322,21 @@ function playCard(idx) {
           hitEnemy(x, card.dmg || 0);
           if (card.status) applyStatusToUnit(x, card.status, card.stacks || 1, false);
           else if (hackFx && window.SpriteAnim) window.SpriteAnim.triggerCast("enemy-" + x.id, hackFx.pattern, { duration: 1000 });
+          if (window.ActionOverlays && card.actionFx) window.ActionOverlays.trigger("enemy-" + x.id, card.actionFx, { duration: 500 });
         }
       });
       logDaemonUpload(card.name, "ALL HOSTILES");
     } else if (e) {
+      const wasAlive = e.hp > 0;
       if (card.stripArmor) e.armor = Math.max(0, e.armor - card.stripArmor);
       if (card.dmg) hitEnemy(e, card.dmg);
       if (card.status) applyStatusToUnit(e, card.status, card.stacks || 1, false);
-      if (hackFx && window.SpriteAnim) window.SpriteAnim.triggerCast("enemy-" + e.id, hackFx.pattern, { duration: 1000 });
+      if (hackFx && window.SpriteAnim) window.SpriteAnim.triggerCast(eUid, hackFx.pattern, { duration: 1000 });
+      if (window.ActionOverlays) {
+        if (wasAlive && e.hp <= 0) window.ActionOverlays.trigger(eUid, "special", { variantIndex: 0, duration: 500 });
+        else if (card.heavy || card.cost >= 2) window.ActionOverlays.trigger(eUid, "special", { variantIndex: 1, duration: 500 });
+        if (card.actionFx) window.ActionOverlays.trigger(eUid, card.actionFx, { duration: 500 });
+      }
       logDaemonUpload(card.name, e.name);
     }
     if (card.draw) drawCards(card.draw);
@@ -298,6 +351,7 @@ function playCard(idx) {
 function endTurn() {
   const st = window.state;
   let incoming = 0;
+  let lastAttacker = null;
   for (const e of st.enemies) {
     if (e.hp <= 0) continue;
     if (e.status.BURN) {
@@ -334,11 +388,11 @@ function endTurn() {
     }
     if (st.block > 0) { const a = Math.min(st.block, d); st.block -= a; d -= a; }
     incoming += d;
+    lastAttacker = e;
     st.hp = Math.max(0, st.hp - d);
     logMsg("<< " + e.name + " -" + d + " HP");
   }
 
-  // Severe Relic Glitch: Johnny Override (survive lethal at 1 HP once/run)
   if (st.hp <= 0 && st.glitchTier >= 3 && !st.lethalOverrideUsed) {
     st.lethalOverrideUsed = true;
     st.hp = 1;
@@ -350,6 +404,10 @@ function endTurn() {
   if (st.hp <= 0) { st.phase = "FLATLINE"; if (window.renderApp) window.renderApp(); return; }
   autoTarget(); checkClear();
   if (st.phase === "BATTLE") startTurn();
+
+  if (incoming > 0 && window.ActionOverlays) {
+    window.ActionOverlays.trigger("player-v", pickEnemyActionForV(lastAttacker), { duration: 500 });
+  }
   if (window.renderApp) window.renderApp();
   if (incoming > 0 && window.fireVfx) window.fireVfx("v-vfx", "v-box", "hitV", false);
 }
@@ -380,22 +438,54 @@ function nextAfterVictory() {
       st.hubPicks = st.postHeistFree ? 3 : (opt.quest.pickCount || 1);
     } else {
       if (opt.quest.rewardItem) { const slot = st.belt.findIndex(x => x === null); if (slot !== -1) st.belt[slot] = opt.quest.rewardItem; }
-      st.hubs = ["Viktor's Clinic"]; st.hubPicks = 1;
+      st.hubs = ["Viktor's Clinic", "V's Apartment", "Misty's Esoterica"]; st.hubPicks = 1;
     }
+    st.activeHub = st.hubs[0];
     st.hubsUsed = []; st.phase = "HUB";
   }
   if (window.renderApp) window.renderApp();
 }
 
+function selectHub(h) {
+  const st = window.state;
+  if (!st) return;
+  st.activeHub = h;
+  if (window.renderApp) window.renderApp();
+}
+
+function selectHubIdx(i) {
+  const st = window.state;
+  if (!st || !st.hubs || !st.hubs[i]) return;
+  selectHub(st.hubs[i]);
+}
+
+function useActiveHub() {
+  const st = window.state;
+  if (!st) return;
+  const target = st.activeHub || (st.hubs && st.hubs[0]);
+  if (target) useHub(target);
+}
+
 function useHub(h) {
   const st = window.state;
-  if (h === "V's Apartment") st.hp = st.maxHp;
-  else if (h === "Viktor's Clinic") { st.maxHp += 5; st.hp = Math.min(st.maxHp, st.hp + 15); }
-  else st.eddies += 45;
+  if (!st.postHeistFree && st.hubsUsed.includes(h)) return;
+  if (h === "V's Apartment") {
+    st.hp = st.maxHp;
+    logMsg(">> V'S APARTMENT: Rested to full HP (" + st.hp + "/" + st.maxHp + ").");
+  } else if (h === "Viktor's Clinic") {
+    st.maxHp += 5; st.hp = Math.min(st.maxHp, st.hp + 15);
+    logMsg(">> VIKTOR'S CLINIC: +5 Max HP & +15 HP.");
+  } else {
+    st.eddies += 45;
+    logMsg(">> MISTY'S ESOTERICA: Tarot reading (+E$45).");
+  }
   st.hubsUsed.push(h); st.hubPicks--;
   if (st.hubPicks <= 0) {
     if (st.mainIdx >= MAIN_QUESTS.length) st.phase = "ACT_DONE";
     else { rollOptions(); st.phase = "BOARD"; }
+  } else {
+    const nextAvail = st.hubs.find(x => st.postHeistFree || !st.hubsUsed.includes(x));
+    if (nextAvail) st.activeHub = nextAvail;
   }
   if (window.renderApp) window.renderApp();
 }

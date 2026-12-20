@@ -57,6 +57,7 @@ window.SpriteAnim = (function () {
   function clearUnit(unitId) {
     delete castBursts[unitId];
     delete tearSchedule[unitId];
+    if (window.ActionOverlays) window.ActionOverlays.clearUnit(unitId);
     Object.keys(loopSchedule).forEach(k => {
       if (k.indexOf(unitId + ":") === 0) delete loopSchedule[k];
     });
@@ -483,20 +484,20 @@ window.SpriteAnim = (function () {
         const sh = o.shaders[i];
         if (!sh || !sh.mode || sh.mode === "none") continue;
         let drift = null;
-        if (sh.animated) {
+        if (sh.animated && sh.mode !== "grunge") {
           if (sh.mode === "digicamo") {
             drift = { x: 0, y: 0, seedOffset: Math.floor(frame / 4) * 7 };
           } else if (sh.mode === "urbancamo") {
             drift = { x: Math.sin(now * 0.002) * 3, y: Math.cos(now * 0.0015) * 2, seedOffset: 0 };
           } else if (sh.mode === "rust") {
             const pulse = 0.55 + 0.45 * Math.sin(now * 0.003);
-            window.CellShaders.applyWeathering(buf, grid.rows, grid.cols, sh.mode, (sh.intensity || 0.65) * pulse, baseSeed + i * 31, { x: 0, y: 0, seedOffset: Math.floor(frame / 8) });
+            window.CellShaders.applyWeathering(buf, grid.rows, grid.cols, sh.mode, (sh.intensity || 0.65) * pulse, (sh.seed || baseSeed) + i * 31, { x: 0, y: 0, seedOffset: Math.floor(frame / 8) });
             continue;
           } else {
             drift = { x: (frame % 12) * 0.35, y: 0, seedOffset: Math.floor(frame / 5) * 3 };
           }
         }
-        window.CellShaders.applyWeathering(buf, grid.rows, grid.cols, sh.mode, sh.intensity || 0.55, baseSeed + i * 31, drift);
+        window.CellShaders.applyWeathering(buf, grid.rows, grid.cols, sh.mode, sh.intensity || 0.55, (sh.seed || baseSeed) + i * 31, drift);
       }
     }
 
@@ -543,6 +544,10 @@ window.SpriteAnim = (function () {
       applyCrypticLayer(buf, grid.rows, grid.cols, frame, 240, "#ff0055");
     } else if (anyCryptic) {
       applyCrypticLayer(buf, grid.rows, grid.cols, frame, 36, null);
+    }
+
+    if (window.ActionOverlays) {
+      window.ActionOverlays.compositeOntoBuffer(buf, grid.rows, grid.cols, unitId, now);
     }
 
     return { buf: buf, frame: frame };

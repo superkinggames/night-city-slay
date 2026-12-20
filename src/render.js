@@ -1,4 +1,4 @@
-// Night City Slay - Modular Canvas Renderer + Studio Bridge (src/render.js)
+// Night City Slay - Modular Canvas Renderer + Hubs + Action Overlays + Studio Bridge (src/render.js)
 let manifest = null;
 const assetCache = {};
 let tick = 0;
@@ -55,7 +55,12 @@ async function loadManifestAndUi() {
     const res = await fetch("./data/manifest.json");
     if (!res.ok) throw new Error("manifest HTTP " + res.status);
     manifest = await res.json();
-    const preload = [
+
+    if (window.ActionOverlays && manifest.actions) {
+      window.ActionOverlays.setCategories(manifest.actions);
+    }
+
+    const corePreload = [
       manifest.ui.header,
       manifest.ui.v_avatar,
       manifest.ui.victory,
@@ -63,13 +68,45 @@ async function loadManifestAndUi() {
       manifest.districts && manifest.districts.Watson,
       manifest.districts && manifest.districts.Japantown
     ].filter(Boolean);
-    await Promise.all(preload.map(fetchAsset));
+    await Promise.all(corePreload.map(fetchAsset));
     if (pill) pill.textContent = "ASSETS:OK";
     window.renderApp();
+
+    preloadHubsAndActions();
   } catch (err) {
     if (pill) pill.textContent = "ASSETS:LOCAL";
     if (typeof logMsg === "function") logMsg("Manifest fetch note: " + err.message);
   }
+}
+
+async function preloadHubsAndActions() {
+  if (!manifest) return;
+  const hubFiles = [];
+  if (manifest.hubs) {
+    Object.keys(manifest.hubs).forEach(k => {
+      const h = manifest.hubs[k];
+      if (h.header) hubFiles.push(h.header);
+      if (h.sprite) hubFiles.push(h.sprite);
+    });
+  }
+  const actionFiles = [];
+  if (manifest.actions) {
+    Object.keys(manifest.actions).forEach(cat => {
+      const list = manifest.actions[cat];
+      if (Array.isArray(list)) list.forEach(f => actionFiles.push(f));
+      else if (list) actionFiles.push(list);
+    });
+  }
+
+  await Promise.all(hubFiles.map(fetchAsset));
+  await Promise.all(actionFiles.map(async fn => {
+    const raw = await fetchAsset(fn);
+    if (raw && window.SpriteCanvas && window.ActionOverlays) {
+      const parsed = window.SpriteCanvas.parseHtmlToGrid(raw, "FX");
+      window.ActionOverlays.registerGrid(fn, parsed);
+    }
+  }));
+  drawAllCanvases();
 }
 
 async function fetchAsset(filename) {
@@ -102,20 +139,29 @@ function getGridOrStudio(slotKey, fileKey, fallbackText) {
   return window.SpriteCanvas.getGrid(fileKey || slotKey, fileKey ? assetCache[fileKey] : null, fallbackText);
 }
 
-function resolveEnemyShaders(enemy) {
+// Rolled Progressive HP Damage Weathering (ANM-057) for BOTH Enemies and V; Grunge is static-only (ANM-039)
+function resolveUnitDamageShaders(unit, isPlayer) {
   const ov = window.weatheringOverride || { mode: "auto", animated: false };
   if (ov.mode === "off") return [];
   if (ov.mode && ov.mode !== "auto") {
-    return [{ mode: ov.mode, intensity: 0.68, animated: !!ov.animated }];
+    const isAnim = (ov.mode === "grunge") ? false : !!ov.animated;
+    return [{ mode: ov.mode, intensity: 0.68, animated: isAnim, seed: unit ? unit.weatheringSeed : 42 }];
   }
-  if (!enemy || enemy.hp <= 0) return [];
+  if (!unit) return [];
+  if (!isPlayer && unit.hp <= 0) return [];
+
+  const hpPct = unit.hp / Math.max(1, unit.maxHp);
+  const rolled = unit.weatheringStyle || "wear";
+  const seed = unit.weatheringSeed || 42;
   const out = [];
-  const hpPct = enemy.hp / Math.max(1, enemy.maxHp);
-  if (hpPct < 0.75) out.push({ mode: "wear", intensity: 0.45, animated: false });
-  if (hpPct < 0.50) out.push({ mode: "grunge", intensity: 0.42, animated: false });
-  if (hpPct < 0.25) out.push({ mode: "rust", intensity: 0.58, animated: true });
-  if (enemy.status && enemy.status.MALFUNCTION) {
-    out.push({ mode: "rust", intensity: 0.55, animated: true });
+
+  if (hpPct < 0.75) {
+    const intensity = hpPct < 0.25 ? 0.82 : (hpPct < 0.50 ? 0.60 : 0.38);
+    const anim = (rolled === "rust" && hpPct < 0.25);
+    out.push({ mode: rolled, intensity: intensity, animated: anim, seed: seed });
+  }
+  if (!isPlayer && unit.status && unit.status.MALFUNCTION && rolled !== "rust") {
+    out.push({ mode: "rust", intensity: 0.55, animated: true, seed: seed + 19 });
   }
   return out.slice(0, 2);
 }
@@ -292,7 +338,8 @@ function drawAllCanvases(now) {
     window.SpriteCanvas.draw("canvas-v", vGrid, {
       now: ts,
       unitId: "player-v",
-      status: st.playerStatus
+      status: st.playerStatus,
+      shaders: resolveUnitDamageShaders(st, true)
     });
   }
 
@@ -306,8 +353,27 @@ function drawAllCanvases(now) {
       unitId: target ? ("enemy-" + target.id) : "enemy-0",
       status: target ? target.status : {},
       isDead: target ? target.hp <= 0 : false,
-      shaders: resolveEnemyShaders(target)
+      shaders: resolveUnitDamageShaders(target, false)
     });
+  }
+
+  if (st.phase === "HUB") {
+    const hubKey = st.activeHub || (st.hubs && st.hubs[0]) || "V's Apartment";
+    const hubMeta = manifest && manifest.hubs ? manifest.hubs[hubKey] : null;
+    const hhCanvas = document.getElementById("canvas-hub-header");
+    if (hhCanvas) {
+      const hhFile = hubMeta ? hubMeta.header : null;
+      if (hhFile && !assetCache[hhFile]) fetchAsset(hhFile).then(() => drawAllCanvases());
+      const hhGrid = window.SpriteCanvas.getGrid(hhFile || ("hub_hdr_" + hubKey), hhFile ? assetCache[hhFile] : null, hubKey.toUpperCase());
+      window.SpriteCanvas.draw("canvas-hub-header", hhGrid, { now: ts, unitId: "hub-header" });
+    }
+    const hsCanvas = document.getElementById("canvas-hub-sprite");
+    if (hsCanvas) {
+      const hsFile = hubMeta ? hubMeta.sprite : null;
+      if (hsFile && !assetCache[hsFile]) fetchAsset(hsFile).then(() => drawAllCanvases());
+      const hsGrid = window.SpriteCanvas.getGrid(hsFile || ("hub_spr_" + hubKey), hsFile ? assetCache[hsFile] : null, hubKey.toUpperCase());
+      window.SpriteCanvas.draw("canvas-hub-sprite", hsGrid, { now: ts, unitId: "hub-sprite" });
+    }
   }
 
   const vicCanvas = document.getElementById("canvas-victory");
@@ -317,7 +383,8 @@ function drawAllCanvases(now) {
     window.SpriteCanvas.draw("canvas-victory", vicGrid, {
       now: ts,
       unitId: "victory-banner",
-      victorySparkle: true
+      victorySparkle: true,
+      headerGlitchTear: true
     });
   }
 
@@ -328,7 +395,8 @@ function drawAllCanvases(now) {
     window.SpriteCanvas.draw("canvas-defeat", defGrid, {
       now: ts,
       unitId: "defeat-banner",
-      isDead: true
+      isDead: true,
+      headerGlitchTear: true
     });
   }
 }
@@ -400,8 +468,26 @@ window.renderApp = function () {
       '<div class="victory-ascii-box">PAYOUT: +E$' + w.ed + '  //  XP: +' + w.xp + '  //  SELECT 1 CARD REWARD</div><div class="card-grid">' +
       w.cards.map((c, i) => '<div class="card ' + c.type + '" onclick="claimCard(' + i + ')"><div class="card-hdr"><span>' + c.name + '</span><span class="ram-tag">' + c.cost + 'R</span></div><div style="font-size:9px;color:var(--muted);">' + c.desc + '</div></div>').join("") + '</div></div>';
   } else if (st.phase === "HUB") {
-    v.innerHTML = '<div class="ascii-box green"><div class="ascii-box-hdr"><span>HUBS [PICKS:' + st.hubPicks + ']</span></div><div class="choice-stack">' +
-      st.hubs.map(h => '<button class="choice-btn" ' + (!st.postHeistFree && st.hubsUsed.includes(h) ? "disabled" : "") + ' onclick="useHub(\'' + h + '\')">' + h + '</button>').join("") + '</div></div>';
+    const curHub = st.activeHub || (st.hubs && st.hubs[0]) || "V's Apartment";
+    const used = !st.postHeistFree && st.hubsUsed.includes(curHub);
+    const hubMeta = manifest && manifest.hubs ? manifest.hubs[curHub] : null;
+    const hubDesc = (hubMeta && hubMeta.desc) ? hubMeta.desc : "Safehouse stop.";
+    v.innerHTML =
+      '<div class="ascii-box green"><div class="ascii-box-hdr"><span>╔═HUB // ' + curHub.toUpperCase() + '═╗</span><span class="pill">PICKS:' + st.hubPicks + '</span></div>' +
+        '<div class="canvas-slot hub-header-slot"><canvas id="canvas-hub-header" class="sprite-canvas"></canvas></div>' +
+        '<div class="canvas-slot hub-sprite-slot"><canvas id="canvas-hub-sprite" class="sprite-canvas"></canvas></div>' +
+        '<div class="hub-tabs">' +
+          st.hubs.map((h, hi) => {
+            const isSel = h === curHub;
+            const isUsed = !st.postHeistFree && st.hubsUsed.includes(h);
+            return '<button class="hub-tab-btn ' + (isSel ? "active" : "") + '" onclick="selectHubIdx(' + hi + ')">' + h + (isUsed ? " [✓]" : "") + '</button>';
+          }).join("") +
+        '</div>' +
+        '<div class="hub-action-bar">' +
+          '<span style="font-size:9px;color:var(--cyan);">' + hubDesc + '</span>' +
+          '<button class="primary" ' + (used ? "disabled" : "") + ' onclick="useActiveHub()">' + (used ? "VISITED" : ("ENTER " + curHub.toUpperCase())) + '</button>' +
+        '</div>' +
+      '</div>' + renderVHudHtml();
   } else if (st.phase === "FLATLINE") {
     const firstEcg = (window.ECG_FRAMES && window.ECG_FRAMES[0]) || "___FLATLINE___";
     v.innerHTML = '<div class="ascii-box pink"><div class="ascii-box-hdr"><span>[ SIGNAL LOST // FLATLINE ]</span><button class="primary" onclick="window.state=makeState(\'Corpo\');window.renderApp();">REBOOT</button></div>' +
