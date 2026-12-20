@@ -1,5 +1,9 @@
 {
   "assetsBaseUrl": "./assets/",
+  "icons": {
+    "favicon": "favicon.png",
+    "appIcon512": "NCS Icon 512x512.png"
+  },
   "ui": {
     "header": "ncs_cocogoose_01_top_header_logo_80x12.html",
     "v_avatar": "v_avatar_02_runner_v_emblem_22x16.html",
@@ -41,9 +45,10 @@
     "Militech": {
       "NORM": [
         "militechblock01_enemy_sprite_full_width_stacked_80x22.html",
-        "militechm01_enemy_sprite_full_width_stacked_80x22.html"
+        "militechm01_enemy_sprite_full_width_stacked_80x22.html",
+        "militech_65_enemy_sprite_full_width_stacked_80x22.html"
       ],
-      "ELITE": "militechm01_enemy_sprite_full_width_stacked_80x22.html",
+      "ELITE": "militech_4_enemy_sprite_full_width_stacked_80x22.html",
       "BOSS": "militechblock01_enemy_sprite_full_width_stacked_80x22.html"
     },
     "Arasaka": {
