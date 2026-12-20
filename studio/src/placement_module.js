@@ -292,6 +292,20 @@ window.NCS_PLACEMENT = (() => {
 
   // --------------------------------------------------------------------------
   // KEYBOARD NUDGE & PROPORTIONAL SCALE CONTROLS
+  function getPanBounds(boxW, boxH) {
+    const w = Math.max(0.06, Number(boxW) || 0.5);
+    const h = Math.max(0.06, Number(boxH) || 0.5);
+    const marginX = Math.max(0.95, w * 0.85);
+    const marginY = Math.max(0.95, h * 0.85);
+    return {
+      minX: -marginX,
+      maxX: 1 + marginX - w,
+      minY: -marginY,
+      maxY: 1 + marginY - h
+    };
+  }
+
+
   // --------------------------------------------------------------------------
 
   /**
@@ -307,8 +321,9 @@ window.NCS_PLACEMENT = (() => {
     const w = state.placement.w || 0.5;
     const h = state.placement.h || 0.5;
 
-    state.placement.x = clamp(state.placement.x + dx, -0.75, 1.75 - w);
-    state.placement.y = clamp(state.placement.y + dy, -0.75, 1.75 - h);
+    const bounds = getPanBounds(w, h);
+    state.placement.x = clamp(state.placement.x + dx, bounds.minX, bounds.maxX);
+    state.placement.y = clamp(state.placement.y + dy, bounds.minY, bounds.maxY);
 
     updateUI(false);
     notifyChange();
@@ -392,8 +407,9 @@ window.NCS_PLACEMENT = (() => {
       const dy = (pt.clientY - startY) / rect.height;
 
       if (handle === 'move') {
-        state.placement.x = clamp(startP.x + dx, -0.75, 1.75 - startP.w);
-        state.placement.y = clamp(startP.y + dy, -0.75, 1.75 - startP.h);
+        const bounds = getPanBounds(startP.w, startP.h);
+        state.placement.x = clamp(startP.x + dx, bounds.minX, bounds.maxX);
+        state.placement.y = clamp(startP.y + dy, bounds.minY, bounds.maxY);
       } else {
         // Proportional corner scaling anchored to the opposite corner
         let x = startP.x;
