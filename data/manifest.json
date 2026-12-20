@@ -14,6 +14,53 @@
     "Watson": "watson_top_header_logo_80x12.html",
     "Japantown": "japantown_top_header_logo_80x12.html"
   },
+  "hubs": {
+    "V's Apartment": {
+      "header": "v_apart_hub_location_art_80x14.json",
+      "sprite": "v_apt_shot_1_enemy_sprite_full-width_stacked_80x22.json",
+      "desc": "Rest & recover full HP."
+    },
+    "Viktor's Clinic": {
+      "header": "vicktor_hub_location_art_80x14.json",
+      "sprite": "victor_enemy_sprite_full-width_stacked_80x22.json",
+      "desc": "+5 Max HP & heal +15 HP."
+    },
+    "Misty's Esoterica": {
+      "header": "pasted_image_hub_location_art_80x14.json",
+      "sprite": "misty_esoterica_enemy_sprite_full-width_stacked_80x22.json",
+      "desc": "Tarot reading (+E$45)."
+    }
+  },
+  "actions": {
+    "bullet": [
+      "bullet_hole_glass_01_runner_v_emblem_22x16.json",
+      "bullet_hole_metal_01_runner_v_emblem_22x16.json",
+      "bullet_hole_metal_02_runner_v_emblem_22x16.json"
+    ],
+    "blood": [
+      "blood_splat_01_runner_v_emblem_c17_s200_22x16.json",
+      "blood_splat_02_runner_v_emblem_c17_s200_22x16.json",
+      "blood_splat_03_runner_v_emblem_c17_s200_22x16.json",
+      "blood_splat_04_runner_v_emblem_c17_s200_22x16.json",
+      "blood_splat_05_runner_v_emblem_22x16.json"
+    ],
+    "impact": [
+      "impact_01_runner_v_emblem_c17_s200_22x16.json",
+      "impact_02_runner_v_emblem_22x16.json",
+      "impact_03_runner_v_emblem_22x16.json"
+    ],
+    "shock": [
+      "shock_01_runner_v_emblem_22x16.json",
+      "shock_02_runner_v_emblem_22x16.json"
+    ],
+    "explode": [
+      "explode_01_runner_v_emblem_22x16.json"
+    ],
+    "special": [
+      "comics_yellow_dynamic01_enemy_sprite_full-width_stacked_80x22.json",
+      "comics_yellow_dynamic02_enemy_sprite_full-width_stacked_80x22.json"
+    ]
+  },
   "enemies": {
     "Scavengers": {
       "NORM": [
