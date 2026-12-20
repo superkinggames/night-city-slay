@@ -166,12 +166,7 @@ window.ActionOverlays = (function () {
     return { cols: outC, rows: outR, cells: cells };
   }
 
-  function trigger(unitId, category, opts) {
-    if (!unitId) return false;
-    const o = opts || {};
-    const list = categoryMap[category];
-    if (!list || !list.length) return false;
-
+  function pushSingleOverlay(unitId, category, list, o, delayMs, overrideDur) {
     const chosenFile = (typeof o.variantIndex === "number" && list[o.variantIndex])
       ? list[o.variantIndex]
       : list[Math.floor(Math.random() * list.length)];
@@ -202,10 +197,31 @@ window.ActionOverlays = (function () {
       isFullWidth: isFullWidth,
       seedR: Math.random(),
       seedC: Math.random(),
-      startedAt: performance.now(),
-      duration: o.duration || 500
+      startedAt: performance.now() + (delayMs || 0),
+      duration: overrideDur || o.duration || 500
     });
     return true;
+  }
+
+  function trigger(unitId, category, opts) {
+    if (!unitId) return false;
+    const o = opts || {};
+    const list = categoryMap[category];
+    if (!list || !list.length) return false;
+
+    // Shock 01/02: 3-6 sequential random-spot flashes one after another!
+    if (category === "shock" && !o.single) {
+      const count = 3 + Math.floor(Math.random() * 4); // 3 to 6 sequential flashes
+      const stepMs = 125;
+      const flashDur = 210;
+      let any = false;
+      for (let i = 0; i < count; i++) {
+        if (pushSingleOverlay(unitId, category, list, o, i * stepMs, flashDur)) any = true;
+      }
+      return any;
+    }
+
+    return pushSingleOverlay(unitId, category, list, o, o.delayMs || 0, o.duration || 500);
   }
 
   function clearUnit(unitId) {
@@ -217,12 +233,13 @@ window.ActionOverlays = (function () {
     if (!list || !list.length) return;
     const ts = now || performance.now();
 
-    const alive = list.filter(item => (ts - item.startedAt) <= item.duration);
+    const alive = list.filter(item => ts <= (item.startedAt + item.duration));
     activeOverlays[unitId] = alive;
     if (!alive.length) return;
 
     for (let k = 0; k < alive.length; k++) {
       const ov = alive[k];
+      if (ts < ov.startedAt) continue;
       const g = ov.grid;
       let startR = 0;
       let startC = 0;

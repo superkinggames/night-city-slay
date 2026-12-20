@@ -550,6 +550,10 @@ window.SpriteAnim = (function () {
       window.ActionOverlays.compositeOntoBuffer(buf, grid.rows, grid.cols, unitId, now);
     }
 
+    if (typeof o.bootDissolve === "number" && o.bootDissolve < 1 && window.CellShaders && window.CellShaders.applyBayerDissolve) {
+      window.CellShaders.applyBayerDissolve(buf, grid.rows, grid.cols, o.bootDissolve);
+    }
+
     return { buf: buf, frame: frame };
   }
 

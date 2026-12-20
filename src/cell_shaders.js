@@ -281,6 +281,34 @@ window.CellShaders = (function () {
     }
   }
 
+
+  const BAYER_4 = [
+    [ 0,  8,  2, 10],
+    [12,  4, 14,  6],
+    [ 3, 11,  1,  9],
+    [15,  7, 13,  5]
+  ];
+
+  // Ordered Bayer 4x4 boot dissolve reveal (progress 0 -> 1)
+  function applyBayerDissolve(buf, rows, cols, progress) {
+    const p = clamp(progress, 0, 1);
+    if (p >= 1) return;
+    for (let r = 0; r < rows; r++) {
+      const row = buf[r];
+      const bRow = BAYER_4[r & 3];
+      for (let c = 0; c < cols; c++) {
+        const thresh = (bRow[c & 3] + 0.5) / 16;
+        if (p < thresh) {
+          row[c].ch = " ";
+          row[c].bg = null;
+        } else if (p < thresh + 0.09 && row[c].ch !== " ") {
+          row[c].ch = "░";
+          row[c].fg = "#00f0ff";
+        }
+      }
+    }
+  }
+
   function stringSeed(str) {
     let h = 2166136261;
     const s = String(str || "ncs");
@@ -297,6 +325,7 @@ window.CellShaders = (function () {
     fbm2D: fbm2D,
     applyWeathering: applyWeathering,
     applyGlitchTear: applyGlitchTear,
+    applyBayerDissolve: applyBayerDissolve,
     stringSeed: stringSeed
   };
 })();

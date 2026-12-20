@@ -1,4 +1,4 @@
-// Night City Slay - Modular Canvas Renderer + Hubs + Action Overlays + Studio Bridge (src/render.js)
+// Night City Slay - Modular Canvas Renderer + Title Dossier + Portraits + Hubs + Studio Bridge (src/render.js)
 let manifest = null;
 const assetCache = {};
 let tick = 0;
@@ -62,6 +62,7 @@ async function loadManifestAndUi() {
 
     const corePreload = [
       manifest.ui.header,
+      manifest.ui.lifepath_header,
       manifest.ui.v_avatar,
       manifest.ui.victory,
       manifest.ui.defeat,
@@ -72,21 +73,27 @@ async function loadManifestAndUi() {
     if (pill) pill.textContent = "ASSETS:OK";
     window.renderApp();
 
-    preloadHubsAndActions();
+    preloadSecondaryAssets();
   } catch (err) {
     if (pill) pill.textContent = "ASSETS:LOCAL";
     if (typeof logMsg === "function") logMsg("Manifest fetch note: " + err.message);
   }
 }
 
-async function preloadHubsAndActions() {
+async function preloadSecondaryAssets() {
   if (!manifest) return;
-  const hubFiles = [];
+  const secondaryFiles = [];
   if (manifest.hubs) {
     Object.keys(manifest.hubs).forEach(k => {
       const h = manifest.hubs[k];
-      if (h.header) hubFiles.push(h.header);
-      if (h.sprite) hubFiles.push(h.sprite);
+      if (h.header) secondaryFiles.push(h.header);
+      if (h.sprite) secondaryFiles.push(h.sprite);
+    });
+  }
+  if (manifest.portraits) {
+    Object.keys(manifest.portraits).forEach(fac => {
+      const list = manifest.portraits[fac];
+      if (Array.isArray(list)) list.forEach(f => secondaryFiles.push(f));
     });
   }
   const actionFiles = [];
@@ -98,7 +105,7 @@ async function preloadHubsAndActions() {
     });
   }
 
-  await Promise.all(hubFiles.map(fetchAsset));
+  // Load actions first so Title screen Lifepath selection flashes immediately
   await Promise.all(actionFiles.map(async fn => {
     const raw = await fetchAsset(fn);
     if (raw && window.SpriteCanvas && window.ActionOverlays) {
@@ -106,6 +113,8 @@ async function preloadHubsAndActions() {
       window.ActionOverlays.registerGrid(fn, parsed);
     }
   }));
+
+  await Promise.all(secondaryFiles.map(fetchAsset));
   drawAllCanvases();
 }
 
@@ -123,12 +132,38 @@ async function fetchAsset(filename) {
   }
 }
 
-function getEnemyAssetName(enemy) {
+function getEnemyLogoAssetName(enemy) {
   if (!manifest || !manifest.enemies || !enemy) return null;
   const fac = manifest.enemies[enemy.faction] || manifest.enemies["Tyger Claws"];
   const slot = fac ? (fac[enemy.tier] || fac["NORM"]) : null;
   if (Array.isArray(slot)) return slot[(enemy.spriteVariant || 0) % slot.length];
   return slot;
+}
+
+function getEnemyPortraitAssetName(enemy) {
+  if (!manifest || !manifest.portraits || !enemy) return null;
+  const list = manifest.portraits[enemy.faction];
+  if (!Array.isArray(list) || !list.length) return null;
+  const idx = (typeof enemy.portraitVariant === "number" ? enemy.portraitVariant : (enemy.spriteVariant || 0)) % list.length;
+  return list[idx];
+}
+
+// Battle-Start Only Logo Flash (0.5-0.8s) -> Unit Portrait (with Faction Logo fallback)
+function getActiveEnemyVisualFile(enemy, now) {
+  const st = window.state;
+  const logoFile = getEnemyLogoAssetName(enemy);
+  if (st && st.battleIntroUntil && now < st.battleIntroUntil) {
+    return logoFile;
+  }
+  const portraitFile = getEnemyPortraitAssetName(enemy);
+  if (portraitFile) {
+    if (!assetCache[portraitFile]) {
+      fetchAsset(portraitFile).then(() => drawAllCanvases());
+      return logoFile;
+    }
+    return portraitFile;
+  }
+  return logoFile;
 }
 
 function getGridOrStudio(slotKey, fileKey, fallbackText) {
@@ -181,7 +216,7 @@ window.startDaemonTyping = function (fullText) {
     if (i >= fullText.length) {
       clearInterval(typingTimer);
       typingTimer = null;
-      setTimeout(() => { activeTypingText = ""; renderLog(); }, 900);
+      setTimeout(() => { activeTypingText = ""; renderLog(); }, 800);
     }
   }, 30);
 };
@@ -283,6 +318,11 @@ function renderRunStrip() {
   const el = document.getElementById("run-strip");
   const st = window.state;
   if (!el || !st) return;
+  if (st.phase === "TITLE") {
+    const sel = (st.selectedLifepath || "Corpo").toUpperCase();
+    el.textContent = "╔═ NCS.OS // LIFEPATH DOSSIER: " + sel + " // 3 RAM • 0 ITEMS ═╗";
+    return;
+  }
   const qName = st.active ? st.active.quest.name : ("MAIN " + st.mainIdx + "/4");
   const stage = st.phase === "BATTLE" ? ("STAGE " + st.battleIdx + "/" + st.battleTotal) : st.phase;
   el.textContent = "╔═ " + (st.district || "WATSON").toUpperCase() + " // " + st.lifepath.toUpperCase() + " // " + qName + " // " + stage + " ═╗";
@@ -295,6 +335,7 @@ function renderLog() {
   const top = activeTypingText ? '<div class="typing-line">' + activeTypingText + "</div>" : "";
   el.innerHTML = top + st.logs.map(l => "<div>" + l + "</div>").join("");
 }
+window.renderLogOnly = renderLog;
 
 function scrambleTitle(name) {
   const chars = name.split("");
@@ -306,31 +347,80 @@ function scrambleTitle(name) {
   return chars.join("");
 }
 
+function renderCardQualityTag(c) {
+  if (!c || !c.quality) return "";
+  return '<span class="q-tag q-' + c.quality + '">' + c.quality.slice(0, 3).toUpperCase() + '</span>';
+}
+
 function drawAllCanvases(now) {
   const st = window.state;
   if (!st || !window.SpriteCanvas) return;
   const ts = now || performance.now();
   const isFlatline = st.phase === "FLATLINE";
+  const isTitle = st.phase === "TITLE";
+  const bootP = (isTitle && window.TitleScreen) ? window.TitleScreen.getBootProgress(ts) : 1;
 
+  // 1. Top Header (Glitch Tear + Bayer 4x4 Boot Dissolve on Title)
   const hdrFile = manifest && manifest.ui ? manifest.ui.header : null;
   const hdrGrid = getGridOrStudio("header", hdrFile, "NIGHT CITY SLAY");
   window.SpriteCanvas.draw("canvas-header", hdrGrid, {
     now: ts,
     unitId: "header",
     flatlineTint: isFlatline,
-    headerGlitchTear: true
+    headerGlitchTear: true,
+    bootDissolve: bootP
   });
 
-  const distName = st.district || "Watson";
-  const distFile = manifest && manifest.districts ? (manifest.districts[distName] || manifest.districts.Watson) : null;
-  const distGrid = getGridOrStudio("district", distFile, distName.toUpperCase());
-  window.SpriteCanvas.draw("canvas-district", distGrid, {
-    now: ts,
-    unitId: "district",
-    flatlineTint: isFlatline,
-    headerGlitchTear: true
-  });
+  // 2. Sub-Header Slot: Lifepath Start Screen Header on Title, District Header during Run
+  if (isTitle) {
+    const lpFile = manifest && manifest.ui ? manifest.ui.lifepath_header : null;
+    const lpGrid = getGridOrStudio("district", lpFile, "CHOOSE YOUR PATH");
+    window.SpriteCanvas.draw("canvas-district", lpGrid, {
+      now: ts,
+      unitId: "district",
+      headerGlitchTear: true,
+      bootDissolve: bootP
+    });
+  } else {
+    const distName = st.district || "Watson";
+    const distFile = manifest && manifest.districts ? (manifest.districts[distName] || manifest.districts.Watson) : null;
+    const distGrid = getGridOrStudio("district", distFile, distName.toUpperCase());
+    window.SpriteCanvas.draw("canvas-district", distGrid, {
+      now: ts,
+      unitId: "district",
+      flatlineTint: isFlatline,
+      headerGlitchTear: true
+    });
+  }
 
+  // 3. Title Screen Interactive Lifepath Dossier + Reactive V Emblem
+  if (isTitle && window.TitleScreen) {
+    const selLp = st.selectedLifepath || "Corpo";
+    const dossier = window.TitleScreen.getDossier(selLp);
+    const dCanvas = document.getElementById("canvas-lifepath-dossier");
+    if (dCanvas) {
+      const dGrid = window.TitleScreen.buildDossierBannerGrid(selLp);
+      window.SpriteCanvas.draw("canvas-lifepath-dossier", dGrid, {
+        now: ts,
+        unitId: "title-dossier",
+        shaders: dossier.shaders,
+        bootDissolve: bootP
+      });
+    }
+    const tvCanvas = document.getElementById("canvas-title-v");
+    if (tvCanvas) {
+      const vFile = manifest && manifest.ui ? manifest.ui.v_avatar : null;
+      const vGrid = getGridOrStudio("v_avatar", vFile, "V");
+      window.SpriteCanvas.draw("canvas-title-v", vGrid, {
+        now: ts,
+        unitId: "title-v",
+        shaders: dossier.vShaders,
+        bootDissolve: bootP
+      });
+    }
+  }
+
+  // 4. V Avatar (HUD)
   const vCanvas = document.getElementById("canvas-v");
   if (vCanvas) {
     const vFile = manifest && manifest.ui ? manifest.ui.v_avatar : null;
@@ -343,11 +433,13 @@ function drawAllCanvases(now) {
     });
   }
 
+  // 5. Enemy Sprite (Battle-Start 0.5-0.8s Faction Logo Flash -> Unit Portrait w/ Logo Fallback)
   const eCanvas = document.getElementById("canvas-enemy");
   if (eCanvas && st.phase === "BATTLE") {
     const target = st.enemies[st.targetIdx] || st.enemies[0];
-    const assetFile = getEnemyAssetName(target);
-    const eGrid = getGridOrStudio("enemy", assetFile, target ? target.name : "HOSTILE");
+    const visualFile = getActiveEnemyVisualFile(target, ts);
+    if (visualFile && !assetCache[visualFile]) fetchAsset(visualFile).then(() => drawAllCanvases());
+    const eGrid = getGridOrStudio("enemy", visualFile, target ? target.name : "HOSTILE");
     window.SpriteCanvas.draw("canvas-enemy", eGrid, {
       now: ts,
       unitId: target ? ("enemy-" + target.id) : "enemy-0",
@@ -357,6 +449,7 @@ function drawAllCanvases(now) {
     });
   }
 
+  // 6. Hubs (80x14 Header directly above 80x22 Sprite)
   if (st.phase === "HUB") {
     const hubKey = st.activeHub || (st.hubs && st.hubs[0]) || "V's Apartment";
     const hubMeta = manifest && manifest.hubs ? manifest.hubs[hubKey] : null;
@@ -376,6 +469,7 @@ function drawAllCanvases(now) {
     }
   }
 
+  // 7. Victory Banner (Sparkle Sweep + Glitch Tear)
   const vicCanvas = document.getElementById("canvas-victory");
   if (vicCanvas && st.phase === "VICTORY_SCREEN") {
     const vicFile = manifest && manifest.ui ? manifest.ui.victory : null;
@@ -388,6 +482,7 @@ function drawAllCanvases(now) {
     });
   }
 
+  // 8. Defeat Banner (Glitch Tear + Dead Glitch)
   const defCanvas = document.getElementById("canvas-defeat");
   if (defCanvas && st.phase === "FLATLINE") {
     const defFile = manifest && manifest.ui ? manifest.ui.defeat : null;
@@ -412,12 +507,51 @@ function renderVHudHtml() {
   );
 }
 
+function renderTitleDossierHtml(st) {
+  const sel = st.selectedLifepath || "Corpo";
+  const lp = LIFEPATHS[sel] || LIFEPATHS.Corpo;
+  const dossier = window.TitleScreen ? window.TitleScreen.getDossier(sel) : { tabCls: "lp-corpo", passive: "", hpLabel: "75 HP • 3 RAM" };
+  const keys = Object.keys(LIFEPATHS);
+  return (
+    '<div class="ascii-box cyan">' +
+      '<div class="ascii-box-hdr"><span>╔═SELECT LIFEPATH DOSSIER═╗</span><span class="pill">3 RAM • 0 ITEMS</span></div>' +
+      '<div class="lp-tabs">' +
+        keys.map(k => {
+          const d = window.TitleScreen ? window.TitleScreen.getDossier(k) : { tabCls: "lp-corpo" };
+          const active = k === sel ? "active" : "";
+          return '<button class="lp-tab-btn ' + d.tabCls + ' ' + active + '" onclick="window.TitleScreen.selectLifepathPreview(\'' + k + '\')">' + k.toUpperCase() + '</button>';
+        }).join("") +
+      '</div>' +
+      '<div class="canvas-slot dossier-banner-slot"><canvas id="canvas-lifepath-dossier" class="sprite-canvas"></canvas></div>' +
+      '<div class="dossier-grid">' +
+        '<div>' +
+          '<div class="dossier-statline">' + dossier.hpLabel + '</div>' +
+          '<div class="dossier-passive">' + dossier.passive + '</div>' +
+          '<div class="dossier-loadout">' +
+            lp.weapons.map(w =>
+              '<div class="dossier-weapon-row"><span>' + renderCardQualityTag(w) + '<strong>' + w.name + '</strong></span><span style="color:var(--muted);">' + w.desc + '</span></div>'
+            ).join("") +
+          '</div>' +
+        '</div>' +
+        '<div class="v-avatar-box"><canvas id="canvas-title-v" class="sprite-canvas"></canvas></div>' +
+      '</div>' +
+      '<button class="jack-in-btn" onclick="window.TitleScreen.jackIn()">[ JACK IN // ' + sel.toUpperCase() + ' ]</button>' +
+    '</div>'
+  );
+}
+
 window.renderApp = function () {
   const st = window.state;
   if (!st) return;
   const shell = document.getElementById("shell");
   const isFlatline = st.phase === "FLATLINE";
+  const isTitle = st.phase === "TITLE";
   shell.classList.toggle("flatline-mode", isFlatline);
+
+  // Hide empty combat Belt panel on Title Screen for clean Pixel 11 Pro XL framing
+  const beltBox = document.getElementById("belt-box");
+  if (beltBox) beltBox.classList.toggle("hidden", isTitle);
+
   const pill = document.getElementById("hdr-pill");
   if (pill) {
     pill.textContent = isFlatline ? "FLATLINE!" : (manifest ? "ASSETS:OK" : "ASSETS:LOCAL");
@@ -429,16 +563,18 @@ window.renderApp = function () {
 
   const now = performance.now();
   const v = document.getElementById("view");
-  if (st.phase === "TITLE") {
-    v.innerHTML = '<div class="ascii-box cyan"><div class="ascii-box-hdr"><span>SELECT LIFEPATH [3 RAM • 0 ITEMS]</span></div><div class="choice-stack">' +
-      Object.keys(LIFEPATHS).map(k => '<button class="choice-btn main" onclick="startRun(\'' + k + '\')"><strong>' + LIFEPATHS[k].label + '</strong></button>').join("") + '</div></div>';
+  if (isTitle) {
+    v.innerHTML = renderTitleDossierHtml(st);
   } else if (st.phase === "BOARD") {
     v.innerHTML = renderVHudHtml() + '<div class="ascii-box"><div class="ascii-box-hdr"><span>WATSON BOARD [GIGS:' + st.gigPool.length + ']</span></div><div class="choice-stack">' +
       st.options.map((o, i) => '<button class="choice-btn ' + (o.kind === "MAIN" ? "main" : "") + '" onclick="startQuest(' + i + ')">[' + o.kind + '] ' + o.quest.name + ' [' + (o.quest.district || "Watson") + ' • ' + o.quest.battles + ' battles]</button>').join("") + '</div></div>';
   } else if (st.phase === "BATTLE") {
     const target = st.enemies[st.targetIdx] || st.enemies[0];
-    const assetFile = getEnemyAssetName(target);
-    if (assetFile && !assetCache[assetFile]) fetchAsset(assetFile).then(() => drawAllCanvases());
+    const logoFile = getEnemyLogoAssetName(target);
+    const portFile = getEnemyPortraitAssetName(target);
+    if (logoFile && !assetCache[logoFile]) fetchAsset(logoFile).then(() => drawAllCanvases());
+    if (portFile && !assetCache[portFile]) fetchAsset(portFile).then(() => drawAllCanvases());
+
     v.innerHTML =
       '<div id="enemy-box" class="ascii-box pink"><div class="ascii-box-hdr"><span>[' + target.faction.toUpperCase() + ' // ' + target.tier + '] ' + target.name + '</span><span>STAGE ' + st.battleIdx + '/' + st.battleTotal + '</span></div>' +
       '<div class="canvas-slot enemy-slot"><div id="enemy-vfx" class="vfx-layer"></div><canvas id="canvas-enemy" class="sprite-canvas"></canvas></div></div>' +
@@ -459,14 +595,14 @@ window.renderApp = function () {
         const effCost = cardEffectiveCost(c);
         const labelName = c.glitchScramble ? scrambleTitle(c.name) : c.name;
         const glitchCls = (c.glitchScramble || typeof c.tempCost === "number") ? "glitch-card" : "";
-        return '<div class="card ' + c.type + ' ' + glitchCls + ' ' + (effCost > st.ram ? "low-ram" : "") + '" onclick="playCard(' + i + ')"><div class="card-hdr"><span>' + labelName + '</span><span class="ram-tag">' + effCost + 'R</span></div><div style="color:var(--muted);font-size:9px;">' + c.desc + '</div></div>';
+        return '<div class="card ' + c.type + ' ' + glitchCls + ' ' + (effCost > st.ram ? "low-ram" : "") + '" onclick="playCard(' + i + ')"><div class="card-hdr"><span>' + renderCardQualityTag(c) + labelName + '</span><span class="ram-tag">' + effCost + 'R</span></div><div style="color:var(--muted);font-size:9px;">' + c.desc + '</div></div>';
       }).join("") + '</div></div>';
   } else if (st.phase === "VICTORY_SCREEN") {
     const w = st.victory;
     v.innerHTML = '<div class="ascii-box green"><div class="ascii-box-hdr"><span>╔═BATTLE VICTORY═╗</span><button onclick="skipCard()">SKIP</button></div>' +
       '<div class="canvas-slot banner-slot"><canvas id="canvas-victory" class="sprite-canvas"></canvas></div>' +
       '<div class="victory-ascii-box">PAYOUT: +E$' + w.ed + '  //  XP: +' + w.xp + '  //  SELECT 1 CARD REWARD</div><div class="card-grid">' +
-      w.cards.map((c, i) => '<div class="card ' + c.type + '" onclick="claimCard(' + i + ')"><div class="card-hdr"><span>' + c.name + '</span><span class="ram-tag">' + c.cost + 'R</span></div><div style="font-size:9px;color:var(--muted);">' + c.desc + '</div></div>').join("") + '</div></div>';
+      w.cards.map((c, i) => '<div class="card ' + c.type + '" onclick="claimCard(' + i + ')"><div class="card-hdr"><span>' + renderCardQualityTag(c) + c.name + '</span><span class="ram-tag">' + c.cost + 'R</span></div><div style="font-size:9px;color:var(--muted);">' + c.desc + '</div></div>').join("") + '</div></div>';
   } else if (st.phase === "HUB") {
     const curHub = st.activeHub || (st.hubs && st.hubs[0]) || "V's Apartment";
     const used = !st.postHeistFree && st.hubsUsed.includes(curHub);
@@ -490,7 +626,7 @@ window.renderApp = function () {
       '</div>' + renderVHudHtml();
   } else if (st.phase === "FLATLINE") {
     const firstEcg = (window.ECG_FRAMES && window.ECG_FRAMES[0]) || "___FLATLINE___";
-    v.innerHTML = '<div class="ascii-box pink"><div class="ascii-box-hdr"><span>[ SIGNAL LOST // FLATLINE ]</span><button class="primary" onclick="window.state=makeState(\'Corpo\');window.renderApp();">REBOOT</button></div>' +
+    v.innerHTML = '<div class="ascii-box pink"><div class="ascii-box-hdr"><span>[ SIGNAL LOST // FLATLINE ]</span><button class="primary" onclick="rebootToTitle()">REBOOT</button></div>' +
       '<div class="canvas-slot banner-slot"><canvas id="canvas-defeat" class="sprite-canvas"></canvas></div>' +
       '<div id="flatline-ecg" class="flatline-ecg">' + firstEcg + '</div></div>';
   } else {
@@ -499,6 +635,15 @@ window.renderApp = function () {
 
   renderLog();
   drawAllCanvases(now);
+};
+
+window.rebootToTitle = function () {
+  window.state = makeState("Corpo");
+  if (window.TitleScreen) {
+    window.TitleScreen.resetBootDissolve();
+    window.TitleScreen.startBiosBootStream();
+  }
+  window.renderApp();
 };
 
 setInterval(() => {
@@ -531,9 +676,13 @@ setInterval(() => {
       ecg.textContent = window.ECG_FRAMES[tick % window.ECG_FRAMES.length];
     }
   }
-}, 110);
+}, 90);
 
 loadStudioBridge();
 window.state = makeState("Corpo");
+if (window.TitleScreen) {
+  window.TitleScreen.resetBootDissolve();
+  window.TitleScreen.startBiosBootStream();
+}
 window.renderApp();
 loadManifestAndUi();

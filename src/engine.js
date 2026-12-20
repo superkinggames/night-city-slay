@@ -8,6 +8,16 @@ window.ECG_FRAMES = [
 
 const DAMAGE_WEATHER_STYLES = ["grunge", "wear", "rust"];
 
+// Quality-based Shock 35% Chain Arc scaling:
+// Common (Tier 1) = 1 stack only (0 dmg) -> Uncommon -> Rare -> Epic / Iconic = full dmg + full stacks
+const SHOCK_ARC_SCALING = {
+  Common:   { dmgMult: 0.00, stackMode: "one"  },
+  Uncommon: { dmgMult: 0.35, stackMode: "one"  },
+  Rare:     { dmgMult: 0.65, stackMode: "half" },
+  Epic:     { dmgMult: 0.85, stackMode: "full" },
+  Iconic:   { dmgMult: 1.00, stackMode: "full" }
+};
+
 function rollDamageWeather() {
   return {
     style: DAMAGE_WEATHER_STYLES[Math.floor(Math.random() * DAMAGE_WEATHER_STYLES.length)],
@@ -19,44 +29,46 @@ const LIFEPATHS = {
   Corpo: {
     label: "Corpo (Firearms)", hpBonus: 0,
     weapons: [
-      { name: "Arasaka Unity", type: "WEAPON", cost: 1, dmg: 8, hits: 1, vfx: "slash", actionFx: "bullet", desc: "8 DMG." },
-      { name: "Militech Saratoga", type: "WEAPON", cost: 1, dmg: 5, hits: 2, status: "BLEED", stacks: 2, vfx: "burst", actionFx: "bullet", desc: "5x2 DMG, +2 BLEED." }
+      { name: "Arasaka Unity", type: "WEAPON", quality: "Common", cost: 1, dmg: 8, hits: 1, vfx: "slash", actionFx: "bullet", desc: "8 DMG." },
+      { name: "Militech Saratoga", type: "WEAPON", quality: "Uncommon", cost: 1, dmg: 5, hits: 2, status: "BLEED", stacks: 2, vfx: "burst", actionFx: "bullet", desc: "5x2 DMG, +2 BLEED." }
     ]
   },
   "Street Kid": {
     label: "Street Kid (Edged)", hpBonus: 0,
     weapons: [
-      { name: "Street Katana", type: "WEAPON", cost: 1, dmg: 9, hits: 1, status: "BLEED", stacks: 2, vfx: "slash", actionFx: "blood", desc: "9 DMG, +2 BLEED." },
-      { name: "Punknife", type: "WEAPON", cost: 1, dmg: 6, hits: 1, status: "BLEED", stacks: 2, vfx: "slash", actionFx: "blood", desc: "6 DMG, +2 BLEED." }
+      { name: "Street Katana", type: "WEAPON", quality: "Uncommon", cost: 1, dmg: 9, hits: 1, status: "BLEED", stacks: 2, vfx: "slash", actionFx: "blood", desc: "9 DMG, +2 BLEED." },
+      { name: "Punknife", type: "WEAPON", quality: "Common", cost: 1, dmg: 6, hits: 1, status: "BLEED", stacks: 2, vfx: "slash", actionFx: "blood", desc: "6 DMG, +2 BLEED." }
     ]
   },
   Nomad: {
     label: "Nomad (Blunt)", hpBonus: 10,
     weapons: [
-      { name: "Reinforced Pipe", type: "WEAPON", cost: 1, dmg: 9, hits: 1, status: "SHOCK", stacks: 2, vfx: "shock", actionFx: "shock", desc: "9 DMG, +2 SHOCK." },
-      { name: "Neon Bat", type: "WEAPON", cost: 1, dmg: 11, hits: 1, vfx: "burst", actionFx: "impact", desc: "11 DMG blunt." }
+      { name: "Reinforced Pipe", type: "WEAPON", quality: "Uncommon", cost: 1, dmg: 9, hits: 1, status: "SHOCK", stacks: 2, vfx: "shock", actionFx: "shock", desc: "9 DMG, +2 SHOCK (35% Arc)." },
+      { name: "Neon Bat", type: "WEAPON", quality: "Common", cost: 1, dmg: 11, hits: 1, vfx: "burst", actionFx: "impact", desc: "11 DMG blunt." }
     ]
   }
 };
 
 const BASE_DECK = [
-  { name: "Edgerunner Jacket", type: "CLOTHING", cost: 1, block: 6, draw: 1, vfx: "shield", desc: "+6 BLK, Draw 1." },
-  { name: "Subdermal Vest", type: "CLOTHING", cost: 1, block: 7, vfx: "shield", desc: "+7 BLK." },
-  { name: "Ping", type: "HACK", cost: 0, draw: 1, status: "PING", stacks: 1, vfx: "ping", desc: "+1 PING, Draw 1." },
-  { name: "Short Circuit", type: "HACK", cost: 1, dmg: 8, status: "SHOCK", stacks: 2, vfx: "shock", actionFx: "shock", desc: "8 DMG, +2 SHOCK." },
-  { name: "Overheat", type: "HACK", cost: 1, dmg: 6, status: "BURN", stacks: 3, vfx: "burn", actionFx: "explode", desc: "6 DMG, +3 BURN." }
+  { name: "Edgerunner Jacket", type: "CLOTHING", quality: "Common", cost: 1, block: 6, draw: 1, vfx: "shield", desc: "+6 BLK, Draw 1." },
+  { name: "Subdermal Vest", type: "CLOTHING", quality: "Common", cost: 1, block: 7, vfx: "shield", desc: "+7 BLK." },
+  { name: "Ping", type: "HACK", quality: "Common", cost: 0, draw: 1, status: "PING", stacks: 1, vfx: "ping", desc: "+1 PING, Draw 1." },
+  { name: "Short Circuit", type: "HACK", quality: "Common", cost: 1, dmg: 8, status: "SHOCK", stacks: 2, vfx: "shock", actionFx: "shock", desc: "8 DMG, +2 SHOCK (35% Arc)." },
+  { name: "Overheat", type: "HACK", quality: "Common", cost: 1, dmg: 6, status: "BURN", stacks: 3, vfx: "burn", actionFx: "explode", desc: "6 DMG, +3 BURN." }
 ];
 
 const REWARD_POOL = [
-  { name: "Satori", type: "WEAPON", cost: 2, dmg: 14, hits: 1, status: "BLEED", stacks: 4, vfx: "slash", actionFx: "blood", heavy: true, desc: "14 DMG, +4 BLEED." },
-  { name: "Gorilla Arms", type: "WEAPON", cost: 1, dmg: 7, hits: 2, status: "BURN", stacks: 2, vfx: "burn", actionFx: "explode", desc: "7x2 DMG, +2 BURN." },
-  { name: "Iconic Crowbar", type: "WEAPON", cost: 1, dmg: 9, hits: 1, stripArmor: 8, vfx: "burst", actionFx: "impact", desc: "Strip 8 ARM, 9 DMG." },
-  { name: "Contagion", type: "HACK", cost: 2, dmg: 7, aoe: true, status: "CONTAGION", stacks: 2, vfx: "hack", actionFx: "explode", heavy: true, desc: "7 AoE, +2 CONTAGION." },
-  { name: "Synapse Burnout", type: "HACK", cost: 2, dmg: 15, vfx: "hack", actionFx: "shock", heavy: true, desc: "15 Neural DMG." },
-  { name: "Reboot Optics", type: "HACK", cost: 1, status: "BLIND", stacks: 1, vfx: "hack", actionFx: "shock", desc: "Apply BLIND 1T." },
-  { name: "Cyberware Malfunction", type: "HACK", cost: 1, stripArmor: 10, status: "MALFUNCTION", stacks: 2, vfx: "hack", actionFx: "shock", desc: "Strip 10 ARM, MALFUNCTION." },
-  { name: "Arasaka Tac-Vest", type: "CLOTHING", cost: 2, block: 14, vfx: "shield", desc: "+14 BLK." },
-  { name: "Exo-Jacks", type: "CLOTHING", cost: 1, block: 6, draw: 1, vfx: "shield", desc: "+6 BLK, Draw 1." }
+  { name: "Satori", type: "WEAPON", quality: "Iconic", cost: 2, dmg: 14, hits: 1, status: "BLEED", stacks: 4, vfx: "slash", actionFx: "blood", heavy: true, desc: "14 DMG, +4 BLEED." },
+  { name: "Tinker Bell", type: "WEAPON", quality: "Iconic", cost: 1, dmg: 10, hits: 1, status: "SHOCK", stacks: 3, vfx: "shock", actionFx: "shock", desc: "10 DMG, +3 SHOCK (Full Arc)." },
+  { name: "Gorilla Arms", type: "WEAPON", quality: "Rare", cost: 1, dmg: 7, hits: 2, status: "BURN", stacks: 2, vfx: "burn", actionFx: "explode", desc: "7x2 DMG, +2 BURN." },
+  { name: "Iconic Crowbar", type: "WEAPON", quality: "Rare", cost: 1, dmg: 9, hits: 1, stripArmor: 8, vfx: "burst", actionFx: "impact", desc: "Strip 8 ARM, 9 DMG." },
+  { name: "Short Circuit Mk.4", type: "HACK", quality: "Epic", cost: 1, dmg: 12, status: "SHOCK", stacks: 3, vfx: "shock", actionFx: "shock", desc: "12 DMG, +3 SHOCK (Epic Arc)." },
+  { name: "Contagion", type: "HACK", quality: "Rare", cost: 2, dmg: 7, aoe: true, status: "CONTAGION", stacks: 2, vfx: "hack", actionFx: "explode", heavy: true, desc: "7 AoE, +2 CONTAGION." },
+  { name: "Synapse Burnout", type: "HACK", quality: "Epic", cost: 2, dmg: 15, vfx: "hack", actionFx: "shock", heavy: true, desc: "15 Neural DMG." },
+  { name: "Reboot Optics", type: "HACK", quality: "Uncommon", cost: 1, status: "BLIND", stacks: 1, vfx: "hack", actionFx: "shock", desc: "Apply BLIND 1T." },
+  { name: "Cyberware Malfunction", type: "HACK", quality: "Rare", cost: 1, stripArmor: 10, status: "MALFUNCTION", stacks: 2, vfx: "hack", actionFx: "shock", desc: "Strip 10 ARM, MALFUNCTION." },
+  { name: "Arasaka Tac-Vest", type: "CLOTHING", quality: "Rare", cost: 2, block: 14, vfx: "shield", desc: "+14 BLK." },
+  { name: "Exo-Jacks", type: "CLOTHING", quality: "Uncommon", cost: 1, block: 6, draw: 1, vfx: "shield", desc: "+6 BLK, Draw 1." }
 ];
 
 const MAIN_QUESTS = [
@@ -85,17 +97,17 @@ function makeState(lpKey) {
   ];
   const pw = rollDamageWeather();
   return {
-    phase: "TITLE", lifepath: key, district: "Watson",
+    phase: "TITLE", lifepath: key, selectedLifepath: key, district: "Watson",
     hp: 75 + lp.hpBonus, maxHp: 75 + lp.hpBonus,
     block: 0, ram: 3, maxRam: 3, eddies: 100, xp: 0, level: 1,
     playerStatus: {}, playerStatusAt: {},
     weatheringStyle: pw.style, weatheringSeed: pw.seed,
     belt: [null, null, null, null], deck: deck, drawPile: [], hand: [], discardPile: [],
     mainIdx: 0, gigPool: [...SIDE_GIGS], options: [], active: null,
-    battleIdx: 1, battleTotal: 1, enemies: [], targetIdx: 0,
+    battleIdx: 1, battleTotal: 1, battleIntroUntil: 0, enemies: [], targetIdx: 0,
     glitchTier: 0, lethalOverrideUsed: false,
     victory: null, hubs: [], activeHub: "V's Apartment", hubPicks: 0, hubsUsed: [], postHeistFree: false,
-    logs: ["SYS READY // 3 RAM • 0 ITEMS."]
+    logs: []
   };
 }
 
@@ -128,6 +140,31 @@ function applyStatusToUnit(unit, statusKey, stacks, isPlayer) {
   }
 }
 
+// Quality-Scaled Shock 35% Chain Arc across other living enemies in battle
+function tryShockChainArc(primaryEnemy, baseDmg, baseStacks, quality, forceArc) {
+  const st = window.state;
+  if (!st || !st.enemies) return;
+  const qKey = SHOCK_ARC_SCALING[quality] ? quality : "Common";
+  const rule = SHOCK_ARC_SCALING[qKey];
+  const others = st.enemies.filter(other => other && other !== primaryEnemy && other.hp > 0);
+  if (!others.length) return;
+
+  others.forEach(other => {
+    if (!forceArc && Math.random() >= 0.35) return;
+    const arcDmg = rule.dmgMult > 0 ? Math.max(1, Math.round((baseDmg || 0) * rule.dmgMult)) : 0;
+    const arcStacks = rule.stackMode === "full"
+      ? Math.max(1, baseStacks || 1)
+      : (rule.stackMode === "half" ? Math.max(1, Math.ceil((baseStacks || 1) * 0.6)) : 1);
+
+    if (arcDmg > 0) hitEnemy(other, arcDmg);
+    applyStatusToUnit(other, "SHOCK", arcStacks, false);
+    if (window.ActionOverlays) {
+      window.ActionOverlays.trigger("enemy-" + other.id, "shock", { duration: 500 });
+    }
+    logMsg("[⚡⚡] SHOCK ARC (" + qKey.toUpperCase() + "): Chained to " + other.name + " (+" + arcStacks + " SHOCK" + (arcDmg > 0 ? ", -" + arcDmg + " DMG" : "") + ")");
+  });
+}
+
 function shuffle(a) {
   const arr = [...a];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -152,7 +189,7 @@ function startRun(lpKey) {
   window.state = makeState(lpKey);
   rollOptions();
   window.state.phase = "BOARD";
-  logMsg("LIFEPATH: " + lpKey);
+  logMsg(">> JACKED IN // LIFEPATH: " + lpKey.toUpperCase() + " (3 RAM • 0 ITEMS)");
   if (window.renderApp) window.renderApp();
 }
 
@@ -175,6 +212,11 @@ function setupBattle() {
   const q = st.active.quest;
   const isFinal = st.battleIdx === st.battleTotal;
   const isElite = !isFinal && q.elite && (st.battleIdx % 3 === 0);
+  // Distinct portrait indices shuffled per battle
+  const pOrder = shuffle([0, 1, 2, 3]);
+  // Battle-start ONLY Faction Logo flash: rolled 0.5-0.8s before snapping to Unit Portrait
+  st.battleIntroUntil = performance.now() + (500 + Math.floor(Math.random() * 301));
+
   st.enemies = Array.from({ length: 2 }, (_, i) => {
     const isBoss = isFinal && q.boss && i === 0;
     const isEl = isElite && i === 0;
@@ -185,7 +227,8 @@ function setupBattle() {
     const ew = rollDamageWeather();
     if (window.SpriteAnim) window.SpriteAnim.clearUnit("enemy-" + id);
     return {
-      id: id, name: name, faction: q.faction, tier: tier, spriteVariant: i,
+      id: id, name: name, faction: q.faction, tier: tier,
+      spriteVariant: i, portraitVariant: pOrder[i % pOrder.length],
       hp: isBoss ? 120 : (isEl ? 66 : 36), maxHp: isBoss ? 120 : (isEl ? 66 : 36),
       armor: isBoss ? 20 : (isEl ? 8 : 4), intentDmg: intentDmg,
       intentKind: (i % 2 === 0 ? "STRIKE" : "VOLLEY"),
@@ -288,7 +331,12 @@ function playCard(idx) {
     if (card.stripArmor && e) e.armor = Math.max(0, e.armor - card.stripArmor);
     const hitDmg = isCrit ? card.dmg * 2 : card.dmg;
     for (let h = 0; h < (card.hits || 1); h++) hitEnemy(e, hitDmg);
-    if (card.status && e) applyStatusToUnit(e, card.status, card.stacks || 1, false);
+    if (card.status && e) {
+      applyStatusToUnit(e, card.status, card.stacks || 1, false);
+      if (card.status === "SHOCK") {
+        tryShockChainArc(e, hitDmg, card.stacks || 1, card.quality || "Common", false);
+      }
+    }
 
     if (window.ActionOverlays && eUid) {
       const lethal = wasAlive && e.hp <= 0;
@@ -299,7 +347,7 @@ function playCard(idx) {
       }
       if (card.actionFx) {
         window.ActionOverlays.trigger(eUid, card.actionFx, { duration: 500 });
-        if ((card.hits || 1) > 1) {
+        if ((card.hits || 1) > 1 && card.actionFx !== "shock") {
           window.ActionOverlays.trigger(eUid, card.status === "BLEED" ? "blood" : card.actionFx, { duration: 500 });
         }
       }
@@ -330,7 +378,12 @@ function playCard(idx) {
       const wasAlive = e.hp > 0;
       if (card.stripArmor) e.armor = Math.max(0, e.armor - card.stripArmor);
       if (card.dmg) hitEnemy(e, card.dmg);
-      if (card.status) applyStatusToUnit(e, card.status, card.stacks || 1, false);
+      if (card.status) {
+        applyStatusToUnit(e, card.status, card.stacks || 1, false);
+        if (card.status === "SHOCK") {
+          tryShockChainArc(e, card.dmg || 0, card.stacks || 1, card.quality || "Common", false);
+        }
+      }
       if (hackFx && window.SpriteAnim) window.SpriteAnim.triggerCast(eUid, hackFx.pattern, { duration: 1000 });
       if (window.ActionOverlays) {
         if (wasAlive && e.hp <= 0) window.ActionOverlays.trigger(eUid, "special", { variantIndex: 0, duration: 500 });

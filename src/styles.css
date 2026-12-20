@@ -243,3 +243,107 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   border-top: 1px dotted rgba(0, 255, 157, 0.3);
   padding-top: 6px;
 }
+
+/* Start Screen Interactive Lifepath Dossier (Pixel 11 Pro XL) */
+.lp-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.lp-tab-btn {
+  padding: 7px 4px;
+  font-size: 10px;
+  text-align: center;
+  border: 1px solid var(--border);
+  background: #0a101d;
+  color: var(--muted);
+}
+.lp-tab-btn.active.lp-corpo {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(0, 240, 255, 0.14);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.25);
+}
+.lp-tab-btn.active.lp-street {
+  border-color: var(--pink);
+  color: var(--yellow);
+  background: rgba(255, 0, 85, 0.16);
+  box-shadow: 0 0 8px rgba(255, 0, 85, 0.25);
+}
+.lp-tab-btn.active.lp-nomad {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: rgba(255, 170, 0, 0.16);
+  box-shadow: 0 0 8px rgba(255, 170, 0, 0.25);
+}
+.dossier-banner-slot {
+  min-height: 78px;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  margin-bottom: 6px;
+}
+.dossier-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 2px;
+}
+.dossier-passive {
+  font-size: 9px;
+  color: var(--yellow);
+  font-weight: 800;
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+.dossier-statline {
+  font-size: 9px;
+  color: var(--cyan);
+  margin-bottom: 5px;
+  font-weight: 800;
+}
+.dossier-loadout {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dossier-weapon-row {
+  font-size: 9px;
+  background: #050912;
+  border: 1px solid rgba(0, 240, 255, 0.24);
+  padding: 3px 5px;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.jack-in-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 8px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  border: 2px solid var(--yellow);
+  background: linear-gradient(90deg, rgba(252,238,10,0.16), rgba(0,240,255,0.16));
+  color: var(--yellow);
+  text-shadow: 0 0 8px rgba(252,238,10,0.65);
+}
+.jack-in-btn:hover:not(:disabled) {
+  background: var(--yellow);
+  color: #05060b;
+  text-shadow: none;
+}
+
+/* Weapon & Quick Hack Quality Tags (scales Shock 35% Chain Arc) */
+.q-tag {
+  font-size: 8px;
+  padding: 0 3px;
+  border: 1px solid currentColor;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  margin-right: 3px;
+}
+.q-Common   { color: #94a3b8; }
+.q-Uncommon { color: #00ff9d; }
+.q-Rare     { color: #00f0ff; }
+.q-Epic     { color: #b829ff; }
+.q-Iconic   { color: #fcee0a; }
