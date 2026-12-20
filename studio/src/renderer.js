@@ -58,10 +58,23 @@ window.NCS_RENDERER = (() => {
     const cols = Math.max(8, Math.min(200, Math.round(Number(state.cols) || 80)));
     const rows = Math.max(4, Math.min(120, Math.round(Number(state.rows) || 22)));
     const zoom = Math.max(4, Math.min(24, Number(state.zoom) || 10));
-    const charAspect = Math.max(0.25, Math.min(1.5, Number(state.charAspect) || 0.5));
 
-    const cellW = zoom * charAspect;
-    const cellH = zoom;
+    let cellW = zoom * 0.6;
+    let cellH = zoom;
+
+    if (pre) {
+      pre.style.fontSize = `${zoom}px`;
+      pre.style.lineHeight = `${zoom}px`;
+      pre.style.width = '';
+      pre.style.height = '';
+      const firstCell = pre.querySelector('.cell');
+      if (firstCell) {
+        const rect = firstCell.getBoundingClientRect();
+        if (rect.width > 0) cellW = rect.width;
+        if (rect.height > 0) cellH = rect.height;
+      }
+    }
+
     const gridW = Math.round(cols * cellW);
     const gridH = Math.round(rows * cellH);
 
@@ -75,13 +88,6 @@ window.NCS_RENDERER = (() => {
       box.style.height = `${gridH}px`;
       box.style.minWidth = `${gridW}px`;
       box.style.minHeight = `${gridH}px`;
-    }
-
-    if (pre) {
-      pre.style.fontSize = `${zoom}px`;
-      pre.style.lineHeight = `${cellH}px`;
-      pre.style.width = `${gridW}px`;
-      pre.style.height = `${gridH}px`;
     }
 
     if (cross) cross.classList.toggle('hidden', !state.showCrosshair);
