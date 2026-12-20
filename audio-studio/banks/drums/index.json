@@ -1,1 +1,16 @@
-][
+{
+  "banks": [
+    {
+      "id": "night_city_drums_core",
+      "name": "Night City 8-Bit Drum Grooves",
+      "file": "night_city_drums.json",
+      "genre": "Dark Synthwave / Cyberpunk",
+      "tags": [
+        "synthwave",
+        "industrial",
+        "boss",
+        "hub"
+      ]
+    }
+  ]
+}

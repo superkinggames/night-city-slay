@@ -1,0 +1,238 @@
+{
+  "bankId": "night_city_drums_core",
+  "name": "Night City 8-Bit Drum Grooves",
+  "genre": "Dark Synthwave / Cyberpunk",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "nc_synthwave_drive",
+      "name": "Kabuki Synthwave Drive (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "nc_maelstrom_industrial",
+      "name": "Maelstrom Industrial Stomp (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        6,
+        8,
+        10,
+        14
+      ],
+      "snare": [
+        4,
+        12,
+        15
+      ],
+      "hats": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          8
+        ],
+        "snare": [
+          4,
+          12
+        ]
+      }
+    },
+    {
+      "id": "nc_afterlife_break",
+      "name": "Afterlife Cyber-Breakbeat (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        6,
+        10
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        15
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "hats": [
+          14
+        ]
+      }
+    },
+    {
+      "id": "nc_boss_doubletime",
+      "name": "Boss Chase Double-Time (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        2,
+        6,
+        8,
+        10,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "accents": {
+        "snare": [
+          4,
+          12
+        ]
+      }
+    },
+    {
+      "id": "nc_hub_downtempo",
+      "name": "Safehouse Lo-Fi Pulse (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        10
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        4,
+        6,
+        8,
+        12,
+        14
+      ],
+      "cymbal": [],
+      "accents": {
+        "hats": [
+          6,
+          14
+        ]
+      }
+    },
+    {
+      "id": "nc_fill_cyber_roll",
+      "name": "1-Bar Boss Snare/Crash Fill (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12,
+        14
+      ],
+      "snare": [
+        4,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "cymbal": [
+        0,
+        12,
+        15
+      ],
+      "accents": {
+        "snare": [
+          12,
+          14,
+          15
+        ]
+      }
+    }
+  ]
+}
