@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NIGHT CITY // ASCII &amp; Half-Block Studio V2</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon.png" />
   <link rel="stylesheet" href="css/studio.css" />
 </head>
 <body class="min-h-screen flex flex-col">
@@ -15,7 +16,7 @@
       <div class="px-2 py-1 rounded bg-[#FCEE0A] text-[#090A0F] font-black text-xs tracking-wider">NCS//STUDIO V2</div>
       <div>
         <h1 class="text-xs sm:text-sm font-bold tracking-wide text-[#00F0FF]">NIGHT CITY ASCII &amp; HALF-BLOCK STUDIO</h1>
-        <p class="text-[10px] text-[#8492AE]">night-city-slay/studio · Pixel 7 (412×915) Modular Asset Pipeline</p>
+        <p class="text-[10px] text-[#8492AE]">night-city-slay/studio · Pixel 11 Pro XL (448×997) Modular Asset Pipeline</p>
       </div>
     </div>
 
@@ -25,9 +26,9 @@
         <input id="fileInput" type="file" accept="image/*" class="hidden" />
       </label>
       <button id="pasteImgBtn" class="px-2.5 py-1 text-[10px] font-bold rounded border border-[#FCEE0A] bg-[#FCEE0A1A] text-[#FCEE0A] hover:bg-[#FCEE0A] hover:text-[#090A0F] transition" title="Paste image from clipboard (Ctrl+V)">Paste</button>
-      <button id="togglePixel7Btn" class="px-2.5 py-1 text-[10px] font-bold rounded border border-[#FF0055] text-[#FF0055] hover:bg-[#FF0055] hover:text-white transition">Pixel 7: OFF</button>
-      <button id="toggleP7CombatBtn" class="hidden px-2 py-1 text-[10px] font-bold rounded border border-[#00F0FF] text-[#00F0FF] hover:bg-[#00F0FF] hover:text-[#090A0F] transition">Battle Mockup: OFF</button>
-      <button id="toggleP7CrtBtn" class="hidden px-2 py-1 text-[10px] font-bold rounded border border-[#8492AE] text-[#8492AE] hover:text-white transition">CRT: OFF</button>
+      <button id="togglePixel11Btn" class="px-2.5 py-1 text-[10px] font-bold rounded border border-[#FF0055] text-[#FF0055] hover:bg-[#FF0055] hover:text-white transition">Pixel 11 XL: OFF</button>
+      <button id="toggleP11CombatBtn" class="hidden px-2 py-1 text-[10px] font-bold rounded border border-[#00F0FF] text-[#00F0FF] hover:bg-[#00F0FF] hover:text-[#090A0F] transition">Battle Mockup: OFF</button>
+      <button id="toggleP11CrtBtn" class="hidden px-2 py-1 text-[10px] font-bold rounded border border-[#8492AE] text-[#8492AE] hover:text-white transition">CRT: OFF</button>
     </div>
   </header>
 
@@ -143,7 +144,7 @@
       <details open class="bg-[#10131C] border border-[#1F2638] rounded-lg p-2.5">
         <summary class="text-[10px] font-bold tracking-wider text-[#00FF9D] flex items-center justify-between">
           <span>MANIFEST.JSON HELPER</span>
-          <span class="text-[#8492AE]">▾</span>
+          <span id="manifestStatusBadge" class="text-[9px] px-1 rounded bg-[#141926] border border-[#252C40] text-[#8492AE]">SYNC</span>
         </summary>
         <div class="mt-2 flex flex-col gap-1.5 text-[10px] text-[#8492AE]">
           <div class="grid grid-cols-2 gap-1.5">
@@ -234,11 +235,31 @@
           <!-- In-Game FX Simulator -->
           <div class="flex items-center gap-1 pl-1.5 border-l border-[#252C40] text-[10px]">
             <select id="fxPreviewSelect" class="bg-[#090A0F] border border-[#252C40] rounded px-1.5 py-0.5 text-white text-[10px]">
-              <option value="none">FX: None</option>
-              <option value="flatline">FX: Flatline</option>
-              <option value="burn">FX: Burn</option>
-              <option value="shock">FX: Shock</option>
-              <option value="dead">FX: Dead Glitch</option>
+              <option value="none">FX: None (Edit)</option>
+              <optgroup label="Headers &amp; Banners">
+                <option value="glitch_tear">FX: Glitch Tear (Header)</option>
+                <option value="victory_sparkle">FX: Victory Sparkle</option>
+                <option value="flatline">FX: Flatline</option>
+                <option value="dead">FX: Dead Glitch</option>
+              </optgroup>
+              <optgroup label="Status Effects (Live Engine)">
+                <option value="BURN">Status: Burn</option>
+                <option value="OVERHEAT">Status: Overheat</option>
+                <option value="SHOCK">Status: Shock</option>
+                <option value="BLEED">Status: Bleed</option>
+                <option value="PING">Status: Ping Sweep</option>
+                <option value="BLIND">Status: Blind</option>
+                <option value="CONTAGION">Status: Contagion</option>
+                <option value="MALFUNCTION">Status: Malfunction</option>
+                <option value="GLITCH">Status: Relic Glitch</option>
+              </optgroup>
+              <optgroup label="Animated Weathering &amp; Camo">
+                <option value="sh_grunge">Shader: Grunge (Anim)</option>
+                <option value="sh_wear">Shader: Scratched Wear (Anim)</option>
+                <option value="sh_rust">Shader: Rust &amp; Corrosion (Anim)</option>
+                <option value="sh_digicamo">Shader: Digital Camo (Anim)</option>
+                <option value="sh_urbancamo">Shader: Urban Camo (Anim)</option>
+              </optgroup>
             </select>
             <button id="triggerFxBtn" class="px-1.5 py-0.5 rounded bg-[#FF005522] border border-[#FF0055] text-[#FF0055] font-bold hover:bg-[#FF0055] hover:text-white transition">Hit FX</button>
           </div>
@@ -271,6 +292,7 @@
           <div id="canvasBoundaryBox" class="canvas-boundary show-bounds">
             <div id="centerCrosshair" class="center-crosshair hidden"></div>
             <div id="fxOverlay" class="fx-overlay"></div>
+            <canvas id="studioFxCanvas" class="hidden"></canvas>
             <pre id="asciiOutput" style="font-size: 10px;"></pre>
           </div>
 
@@ -291,14 +313,11 @@
         <div class="text-[10px] text-[#8492AE] truncate max-w-full">
           File: <span id="exportNamePreview" class="text-[#FCEE0A] font-bold">militech_unit_enemy_sprite_full_width_stacked_80x22</span>
         </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button id="exportNcsBtn" class="px-3 py-1 text-[10px] font-black rounded bg-[#FCEE0A] text-[#090A0F] hover:bg-[#FFF555] shadow transition" title="Download both .TXT and .HTML for Night City Slay">NCS (.TXT + .HTML)</button>
-          <button id="exportTxtBtn" class="px-2 py-1 text-[10px] font-bold rounded bg-[#141926] border border-[#252C40] hover:border-[#00F0FF] hover:text-[#00F0FF] transition">.TXT</button>
-          <button id="exportHtmlBtn" class="px-2 py-1 text-[10px] font-bold rounded bg-[#141926] border border-[#252C40] hover:border-[#FCEE0A] hover:text-[#FCEE0A] transition">.HTML</button>
-          <button id="exportAnsiBtn" class="px-2 py-1 text-[10px] font-bold rounded bg-[#141926] border border-[#252C40] hover:border-[#00F0FF] hover:text-[#00F0FF] transition">.SH</button>
-          <button id="exportJsonBtn" class="px-2 py-1 text-[10px] font-bold rounded bg-[#141926] border border-[#252C40] hover:border-[#FCEE0A] hover:text-[#FCEE0A] transition">.JSON</button>
-          <button id="exportJsBtn" class="px-2 py-1 text-[10px] font-bold rounded bg-[#00F0FF] text-[#090A0F] hover:bg-[#3BF5FF] transition">Copy JS</button>
-          <button id="exportPngBtn" class="px-2 py-1 text-[10px] font-bold rounded bg-[#FF0055] text-white hover:bg-[#FF2A6D] transition">.PNG</button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="sendToGameBtn" class="px-2.5 py-1 text-[10px] font-black rounded bg-[#00F0FF] text-[#090A0F] hover:bg-[#3BF5FF] shadow transition" title="Push sprite live into Night City Slay via localStorage">Send to Game</button>
+          <button id="exportJsonBtn" class="px-3 py-1 text-[10px] font-black rounded bg-[#FCEE0A] text-[#090A0F] hover:bg-[#FFF555] shadow transition" title="Download native Night City Slay cell-grid .JSON asset">Game (.JSON)</button>
+          <button id="exportHtmlBtn" class="px-2.5 py-1 text-[10px] font-bold rounded bg-[#141926] border border-[#FCEE0A] text-[#FCEE0A] hover:bg-[#FCEE0A22] transition" title="Download compatible .HTML half-block asset for Night City Slay">Game (.HTML)</button>
+          <button id="exportPngBtn" class="px-2.5 py-1 text-[10px] font-bold rounded bg-[#FF0055] text-white hover:bg-[#FF2A6D] transition" title="Export crisp PNG snapshot">.PNG</button>
         </div>
       </div>
 
@@ -684,6 +703,10 @@
   <script src="src/text_engine.js"></script>
   <script src="src/crop_module.js"></script>
   <script src="src/placement_module.js"></script>
+  <script src="../data/status_effects.js"></script>
+  <script src="../src/cell_shaders.js"></script>
+  <script src="../src/anim_patterns.js"></script>
+  <script src="../src/sprite_canvas.js"></script>
   <script src="src/exporters.js"></script>
   <script src="src/renderer.js"></script>
   <script src="src/ui_bindings.js"></script>
