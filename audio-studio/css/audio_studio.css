@@ -684,3 +684,96 @@ button.full-btn { width: 100%; }
 }
 #toast.opacity-0 { opacity: 0; }
 #toast.translate-y-2 { transform: translateY(8px); }
+
+/* ==========================================================================
+   32-STEP x 16-BAR SONG SEQUENCER LANE, MARQUEE SELECT & MULTI-OCTAVE VIEW
+   ========================================================================== */
+.lanes-pill.yellow {
+  color: var(--yellow);
+  border-color: rgba(252, 238, 10, 0.55);
+  background: rgba(252, 238, 10, 0.12);
+}
+
+.lanes-num {
+  width: 38px;
+  background: #07080D;
+  border: 1px solid var(--border-hi);
+  border-radius: 3px;
+  color: #FFFFFF;
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 2px 3px;
+  text-align: center;
+}
+
+.seq-lane-box {
+  background: #0D1018;
+  border: 1px solid rgba(252, 238, 10, 0.45);
+  border-radius: 6px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.seq-lane-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.seq-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.seq-step-btn {
+  padding: 4px 2px;
+  font-size: 9px;
+  font-weight: 900;
+  border-radius: 3px;
+  background: #090C14;
+  border: 1px solid #1E2538;
+  color: #556484;
+}
+.seq-step-btn.is-filled {
+  background: rgba(0, 240, 255, 0.14);
+  border-color: rgba(0, 240, 255, 0.55);
+  color: var(--cyan);
+}
+.seq-step-btn.in-chain {
+  box-shadow: inset 0 -2px 0 rgba(0, 255, 157, 0.75);
+}
+.seq-step-btn.is-active {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #07080D;
+}
+.seq-step-btn.is-seq-playing {
+  outline: 2px solid var(--green);
+  box-shadow: 0 0 10px rgba(0, 255, 157, 0.65);
+}
+
+/* Piano Roll Marquee Selection & Selected Note Highlight */
+.pr-grid-wrap {
+  position: relative;
+  user-select: none;
+  touch-action: none;
+}
+
+.pr-cell.is-selected-note {
+  outline: 1.5px solid #FFFFFF;
+  box-shadow: inset 0 0 0 1px #07080D, 0 0 6px #FFFFFF;
+  z-index: 3;
+}
+
+.marquee-box {
+  position: absolute;
+  pointer-events: none;
+  border: 1.5px dashed var(--yellow);
+  background: rgba(252, 238, 10, 0.14);
+  z-index: 25;
+}
