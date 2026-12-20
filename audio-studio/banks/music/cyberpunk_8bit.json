@@ -1,0 +1,346 @@
+{
+  "bankId": "cyberpunk_8bit_core",
+  "name": "Cyberpunk 8-Bit Core Chords & Arps",
+  "genre": "Dark Synthwave / Cyberpunk",
+  "bpmDefault": 136,
+  "tags": [
+    "watson",
+    "kabuki",
+    "boss",
+    "combat"
+  ],
+  "chords": [
+    {
+      "id": "sw_kabuki_cm",
+      "name": "Kabuki Neon Drive (Cm - Ab - Eb - Bb)",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 96
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 96
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 32,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 48,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 48,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "sw_cyber_arp16",
+      "name": "Netrunner 16th Arp (Cm - Fm - G7)",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 2,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 10,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 14,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 18,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 20,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 22,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 26,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 28,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 30,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 100
+        }
+      ]
+    },
+    {
+      "id": "sw_driving_bass",
+      "name": "Cyber Chase Octave Bass (Cm)",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 10,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 14,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 18,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 20,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 22,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 24,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 26,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 30,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 100
+        }
+      ]
+    }
+  ]
+}

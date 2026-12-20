@@ -1,1 +1,27 @@
-
+{
+  "banks": [
+    {
+      "id": "cyberpunk_8bit_core",
+      "name": "Cyberpunk 8-Bit Core Chords & Arps",
+      "file": "cyberpunk_8bit.json",
+      "genre": "Dark Synthwave / Cyberpunk",
+      "tags": [
+        "watson",
+        "kabuki",
+        "combat"
+      ]
+    },
+    {
+      "id": "nes_boss_rpg_chords",
+      "name": "Classic 8-Bit RPG & Boss Chords",
+      "file": "nes_boss_rpg.json",
+      "genre": "8-Bit Boss / Chiptune RPG",
+      "tags": [
+        "nes",
+        "boss",
+        "hub",
+        "victory"
+      ]
+    }
+  ]
+}
