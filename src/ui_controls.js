@@ -1,4 +1,4 @@
-// Night City Slay - Topbar, Deck Drawer & FX Lab Controls (src/ui_controls.js)
+// Night City Slay - Topbar, Deck Drawer & Expanded FX Lab (src/ui_controls.js)
 (function () {
   function refitAll() {
     if (window.fitArt) window.fitArt();
@@ -19,24 +19,45 @@
     if (!body) return;
     const statuses = Object.keys(window.STATUS_EFFECTS || {});
     const hacks = Object.keys(window.QUICK_HACK_FX || {});
+    const shOv = window.weatheringOverride || { mode: "auto", animated: false };
+    const studioCount = Object.keys(window.studioOverrides || {}).length;
 
     body.innerHTML =
-      '<div style="font-size:9px;color:var(--muted);margin-bottom:6px;">Tap any Status or Quick Hack below to trigger its exact sheet animation on the active enemy sprite (auto-enters a test battle if needed).</div>' +
+      '<div style="font-size:9px;color:var(--muted);margin-bottom:6px;">Test status effects (4-7s intermittent loops), all 17 Quick Hacks, Header Glitch Tear, Victory Sparkle, and static/animated weathering shaders.</div>' +
       '<div class="fx-section-title">1. STATUS EFFECTS (STACKABLE + 3-FRAME HUD INTRO)</div>' +
       '<div class="fx-btn-grid">' +
       statuses.map(k => '<button data-fx-status="' + k + '">' + k + '</button>').join("") +
       '<button id="btnFxStackDemo" class="primary">STACK: BURN+SHOCK+BLEED</button>' +
+      '<button id="btnFxKillDemo" class="danger">TEST DEAD NAME SCROLL</button>' +
       '<button id="btnFxClear" class="danger">CLEAR STATUSES</button>' +
       '</div>' +
-      '<div class="fx-section-title">2. ALL 17 QUICK HACK CAST ANIMATIONS</div>' +
+      '<div class="fx-section-title">2. WEATHERING &amp; CAMO SHADERS (ACTIVE: ' + String(shOv.mode).toUpperCase() + (shOv.animated ? " [ANIM]" : " [STATIC]") + ')</div>' +
+      '<div class="fx-btn-grid">' +
+      '<button data-sh-mode="auto" data-sh-anim="0" class="primary">AUTO HP DAMAGE</button>' +
+      '<button data-sh-mode="off" data-sh-anim="0">OFF</button>' +
+      '<button data-sh-mode="grunge" data-sh-anim="0">GRUNGE (STATIC)</button>' +
+      '<button data-sh-mode="grunge" data-sh-anim="1">GRUNGE (ANIM)</button>' +
+      '<button data-sh-mode="wear" data-sh-anim="0">WEAR (STATIC)</button>' +
+      '<button data-sh-mode="wear" data-sh-anim="1">WEAR (ANIM)</button>' +
+      '<button data-sh-mode="rust" data-sh-anim="0">RUST (STATIC)</button>' +
+      '<button data-sh-mode="rust" data-sh-anim="1">RUST (ANIM)</button>' +
+      '<button data-sh-mode="digicamo" data-sh-anim="0">DIGI CAMO (STATIC)</button>' +
+      '<button data-sh-mode="digicamo" data-sh-anim="1">DIGI CAMO (ANIM)</button>' +
+      '<button data-sh-mode="urbancamo" data-sh-anim="0">URBAN CAMO (STATIC)</button>' +
+      '<button data-sh-mode="urbancamo" data-sh-anim="1">URBAN CAMO (ANIM)</button>' +
+      '</div>' +
+      '<div class="fx-section-title">3. ALL 17 QUICK HACK CAST ANIMATIONS</div>' +
       '<div class="fx-btn-grid">' +
       hacks.map(h => '<button data-fx-hack="' + h + '">' + h + '</button>').join("") +
       '</div>' +
-      '<div class="fx-section-title">3. DISTRICT &amp; SCREEN HEADERS</div>' +
+      '<div class="fx-section-title">4. HEADERS, VICTORY SPARKLE &amp; STUDIO BRIDGE</div>' +
       '<div class="fx-btn-grid">' +
+      '<button id="btnHeaderTearNow" class="cyan-btn">HEADER GLITCH TEAR NOW</button>' +
+      '<button id="btnVictoryPreview" class="primary">PREVIEW VICTORY SPARKLE</button>' +
       '<button id="btnDistWatson">DISTRICT: WATSON</button>' +
       '<button id="btnDistJapantown">DISTRICT: JAPANTOWN</button>' +
       '<button id="btnTestCrit" class="primary">TEST CRIT</button>' +
+      (studioCount > 0 ? '<button id="btnClearStudio" class="danger">CLEAR STUDIO OVERRIDE (' + studioCount + ')</button>' : '') +
       '</div>';
 
     body.querySelectorAll("[data-fx-status]").forEach(btn => {
@@ -48,6 +69,18 @@
           document.getElementById("drawer-fx").classList.remove("open");
           window.renderApp();
         }
+      };
+    });
+
+    body.querySelectorAll("[data-sh-mode]").forEach(btn => {
+      btn.onclick = () => {
+        window.weatheringOverride = {
+          mode: btn.getAttribute("data-sh-mode"),
+          animated: btn.getAttribute("data-sh-anim") === "1"
+        };
+        ensureBattleTarget();
+        document.getElementById("drawer-fx").classList.remove("open");
+        window.renderApp();
       };
     });
 
@@ -77,6 +110,15 @@
       }
     };
 
+    document.getElementById("btnFxKillDemo").onclick = () => {
+      ensureBattleTarget();
+      if (window.state && window.state.enemies && window.state.enemies.length > 1) {
+        window.state.enemies[1].hp = 0;
+      }
+      document.getElementById("drawer-fx").classList.remove("open");
+      window.renderApp();
+    };
+
     document.getElementById("btnFxClear").onclick = () => {
       const target = ensureBattleTarget();
       if (target) {
@@ -85,6 +127,27 @@
         document.getElementById("drawer-fx").classList.remove("open");
         window.renderApp();
       }
+    };
+
+    document.getElementById("btnHeaderTearNow").onclick = () => {
+      if (window.SpriteAnim) {
+        window.SpriteAnim.triggerHeaderTear("header", 500);
+        window.SpriteAnim.triggerHeaderTear("district", 500);
+      }
+      document.getElementById("drawer-fx").classList.remove("open");
+    };
+
+    document.getElementById("btnVictoryPreview").onclick = () => {
+      ensureBattleTarget();
+      window.state.victory = {
+        ed: 54,
+        xp: 40,
+        cards: REWARD_POOL.slice(0, 2),
+        final: false
+      };
+      window.state.phase = "VICTORY_SCREEN";
+      document.getElementById("drawer-fx").classList.remove("open");
+      window.renderApp();
     };
 
     document.getElementById("btnDistWatson").onclick = () => {
@@ -103,11 +166,19 @@
       window.renderApp();
       if (window.fireVfx) window.fireVfx("enemy-vfx", "enemy-box", "crit", true);
     };
+
+    const clearStudioBtn = document.getElementById("btnClearStudio");
+    if (clearStudioBtn) {
+      clearStudioBtn.onclick = () => {
+        if (window.clearStudioBridge) window.clearStudioBridge();
+        document.getElementById("drawer-fx").classList.remove("open");
+      };
+    }
   }
 
   document.getElementById("btnView").onclick = () => {
-    const p7 = document.getElementById("shell").classList.toggle("pixel7");
-    document.getElementById("btnView").textContent = p7 ? "PIXEL 7" : "FULL";
+    const p11 = document.getElementById("shell").classList.toggle("pixel11xl");
+    document.getElementById("btnView").textContent = p11 ? "PIXEL 11 XL" : "FULL";
     setTimeout(refitAll, 40);
   };
 

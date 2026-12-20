@@ -1,9 +1,53 @@
-// Night City Slay - Modular Canvas Renderer (src/render.js)
+// Night City Slay - Modular Canvas Renderer + Studio Bridge (src/render.js)
 let manifest = null;
 const assetCache = {};
 let tick = 0;
 let typingTimer = null;
 let activeTypingText = "";
+
+const STUDIO_BRIDGE_KEY = "ncs_studio_live_bridge";
+window.studioOverrides = {};
+window.weatheringOverride = { mode: "auto", animated: false };
+
+function loadStudioBridge() {
+  try {
+    const raw = localStorage.getItem(STUDIO_BRIDGE_KEY);
+    if (!raw) {
+      window.studioOverrides = {};
+    } else {
+      const parsed = JSON.parse(raw);
+      window.studioOverrides = (parsed && typeof parsed === "object") ? parsed : {};
+    }
+  } catch (_) {
+    window.studioOverrides = {};
+  }
+  const pill = document.getElementById("studio-live-pill");
+  const count = Object.keys(window.studioOverrides).length;
+  if (pill) {
+    pill.classList.toggle("hidden", count === 0);
+    pill.textContent = count > 0 ? ("STUDIO:LIVE(" + count + ")") : "STUDIO:LIVE";
+  }
+}
+
+window.clearStudioBridge = function () {
+  try { localStorage.removeItem(STUDIO_BRIDGE_KEY); } catch (_) {}
+  window.studioOverrides = {};
+  loadStudioBridge();
+  if (window.renderApp) window.renderApp();
+};
+
+window.addEventListener("storage", function (e) {
+  if (e.key === STUDIO_BRIDGE_KEY) {
+    loadStudioBridge();
+    if (window.SpriteCanvas) {
+      ["studio:header", "studio:district", "studio:enemy", "studio:v_avatar", "studio:victory", "studio:defeat"].forEach(k => {
+        window.SpriteCanvas.invalidateKey(k);
+      });
+    }
+    if (typeof logMsg === "function") logMsg(">> STUDIO BRIDGE: Live sprite updated!");
+    if (window.renderApp) window.renderApp();
+  }
+});
 
 async function loadManifestAndUi() {
   const pill = document.getElementById("hdr-pill");
@@ -34,9 +78,9 @@ async function fetchAsset(filename) {
   try {
     const res = await fetch(base + encodeURIComponent(filename));
     if (!res.ok) return null;
-    const html = await res.text();
-    assetCache[filename] = html;
-    return html;
+    const text = await res.text();
+    assetCache[filename] = text;
+    return text;
   } catch (_) {
     return null;
   }
@@ -48,6 +92,32 @@ function getEnemyAssetName(enemy) {
   const slot = fac ? (fac[enemy.tier] || fac["NORM"]) : null;
   if (Array.isArray(slot)) return slot[(enemy.spriteVariant || 0) % slot.length];
   return slot;
+}
+
+function getGridOrStudio(slotKey, fileKey, fallbackText) {
+  const ov = window.studioOverrides && window.studioOverrides[slotKey];
+  if (ov && Array.isArray(ov.grid)) {
+    return window.SpriteCanvas.normalizeGridObject(ov, fallbackText);
+  }
+  return window.SpriteCanvas.getGrid(fileKey || slotKey, fileKey ? assetCache[fileKey] : null, fallbackText);
+}
+
+function resolveEnemyShaders(enemy) {
+  const ov = window.weatheringOverride || { mode: "auto", animated: false };
+  if (ov.mode === "off") return [];
+  if (ov.mode && ov.mode !== "auto") {
+    return [{ mode: ov.mode, intensity: 0.68, animated: !!ov.animated }];
+  }
+  if (!enemy || enemy.hp <= 0) return [];
+  const out = [];
+  const hpPct = enemy.hp / Math.max(1, enemy.maxHp);
+  if (hpPct < 0.75) out.push({ mode: "wear", intensity: 0.45, animated: false });
+  if (hpPct < 0.50) out.push({ mode: "grunge", intensity: 0.42, animated: false });
+  if (hpPct < 0.25) out.push({ mode: "rust", intensity: 0.58, animated: true });
+  if (enemy.status && enemy.status.MALFUNCTION) {
+    out.push({ mode: "rust", intensity: 0.55, animated: true });
+  }
+  return out.slice(0, 2);
 }
 
 window.fitArt = function () {
@@ -115,7 +185,6 @@ function buildRamBar() {
   return '<div class="ram-2077"><span>RAM</span>' + segs + "<strong>" + st.ram + "/" + st.maxRam + "</strong></div>";
 }
 
-// Plays sheet-exact f1 -> f2 -> f3 intro once (260ms per frame), then settles on [STATUS] xN
 function formatBadgeLabel(k, stacks, appliedAt, now) {
   const meta = (window.STATUS_EFFECTS && window.STATUS_EFFECTS[k]) || { hud: "[" + k + "]" };
   const frames = meta.frames;
@@ -142,10 +211,10 @@ function renderStatusPills(statusObj, statusAtMap, unitKey) {
   }).join("") + "</div>";
 }
 
-function updateLiveStatusBadges() {
+function updateLiveStatusBadges(now) {
   const st = window.state;
   if (!st) return;
-  const now = performance.now();
+  const ts = now || performance.now();
   document.querySelectorAll(".st-badge[data-status]").forEach(el => {
     const uKey = el.getAttribute("data-unit");
     const sKey = el.getAttribute("data-status");
@@ -158,7 +227,7 @@ function updateLiveStatusBadges() {
       if (found) { map = found.status; atMap = found.statusAt; }
     }
     if (!map || !map[sKey]) return;
-    const badge = formatBadgeLabel(sKey, map[sKey], atMap && atMap[sKey], now);
+    const badge = formatBadgeLabel(sKey, map[sKey], atMap && atMap[sKey], ts);
     if (el.textContent !== badge.text) el.textContent = badge.text;
     el.classList.toggle("intro-active", badge.intro);
   });
@@ -195,49 +264,72 @@ function drawAllCanvases(now) {
   const st = window.state;
   if (!st || !window.SpriteCanvas) return;
   const ts = now || performance.now();
-
   const isFlatline = st.phase === "FLATLINE";
+
   const hdrFile = manifest && manifest.ui ? manifest.ui.header : null;
-  const hdrGrid = window.SpriteCanvas.getGrid(hdrFile || "header", hdrFile ? assetCache[hdrFile] : null, "NIGHT CITY SLAY");
-  window.SpriteCanvas.draw("canvas-header", hdrGrid, { now: ts, unitId: "header", flatlineTint: isFlatline });
+  const hdrGrid = getGridOrStudio("header", hdrFile, "NIGHT CITY SLAY");
+  window.SpriteCanvas.draw("canvas-header", hdrGrid, {
+    now: ts,
+    unitId: "header",
+    flatlineTint: isFlatline,
+    headerGlitchTear: true
+  });
 
   const distName = st.district || "Watson";
   const distFile = manifest && manifest.districts ? (manifest.districts[distName] || manifest.districts.Watson) : null;
-  const distGrid = window.SpriteCanvas.getGrid(distFile || ("dist_" + distName), distFile ? assetCache[distFile] : null, distName.toUpperCase());
-  window.SpriteCanvas.draw("canvas-district", distGrid, { now: ts, unitId: "district", flatlineTint: isFlatline });
+  const distGrid = getGridOrStudio("district", distFile, distName.toUpperCase());
+  window.SpriteCanvas.draw("canvas-district", distGrid, {
+    now: ts,
+    unitId: "district",
+    flatlineTint: isFlatline,
+    headerGlitchTear: true
+  });
 
   const vCanvas = document.getElementById("canvas-v");
   if (vCanvas) {
     const vFile = manifest && manifest.ui ? manifest.ui.v_avatar : null;
-    const vGrid = window.SpriteCanvas.getGrid(vFile || "v_avatar", vFile ? assetCache[vFile] : null, "V");
-    window.SpriteCanvas.draw("canvas-v", vGrid, { now: ts, unitId: "player-v", status: st.playerStatus });
+    const vGrid = getGridOrStudio("v_avatar", vFile, "V");
+    window.SpriteCanvas.draw("canvas-v", vGrid, {
+      now: ts,
+      unitId: "player-v",
+      status: st.playerStatus
+    });
   }
 
   const eCanvas = document.getElementById("canvas-enemy");
   if (eCanvas && st.phase === "BATTLE") {
     const target = st.enemies[st.targetIdx] || st.enemies[0];
     const assetFile = getEnemyAssetName(target);
-    const eGrid = window.SpriteCanvas.getGrid(assetFile || "enemy", assetFile ? assetCache[assetFile] : null, target ? target.name : "HOSTILE");
+    const eGrid = getGridOrStudio("enemy", assetFile, target ? target.name : "HOSTILE");
     window.SpriteCanvas.draw("canvas-enemy", eGrid, {
       now: ts,
       unitId: target ? ("enemy-" + target.id) : "enemy-0",
       status: target ? target.status : {},
-      isDead: target ? target.hp <= 0 : false
+      isDead: target ? target.hp <= 0 : false,
+      shaders: resolveEnemyShaders(target)
     });
   }
 
   const vicCanvas = document.getElementById("canvas-victory");
   if (vicCanvas && st.phase === "VICTORY_SCREEN") {
     const vicFile = manifest && manifest.ui ? manifest.ui.victory : null;
-    const vicGrid = window.SpriteCanvas.getGrid(vicFile || "victory", vicFile ? assetCache[vicFile] : null, "VICTORY");
-    window.SpriteCanvas.draw("canvas-victory", vicGrid, { now: ts, unitId: "victory-banner" });
+    const vicGrid = getGridOrStudio("victory", vicFile, "VICTORY");
+    window.SpriteCanvas.draw("canvas-victory", vicGrid, {
+      now: ts,
+      unitId: "victory-banner",
+      victorySparkle: true
+    });
   }
 
   const defCanvas = document.getElementById("canvas-defeat");
   if (defCanvas && st.phase === "FLATLINE") {
     const defFile = manifest && manifest.ui ? manifest.ui.defeat : null;
-    const defGrid = window.SpriteCanvas.getGrid(defFile || "defeat", defFile ? assetCache[defFile] : null, "FLATLINED");
-    window.SpriteCanvas.draw("canvas-defeat", defGrid, { now: ts, unitId: "defeat-banner", isDead: true });
+    const defGrid = getGridOrStudio("defeat", defFile, "FLATLINED");
+    window.SpriteCanvas.draw("canvas-defeat", defGrid, {
+      now: ts,
+      unitId: "defeat-banner",
+      isDead: true
+    });
   }
 }
 
@@ -267,6 +359,7 @@ window.renderApp = function () {
   renderRunStrip();
   document.getElementById("belt").innerHTML = st.belt.map((x, i) => '<div class="belt-slot ' + (x ? "filled" : "") + '">' + (x || "SLOT " + (i + 1)) + "</div>").join("");
 
+  const now = performance.now();
   const v = document.getElementById("view");
   if (st.phase === "TITLE") {
     v.innerHTML = '<div class="ascii-box cyan"><div class="ascii-box-hdr"><span>SELECT LIFEPATH [3 RAM • 0 ITEMS]</span></div><div class="choice-stack">' +
@@ -285,11 +378,11 @@ window.renderApp = function () {
       st.enemies.map((e, i) => {
         const dead = e.hp <= 0, sel = !dead && i === st.targetIdx;
         const bar = "█".repeat(Math.round((e.hp / e.maxHp) * 12)) + "░".repeat(12 - Math.round((e.hp / e.maxHp) * 12));
-        const displayName = dead && window.SpriteFX ? window.SpriteFX.crypticName(e.name, tick) : e.name;
+        const displayName = dead && window.SpriteFX ? window.SpriteFX.scrollingGlitchName(e.name, now, "dead-" + e.id) : e.name;
         const isDisabled = !dead && (e.status.BLIND || e.status.MALFUNCTION);
         const intentText = dead ? "// SIGNAL LOST //" : (isDisabled ? "[DISABLED] " + e.intentDetail : "INTENT: " + e.intentDetail);
-        return '<div class="enemy-row ' + (sel ? "target" : "") + ' ' + (dead ? "defeated" : "") + '" onclick="if(' + !dead + '){window.state.targetIdx=' + i + ';window.renderApp();}">' +
-          '<div><strong>' + (sel ? "[X] " : "") + displayName + '</strong> [' + e.tier + '] HP:' + e.hp + '/' + e.maxHp + ' ARM:' + e.armor + '</div>' +
+        return '<div class="enemy-row ' + (sel ? "target" : "") + ' ' + (dead ? "defeated" : "") + '" data-enemy-id="' + e.id + '" onclick="if(' + !dead + '){window.state.targetIdx=' + i + ';window.renderApp();}">' +
+          '<div><strong class="enemy-name-text">' + (sel ? "[X] " : "") + displayName + '</strong> [' + e.tier + '] HP:' + e.hp + '/' + e.maxHp + ' ARM:' + e.armor + '</div>' +
           '<div class="meter-line hp-low">[' + bar + ']</div>' + renderStatusPills(e.status, e.statusAt, "enemy-" + e.id) +
           '<div class="enemy-intent-line ' + (isDisabled ? "disabled-intent" : "") + '">' + intentText + '</div></div>';
       }).join("") + '</div></div>' + renderVHudHtml() +
@@ -319,10 +412,9 @@ window.renderApp = function () {
   }
 
   renderLog();
-  drawAllCanvases();
+  drawAllCanvases(now);
 };
 
-// Smooth 10fps sprite canvas & 3-frame HUD badge loop
 setInterval(() => {
   tick++;
   const now = performance.now();
@@ -334,12 +426,17 @@ setInterval(() => {
   if (!st) return;
 
   drawAllCanvases(now);
-  updateLiveStatusBadges();
+  updateLiveStatusBadges(now);
 
-  if (st.phase === "BATTLE" && window.SpriteFX && tick % 2 === 0) {
-    document.querySelectorAll(".enemy-row.defeated strong").forEach((el, idx) => {
-      const e = st.enemies[idx];
-      if (e && e.hp <= 0) el.textContent = window.SpriteFX.crypticName(e.name, tick);
+  if (st.phase === "BATTLE" && window.SpriteFX) {
+    document.querySelectorAll(".enemy-row.defeated").forEach(row => {
+      const eId = row.getAttribute("data-enemy-id");
+      const e = st.enemies.find(x => x.id === eId);
+      const nameEl = row.querySelector(".enemy-name-text");
+      if (e && e.hp <= 0 && nameEl) {
+        const nextText = window.SpriteFX.scrollingGlitchName(e.name, now, "dead-" + e.id);
+        if (nameEl.textContent !== nextText) nameEl.textContent = nextText;
+      }
     });
   }
   if (st.phase === "FLATLINE" && tick % 3 === 0) {
@@ -350,6 +447,7 @@ setInterval(() => {
   }
 }, 110);
 
+loadStudioBridge();
 window.state = makeState("Corpo");
 window.renderApp();
 loadManifestAndUi();

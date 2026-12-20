@@ -1,9 +1,31 @@
-// Night City Slay - Canvas Grid Cell Renderer (src/sprite_canvas.js)
-// Parses .html half-block exports once into a fixed { ch, fg, bg } grid,
-// draws crisply to <canvas>, and delegates live per-cell animation to SpriteAnim.
+// Night City Slay - Shared Canvas Grid Cell Renderer (src/sprite_canvas.js)
+// Shared by BOTH the Game and ASCII Studio.
+// Natively loads Studio .json cell grids (zero DOM parsing) AND .html half-block exports,
+// draws crisply to <canvas> with integer cell scaling, and delegates animation to SpriteAnim.
 
 window.SpriteCanvas = (function () {
   const parsedCache = {};
+
+  function normalizeGridObject(obj, fallbackText) {
+    if (!obj || !Array.isArray(obj.grid) || !obj.grid.length) {
+      return parseHtmlToGrid(null, fallbackText);
+    }
+    const rows = obj.grid.length;
+    const cols = Math.max.apply(null, obj.grid.map(r => (Array.isArray(r) ? r.length : 0)).concat([1]));
+    const cells = obj.grid.map(r => {
+      const out = [];
+      for (let c = 0; c < cols; c++) {
+        const cell = (r && r[c]) || {};
+        out.push({
+          ch: cell.ch || " ",
+          fg: cell.fg || "#e6f4ff",
+          bg: cell.bg || null
+        });
+      }
+      return out;
+    });
+    return { cols: cols, rows: rows, cells: cells, meta: obj.meta || null };
+  }
 
   function parseHtmlToGrid(html, fallbackText) {
     if (!html) {
@@ -15,7 +37,20 @@ window.SpriteCanvas = (function () {
         cells: lines.map(l => l.padEnd(cols, " ").split("").map(ch => ({ ch: ch, fg: "#00f0ff", bg: null })))
       };
     }
-    const doc = new DOMParser().parseFromString(html, "text/html");
+
+    if (typeof html === "object" && Array.isArray(html.grid)) {
+      return normalizeGridObject(html, fallbackText);
+    }
+    if (typeof html === "string" && html.trim().charAt(0) === "{") {
+      try {
+        const parsed = JSON.parse(html);
+        if (parsed && Array.isArray(parsed.grid)) {
+          return normalizeGridObject(parsed, fallbackText);
+        }
+      } catch (_) {}
+    }
+
+    const doc = new DOMParser().parseFromString(String(html), "text/html");
     const pre = doc.querySelector("pre") || doc.body;
     const rowsData = [[]];
 
@@ -53,23 +88,27 @@ window.SpriteCanvas = (function () {
     return { cols: cols, rows: Math.max(cells.length, 1), cells: cells };
   }
 
-  function getGrid(key, html, fallbackText) {
-    if (!parsedCache[key] && html) {
-      parsedCache[key] = parseHtmlToGrid(html, fallbackText);
+  function getGrid(key, rawAsset, fallbackText) {
+    if (!parsedCache[key] && rawAsset) {
+      parsedCache[key] = parseHtmlToGrid(rawAsset, fallbackText);
     }
     return parsedCache[key] || parseHtmlToGrid(null, fallbackText);
   }
 
+  function invalidateKey(key) {
+    if (key) delete parsedCache[key];
+  }
+
   function draw(canvasId, grid, opts) {
-    const canvas = document.getElementById(canvasId);
+    const canvas = typeof canvasId === "string" ? document.getElementById(canvasId) : canvasId;
     if (!canvas || !grid) return;
     const o = opts || {};
     const isDead = !!o.isDead;
 
     const parent = canvas.parentElement;
-    const availW = Math.max(40, (parent ? parent.clientWidth : 360) - 2);
-    const cellW = Math.max(2, Math.floor(availW / grid.cols));
-    const cellH = Math.max(4, Math.floor(cellW * 1.95));
+    const availW = o.forceWidth || Math.max(40, (parent ? parent.clientWidth : 420) - 2);
+    const cellW = o.cellW || Math.max(2, Math.floor(availW / grid.cols));
+    const cellH = o.cellH || Math.max(4, Math.floor(cellW * 1.95));
 
     const targetW = grid.cols * cellW;
     const targetH = grid.rows * cellH;
@@ -124,5 +163,11 @@ window.SpriteCanvas = (function () {
     }
   }
 
-  return { getGrid: getGrid, draw: draw };
+  return {
+    normalizeGridObject: normalizeGridObject,
+    parseHtmlToGrid: parseHtmlToGrid,
+    getGrid: getGrid,
+    invalidateKey: invalidateKey,
+    draw: draw
+  };
 })();
