@@ -86,7 +86,8 @@
           "durSteps": 4,
           "vel": 118
         }
-      ]
+      ],
+      "instrument": "Lead"
     },
     {
       "id": "hub_misty_chill",
@@ -192,7 +193,8 @@
           "durSteps": 16,
           "vel": 82
         }
-      ]
+      ],
+      "instrument": "Pad"
     },
     {
       "id": "victory_fanfare_c",
@@ -248,6 +250,186 @@
           "octShift": 1,
           "durSteps": 4,
           "vel": 116
+        }
+      ],
+      "instrument": "Lead"
+    },
+    {
+      "id": "boss_gallop_bass",
+      "name": "Boss Gallop Bass (Em - F - G)",
+      "instrument": "Bass",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 3,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 4,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 6,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 7,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 8,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 10,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 120
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 18,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 19,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 20,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 114
+        },
+        {
+          "step": 24,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 114
+        },
+        {
+          "step": 28,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 120
+        }
+      ]
+    },
+    {
+      "id": "rpg_castle_arp",
+      "name": "8-Bit Castle Minor Arp (Em)",
+      "instrument": "Arp",
+      "key": "Em",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 4,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 6,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 8,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 12,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 14,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 104
         }
       ]
     }

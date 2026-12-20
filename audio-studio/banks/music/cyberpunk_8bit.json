@@ -100,7 +100,8 @@
           "durSteps": 16,
           "vel": 92
         }
-      ]
+      ],
+      "instrument": "Pad"
     },
     {
       "id": "sw_cyber_arp16",
@@ -220,7 +221,8 @@
           "durSteps": 2,
           "vel": 100
         }
-      ]
+      ],
+      "instrument": "Arp"
     },
     {
       "id": "sw_driving_bass",
@@ -339,6 +341,79 @@
           "octShift": -2,
           "durSteps": 2,
           "vel": 100
+        }
+      ],
+      "instrument": "Bass"
+    },
+    {
+      "id": "sw_neon_lead",
+      "name": "Watson Neon Lead Hook (Cm)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 114
+        },
+        {
+          "step": 4,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 118
+        },
+        {
+          "step": 12,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 112
+        },
+        {
+          "step": 20,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 110
+        },
+        {
+          "step": 24,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 108
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 116
         }
       ]
     }
