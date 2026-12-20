@@ -53,14 +53,44 @@ window.NCS_RENDERER = (() => {
     const box = $('canvasBoundaryBox');
     const cross = $('centerCrosshair');
     const ruler = $('colRuler');
+    const pre = $('asciiOutput');
 
-    if (box) box.classList.toggle('show-bounds', !!state.showBounds);
+    const cols = Math.max(8, Math.min(200, Math.round(Number(state.cols) || 80)));
+    const rows = Math.max(4, Math.min(120, Math.round(Number(state.rows) || 22)));
+    const zoom = Math.max(4, Math.min(24, Number(state.zoom) || 10));
+    const charAspect = Math.max(0.25, Math.min(1.5, Number(state.charAspect) || 0.5));
+
+    const cellW = zoom * charAspect;
+    const cellH = zoom;
+    const gridW = Math.round(cols * cellW);
+    const gridH = Math.round(rows * cellH);
+
+    if (box) {
+      box.classList.toggle('show-bounds', !!state.showBounds);
+      box.style.setProperty('--grid-cols', cols);
+      box.style.setProperty('--grid-rows', rows);
+      box.style.setProperty('--cell-w', `${cellW.toFixed(2)}px`);
+      box.style.setProperty('--cell-h', `${cellH.toFixed(2)}px`);
+      box.style.width = `${gridW}px`;
+      box.style.height = `${gridH}px`;
+      box.style.minWidth = `${gridW}px`;
+      box.style.minHeight = `${gridH}px`;
+    }
+
+    if (pre) {
+      pre.style.fontSize = `${zoom}px`;
+      pre.style.lineHeight = `${cellH}px`;
+      pre.style.width = `${gridW}px`;
+      pre.style.height = `${gridH}px`;
+    }
+
     if (cross) cross.classList.toggle('hidden', !state.showCrosshair);
 
     if (ruler) {
       ruler.classList.toggle('hidden', !state.showRuler);
-      ruler.style.fontSize = `${state.zoom}px`;
-      ruler.textContent = buildRulerString(state.cols);
+      ruler.style.fontSize = `${zoom}px`;
+      ruler.style.width = `${gridW}px`;
+      ruler.textContent = buildRulerString(cols);
     }
   }
 
