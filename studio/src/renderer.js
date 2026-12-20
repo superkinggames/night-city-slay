@@ -294,48 +294,103 @@ window.NCS_RENDERER = (() => {
     pre.innerHTML = '';
     pre.appendChild(frag);
     updateGuidesUI();
+    drawStudioFxFrame();
   }
 
   // --------------------------------------------------------------------------
-  // IN-GAME FX SIMULATOR (FLATLINE / BURN / SHOCK / DEAD GLITCH)
+  // LIVE GAME-PARITY FX PREVIEW (Shares SpriteCanvas + SpriteAnim + CellShaders)
   // --------------------------------------------------------------------------
+  let fxTimer = null;
 
-  /**
-   * Apply persistent visual filter class for the selected in-game status FX.
-   */
-  function applyFxMode(mode) {
-    state.fxMode = mode || 'none';
-    const box = $('canvasBoundaryBox');
-    if (!box) return;
-    box.classList.remove('fx-mode-flatline', 'fx-mode-burn', 'fx-mode-shock', 'fx-mode-dead');
-    const fx = PRESETS.FX_PRESETS[state.fxMode];
-    if (fx && fx.cssClass) {
-      box.classList.add(fx.cssClass);
+  function drawStudioFxFrame() {
+    const fxCanvas = $('studioFxCanvas');
+    const pre = $('asciiOutput');
+    if (!fxCanvas || !pre) return;
+
+    const useLiveCanvas = !!(state.fxMode && state.fxMode !== 'none' && !state.paintMode && window.SpriteCanvas);
+    fxCanvas.classList.toggle('hidden', !useLiveCanvas);
+    pre.classList.toggle('hidden', useLiveCanvas);
+    if (!useLiveCanvas || !state.grid || !state.grid.length) return;
+
+    const gridObj = {
+      cols: state.cols,
+      rows: state.rows,
+      cells: state.grid
+    };
+    const cellW = Math.max(3, Math.round(state.zoom * 0.6));
+    const cellH = Math.max(6, Math.round(state.zoom));
+    const opts = {
+      now: performance.now(),
+      unitId: 'studio-preview',
+      cellW: cellW,
+      cellH: cellH,
+      fastPreview: true,
+      status: {},
+      shaders: []
+    };
+
+    if (state.fxMode === 'glitch_tear') {
+      opts.headerGlitchTear = true;
+    } else if (state.fxMode === 'victory_sparkle') {
+      opts.victorySparkle = true;
+    } else if (state.fxMode === 'flatline') {
+      opts.flatlineTint = true;
+      opts.headerGlitchTear = true;
+    } else if (state.fxMode === 'dead') {
+      opts.isDead = true;
+    } else if (state.fxMode.indexOf('sh_') === 0) {
+      opts.shaders.push({ mode: state.fxMode.slice(3), intensity: 0.7, animated: true });
+    } else if (window.STATUS_EFFECTS && window.STATUS_EFFECTS[state.fxMode]) {
+      opts.status[state.fxMode] = 2;
+    }
+
+    window.SpriteCanvas.draw(fxCanvas, gridObj, opts);
+  }
+
+  function ensureFxLoop() {
+    if (fxTimer) clearInterval(fxTimer);
+    if (state.fxMode && state.fxMode !== 'none' && !state.paintMode && window.SpriteCanvas) {
+      drawStudioFxFrame();
+      fxTimer = setInterval(drawStudioFxFrame, 110);
+    } else {
+      fxTimer = null;
+      drawStudioFxFrame();
     }
   }
 
-  /**
-   * Trigger a one-shot combat hit shake + ASCII burst overlay matching `state.fxMode`.
-   */
+  function applyFxMode(mode) {
+    state.fxMode = mode || 'none';
+    if (window.SpriteAnim) {
+      window.SpriteAnim.clearUnit('studio-preview');
+      if (state.fxMode === 'glitch_tear') {
+        window.SpriteAnim.triggerHeaderTear('studio-preview', 500);
+      } else if (window.STATUS_EFFECTS && window.STATUS_EFFECTS[state.fxMode]) {
+        window.SpriteAnim.triggerCast('studio-preview', window.STATUS_EFFECTS[state.fxMode].pattern, { duration: 1050 });
+      }
+    }
+    ensureFxLoop();
+  }
+
   function triggerHitFx() {
     const box = $('canvasBoundaryBox');
-    const overlay = $('fxOverlay');
-    const fxKey = state.fxMode === 'none' ? 'flatline' : state.fxMode;
-    const fx = PRESETS.FX_PRESETS[fxKey] || PRESETS.FX_PRESETS.flatline;
-
     if (box) {
       box.classList.remove('fx-shake');
       void box.offsetWidth;
       box.classList.add('fx-shake');
     }
-
-    if (overlay) {
-      overlay.style.color = fx.color;
-      overlay.style.textShadow = `0 0 12px ${fx.color}, 0 0 24px #000`;
-      overlay.textContent = fx.text || '>> HIT CONFIRMED! <<';
-      overlay.classList.remove('fx-active');
-      void overlay.offsetWidth;
-      overlay.classList.add('fx-active');
+    if (window.SpriteAnim) {
+      if (state.fxMode === 'glitch_tear' || state.fxMode === 'none') {
+        if (state.fxMode === 'none') {
+          state.fxMode = 'glitch_tear';
+          if ($('fxPreviewSelect')) $('fxPreviewSelect').value = 'glitch_tear';
+        }
+        window.SpriteAnim.triggerHeaderTear('studio-preview', 500);
+      } else if (window.STATUS_EFFECTS && window.STATUS_EFFECTS[state.fxMode]) {
+        window.SpriteAnim.triggerCast('studio-preview', window.STATUS_EFFECTS[state.fxMode].pattern, { duration: 1050 });
+      } else if (state.fxMode === 'victory_sparkle') {
+        window.SpriteAnim.triggerCast('studio-preview', 'victory_sparkle', { duration: 1100, cryptic: false });
+      }
+      ensureFxLoop();
     }
   }
 

@@ -1,7 +1,13 @@
-// Smart filename builder (dash-safe, no dots), NCS dual export (.txt + .html), ANSI, JSON, JS, PNG & manifest.json helper
+// ============================================================================
+// NIGHT CITY // ASCII & HALF-BLOCK STUDIO V2 — STREAMLINED GAME & PNG EXPORTER
+// Includes ONLY what is needed for Night City Slay (.JSON native cell grid,
+// .HTML compatible half-block asset, live localStorage "Send to Game" bridge,
+// live ../data/manifest.json sync) + crisp .PNG export.
+// ============================================================================
 window.NCS_EXPORT = (() => {
   const { $, state, showToast, sanitizeName, copyText, downloadFile } = window.NCS_STATE;
-  const P = window.NCS_PALETTES;
+  const STUDIO_BRIDGE_KEY = 'ncs_studio_live_bridge';
+  let liveManifest = null;
 
   function formatDashNum(n) {
     return String(n).replace(/\./g, '-');
@@ -24,7 +30,7 @@ window.NCS_EXPORT = (() => {
   }
 
   function getExportBaseName() {
-    const segments = [sanitizeName($('assetNameInput').value)];
+    const segments = [sanitizeName($('assetNameInput') ? $('assetNameInput').value : state.assetName)];
     const sel = $('canvasPresetSelect');
     if (sel && sel.value !== 'custom') {
       const label = sel.options[sel.selectedIndex].text.replace(/\([^)]*\)/g, '');
@@ -43,16 +49,63 @@ window.NCS_EXPORT = (() => {
       if (fontDef && fontDef.name) segments.push(`f${sanitizeName(fontDef.name).replace(/_/g, '')}`);
     }
     segments.push(`${state.cols}x${state.rows}`);
-    // Guarantee zero dots before extension
     return segments.filter(Boolean).join('_').replace(/\./g, '-');
   }
 
-  function buildManifestEntry() {
-    const filename = `${getExportBaseName()}.html`;
+  function resolveBridgeSlot() {
+    const tier = $('manifestTierSelect') ? $('manifestTierSelect').value : 'NORM';
+    const preset = state.canvasPreset || '';
+    if (tier === 'header' || preset === '80x12') return 'header';
+    if (tier === 'district' || preset === '80x12_dist') return 'district';
+    if (tier === 'v_avatar' || preset === '22x16') return 'v_avatar';
+    if (tier === 'victory' || preset === '80x12_vic') return 'victory';
+    if (tier === 'defeat' || preset === '80x12_flat') return 'defeat';
+    return 'enemy';
+  }
+
+  async function loadLiveManifest() {
+    try {
+      const res = await fetch('../data/manifest.json');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      liveManifest = await res.json();
+      updateExportPreviewUI();
+    } catch (_) {
+      liveManifest = null;
+      updateExportPreviewUI();
+    }
+  }
+
+  function updateManifestStatusBadge() {
+    const badge = $('manifestStatusBadge');
+    if (!badge) return;
+    if (!liveManifest) {
+      badge.textContent = 'OFFLINE';
+      badge.style.color = '#8492AE';
+      return;
+    }
     const faction = $('manifestFactionSelect') ? $('manifestFactionSelect').value : 'Militech';
     const tier = $('manifestTierSelect') ? $('manifestTierSelect').value : 'NORM';
-    if (faction === 'UI' || tier === 'header' || tier === 'v_avatar') {
+    let exists = false;
+    if (tier === 'header' || tier === 'v_avatar' || tier === 'victory' || tier === 'defeat') {
+      exists = !!(liveManifest.ui && liveManifest.ui[tier]);
+    } else if (tier === 'district') {
+      exists = !!(liveManifest.districts && Object.keys(liveManifest.districts).length);
+    } else if (liveManifest.enemies && liveManifest.enemies[faction]) {
+      exists = !!liveManifest.enemies[faction][tier];
+    }
+    badge.textContent = exists ? 'MAPPED' : 'MISSING';
+    badge.style.color = exists ? '#00FF9D' : '#FF0055';
+  }
+
+  function buildManifestEntry() {
+    const filename = `${getExportBaseName()}.json`;
+    const faction = $('manifestFactionSelect') ? $('manifestFactionSelect').value : 'Militech';
+    const tier = $('manifestTierSelect') ? $('manifestTierSelect').value : 'NORM';
+    if (faction === 'UI' || tier === 'header' || tier === 'v_avatar' || tier === 'victory' || tier === 'defeat') {
       return `"${tier}": "${filename}"`;
+    }
+    if (tier === 'district') {
+      return `"DistrictName": "${filename}"`;
     }
     return `"${faction}": { "${tier}": "${filename}" }`;
   }
@@ -62,16 +115,22 @@ window.NCS_EXPORT = (() => {
     if ($('exportNamePreview')) $('exportNamePreview').textContent = name;
     if ($('dimBadge')) $('dimBadge').textContent = `${state.cols} × ${state.rows}`;
     if ($('manifestSnippetPreview')) $('manifestSnippetPreview').textContent = buildManifestEntry();
+    updateManifestStatusBadge();
     if ($('p7MockTitle')) {
       const fac = ($('manifestFactionSelect') ? $('manifestFactionSelect').value : 'MILITECH').toUpperCase();
       const tier = ($('manifestTierSelect') ? $('manifestTierSelect').value : 'NORM').toUpperCase();
-      $('p7MockTitle').textContent = `[${fac} // ${tier}] ${($('assetNameInput').value || 'UNIT').toUpperCase()}`;
+      $('p7MockTitle').textContent = `[${fac} // ${tier}] ${($('assetNameInput') ? $('assetNameInput').value : 'UNIT').toUpperCase()}`;
     }
   }
 
-  // Strictly rectangular plain text (padded to exact cols x rows)
-  function gridToPlainText() {
-    return state.grid.map(row => row.map(c => c.ch || ' ').join('').padEnd(state.cols, ' ').slice(0, state.cols)).join('\n');
+  function buildCleanGrid() {
+    return state.grid.map(row =>
+      row.map(c => ({
+        ch: c.ch || ' ',
+        fg: c.fg || '#E2E8F0',
+        bg: c.bg || null
+      }))
+    );
   }
 
   function buildHtmlContent() {
@@ -85,45 +144,6 @@ window.NCS_EXPORT = (() => {
     return `<pre data-cols="${state.cols}" data-rows="${state.rows}" style="background:transparent;padding:0;line-height:1;font-family:monospace;display:inline-block;margin:0;white-space:pre;">${body}</pre>`;
   }
 
-  function exportTxt() {
-    downloadFile(gridToPlainText(), `${getExportBaseName()}.txt`, 'text/plain;charset=utf-8');
-    showToast('Exported .TXT');
-  }
-
-  function exportHtml() {
-    downloadFile(buildHtmlContent(), `${getExportBaseName()}.html`, 'text/html;charset=utf-8');
-    showToast('Exported .HTML');
-  }
-
-  // NCS dual export: downloads BOTH .txt and .html cleanly
-  function exportNcs() {
-    const base = getExportBaseName();
-    downloadFile(gridToPlainText(), `${base}.txt`, 'text/plain;charset=utf-8');
-    setTimeout(() => {
-      downloadFile(buildHtmlContent(), `${base}.html`, 'text/html;charset=utf-8');
-      showToast(`NCS Exported: ${base}.txt + .html`);
-    }, 180);
-  }
-
-  function exportAnsi() {
-    const lines = state.grid.map(row => {
-      let out = '';
-      row.forEach(cell => {
-        const [r, g, b] = P.hexToRgb(cell.fg);
-        out += `\x1b[38;2;${r};${g};${b}m`;
-        if (cell.bg) {
-          const [br, bg, bb] = P.hexToRgb(cell.bg);
-          out += `\x1b[48;2;${br};${bg};${bb}m`;
-        }
-        out += (cell.ch || ' ') + '\x1b[0m';
-      });
-      return out;
-    });
-    const sh = `#!/usr/bin/env bash\nprintf '%b\\n' '${lines.join('\\n').replace(/'/g, "'\\''")}'\n`;
-    downloadFile(sh, `${getExportBaseName()}.sh`, 'text/x-shellscript');
-    showToast('Exported ANSI .SH');
-  }
-
   function exportJson() {
     const payload = {
       meta: {
@@ -132,46 +152,82 @@ window.NCS_EXPORT = (() => {
         rows: state.rows,
         mode: state.mode,
         colorStyle: state.colorStyle,
+        dither: state.dither,
         palette: state.palette16
       },
-      text: gridToPlainText(),
-      grid: state.grid
+      grid: buildCleanGrid()
     };
-    downloadFile(JSON.stringify(payload, null, 2), `${getExportBaseName()}.json`, 'application/json');
-    showToast('Exported .JSON');
+    downloadFile(JSON.stringify(payload), `${getExportBaseName()}.json`, 'application/json;charset=utf-8');
+    showToast(`Exported Game .JSON (${state.cols}×${state.rows})`);
   }
 
-  function exportGameJs() {
-    const key = getExportBaseName().toUpperCase().replace(/[^A-Z0-9_]/g, '_');
-    const text = gridToPlainText().replace(/`/g, '\\`');
-    const snippet = `// Night City Slay Asset: ${getExportBaseName()}\nASCII_META.${key} = { cols: ${state.cols}, rows: ${state.rows}, mode: "${state.mode}" };\nASCII_ASSETS.${key} = String.raw\`\n${text}\n\`;`;
-    copyText(snippet, 'Copied Game JS Module snippet');
+  function exportHtml() {
+    downloadFile(buildHtmlContent(), `${getExportBaseName()}.html`, 'text/html;charset=utf-8');
+    showToast('Exported Game .HTML');
   }
 
   function exportPng() {
-    const cw = 8, ch = 14;
+    const cw = 8;
+    const ch = 16;
     const c = document.createElement('canvas');
     c.width = state.cols * cw;
     c.height = state.rows * ch;
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#090A0F';
     ctx.fillRect(0, 0, c.width, c.height);
-    ctx.font = '13px monospace';
+    ctx.font = 'bold 14px ui-monospace, Consolas, monospace';
     ctx.textBaseline = 'top';
+
     state.grid.forEach((row, r) => {
       row.forEach((cell, col) => {
+        const x = col * cw;
+        const y = r * ch;
         if (cell.bg) {
           ctx.fillStyle = cell.bg;
-          ctx.fillRect(col * cw, r * ch, cw, ch);
+          ctx.fillRect(x, y, cw, ch);
         }
-        ctx.fillStyle = cell.fg;
-        ctx.fillText(cell.ch || ' ', col * cw, r * ch);
+        const g = cell.ch || ' ';
+        ctx.fillStyle = cell.fg || '#E2E8F0';
+        if (g === '▀') {
+          ctx.fillRect(x, y, cw, Math.ceil(ch / 2));
+        } else if (g === '▄') {
+          ctx.fillRect(x, y + Math.floor(ch / 2), cw, Math.ceil(ch / 2));
+        } else if (g === '█') {
+          ctx.fillRect(x, y, cw, ch);
+        } else if (g !== ' ') {
+          ctx.fillText(g, x, y);
+        }
       });
     });
+
     c.toBlob(blob => {
       if (blob) downloadFile(blob, `${getExportBaseName()}.png`, 'image/png');
       showToast('Exported .PNG');
     });
+  }
+
+  function sendToLiveGame() {
+    if (!state.grid || !state.grid.length) {
+      showToast('Nothing on canvas to send');
+      return;
+    }
+    const slot = resolveBridgeSlot();
+    try {
+      const existing = JSON.parse(localStorage.getItem(STUDIO_BRIDGE_KEY) || '{}');
+      existing[slot] = {
+        slot: slot,
+        name: getExportBaseName(),
+        cols: state.cols,
+        rows: state.rows,
+        grid: buildCleanGrid(),
+        sentAt: Date.now()
+      };
+      localStorage.setItem(STUDIO_BRIDGE_KEY, JSON.stringify(existing));
+      showToast(`Sent live to Game [${slot.toUpperCase()}] slot!`, 2600);
+    } catch (err) {
+      console.error('sendToLiveGame error:', err);
+      showToast('Storage blocked or full');
+    }
   }
 
   function copyManifestEntry() {
@@ -182,15 +238,12 @@ window.NCS_EXPORT = (() => {
     getExportBaseName,
     buildManifestEntry,
     updateExportPreviewUI,
-    gridToPlainText,
+    loadLiveManifest,
     buildHtmlContent,
-    exportTxt,
-    exportHtml,
-    exportNcs,
-    exportAnsi,
     exportJson,
-    exportGameJs,
+    exportHtml,
     exportPng,
+    sendToLiveGame,
     copyManifestEntry
   };
 })();

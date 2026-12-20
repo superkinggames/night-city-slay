@@ -174,7 +174,7 @@ window.NCS_UI = (() => {
     if ($('zoomSlider')) $('zoomSlider').value = state.zoom;
     if ($('zoomNum')) $('zoomNum').value = state.zoom;
 
-    syncPixel7FrameUI();
+    syncPixel11FrameUI();
     CROP.updateUI();
     PLACEMENT.updateUI(true);
     RENDERER.applyFxMode(state.fxMode);
@@ -183,31 +183,31 @@ window.NCS_UI = (() => {
   /**
    * Toggle Pixel 7 frame, Battle Mockup bars, and CRT scanlines cleanly.
    */
-  function syncPixel7FrameUI() {
+  function syncPixel11FrameUI() {
     const frame = $('previewFrame');
-    const btn = $('togglePixel7Btn');
-    const combatBtn = $('toggleP7CombatBtn');
-    const crtBtn = $('toggleP7CrtBtn');
+    const btn = $('togglePixel11Btn');
+    const combatBtn = $('toggleP11CombatBtn');
+    const crtBtn = $('toggleP11CrtBtn');
     const topBar = $('p7CombatTop');
     const botBar = $('p7CombatBottom');
 
     if (frame) {
-      frame.classList.toggle('pixel7-frame', !!state.pixel7Frame);
-      frame.classList.toggle('crt-on', !!(state.pixel7Frame && state.p7Crt));
+      frame.classList.toggle('pixel11-frame', !!state.pixel11Frame);
+      frame.classList.toggle('crt-on', !!(state.pixel11Frame && state.p11Crt));
     }
     if (btn) {
-      btn.textContent = `Pixel 7: ${state.pixel7Frame ? 'ON' : 'OFF'}`;
+      btn.textContent = `Pixel 11 XL: ${state.pixel11Frame ? 'ON' : 'OFF'}`;
     }
     if (combatBtn) {
-      combatBtn.classList.toggle('hidden', !state.pixel7Frame);
-      combatBtn.textContent = `Battle Mockup: ${state.p7CombatMockup ? 'ON' : 'OFF'}`;
+      combatBtn.classList.toggle('hidden', !state.pixel11Frame);
+      combatBtn.textContent = `Battle Mockup: ${state.p11CombatMockup ? 'ON' : 'OFF'}`;
     }
     if (crtBtn) {
-      crtBtn.classList.toggle('hidden', !state.pixel7Frame);
-      crtBtn.textContent = `CRT: ${state.p7Crt ? 'ON' : 'OFF'}`;
+      crtBtn.classList.toggle('hidden', !state.pixel11Frame);
+      crtBtn.textContent = `CRT: ${state.p11Crt ? 'ON' : 'OFF'}`;
     }
-    if (topBar) topBar.classList.toggle('hidden', !(state.pixel7Frame && state.p7CombatMockup));
-    if (botBar) botBar.classList.toggle('hidden', !(state.pixel7Frame && state.p7CombatMockup));
+    if (topBar) topBar.classList.toggle('hidden', !(state.pixel11Frame && state.p11CombatMockup));
+    if (botBar) botBar.classList.toggle('hidden', !(state.pixel11Frame && state.p11CombatMockup));
   }
 
   /**
@@ -342,22 +342,22 @@ window.NCS_UI = (() => {
     });
 
     // Pixel 7 Frame, Battle Mockup & CRT toggles
-    $('togglePixel7Btn')?.addEventListener('click', () => {
-      state.pixel7Frame = !state.pixel7Frame;
-      if (!state.pixel7Frame) {
-        state.p7CombatMockup = false;
-        state.p7Crt = false;
+    $('togglePixel11Btn')?.addEventListener('click', () => {
+      state.pixel11Frame = !state.pixel11Frame;
+      if (!state.pixel11Frame) {
+        state.p11CombatMockup = false;
+        state.p11Crt = false;
       }
-      syncPixel7FrameUI();
+      syncPixel11FrameUI();
       RENDERER.render();
     });
-    $('toggleP7CombatBtn')?.addEventListener('click', () => {
-      state.p7CombatMockup = !state.p7CombatMockup;
-      syncPixel7FrameUI();
+    $('toggleP11CombatBtn')?.addEventListener('click', () => {
+      state.p11CombatMockup = !state.p11CombatMockup;
+      syncPixel11FrameUI();
     });
-    $('toggleP7CrtBtn')?.addEventListener('click', () => {
-      state.p7Crt = !state.p7Crt;
-      syncPixel7FrameUI();
+    $('toggleP11CrtBtn')?.addEventListener('click', () => {
+      state.p11Crt = !state.p11Crt;
+      syncPixel11FrameUI();
     });
 
     // Asset Name, Filename Tag Checkboxes & Canvas Preset
@@ -618,6 +618,7 @@ window.NCS_UI = (() => {
         : 'px-2 py-1 text-[10px] font-bold rounded border border-[#FCEE0A] text-[#FCEE0A] hover:bg-[#FCEE0A] hover:text-[#090A0F] transition';
       $('paintToolsBar')?.classList.toggle('hidden', !state.paintMode);
       $('asciiOutput')?.classList.toggle('paint-active', state.paintMode);
+      RENDERER.applyFxMode(state.paintMode ? 'none' : state.fxMode);
     });
 
     document.querySelectorAll('.ptool-btn').forEach(btn => {
@@ -661,13 +662,10 @@ window.NCS_UI = (() => {
       }
     });
 
-    // Exports
-    $('exportNcsBtn')?.addEventListener('click', () => EXPORTER.exportNcs());
-    $('exportTxtBtn')?.addEventListener('click', () => EXPORTER.exportTxt());
-    $('exportHtmlBtn')?.addEventListener('click', () => EXPORTER.exportHtml());
-    $('exportAnsiBtn')?.addEventListener('click', () => EXPORTER.exportAnsi());
+    // Streamlined Exports (Game .JSON, Game .HTML, .PNG + Live Studio -> Game Bridge)
+    $('sendToGameBtn')?.addEventListener('click', () => EXPORTER.sendToLiveGame());
     $('exportJsonBtn')?.addEventListener('click', () => EXPORTER.exportJson());
-    $('exportJsBtn')?.addEventListener('click', () => EXPORTER.exportGameJs());
+    $('exportHtmlBtn')?.addEventListener('click', () => EXPORTER.exportHtml());
     $('exportPngBtn')?.addEventListener('click', () => EXPORTER.exportPng());
   }
 
@@ -694,6 +692,7 @@ window.NCS_UI = (() => {
     bindAllEvents();
     syncAllControlsFromState();
     RENDERER.render();
+    if (EXPORTER.loadLiveManifest) EXPORTER.loadLiveManifest();
   }
 
   return { boot, syncAllControlsFromState, loadImageFromFile };
