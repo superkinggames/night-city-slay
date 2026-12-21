@@ -1,0 +1,408 @@
+// ============================================================================
+// NIGHT CITY SLAY // MODULAR HTML VIEW TEMPLATES (src/render_views.js)
+// Pure view/DOM template module separated from canvas & asset orchestration
+// in src/render.js to prevent layout/logic drift.
+// Renders:
+//   - Title Lifepath Dossier, Quest Board, Battle Arena, Victory, Hub, Flatline
+//   - Interactive Belt Slots (clickable consumables wired to BeltItems / useBeltSlot)
+//   - Color-coded Enemy Intent Badges ([ATK], [DEF], [HEAL], [BUFF], [HACK])
+//   - V HUD with Cyberware pills & active combat buff indicators
+// ============================================================================
+window.RenderViews = (function () {
+  function escHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function incomingThreatTotal(st) {
+    if (!st || st.phase !== "BATTLE") return 0;
+    if (window.EnemyAI && typeof window.EnemyAI.getIncomingThreat === "function") {
+      return window.EnemyAI.getIncomingThreat(st);
+    }
+    const sum = (st.enemies || [])
+      .filter(e => e.hp > 0)
+      .reduce((a, b) => a + ((b.status && b.status.BLIND) ? Math.floor((b.intentDmg || 0) * 0.5) : (b.intentDmg || 0)), 0);
+    return Math.max(0, sum - (st.block || 0));
+  }
+
+  function buildHpBar(st) {
+    const len = 16;
+    const maxHp = Math.max(1, st.maxHp || 1);
+    const hpCells = Math.round((Math.max(0, st.hp) / maxHp) * len);
+    const threat = incomingThreatTotal(st);
+    const threatCells = Math.min(hpCells, Math.round((threat / maxHp) * len));
+    const safeCells = Math.max(0, hpCells - threatCells);
+    const pct = st.hp / maxHp;
+    const cls = pct > 0.55 ? "hp-ok" : (pct > 0.30 ? "hp-mid" : "hp-low");
+    return (
+      '<span class="meter-line ' + cls + '">HP [' +
+        "█".repeat(safeCells) +
+        (threatCells > 0 ? '<span class="hp-threat">' + "▒".repeat(threatCells) + "</span>" : "") +
+        "░".repeat(Math.max(0, len - hpCells)) +
+      "] " + st.hp + "/" + st.maxHp + (threat > 0 ? " (-" + threat + "!)" : "") + "</span>"
+    );
+  }
+
+  function buildRamBar(st) {
+    const maxRam = Math.max(1, st.maxRam || 3);
+    const segCount = Math.max(maxRam, st.ram || 0);
+    const segs = Array.from({ length: segCount }, (_, i) => {
+      const over = i >= maxRam;
+      const active = i < st.ram;
+      const cls = active ? (over ? "active overcap" : "active") : "empty";
+      return '<span class="ram-seg ' + cls + '">' + (active ? "▮" : "·") + "</span>";
+    }).join("");
+    return '<div class="ram-2077"><span>RAM</span>' + segs + "<strong>" + st.ram + "/" + st.maxRam + "</strong></div>";
+  }
+
+  function formatBadgeLabel(k, stacks, appliedAt, now) {
+    const meta = (window.STATUS_EFFECTS && window.STATUS_EFFECTS[k]) || { hud: "[" + k + "]" };
+    const frames = meta.frames;
+    if (frames && frames.length && appliedAt) {
+      const elapsed = now - appliedAt;
+      const stepMs = 260;
+      const totalIntro = frames.length * stepMs;
+      if (elapsed >= 0 && elapsed < totalIntro) {
+        const idx = Math.min(frames.length - 1, Math.floor(elapsed / stepMs));
+        return { text: frames[idx], intro: true };
+      }
+    }
+    return { text: meta.hud + " x" + stacks, intro: false };
+  }
+
+  function renderStatusPills(statusObj, statusAtMap, unitKey, now) {
+    const keys = Object.keys(statusObj || {});
+    if (!keys.length) return "";
+    const ts = now || performance.now();
+    return (
+      '<div class="status-row">' +
+      keys.map(k => {
+        const meta = (window.STATUS_EFFECTS && window.STATUS_EFFECTS[k]) || { hud: "[" + k + "]", color: "#00f0ff" };
+        const badge = formatBadgeLabel(k, statusObj[k], statusAtMap && statusAtMap[k], ts);
+        return (
+          '<span class="st-badge ' + (badge.intro ? "intro-active" : "") +
+          '" data-unit="' + escHtml(unitKey) + '" data-status="' + escHtml(k) +
+          '" style="color:' + meta.color + ';border-color:' + meta.color + ';">' +
+          escHtml(badge.text) + "</span>"
+        );
+      }).join("") +
+      "</div>"
+    );
+  }
+
+  function renderCardQualityTag(c) {
+    if (!c || !c.quality) return "";
+    return '<span class="q-tag q-' + escHtml(c.quality) + '">' + escHtml(c.quality.slice(0, 3).toUpperCase()) + "</span>";
+  }
+
+  function scrambleTitle(name, tick) {
+    const chars = String(name || "").split("");
+    const glyphs = window.NCS_CRYPTIC || ["░", "▒", "▓"];
+    const t = tick || 0;
+    for (let i = 0; i < Math.min(3, chars.length); i++) {
+      const pos = (i * 3 + t) % chars.length;
+      if (chars[pos] !== " ") chars[pos] = glyphs[(pos + t) % glyphs.length];
+    }
+    return chars.join("");
+  }
+
+  function renderRunStripText(st) {
+    if (!st) return "";
+    if (st.phase === "TITLE") {
+      const sel = (st.selectedLifepath || "Corpo").toUpperCase();
+      return "╔═ NCS.OS // LIFEPATH DOSSIER: " + sel + " // 3 RAM • 0 ITEMS ═╗";
+    }
+    const qName = st.active ? st.active.quest.name : ("MAIN " + st.mainIdx + "/4");
+    const stage = st.phase === "BATTLE" ? ("STAGE " + st.battleIdx + "/" + st.battleTotal) : st.phase;
+    return "╔═ " + (st.district || "WATSON").toUpperCase() + " // " + st.lifepath.toUpperCase() + " // " + qName + " // " + stage + " ═╗";
+  }
+
+  // Interactive Belt Slots (resolves Items!J8 UI execution)
+  function renderBeltHtml(st) {
+    if (!st || !Array.isArray(st.belt)) return "";
+    return st.belt.map((raw, i) => {
+      if (!raw) {
+        return '<div class="belt-slot empty">SLOT ' + (i + 1) + "</div>";
+      }
+      const check = window.BeltItems
+        ? window.BeltItems.canUseSlot(st, i)
+        : { ok: false, reason: "Belt engine loading", item: null, ramCost: 0 };
+      const item = check.item || { name: raw, icon: "[ITM]", desc: raw, tradeoff: "" };
+      const tip = item.name + " — " + (item.desc || "") + (item.tradeoff ? (" | Tradeoff: " + item.tradeoff) : "") + (!check.ok && check.reason ? (" [" + check.reason + "]") : "");
+      const cls = "belt-slot filled " + (check.ok ? "usable" : "locked");
+      const ramBadge = check.ramCost > 0 ? ('<span class="belt-ram">' + check.ramCost + "R</span>") : "";
+      return (
+        '<button type="button" class="' + cls + '" title="' + escHtml(tip) + '" ' +
+        (check.ok ? ('onclick="useBeltSlot(' + i + ')"') : "disabled") + ">" +
+          '<span class="belt-icon">' + escHtml(item.icon || "[ITM]") + "</span>" +
+          '<span class="belt-name">' + escHtml(item.name) + "</span>" +
+          ramBadge +
+        "</button>"
+      );
+    }).join("");
+  }
+
+  function renderActiveBuffChips(st) {
+    const b = st && st.combatBuffs;
+    const chips = [];
+    if (b) {
+      if (b.tempBonusDmg > 0) chips.push('<span class="buff-chip buff-atk">+' + b.tempBonusDmg + " ATK</span>");
+      if (b.tempCritBonus > 0) chips.push('<span class="buff-chip buff-atk">+' + Math.round(b.tempCritBonus * 100) + "% CRIT</span>");
+      if (b.regenTurns > 0 && b.regenPerTurn > 0) chips.push('<span class="buff-chip buff-heal">REGEN ' + b.regenPerTurn + "x" + b.regenTurns + "T</span>");
+      const hDisc = (b.turnHackDiscount || 0) + (b.nextHackDiscount || 0);
+      if (hDisc > 0) chips.push('<span class="buff-chip buff-ram">HACK -' + hDisc + "R</span>");
+      if (b.retainBlock) chips.push('<span class="buff-chip buff-def">RETAIN BLK</span>');
+      if (b.dodgeHalf) chips.push('<span class="buff-chip buff-def">CAMO 50%</span>');
+    }
+    if (st && Array.isArray(st.cyberware) && st.cyberware.length) {
+      st.cyberware.forEach(cw => {
+        chips.push('<span class="buff-chip buff-cw" title="' + escHtml(cw.name + ": " + cw.desc) + '">' + escHtml((cw.icon || "[CW]") + " " + cw.name) + "</span>");
+      });
+    }
+    return chips.length ? ('<div class="buff-strip">' + chips.join("") + "</div>") : "";
+  }
+
+  function renderVHudHtml(st, now) {
+    return (
+      '<div id="v-box" class="ascii-box cyan">' +
+        '<div class="ascii-box-hdr"><span>╟─V [' + escHtml(st.lifepath.toUpperCase()) + ']─╢</span><span class="pill">BLK:' + st.block + " | E$:" + st.eddies + " | L" + st.level + "</span></div>" +
+        '<div class="v-grid">' +
+          "<div>" +
+            buildHpBar(st) +
+            buildRamBar(st) +
+            renderStatusPills(st.playerStatus, st.playerStatusAt, "player-v", now) +
+            renderActiveBuffChips(st) +
+            '<div class="v-mini-row">' +
+              '<div class="v-mini-cell">DECK:' + st.deck.length + "</div>" +
+              '<div class="v-mini-cell">DISC:' + st.discardPile.length + "</div>" +
+              '<div class="v-mini-cell">GLITCH:T' + st.glitchTier + "</div>" +
+            "</div>" +
+          "</div>" +
+          '<div class="v-avatar-box"><div id="v-vfx" class="vfx-layer"></div><canvas id="canvas-v" class="sprite-canvas"></canvas></div>' +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderTitleDossierHtml(st) {
+    const lps = (window.NCS_CATALOG && window.NCS_CATALOG.LIFEPATHS) || (typeof LIFEPATHS !== "undefined" ? LIFEPATHS : {});
+    const sel = st.selectedLifepath || "Corpo";
+    const lp = lps[sel] || lps.Corpo || { weapons: [] };
+    const dossier = window.TitleScreen
+      ? window.TitleScreen.getDossier(sel)
+      : { tabCls: "lp-corpo", passive: "", hpLabel: "75 HP • 3 RAM" };
+    const keys = Object.keys(lps);
+
+    return (
+      '<div class="ascii-box cyan">' +
+        '<div class="ascii-box-hdr"><span>╔═SELECT LIFEPATH DOSSIER═╗</span><span class="pill">3 RAM • 0 ITEMS</span></div>' +
+        '<div class="lp-tabs">' +
+          keys.map(k => {
+            const d = window.TitleScreen ? window.TitleScreen.getDossier(k) : { tabCls: "lp-corpo" };
+            const active = k === sel ? "active" : "";
+            return '<button class="lp-tab-btn ' + d.tabCls + " " + active + '" onclick="window.TitleScreen.selectLifepathPreview(\'' + k + '\')">' + escHtml(k.toUpperCase()) + "</button>";
+          }).join("") +
+        "</div>" +
+        '<div class="canvas-slot dossier-banner-slot"><canvas id="canvas-lifepath-dossier" class="sprite-canvas"></canvas></div>' +
+        '<div class="dossier-grid">' +
+          "<div>" +
+            '<div class="dossier-statline">' + escHtml(dossier.hpLabel) + "</div>" +
+            '<div class="dossier-passive">' + escHtml(dossier.passive) + "</div>" +
+            '<div class="dossier-loadout">' +
+              (lp.weapons || []).map(w =>
+                '<div class="dossier-weapon-row"><span>' + renderCardQualityTag(w) + "<strong>" + escHtml(w.name) + '</strong></span><span style="color:var(--muted);">' + escHtml(w.desc) + "</span></div>"
+              ).join("") +
+            "</div>" +
+          "</div>" +
+          '<div class="v-avatar-box"><canvas id="canvas-title-v" class="sprite-canvas"></canvas></div>' +
+        "</div>" +
+        '<button class="jack-in-btn" onclick="window.TitleScreen.jackIn()">[ JACK IN // ' + escHtml(sel.toUpperCase()) + " ]</button>" +
+      "</div>"
+    );
+  }
+
+  function formatQuestRewardHint(q) {
+    if (!q) return "";
+    const tags = [];
+    if (q.rewardItem) tags.push("ITEM: " + q.rewardItem);
+    if (q.rewardCard) tags.push("CARD: " + q.rewardCard);
+    if (q.rewardEddies) tags.push("+E$" + q.rewardEddies);
+    if (q.lifepathRewardCard) tags.push("ICONIC REWARD");
+    return tags.length ? (" // " + tags.join(" • ")) : "";
+  }
+
+  function renderBoardHtml(st, now) {
+    return (
+      renderVHudHtml(st, now) +
+      '<div class="ascii-box">' +
+        '<div class="ascii-box-hdr"><span>WATSON BOARD [GIGS:' + st.gigPool.length + ']</span><span class="pill">ACT 1</span></div>' +
+        '<div class="choice-stack">' +
+          st.options.map((o, i) => {
+            const q = o.quest;
+            const hint = formatQuestRewardHint(q);
+            return (
+              '<button class="choice-btn ' + (o.kind === "MAIN" ? "main" : "") + '" onclick="startQuest(' + i + ')">' +
+                "[" + o.kind + "] " + escHtml(q.name) + " [" + escHtml(q.district || "Watson") + " • " + q.battles + " battles" + escHtml(hint) + "]" +
+              "</button>"
+            );
+          }).join("") +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderBattleHtml(st, now, tick) {
+    const target = st.enemies[st.targetIdx] || st.enemies[0];
+    const effCostFn = typeof cardEffectiveCost === "function" ? cardEffectiveCost : (c => c.cost || 0);
+
+    return (
+      '<div id="enemy-box" class="ascii-box pink">' +
+        '<div class="ascii-box-hdr"><span>[' + escHtml(target.faction.toUpperCase()) + " // " + escHtml(target.tier) + "] " + escHtml(target.name) + "</span><span>STAGE " + st.battleIdx + "/" + st.battleTotal + "</span></div>" +
+        '<div class="canvas-slot enemy-slot"><div id="enemy-vfx" class="vfx-layer"></div><canvas id="canvas-enemy" class="sprite-canvas"></canvas></div>' +
+      "</div>" +
+      '<div class="ascii-box pink">' +
+        '<div class="ascii-box-hdr"><span>HOSTILES [TAP TO TARGET]</span><span class="pill">TURN ' + (st.turnNum || 1) + "</span></div>" +
+        '<div class="enemy-list">' +
+          st.enemies.map((e, i) => {
+            const dead = e.hp <= 0;
+            const sel = !dead && i === st.targetIdx;
+            const barLen = 12;
+            const filled = Math.round((Math.max(0, e.hp) / Math.max(1, e.maxHp)) * barLen);
+            const bar = "█".repeat(filled) + "░".repeat(Math.max(0, barLen - filled));
+            const displayName = dead && window.SpriteFX
+              ? window.SpriteFX.scrollingGlitchName(e.name, now, "dead-" + e.id)
+              : e.name;
+            const isDisabled = !dead && ((e.status && (e.status.BLIND || e.status.MALFUNCTION)) || e.intentKind === "CANCELLED");
+            const intentCls = "intent-" + (dead ? "DEAD" : (e.intentKind || "ATTACK"));
+            const intentText = dead
+              ? "// SIGNAL LOST //"
+              : (isDisabled && e.intentKind !== "CANCELLED" ? "[DISABLED] " + e.intentDetail : "INTENT: " + e.intentDetail);
+            const mods = [];
+            if (!dead && e.bonusDmg > 0) mods.push("+" + e.bonusDmg + "ATK");
+            if (!dead && e.dmgMult && e.dmgMult > 1.01) mods.push("x" + e.dmgMult + "ATK");
+            if (!dead && e.counterDmg > 0) mods.push("CTR:" + e.counterDmg);
+            const modStr = mods.length ? (' <span class="enemy-mod-tag">[' + mods.join(" ") + "]</span>") : "";
+
+            return (
+              '<div class="enemy-row ' + (sel ? "target" : "") + " " + (dead ? "defeated" : "") + '" data-enemy-id="' + escHtml(e.id) + '" onclick="if(' + !dead + '){window.state.targetIdx=' + i + ';window.renderApp();}">' +
+                '<div><strong class="enemy-name-text">' + (sel ? "[X] " : "") + escHtml(displayName) + "</strong> [" + escHtml(e.tier) + "] HP:" + e.hp + "/" + e.maxHp + " ARM:" + e.armor + modStr + "</div>" +
+                '<div class="meter-line hp-low">[' + bar + "]</div>" +
+                renderStatusPills(e.status, e.statusAt, "enemy-" + e.id, now) +
+                '<div class="enemy-intent-line ' + intentCls + " " + (isDisabled ? "disabled-intent" : "") + '">' + escHtml(intentText) + "</div>" +
+              "</div>"
+            );
+          }).join("") +
+        "</div>" +
+      "</div>" +
+      renderVHudHtml(st, now) +
+      '<div class="ascii-box cyan">' +
+        '<div class="ascii-box-hdr"><span>HAND [DRAW:' + st.drawPile.length + " DISC:" + st.discardPile.length + ']</span><button class="primary" onclick="endTurn()">END TURN</button></div>' +
+        '<div class="card-grid">' +
+          st.hand.map((c, i) => {
+            const effCost = effCostFn(c);
+            const labelName = c.glitchScramble ? scrambleTitle(c.name, tick) : c.name;
+            const glitchCls = (c.glitchScramble || typeof c.tempCost === "number") ? "glitch-card" : "";
+            const discounted = effCost < (c.cost || 0) ? " discounted-ram" : "";
+            return (
+              '<div class="card ' + escHtml(c.type) + " " + glitchCls + " " + (effCost > st.ram ? "low-ram" : "") + '" onclick="playCard(' + i + ')">' +
+                '<div class="card-hdr"><span>' + renderCardQualityTag(c) + escHtml(labelName) + '</span><span class="ram-tag' + discounted + '">' + effCost + "R</span></div>" +
+                '<div style="color:var(--muted);font-size:9px;">' + escHtml(c.desc) + "</div>" +
+              "</div>"
+            );
+          }).join("") +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderVictoryHtml(st) {
+    const w = st.victory;
+    return (
+      '<div class="ascii-box green">' +
+        '<div class="ascii-box-hdr"><span>╔═BATTLE VICTORY═╗</span><button onclick="skipCard()">SKIP</button></div>' +
+        '<div class="canvas-slot banner-slot"><canvas id="canvas-victory" class="sprite-canvas"></canvas></div>' +
+        '<div class="victory-ascii-box">PAYOUT: +E$' + w.ed + "  //  XP: +" + w.xp + "  //  SELECT 1 CARD REWARD</div>" +
+        '<div class="card-grid">' +
+          w.cards.map((c, i) =>
+            '<div class="card ' + escHtml(c.type) + '" onclick="claimCard(' + i + ')">' +
+              '<div class="card-hdr"><span>' + renderCardQualityTag(c) + escHtml(c.name) + '</span><span class="ram-tag">' + c.cost + "R</span></div>" +
+              '<div style="font-size:9px;color:var(--muted);">' + escHtml(c.desc) + "</div>" +
+            "</div>"
+          ).join("") +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderHubHtml(st, manifest, now) {
+    const curHub = st.activeHub || (st.hubs && st.hubs[0]) || "V's Apartment";
+    const used = st.hubsUsed.includes(curHub);
+    const hubMeta = manifest && manifest.hubs ? manifest.hubs[curHub] : null;
+    const hubDesc = (hubMeta && hubMeta.desc) ? hubMeta.desc : "Safehouse stop.";
+
+    return (
+      '<div class="ascii-box green">' +
+        '<div class="ascii-box-hdr"><span>╔═HUB // ' + escHtml(curHub.toUpperCase()) + '═╗</span><span class="pill">PICKS:' + st.hubPicks + (st.postHeistFree ? " (FREE)" : "") + "</span></div>" +
+        '<div class="canvas-slot hub-header-slot"><canvas id="canvas-hub-header" class="sprite-canvas"></canvas></div>' +
+        '<div class="canvas-slot hub-sprite-slot"><canvas id="canvas-hub-sprite" class="sprite-canvas"></canvas></div>' +
+        '<div class="hub-tabs">' +
+          st.hubs.map((h, hi) => {
+            const isSel = h === curHub;
+            const isUsed = st.hubsUsed.includes(h);
+            return '<button class="hub-tab-btn ' + (isSel ? "active" : "") + '" onclick="selectHubIdx(' + hi + ')">' + escHtml(h) + (isUsed ? " [✓]" : "") + "</button>";
+          }).join("") +
+        "</div>" +
+        '<div class="hub-action-bar">' +
+          '<span style="font-size:9px;color:var(--cyan);">' + escHtml(hubDesc) + "</span>" +
+          '<button class="primary" ' + (used ? "disabled" : "") + ' onclick="useActiveHub()">' + (used ? "VISITED" : ("ENTER " + escHtml(curHub.toUpperCase()))) + "</button>" +
+        "</div>" +
+      "</div>" +
+      renderVHudHtml(st, now)
+    );
+  }
+
+  function renderFlatlineHtml() {
+    const firstEcg = (window.ECG_FRAMES && window.ECG_FRAMES[0]) || "___FLATLINE___";
+    return (
+      '<div class="ascii-box pink">' +
+        '<div class="ascii-box-hdr"><span>[ SIGNAL LOST // FLATLINE ]</span><button class="primary" onclick="rebootToTitle()">REBOOT</button></div>' +
+        '<div class="canvas-slot banner-slot"><canvas id="canvas-defeat" class="sprite-canvas"></canvas></div>' +
+        '<div id="flatline-ecg" class="flatline-ecg">' + escHtml(firstEcg) + "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderActDoneHtml(st) {
+    return (
+      '<div class="ascii-box green">' +
+        '<div class="ascii-box-hdr"><span>╔═ACT 1 COMPLETE // WATSON CLEARED═╗</span><button class="primary" onclick="rebootToTitle()">NEW RUN</button></div>' +
+        '<div style="padding:8px;font-size:10px;color:var(--text);">' +
+          "LIFEPATH: <strong>" + escHtml(st.lifepath.toUpperCase()) + "</strong> // LEVEL: <strong>" + st.level + "</strong> // EDDIES: <strong>E$" + st.eddies + "</strong> // DECK: <strong>" + st.deck.length + "</strong>" +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  return {
+    incomingThreatTotal,
+    buildHpBar,
+    buildRamBar,
+    formatBadgeLabel,
+    renderStatusPills,
+    renderCardQualityTag,
+    scrambleTitle,
+    renderRunStripText,
+    renderBeltHtml,
+    renderVHudHtml,
+    renderTitleDossierHtml,
+    renderBoardHtml,
+    renderBattleHtml,
+    renderVictoryHtml,
+    renderHubHtml,
+    renderFlatlineHtml,
+    renderActDoneHtml
+  };
+})();

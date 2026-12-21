@@ -146,9 +146,10 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .hp-threat { color: var(--pink); animation: blinkThreat 0.45s step-end infinite; }
 @keyframes blinkThreat { 50% { opacity: 0.15; } }
 
-.ram-2077 { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--cyan); margin: 2px 0; }
+.ram-2077 { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--cyan); margin: 2px 0; flex-wrap: wrap; }
 .ram-seg { display: inline-block; padding: 0 3px; border: 1px solid rgba(0, 240, 255, 0.45); font-weight: 900; line-height: 1.25; }
 .ram-seg.active { background: var(--cyan); color: #05060b; box-shadow: 0 0 6px var(--cyan); }
+.ram-seg.active.overcap { background: var(--yellow); border-color: var(--yellow); color: #05060b; box-shadow: 0 0 6px var(--yellow); }
 .ram-seg.empty { color: #365070; border-style: dashed; }
 
 .v-mini-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 3px; font-size: 10px; }
@@ -163,12 +164,32 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .st-badge { font-size: 8px; padding: 1px 5px; border: 1px solid var(--border); font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; }
 .st-badge.intro-active { background: rgba(255, 255, 255, 0.14); box-shadow: 0 0 6px currentColor; }
 
+/* Active Combat Buff & Installed Cyberware Chips */
+.buff-strip { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+.buff-chip {
+  font-size: 8px; font-weight: 900; padding: 1px 4px; border: 1px solid var(--border);
+  background: rgba(8, 12, 21, 0.9); text-transform: uppercase; letter-spacing: 0.03em;
+}
+.buff-chip.buff-atk  { color: var(--yellow); border-color: rgba(252, 238, 10, 0.55); }
+.buff-chip.buff-heal { color: var(--green);  border-color: rgba(0, 255, 157, 0.55); }
+.buff-chip.buff-ram  { color: var(--cyan);   border-color: rgba(0, 240, 255, 0.55); }
+.buff-chip.buff-def  { color: var(--purple); border-color: rgba(184, 41, 255, 0.55); }
+.buff-chip.buff-cw   { color: #9beeff; border-color: rgba(0, 240, 255, 0.35); background: rgba(0, 240, 255, 0.08); }
+
 .enemy-list { display: flex; flex-direction: column; gap: 4px; }
 .enemy-row { border: 1px solid var(--border); background: #0b111e; padding: 5px 6px; font-size: 10px; cursor: pointer; }
 .enemy-row.target { border-color: var(--pink); background: rgba(255, 0, 85, 0.08); }
 .enemy-row.defeated { opacity: 0.68; border-style: dashed; cursor: default; }
-.enemy-intent-line { margin-top: 2px; padding-top: 2px; border-top: 1px dotted rgba(252, 238, 10, 0.25); color: var(--yellow); font-size: 9px; }
-.enemy-intent-line.disabled-intent { color: var(--muted); text-decoration: line-through; opacity: 0.65; }
+.enemy-mod-tag { font-size: 8px; color: var(--amber); font-weight: 900; }
+.enemy-intent-line { margin-top: 2px; padding-top: 2px; border-top: 1px dotted rgba(252, 238, 10, 0.25); color: var(--yellow); font-size: 9px; font-weight: 800; }
+.enemy-intent-line.intent-ATTACK    { color: var(--yellow); }
+.enemy-intent-line.intent-DEFEND    { color: #38bdf8; border-top-color: rgba(56, 189, 248, 0.3); }
+.enemy-intent-line.intent-HEAL      { color: var(--green); border-top-color: rgba(0, 255, 157, 0.3); }
+.enemy-intent-line.intent-BUFF      { color: var(--amber); border-top-color: rgba(255, 170, 0, 0.3); }
+.enemy-intent-line.intent-DAEMON    { color: #ff4dff; border-top-color: rgba(255, 77, 255, 0.3); }
+.enemy-intent-line.intent-CANCELLED,
+.enemy-intent-line.intent-DEAD      { color: var(--muted); }
+.enemy-intent-line.disabled-intent  { color: var(--muted); text-decoration: line-through; opacity: 0.65; }
 
 .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
 .card {
@@ -183,11 +204,42 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .card.low-ram { opacity: 0.45; }
 .card.glitch-card { border-color: var(--purple); text-shadow: -1px 0 var(--pink), 1px 0 var(--cyan); }
 .card-hdr { display: flex; justify-content: space-between; font-weight: 900; gap: 4px; }
-.ram-tag { color: var(--yellow); font-size: 9px; }
+.ram-tag { color: var(--yellow); font-size: 9px; flex-shrink: 0; }
+.ram-tag.discounted-ram { color: var(--green); text-shadow: 0 0 6px rgba(0, 255, 157, 0.6); }
 
-.belt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.belt-slot { border: 1px dashed var(--border); padding: 4px 2px; text-align: center; font-size: 9px; color: var(--muted); background: #050810; }
-.belt-slot.filled { border-style: solid; border-color: var(--green); color: var(--green); }
+/* Interactive Belt Consumables Grid (ANM-049 / Items!J8) */
+.belt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.belt-slot {
+  border: 1px dashed var(--border); padding: 4px 3px; text-align: center;
+  font-size: 9px; color: var(--muted); background: #050810;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; min-height: 36px; position: relative; text-transform: none; letter-spacing: 0.01em;
+}
+.belt-slot.empty { opacity: 0.72; }
+.belt-slot.filled {
+  border-style: solid; border-color: var(--green); color: var(--green);
+  background: rgba(0, 255, 157, 0.08);
+}
+.belt-slot.filled.usable {
+  cursor: pointer;
+  box-shadow: inset 0 0 8px rgba(0, 255, 157, 0.18);
+}
+.belt-slot.filled.usable:hover:not(:disabled) {
+  border-color: var(--yellow); color: var(--yellow);
+  background: rgba(252, 238, 10, 0.14);
+  box-shadow: 0 0 8px rgba(252, 238, 10, 0.35);
+}
+.belt-slot.filled.locked {
+  border-color: rgba(120, 144, 179, 0.55); color: var(--muted);
+  background: #080c15; opacity: 0.6;
+}
+.belt-icon { font-size: 9px; font-weight: 900; line-height: 1.05; color: var(--cyan); }
+.belt-slot.filled.usable:hover .belt-icon { color: var(--yellow); }
+.belt-name { font-size: 8px; font-weight: 800; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }
+.belt-ram {
+  position: absolute; top: 1px; right: 2px; font-size: 7px; font-weight: 900;
+  color: var(--yellow); background: rgba(5, 6, 11, 0.85); padding: 0 2px; border: 1px solid rgba(252, 238, 10, 0.45);
+}
 
 .log {
   max-height: 110px; overflow-y: auto; font-size: 9px; background: #04060a;
@@ -201,8 +253,19 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .drawer { position: fixed; inset: 0; background: rgba(2, 3, 6, 0.94); z-index: 80; display: none; justify-content: center; padding: 12px; overflow-y: auto; }
 .drawer.open { display: flex; }
 .drawer-box { width: 100%; max-width: 760px; background: var(--panel); border: 1px solid var(--cyan); padding: 10px; height: fit-content; }
+.deck-cw-banner {
+  grid-column: 1 / -1; padding: 5px 7px; margin-bottom: 2px;
+  border: 1px dashed rgba(0, 240, 255, 0.45); background: rgba(0, 240, 255, 0.07);
+  font-size: 9px; color: var(--cyan); line-height: 1.35;
+}
 .fx-section-title { font-size: 10px; color: var(--yellow); font-weight: 900; margin: 8px 0 4px; border-bottom: 1px dotted var(--border); padding-bottom: 2px; }
 .fx-btn-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+.fx-audio-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin-bottom: 6px; padding: 4px 6px; background: #050912; border: 1px solid rgba(0, 240, 255, 0.25);
+}
+.fx-audio-bar input[type="range"] { flex: 1; min-width: 90px; accent-color: var(--cyan); cursor: pointer; }
+
 .pill { font-size: 9px; padding: 1px 5px; border: 1px solid var(--border); color: var(--green); flex-shrink: 0; white-space: nowrap; }
 .studio-pill { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 240, 255, 0.12); }
 .flatline-ecg { color: var(--pink); font-size: 11px; line-height: 1.15; white-space: pre; text-align: center; margin: 6px 0; }

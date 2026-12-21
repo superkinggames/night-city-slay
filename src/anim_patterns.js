@@ -1,28 +1,41 @@
-// Night City Slay - Sheet-Faithful Sprite Animation Choreography (src/anim_patterns.js)
-// Implements:
+// ============================================================================
+// NIGHT CITY SLAY // SPRITE ANIMATION CHOREOGRAPHY ENGINE (src/anim_patterns.js)
+// Implements CP - MDS Animations & Status Effects & Attacks:
 // - Stacking of all active status effects on the same unit sprite
-// - Intermittent 4-7s post-attack status loop cooldowns (0.55-1.0s pulse windows)
-// - Header Glitch Tear: independent 0.5s burst every 5-15s
-// - Victory Banner (victory01): bottom-to-top Ping-style sparkly sweep
-// - Static + Animated Weathering/Camo via shared CellShaders (Grunge, Wear, Rust, DigiCamo, UrbanCamo)
-// - All 17 Quick Hack cast patterns + default cryptic-text glitching
-
+// - Intermittent active status loop cadence: 4-7 seconds (ANM-044)
+// - All 17 Quick Hack patterns aligned (Bait, Sonic Shock, Memory Wipe,
+//   Request Backup, Detonate Grenade shrapnel burst, etc.)
+// - ANM-046: Victory 80x12 bottom-to-top sparkle sweep + ongoing glitter
+// - ANM-049: Belt Item Activation FX on V Avatar (item_heal/item_boost/item_ram)
+// - ANM-066: Bayer 4x4 Boot Dissolve support
+// - ANM-068: Enemy Defense/Heal/Buff/Daemon sprite telegraphs
+// - Header Glitch Tear (periodic + manual triggerHeaderTear)
+// ============================================================================
 window.SpriteAnim = (function () {
-  const CRYPTIC = ["░", "▒", "▓", "§", "Ø", "҂", "╳", "╬", "⌘", "¿"];
-  const FLAME_GLYPHS = ["^", "~", "*", "▓", "░"];
-  const HEAT_GLYPHS = ["~", "^", "*", "░"];
-  const SHOCK_GLYPHS = ["⚡", "/", "\\", "|", "+"];
-  const BLEED_GLYPHS = ["/", "|", "v", ".", "▓"];
-  const ROUND_GLYPHS = ["o", "O", "0", "°", "●"];
-  const BLIND_GLYPHS = [".", "-", ":", "_", "░"];
-  const BIO_GLYPHS = ["☣", "o", "O", "°", "●"];
-  const CHUNK_GLYPHS = ["▓", "█", "▒", "#", "?", "!"];
+  const CRYPTIC       = ["░", "▒", "▓", "§", "Ø", "҂", "╳", "╬", "⌘", "¿"];
+  const FLAME_GLYPHS  = ["^", "~", "*", "▓", "░"];
+  const HEAT_GLYPHS   = ["~", "^", "*", "░"];
+  const SHOCK_GLYPHS  = ["⚡", "/", "\\", "|", "+"];
+  const BLEED_GLYPHS  = ["/", "|", "v", ".", "▓"];
+  const ROUND_GLYPHS  = ["o", "O", "0", "°", "●"];
+  const BLIND_GLYPHS  = [".", "-", ":", "_", "░"];
+  const BIO_GLYPHS    = ["☣", "o", "O", "°", "●"];
+  const CHUNK_GLYPHS  = ["▓", "█", "▒", "#", "?", "!"];
   const SPARKLE_GLYPHS = ["*", "+", "✦", "°", "·"];
 
-  const castBursts = {};
-  const loopSchedule = {};
-  const tearSchedule = {};
-  const victorySchedule = {};
+  // Standard Bayer 4x4 normalized threshold matrix (0..15) for ANM-066 boot dissolve
+  const BAYER4 = [
+    [ 0,  8,  2, 10],
+    [12,  4, 14,  6],
+    [ 3, 11,  1,  9],
+    [15,  7, 13,  5]
+  ];
+
+  // Runtime state stores
+  const castBursts   = {};  // unitId -> [{ pattern, startedAt, duration, cryptic }]
+  const loopSchedule = {};  // unitId:statusKey -> { nextStart, endAt, seed }
+  const headerTears  = {};  // unitId -> { nextStart, endAt, seed }
+  const victorySweep = {};  // unitId -> { startedAt }
 
   function hash2(r, c, s) {
     let n = (r * 374761393 + c * 668265263 + s * 1442695041) | 0;
@@ -46,39 +59,42 @@ window.SpriteAnim = (function () {
   function triggerHeaderTear(unitId, durationMs) {
     if (!unitId) return;
     const now = performance.now();
-    const dur = durationMs || 500;
-    tearSchedule[unitId] = {
+    const dur = Math.max(180, durationMs || 460);
+    headerTears[unitId] = {
       nextStart: now,
       endAt: now + dur,
-      seed: Math.floor(Math.random() * 9999) + 1
+      seed: Math.floor(Math.random() * 9999)
     };
   }
 
   function clearUnit(unitId) {
     delete castBursts[unitId];
-    delete tearSchedule[unitId];
-    if (window.ActionOverlays) window.ActionOverlays.clearUnit(unitId);
+    delete victorySweep[unitId];
     Object.keys(loopSchedule).forEach(k => {
       if (k.indexOf(unitId + ":") === 0) delete loopSchedule[k];
     });
   }
 
-  function getLoopProgress(unitId, key, now, fastPreview) {
+  // ANM-044: Intermittent Active Status Loop (rolls every 4-7 seconds for 0.55-1.0s pulse)
+  function getLoopProgress(unitId, key, now) {
+    const cfg = window.STATUS_ANIM_CONFIG || {};
+    const minWait = cfg.activeLoopMinMs || 4000;
+    const maxWait = cfg.activeLoopMaxMs || 7000;
+    const minDur  = cfg.pulseDurMinMs   || 550;
+    const maxDur  = cfg.pulseDurMaxMs   || 1000;
+
     const sk = unitId + ":" + key;
     let slot = loopSchedule[sk];
     if (!slot) {
-      const firstDelay = fastPreview
-        ? (200 + Math.floor(Math.random() * 400))
-        : (2200 + Math.floor(Math.random() * 2400));
-      const dur = 600 + Math.floor(Math.random() * 400);
-      slot = { nextStart: now + firstDelay, endAt: now + firstDelay + dur, seed: Math.floor(Math.random() * 9999) };
+      // First intermittent loop fires 2.5-4.5s after initial cast so it doesn't collide immediately
+      const delay = 2500 + Math.floor(Math.random() * 2000);
+      const dur = minDur + Math.floor(Math.random() * Math.max(1, maxDur - minDur));
+      slot = { nextStart: now + delay, endAt: now + delay + dur, seed: Math.floor(Math.random() * 9999) };
       loopSchedule[sk] = slot;
     }
     if (now > slot.endAt) {
-      const wait = fastPreview
-        ? (800 + Math.floor(Math.random() * 900))
-        : (4000 + Math.floor(Math.random() * 3000));
-      const dur = 550 + Math.floor(Math.random() * 450);
+      const wait = minWait + Math.floor(Math.random() * Math.max(1, maxWait - minWait));
+      const dur = minDur + Math.floor(Math.random() * Math.max(1, maxDur - minDur));
       slot.nextStart = now + wait;
       slot.endAt = slot.nextStart + dur;
       slot.seed = (slot.seed + 137) % 9999;
@@ -93,39 +109,91 @@ window.SpriteAnim = (function () {
     return { active: false, progress: 0, seed: slot.seed };
   }
 
-  function getHeaderTearState(unitId, now, fastPreview) {
-    let slot = tearSchedule[unitId];
+  function applyHeaderGlitchTear(buf, rows, cols, unitId, now, frame) {
+    let slot = headerTears[unitId];
     if (!slot) {
-      const initWait = fastPreview ? 600 : (3000 + Math.floor(Math.random() * 6000));
-      slot = { nextStart: now + initWait, endAt: now + initWait + 500, seed: Math.floor(Math.random() * 9999) + 1 };
-      tearSchedule[unitId] = slot;
+      const wait = 3800 + Math.floor(Math.random() * 4200);
+      const dur = 320 + Math.floor(Math.random() * 220);
+      slot = { nextStart: now + wait, endAt: now + wait + dur, seed: Math.floor(Math.random() * 9999) };
+      headerTears[unitId] = slot;
     }
     if (now > slot.endAt) {
-      const wait = fastPreview ? 1500 : (5000 + Math.floor(Math.random() * 10000));
+      const wait = 4800 + Math.floor(Math.random() * 4500);
+      const dur = 300 + Math.floor(Math.random() * 240);
       slot.nextStart = now + wait;
-      slot.endAt = slot.nextStart + 500;
-      slot.seed = (slot.seed + 211) % 9999 + 1;
+      slot.endAt = slot.nextStart + dur;
+      slot.seed = (slot.seed + 251) % 9999;
     }
-    if (now >= slot.nextStart && now <= slot.endAt) {
-      return { active: true, seed: slot.seed + Math.floor((now - slot.nextStart) / 90) * 17 };
+    if (now < slot.nextStart || now > slot.endAt) return;
+
+    const slices = Math.min(3, Math.max(1, Math.floor(rows / 4)));
+    for (let s = 0; s < slices; s++) {
+      const r0 = hash2(s, 3, slot.seed + frame) % Math.max(1, rows);
+      const shift = ((hash2(s, 7, slot.seed + frame) % 2 === 0) ? 1 : -1) * (1 + (hash2(s, 11, frame) % 3));
+      const origRow = buf[r0].map(cell => ({ ch: cell.ch, baseCh: cell.baseCh, fg: cell.fg, bg: cell.bg }));
+      for (let c = 0; c < cols; c++) {
+        const srcC = c - shift;
+        if (srcC >= 0 && srcC < cols) {
+          buf[r0][c].ch = origRow[srcC].ch;
+          buf[r0][c].fg = (c % 5 === 0) ? (shift > 0 ? "#00f0ff" : "#ff0055") : origRow[srcC].fg;
+          buf[r0][c].bg = origRow[srcC].bg;
+        } else {
+          buf[r0][c].ch = CRYPTIC[(c + frame) % CRYPTIC.length];
+          buf[r0][c].fg = shift > 0 ? "#ff0055" : "#00f0ff";
+        }
+      }
     }
-    return { active: false, seed: slot.seed };
   }
 
-  function getVictorySweepProgress(unitId, now) {
-    let slot = victorySchedule[unitId];
-    if (!slot) {
-      slot = { nextStart: now + 150, endAt: now + 1250 };
-      victorySchedule[unitId] = slot;
+  // ANM-046: Victory Banner (victory01) bottom-to-top sparkle sweep + ongoing celebratory twinkle
+  function applyVictorySparkle(buf, rows, cols, unitId, now, frame) {
+    if (!victorySweep[unitId]) {
+      victorySweep[unitId] = { startedAt: now };
     }
-    if (now > slot.endAt) {
-      slot.nextStart = now + 1100;
-      slot.endAt = slot.nextStart + 1100;
+    const elapsed = now - victorySweep[unitId].startedAt;
+    const sweepDur = 1100;
+    const palette = ["#00ff9d", "#fcee0a", "#00f0ff", "#ffffff"];
+
+    if (elapsed <= sweepDur) {
+      const p = elapsed / sweepDur;
+      const sweepRow = Math.floor((1 - p) * (rows + 3)) - 1;
+      for (let r = 0; r < rows; r++) {
+        const dist = Math.abs(r - sweepRow);
+        if (dist <= 2) {
+          for (let c = 0; c < cols; c++) {
+            if (dist === 0 || hash2(r, c, frame) < 420) {
+              buf[r][c].ch = SPARKLE_GLYPHS[(r + c + frame) % SPARKLE_GLYPHS.length];
+              buf[r][c].fg = palette[(c + frame) % palette.length];
+            }
+          }
+        }
+      }
+    } else {
+      // Subtle celebratory sparkle shimmer after sweep completes
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (hash2(r, c, frame) < 34) {
+            buf[r][c].ch = SPARKLE_GLYPHS[(r + c + frame) % SPARKLE_GLYPHS.length];
+            buf[r][c].fg = palette[(r + c + frame) % 3];
+          }
+        }
+      }
     }
-    if (now >= slot.nextStart && now <= slot.endAt) {
-      return { active: true, progress: (now - slot.nextStart) / 1100 };
+  }
+
+  // ANM-066: Idempotent Bayer 4x4 Boot Dissolve
+  function applyBootDissolve(buf, rows, cols, progress) {
+    const p = Math.max(0, Math.min(1, progress));
+    if (p >= 0.999) return;
+    const threshold = p * 16;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (BAYER4[r & 3][c & 3] >= threshold) {
+          buf[r][c].ch = " ";
+          buf[r][c].bg = null;
+        }
+      }
     }
-    return { active: false, progress: 0 };
   }
 
   function applyPatternToBuffer(buf, rows, cols, pattern, p, frame, seed) {
@@ -134,32 +202,7 @@ window.SpriteAnim = (function () {
     const midC = cols / 2;
     const maxDist = Math.hypot(midR, midC) || 1;
 
-    if (pattern === "victory_sparkle") {
-      const sweepRow = (1 - p) * (rows + 3) - 1.5;
-      const colors = ["#00ff9d", "#fcee0a", "#00f0ff", "#ffffff"];
-      for (let r = 0; r < rows; r++) {
-        const dist = Math.abs(r - sweepRow);
-        if (dist > 2.4) continue;
-        for (let c = 0; c < cols; c++) {
-          const h = hash2(r, c, frame + seed);
-          const onLead = dist < 0.85 && h < 520;
-          const onTrail = dist <= 2.4 && h < 260;
-          if (onLead || onTrail) {
-            buf[r][c].ch = SPARKLE_GLYPHS[(r + c + frame) % SPARKLE_GLYPHS.length];
-            buf[r][c].fg = colors[(c + r + frame) % colors.length];
-          }
-        }
-      }
-      return;
-    }
-
-    if (pattern === "glitch_tear") {
-      if (window.CellShaders) {
-        window.CellShaders.applyGlitchTear(buf, rows, cols, 0.78, seed + frame * 13);
-      }
-      return;
-    }
-
+    // 1. BURN & OVERHEAT: bottom-to-top clustered flame / heat-shimmer on top 2/3
     if (pattern === "burn" || pattern === "overheat") {
       const isOverheat = pattern === "overheat";
       const glyphs = isOverheat ? HEAT_GLYPHS : FLAME_GLYPHS;
@@ -186,9 +229,11 @@ window.SpriteAnim = (function () {
       return;
     }
 
+    // 2. SHOCK: electric blue & white lightning-pattern strobe flashes
     if (pattern === "shock") {
+      const bolts = 3;
       if (frame % 2 !== 0) return;
-      for (let b = 0; b < 3; b++) {
+      for (let b = 0; b < bolts; b++) {
         let col = Math.floor(((seed + b * 29 + frame * 7) % Math.max(1, cols - 4)) + 2);
         for (let r = 0; r < rows; r++) {
           col = Math.max(0, Math.min(cols - 1, col + ((hash2(r, b, frame) % 3) - 1)));
@@ -204,6 +249,7 @@ window.SpriteAnim = (function () {
       return;
     }
 
+    // 3. BLEED: red top-to-bottom dripping trails
     if (pattern === "bleed") {
       const dripCount = Math.max(4, Math.floor(cols / 10));
       for (let d = 0; d < dripCount; d++) {
@@ -220,6 +266,7 @@ window.SpriteAnim = (function () {
       return;
     }
 
+    // 4. PING: single neon green radar sweep with round glyphs
     if (pattern === "ping") {
       const sweepCol = Math.floor(p * (cols + 6)) - 3;
       for (let r = 0; r < rows; r++) {
@@ -235,6 +282,7 @@ window.SpriteAnim = (function () {
       return;
     }
 
+    // 5. BLIND (Reboot Optics): grey dot & line slow fade wave
     if (pattern === "blind") {
       const intensity = Math.sin(p * Math.PI);
       const threshold = Math.floor(intensity * 550);
@@ -250,6 +298,7 @@ window.SpriteAnim = (function () {
       return;
     }
 
+    // 6. CONTAGION: toxic green round glyphs pulsing outward from center like a heartbeat
     if (pattern === "contagion") {
       const ringRadius = p * maxDist;
       const band = Math.max(1.8, maxDist * 0.14);
@@ -265,9 +314,11 @@ window.SpriteAnim = (function () {
       return;
     }
 
+    // 7. MALFUNCTION: yellow, white, red strobing chunky blocks
     if (pattern === "malfunction") {
+      const chunks = 6;
       const colors = ["#fcee0a", "#ffffff", "#ff0055"];
-      for (let k = 0; k < 6; k++) {
+      for (let k = 0; k < chunks; k++) {
         const r0 = hash2(k, 1, frame + seed) % Math.max(1, rows - 2);
         const c0 = hash2(k, 2, frame + seed) % Math.max(1, cols - 5);
         const h = 2 + (k % 2);
@@ -283,6 +334,7 @@ window.SpriteAnim = (function () {
       return;
     }
 
+    // 8. SYNAPSE BURNOUT: violent white flashing random vertical columns with line glyphs
     if (pattern === "synapse_burnout") {
       const lineGlyphs = ["|", "│", "║", "!", "/"];
       for (let k = 0; k < 8; k++) {
@@ -295,6 +347,7 @@ window.SpriteAnim = (function () {
       return;
     }
 
+    // 9. CRIPPLE MOVEMENT: grey chain-like glyphs sliding horizontally across sprite
     if (pattern === "cripple") {
       const chain = ["=", "o", "-", "O", "⛓", "="];
       const dir = (seed % 2 === 0) ? 1 : -1;
@@ -310,6 +363,7 @@ window.SpriteAnim = (function () {
       return;
     }
 
+    // 10. WEAPON GLITCH: red square/right-angle glyphs forming a flashing cross
     if (pattern === "weapon_glitch") {
       const wgGlyphs = ["[", "]", "╔", "╗", "╚", "╝", "╬", "#"];
       const cr = Math.floor(midR);
@@ -330,61 +384,72 @@ window.SpriteAnim = (function () {
       return;
     }
 
+    // 11. BAIT (Aligned): magenta/amber lock-on crosshair sweep (<, +, >, *)
     if (pattern === "bait") {
-      const baitGlyphs = ["o", ">", "!", "*"];
+      const baitGlyphs = ["<", "+", ">", "*"];
       const radius = Math.max(2, Math.floor((1 - Math.abs(0.5 - p) * 1.4) * Math.min(rows, cols / 2)));
+      const cr = Math.floor(midR), cc = Math.floor(midC);
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const d = Math.hypot((r - midR) * 1.8, c - midC);
-          if (Math.abs(d - radius) < 1.3 || (Math.abs(r - midR) < 1 && Math.abs(c - midC) < 2)) {
+          const onCross = (r === cr && Math.abs(c - cc) <= radius) || (c === cc && Math.abs(r - cr) <= Math.ceil(radius / 2));
+          if (Math.abs(d - radius) < 1.3 || onCross) {
             buf[r][c].ch = baitGlyphs[(r + c + frame) % baitGlyphs.length];
-            buf[r][c].fg = (frame + r) % 2 === 0 ? "#ff00cc" : "#ffaa00";
+            buf[r][c].fg = (frame + r + c) % 2 === 0 ? "#ff00cc" : "#ffaa00";
           }
         }
       }
       return;
     }
 
+    // 12. SONIC SHOCK (Aligned): inward corner-bracket compression & soundwave collapse (>, [, *, ], <, /)
     if (pattern === "sonic_shock") {
-      const insetR = Math.floor(p * (rows * 0.35));
-      const insetC = Math.floor(p * (cols * 0.35));
+      const insetR = Math.floor(p * (rows * 0.36));
+      const insetC = Math.floor(p * (cols * 0.36));
       const top = insetR, bot = Math.max(top, rows - 1 - insetR);
       const left = insetC, right = Math.max(left, cols - 1 - insetC);
       for (let c = left; c <= right; c++) {
-        if (c - left < 4 || right - c < 4) {
-          buf[top][c].ch = "-"; buf[top][c].fg = "#00f0ff";
-          buf[bot][c].ch = "-"; buf[bot][c].fg = "#ffaa00";
+        if (c - left < 5 || right - c < 5) {
+          buf[top][c].ch = (c % 2 === 0) ? ">" : "<"; buf[top][c].fg = "#00f0ff";
+          buf[bot][c].ch = (c % 2 === 0) ? "<" : "/"; buf[bot][c].fg = "#ffaa00";
         }
       }
       for (let r = top; r <= bot; r++) {
-        if (r - top < 2 || bot - r < 2) {
+        if (r - top < 3 || bot - r < 3) {
           buf[r][left].ch = "["; buf[r][left].fg = "#ffaa00";
           buf[r][right].ch = "]"; buf[r][right].fg = "#00f0ff";
         }
       }
-      buf[Math.floor(midR)][Math.floor(midC)].ch = "+";
-      buf[Math.floor(midR)][Math.floor(midC)].fg = "#fcee0a";
+      const cr = Math.floor(midR), cc = Math.floor(midC);
+      buf[cr][cc].ch = "*"; buf[cr][cc].fg = "#00f0ff";
+      if (cc + 1 < cols) { buf[cr][cc + 1].ch = "/"; buf[cr][cc + 1].fg = "#ffaa00"; }
       return;
     }
 
+    // 13. MEMORY WIPE (Aligned): inward soundwave collapse with spiral & blank-space erasure (@, ~, ░, ))
     if (pattern === "memory_wipe") {
       const ring = (1 - p) * maxDist;
-      const g = ["(", ")", "/", "x"];
+      const g = ["@", "~", "░", ")"];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const d = Math.hypot((r - midR) * 1.8, c - midC);
           if (Math.abs(d - ring) < 2.2) {
             buf[r][c].ch = g[(r + c + frame) % g.length];
             buf[r][c].fg = (r + c) % 2 === 0 ? "#b829ff" : "#94a3b8";
+          } else if (d > ring && hash2(r, c, frame + seed) < 380) {
+            // Blank-space erasure behind the collapsing wave
+            buf[r][c].ch = " ";
+            buf[r][c].bg = null;
           }
         }
       }
       return;
     }
 
+    // 14. REQUEST BACKUP (Aligned): top-to-bottom scanline wipe & pulsing radio signal (=, |, ), ~, *)
     if (pattern === "request_backup") {
       const scanR = Math.floor(p * rows);
-      const g = ["@", "~", "░"];
+      const g = ["=", "|", ")", "~", "*"];
       for (let dr = -1; dr <= 1; dr++) {
         const r = scanR + dr;
         if (r < 0 || r >= rows) continue;
@@ -396,21 +461,41 @@ window.SpriteAnim = (function () {
       return;
     }
 
+    // 15. DETONATE GRENADE (Aligned): blinking explosive timer -> fiery orange/red/yellow radial shrapnel burst
     if (pattern === "detonate") {
-      const blastR = p * maxDist * 1.15;
-      const g = ["|", ")", "~", "*"];
+      const blastColors = ["#fcee0a", "#ff6a00", "#ff1e00"];
+      const cr = Math.floor(midR), cc = Math.floor(midC);
+      if (p < 0.25) {
+        // Blinking explosive timer phase at center
+        const blinkOn = (frame % 2 === 0);
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const r = cr + dr, c = cc + dc;
+            if (r >= 0 && r < rows && c >= 0 && c < cols) {
+              buf[r][c].ch = blinkOn ? "!" : "#";
+              buf[r][c].fg = blinkOn ? "#fcee0a" : "#ff1e00";
+            }
+          }
+        }
+        return;
+      }
+      const bp = (p - 0.25) / 0.75;
+      const blastR = bp * maxDist * 1.25;
+      const shrapnel = ["*", "#", "+", "!"];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const d = Math.hypot((r - midR) * 1.8, c - midC);
-          if (d <= blastR && Math.abs(d - blastR) < 4.5 && hash2(r, c, frame) < 620) {
-            buf[r][c].ch = g[(r + c + frame) % g.length];
-            buf[r][c].fg = (d < blastR * 0.7) ? "#ffaa00" : "#00ff9d";
+          if (d <= blastR && Math.abs(d - blastR) < 5.0 && hash2(r, c, frame) < 680) {
+            buf[r][c].ch = shrapnel[(r + c + frame) % shrapnel.length];
+            const ratio = d / Math.max(1, blastR);
+            buf[r][c].fg = ratio < 0.5 ? blastColors[0] : (ratio < 0.8 ? blastColors[1] : blastColors[2]);
           }
         }
       }
       return;
     }
 
+    // 16. CYBERPSYCHOSIS: full-sprite glitch cycling white, red, yellow
     if (pattern === "cyberpsychosis") {
       const colors = ["#ffffff", "#ff0055", "#fcee0a"];
       for (let r = 0; r < rows; r++) {
@@ -425,6 +510,7 @@ window.SpriteAnim = (function () {
       return;
     }
 
+    // 17. SUICIDE / SYSTEM COLLAPSE: crimson & stark white crosshairs / skull-static snap
     if (pattern === "suicide" || pattern === "system_collapse") {
       const g = pattern === "suicide" ? ["X", "*", "!", "░"] : ["X", "#", "!", "▒"];
       const cr = Math.floor(pattern === "suicide" ? rows * 0.3 : midR);
@@ -436,6 +522,97 @@ window.SpriteAnim = (function () {
           if ((onCross && hash2(r, c, frame) < 750) || (nearCenter && hash2(r, c, frame) < 520)) {
             buf[r][c].ch = g[(r + c + frame) % g.length];
             buf[r][c].fg = (onCross && (r + c + frame) % 2 === 0) ? "#ffffff" : "#dc143c";
+          }
+        }
+      }
+      return;
+    }
+
+    // 18. ANM-049 BELT ITEM ACTIVATION FX (item_heal / item_boost / item_ram)
+    if (pattern === "item_heal" || pattern === "item_boost" || pattern === "item_ram") {
+      const waveR = Math.floor((1 - p) * (rows + 3)) - 1;
+      const g = pattern === "item_heal"
+        ? ["+", "*", "·", "✦"]
+        : (pattern === "item_boost" ? ["^", "▲", "!", "*"] : ["0", "1", "⚡", "▓"]);
+      const c1 = pattern === "item_heal" ? "#00ff9d" : (pattern === "item_boost" ? "#fcee0a" : "#00f0ff");
+      const c2 = pattern === "item_heal" ? "#ffffff" : (pattern === "item_boost" ? "#ffaa00" : "#ffffff");
+      for (let r = 0; r < rows; r++) {
+        const dist = Math.abs(r - waveR);
+        if (dist <= 2) {
+          for (let c = 0; c < cols; c++) {
+            if (hash2(r, c, frame) < (dist === 0 ? 640 : 320)) {
+              buf[r][c].ch = g[(r + c + frame) % g.length];
+              buf[r][c].fg = (dist === 0 && (c + frame) % 2 === 0) ? c2 : c1;
+            }
+          }
+        }
+      }
+      return;
+    }
+
+    // 19. ANM-068 ENEMY ACTION TELEGRAPHS (enemy_armor / enemy_heal / enemy_buff / enemy_daemon)
+    if (pattern === "enemy_armor") {
+      // Steel-cyan plating border + center hex-lock sweep
+      const bandC = Math.floor(p * cols);
+      const g = ["[", "#", "]", "═", "▓"];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const isEdge = (r === 0 || r === rows - 1 || c <= 1 || c >= cols - 2);
+          const onSweep = Math.abs(c - bandC) <= 2 && buf[r][c].baseCh !== " ";
+          if ((isEdge && hash2(r, c, frame) < 620) || (onSweep && hash2(r, c, frame) < 520)) {
+            buf[r][c].ch = g[(r + c + frame) % g.length];
+            buf[r][c].fg = (c % 2 === 0) ? "#38bdf8" : "#e0f2fe";
+          }
+        }
+      }
+      return;
+    }
+
+    if (pattern === "enemy_heal") {
+      // Rising green repair crosses across sprite
+      const waveR = Math.floor((1 - p) * (rows + 2));
+      const g = ["+", "~", "*", "°"];
+      for (let r = 0; r < rows; r++) {
+        if (Math.abs(r - waveR) <= 2) {
+          for (let c = 0; c < cols; c++) {
+            if (buf[r][c].baseCh !== " " && hash2(r, c, frame + seed) < 420) {
+              buf[r][c].ch = g[(r + c + frame) % g.length];
+              buf[r][c].fg = (r + frame) % 2 === 0 ? "#00ff9d" : "#a7f3d0";
+            }
+          }
+        }
+      }
+      return;
+    }
+
+    if (pattern === "enemy_buff") {
+      // Amber / orange rising chevron power surge
+      const waveR = Math.floor((1 - p) * (rows + 2));
+      const g = ["▲", "^", "!", "▓"];
+      for (let r = 0; r < rows; r++) {
+        if (Math.abs(r - waveR) <= 2) {
+          for (let c = 0; c < cols; c++) {
+            if (buf[r][c].baseCh !== " " && hash2(r, c, frame + seed) < 460) {
+              buf[r][c].ch = g[(r + c + frame) % g.length];
+              buf[r][c].fg = (c + frame) % 2 === 0 ? "#ffaa00" : "#fcee0a";
+            }
+          }
+        }
+      }
+      return;
+    }
+
+    if (pattern === "enemy_daemon") {
+      // Crimson / magenta horizontal hostile daemon broadcast lines
+      const scanR = Math.floor(p * rows);
+      const g = [">", "░", "▒", "×", "!"];
+      for (let dr = -1; dr <= 1; dr++) {
+        const r = scanR + dr;
+        if (r < 0 || r >= rows) continue;
+        for (let c = 0; c < cols; c++) {
+          if (hash2(r, c, frame) < 620) {
+            buf[r][c].ch = g[(c + frame) % g.length];
+            buf[r][c].fg = dr === 0 ? "#ff0055" : "#ff4dff";
           }
         }
       }
@@ -454,6 +631,7 @@ window.SpriteAnim = (function () {
     }
   }
 
+  // Composite ALL active status loops + cast bursts + header/victory effects onto a fresh buffer
   function composeFrame(grid, opts) {
     const o = opts || {};
     const now = o.now || performance.now();
@@ -462,7 +640,6 @@ window.SpriteAnim = (function () {
     const statusObj = o.status || {};
     const isDead = !!o.isDead;
     const flatlineTint = !!o.flatlineTint;
-    const fastPreview = !!o.fastPreview;
 
     const buf = [];
     for (let r = 0; r < grid.rows; r++) {
@@ -478,51 +655,23 @@ window.SpriteAnim = (function () {
       buf.push(row);
     }
 
-    if (window.CellShaders && Array.isArray(o.shaders) && o.shaders.length) {
-      const baseSeed = window.CellShaders.stringSeed(unitId);
-      for (let i = 0; i < o.shaders.length; i++) {
-        const sh = o.shaders[i];
-        if (!sh || !sh.mode || sh.mode === "none") continue;
-        let drift = null;
-        if (sh.animated && sh.mode !== "grunge") {
-          if (sh.mode === "digicamo") {
-            drift = { x: 0, y: 0, seedOffset: Math.floor(frame / 4) * 7 };
-          } else if (sh.mode === "urbancamo") {
-            drift = { x: Math.sin(now * 0.002) * 3, y: Math.cos(now * 0.0015) * 2, seedOffset: 0 };
-          } else if (sh.mode === "rust") {
-            const pulse = 0.55 + 0.45 * Math.sin(now * 0.003);
-            window.CellShaders.applyWeathering(buf, grid.rows, grid.cols, sh.mode, (sh.intensity || 0.65) * pulse, (sh.seed || baseSeed) + i * 31, { x: 0, y: 0, seedOffset: Math.floor(frame / 8) });
-            continue;
-          } else {
-            drift = { x: (frame % 12) * 0.35, y: 0, seedOffset: Math.floor(frame / 5) * 3 };
-          }
-        }
-        window.CellShaders.applyWeathering(buf, grid.rows, grid.cols, sh.mode, sh.intensity || 0.55, (sh.seed || baseSeed) + i * 31, drift);
-      }
-    }
-
-    if (o.victorySparkle) {
-      const vp = getVictorySweepProgress(unitId, now);
-      if (vp.active) {
-        applyPatternToBuffer(buf, grid.rows, grid.cols, "victory_sparkle", vp.progress, frame, 77);
-      }
-    }
-
     let anyCryptic = false;
 
+    // A. Stack ALL active looping status effects (each on its own 4-7s -> 0.55-1.0s schedule)
     const keys = Object.keys(statusObj);
     for (let i = 0; i < keys.length; i++) {
       const k = keys[i];
       if (!statusObj[k]) continue;
       const meta = (window.STATUS_EFFECTS && window.STATUS_EFFECTS[k]) || null;
       if (!meta || meta.mode === "oneshot") continue;
-      const lp = getLoopProgress(unitId, k, now, fastPreview);
+      const lp = getLoopProgress(unitId, k, now);
       if (lp.active) {
         applyPatternToBuffer(buf, grid.rows, grid.cols, meta.pattern, lp.progress, frame, lp.seed);
         if (meta.cryptic) anyCryptic = true;
       }
     }
 
+    // B. Stack any active initial cast bursts (Quick Hacks, Belt Items, Enemy Actions, FX Lab)
     if (castBursts[unitId] && castBursts[unitId].length) {
       castBursts[unitId] = castBursts[unitId].filter(b => (now - b.startedAt) <= b.duration);
       for (let i = 0; i < castBursts[unitId].length; i++) {
@@ -533,25 +682,26 @@ window.SpriteAnim = (function () {
       }
     }
 
-    if (o.headerGlitchTear && window.CellShaders) {
-      const ts = getHeaderTearState(unitId, now, fastPreview);
-      if (ts.active) {
-        window.CellShaders.applyGlitchTear(buf, grid.rows, grid.cols, 0.72, ts.seed);
-      }
+    // C. Victory Banner Sparkle Sweep (ANM-046)
+    if (o.victorySparkle) {
+      applyVictorySparkle(buf, grid.rows, grid.cols, unitId, now, frame);
     }
 
+    // D. Header Glitch Tear (periodic or manual triggerHeaderTear)
+    if (o.headerGlitchTear) {
+      applyHeaderGlitchTear(buf, grid.rows, grid.cols, unitId, now, frame);
+    }
+
+    // E. Default cryptic sprite glitch layer
     if (isDead) {
-      applyCrypticLayer(buf, grid.rows, grid.cols, frame, 240, "#ff0055");
+      applyCrypticLayer(buf, grid.rows, grid.cols, frame, 260, "#ff0055");
     } else if (anyCryptic) {
-      applyCrypticLayer(buf, grid.rows, grid.cols, frame, 36, null);
+      applyCrypticLayer(buf, grid.rows, grid.cols, frame, 38, null);
     }
 
-    if (window.ActionOverlays) {
-      window.ActionOverlays.compositeOntoBuffer(buf, grid.rows, grid.cols, unitId, now);
-    }
-
-    if (typeof o.bootDissolve === "number" && o.bootDissolve < 1 && window.CellShaders && window.CellShaders.applyBayerDissolve) {
-      window.CellShaders.applyBayerDissolve(buf, grid.rows, grid.cols, o.bootDissolve);
+    // F. Bayer 4x4 Title Boot Dissolve (ANM-066)
+    if (typeof o.bootDissolve === "number" && o.bootDissolve < 1) {
+      applyBootDissolve(buf, grid.rows, grid.cols, o.bootDissolve);
     }
 
     return { buf: buf, frame: frame };
