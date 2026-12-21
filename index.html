@@ -14,6 +14,7 @@
       <span class="brand">┌─NCS─┐</span>
       <button id="btnView" class="primary">PIXEL 11 XL</button>
       <button id="btnCrt">CRT:ON</button>
+      <button id="btnSfx" class="cyan-btn">SFX:ON</button>
       <button id="btnDeck">DECK</button>
       <button id="btnFxLab" class="primary">FX LAB</button>
     </div>
@@ -43,7 +44,7 @@
 
     <div id="belt-box" class="ascii-box">
       <div class="ascii-box-hdr">
-        <span>╟─BELT [NON-DECK • 0 START]─╢</span>
+        <span>╟─BELT [NON-DECK • TAP TO USE]─╢</span>
         <span id="belt-spin" class="pill">[|]</span>
       </div>
       <div id="belt" class="belt-grid"></div>
@@ -71,23 +72,38 @@
   <div id="drawer-fx" class="drawer">
     <div class="drawer-box">
       <div class="ascii-box-hdr">
-        <span>FX LAB // PORTRAITS, SHOCK ARC, ACTIONS &amp; HUBS</span>
+        <span>FX &amp; SFX LAB // PORTRAITS, BELT, AI, AUDIO &amp; HACKS</span>
         <button id="btnCloseFx">X</button>
       </div>
       <div id="fx-lab-body"></div>
     </div>
   </div>
 
+  <!-- 1. Pure Data Catalogs (Zero Logic Drift) -->
+  <script src="data/sfx_catalog.js"></script>
+  <script src="data/game_catalog.js"></script>
+  <script src="data/enemies_roster.js"></script>
   <script src="data/status_effects.js"></script>
   <script src="data/vfx_registry.js"></script>
+
+  <!-- 2. Audio, Consumables, Enemy AI & Core Engine -->
+  <script src="src/game_audio.js"></script>
+  <script src="src/belt_items.js"></script>
+  <script src="src/enemy_ai.js"></script>
   <script src="src/engine.js"></script>
+
+  <!-- 3. Sprite Shaders, Action Overlays, Animation Choreography & Canvas -->
   <script src="src/sprite_fx.js"></script>
   <script src="src/cell_shaders.js"></script>
   <script src="src/action_overlays.js"></script>
   <script src="src/anim_patterns.js"></script>
   <script src="src/title_screen.js"></script>
   <script src="src/sprite_canvas.js"></script>
+
+  <!-- 4. Modular Views, Renderer Boot & Topbar / FX Lab Controls -->
+  <script src="src/render_views.js"></script>
   <script src="src/render.js"></script>
+  <script src="src/fx_lab.js"></script>
   <script src="src/ui_controls.js"></script>
 </body>
 </html>
