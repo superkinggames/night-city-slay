@@ -23,6 +23,54 @@
         "thrash",
         "breakdown"
       ]
+    },
+    {
+      "id": "dark_ambient_drums",
+      "name": "Dark Ambient 8-Bit Percussion & Pulses",
+      "file": "dark_ambient_drums.json",
+      "genre": "Dark Ambient",
+      "tags": [
+        "ambient",
+        "dark",
+        "minimal",
+        "downtempo"
+      ]
+    },
+    {
+      "id": "dark_club_drums",
+      "name": "Dark Club 8-Bit Techno & EBM Drums",
+      "file": "dark_club_drums.json",
+      "genre": "Dark Club",
+      "tags": [
+        "club",
+        "techno",
+        "ebm",
+        "dance"
+      ]
+    },
+    {
+      "id": "dark_idm_drums",
+      "name": "Dark IDM 8-Bit Glitch & Breakbeats",
+      "file": "dark_idm_drums.json",
+      "genre": "Dark IDM",
+      "tags": [
+        "idm",
+        "glitch",
+        "breakbeat",
+        "drill-n-bass"
+      ]
+    },
+    {
+      "id": "dark_dnb_drums",
+      "name": "Dark Drum n Bass 8-Bit Breaks",
+      "file": "dark_dnb_drums.json",
+      "genre": "Dark Drum n Bass",
+      "tags": [
+        "dnb",
+        "breakbeat",
+        "two-step",
+        "neurofunk"
+      ]
     }
   ]
 }

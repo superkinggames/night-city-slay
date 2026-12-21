@@ -1,0 +1,271 @@
+{
+  "bankId": "dark_dnb_drums",
+  "name": "Dark Drum n Bass 8-Bit Breaks",
+  "genre": "Dark Drum n Bass",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "dnb_drm_two_step",
+      "name": "Dark Two-Step Roller (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        10
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dnb_drm_amen_chop",
+      "name": "Amen Chopped Break (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        10,
+        11
+      ],
+      "snare": [
+        4,
+        7,
+        12,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        7
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          6,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dnb_drm_neuro_punch",
+      "name": "Neurofunk Ghost-Snare Beat (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        6,
+        10
+      ],
+      "snare": [
+        3,
+        4,
+        11,
+        12,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0,
+        10
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ]
+      }
+    },
+    {
+      "id": "dnb_drm_techstep_drive",
+      "name": "Techstep 16th Hat Drive (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        8,
+        10
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dnb_drm_jungle_roll",
+      "name": "Jungle Press Roll Groove (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        6,
+        13
+      ],
+      "snare": [
+        4,
+        10,
+        12,
+        14,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12
+      ],
+      "cymbal": [
+        0,
+        12
+      ],
+      "accents": {
+        "snare": [
+          4,
+          12,
+          15
+        ],
+        "cymbal": [
+          12
+        ]
+      }
+    },
+    {
+      "id": "dnb_drm_snare_fill",
+      "name": "1-Bar DnB Snare Rush Fill (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        8,
+        14,
+        15
+      ],
+      "snare": [
+        4,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "cymbal": [
+        0,
+        12,
+        15
+      ],
+      "accents": {
+        "snare": [
+          12,
+          14,
+          15
+        ],
+        "cymbal": [
+          15
+        ]
+      }
+    }
+  ]
+}

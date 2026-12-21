@@ -1,0 +1,194 @@
+{
+  "bankId": "dark_ambient_drums",
+  "name": "Dark Ambient 8-Bit Percussion & Pulses",
+  "genre": "Dark Ambient",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "da_drm_heartbeat_pulse",
+      "name": "Flatline Heartbeat Pulse (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3
+      ],
+      "snare": [],
+      "hats": [
+        8,
+        12
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0
+        ],
+        "cymbal": []
+      }
+    },
+    {
+      "id": "da_drm_distant_machinery",
+      "name": "Distant Megablock Machinery (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        10
+      ],
+      "snare": [
+        8
+      ],
+      "hats": [
+        4,
+        12,
+        14
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "snare": [
+          8
+        ],
+        "cymbal": [
+          8
+        ]
+      }
+    },
+    {
+      "id": "da_drm_rain_static",
+      "name": "Acid Rain Static Shuffle (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        6
+      ],
+      "snare": [
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        3,
+        6,
+        8,
+        10,
+        11,
+        14,
+        15
+      ],
+      "cymbal": [],
+      "accents": {
+        "hats": [
+          3,
+          11
+        ]
+      }
+    },
+    {
+      "id": "da_drm_sonar_crawl",
+      "name": "Deep Net Sonar Crawl (16-step)",
+      "length": 16,
+      "kick": [
+        0
+      ],
+      "snare": [
+        11
+      ],
+      "hats": [
+        4,
+        8,
+        14
+      ],
+      "cymbal": [
+        0,
+        12
+      ],
+      "accents": {
+        "kick": [
+          0
+        ],
+        "cymbal": [
+          12
+        ]
+      }
+    },
+    {
+      "id": "da_drm_downtempo_noir",
+      "name": "Noir Alley Half-Time (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        7,
+        10
+      ],
+      "snare": [
+        8
+      ],
+      "hats": [
+        0,
+        4,
+        6,
+        8,
+        12,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "snare": [
+          8
+        ],
+        "hats": [
+          6,
+          14
+        ]
+      }
+    },
+    {
+      "id": "da_drm_tension_riser",
+      "name": "1-Bar Subterranean Tension Swell (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        6,
+        10,
+        13,
+        15
+      ],
+      "snare": [
+        12,
+        14,
+        15
+      ],
+      "hats": [
+        0,
+        4,
+        8,
+        10,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        8,
+        14
+      ],
+      "accents": {
+        "kick": [
+          15
+        ],
+        "snare": [
+          15
+        ],
+        "cymbal": [
+          14
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "bankId": "dark_club_drums",
+  "name": "Dark Club 8-Bit Techno & EBM Drums",
+  "genre": "Dark Club",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "dc_drm_four_floor",
+      "name": "Totentanz Four-on-the-Floor (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dc_drm_warehouse_16",
+      "name": "Warehouse 16th Hat Techno (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dc_drm_ebm_stomp",
+      "name": "Dark EBM Club Stomp (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          8
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dc_drm_electro_break",
+      "name": "Afterlife Electro-Break (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        6,
+        10
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dc_drm_acid_groove",
+      "name": "Riot Acid Percussion Groove (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12,
+        15
+      ],
+      "snare": [
+        4,
+        12,
+        14
+      ],
+      "hats": [
+        2,
+        3,
+        6,
+        10,
+        11,
+        14
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dc_drm_club_build",
+      "name": "1-Bar Club Snare & Hat Build (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        8,
+        10,
+        12,
+        13,
+        14,
+        15
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        12,
+        15
+      ],
+      "accents": {
+        "snare": [
+          12,
+          14,
+          15
+        ],
+        "cymbal": [
+          15
+        ]
+      }
+    }
+  ]
+}
