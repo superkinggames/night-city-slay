@@ -34,6 +34,59 @@
         "maelstrom",
         "boss"
       ]
+    },
+    {
+      "id": "dark_ambient_8bit",
+      "name": "Dark Ambient 8-Bit Drones & Textures",
+      "file": "dark_ambient.json",
+      "genre": "Dark Ambient",
+      "tags": [
+        "ambient",
+        "dark",
+        "drone",
+        "stealth",
+        "noir"
+      ]
+    },
+    {
+      "id": "dark_club_8bit",
+      "name": "Dark Club 8-Bit Techno & EBM",
+      "file": "dark_club.json",
+      "genre": "Dark Club",
+      "tags": [
+        "club",
+        "techno",
+        "ebm",
+        "acid",
+        "totentanz",
+        "afterlife"
+      ]
+    },
+    {
+      "id": "dark_idm_8bit",
+      "name": "Dark IDM 8-Bit Braindance & Glitch",
+      "file": "dark_idm.json",
+      "genre": "Dark IDM",
+      "tags": [
+        "idm",
+        "braindance",
+        "glitch",
+        "polymetric",
+        "blackwall"
+      ]
+    },
+    {
+      "id": "dark_dnb_8bit",
+      "name": "Dark Drum n Bass 8-Bit Neuro & Jungle",
+      "file": "dark_dnb.json",
+      "genre": "Dark Drum n Bass",
+      "tags": [
+        "dnb",
+        "drum and bass",
+        "neurofunk",
+        "jungle",
+        "techstep"
+      ]
     }
   ]
 }

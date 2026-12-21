@@ -1,0 +1,1555 @@
+{
+  "bankId": "dark_ambient_8bit",
+  "name": "Dark Ambient 8-Bit Drones & Textures",
+  "genre": "Dark Ambient",
+  "bpmDefault": 84,
+  "tags": [
+    "ambient",
+    "dark",
+    "drone",
+    "stealth",
+    "mikoshi",
+    "blackwall",
+    "noir"
+  ],
+  "chords": [
+    {
+      "id": "da_lead_blackwall_signal",
+      "name": "Blackwall Ghost Signal (Fm Sparse)",
+      "instrument": "Lead",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 8,
+          "vel": 78
+        },
+        {
+          "step": 12,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 72
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 6,
+          "vel": 74
+        },
+        {
+          "step": 26,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 70
+        },
+        {
+          "step": 36,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 76
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 10,
+          "vel": 74
+        },
+        {
+          "step": 60,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 68
+        }
+      ]
+    },
+    {
+      "id": "da_lead_kabuki_fog",
+      "name": "Kabuki Acid-Fog Lament (Fm)",
+      "instrument": "Lead",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 80
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 76
+        },
+        {
+          "step": 12,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 74
+        },
+        {
+          "step": 24,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 72
+        },
+        {
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 78
+        },
+        {
+          "step": 40,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 74
+        },
+        {
+          "step": 52,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 76
+        },
+        {
+          "step": 56,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 78
+        }
+      ]
+    },
+    {
+      "id": "da_lead_relic_whisper",
+      "name": "Relic Memory Fragment (Fm Phrygian)",
+      "instrument": "Lead",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 72
+        },
+        {
+          "step": 6,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 68
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 6,
+          "vel": 66
+        },
+        {
+          "step": 20,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 6,
+          "vel": 74
+        },
+        {
+          "step": 28,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 70
+        }
+      ]
+    },
+    {
+      "id": "da_lead_orbital_beacon",
+      "name": "Orbital Air Ping Motif (Fm High)",
+      "instrument": "Lead",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 4,
+          "vel": 76
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 70
+        },
+        {
+          "step": 28,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 68
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 6,
+          "vel": 74
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 8,
+          "vel": 72
+        },
+        {
+          "step": 60,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 66
+        }
+      ]
+    },
+    {
+      "id": "da_lead_dogtown_ruins",
+      "name": "Dogtown Ruin Elegy (Fm Descending)",
+      "instrument": "Lead",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 8,
+          "vel": 82
+        },
+        {
+          "step": 8,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 76
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 78
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 74
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 10,
+          "vel": 80
+        },
+        {
+          "step": 44,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 72
+        },
+        {
+          "step": 48,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 76
+        },
+        {
+          "step": 56,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 72
+        }
+      ]
+    },
+    {
+      "id": "da_arp_sub_rain",
+      "name": "Subterranean Rain Drops (Fm Sparse)",
+      "instrument": "Arp",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 74
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 68
+        },
+        {
+          "step": 7,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 72
+        },
+        {
+          "step": 11,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 66
+        },
+        {
+          "step": 14,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 18,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 70
+        },
+        {
+          "step": 21,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 68
+        },
+        {
+          "step": 25,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 74
+        },
+        {
+          "step": 29,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 66
+        }
+      ]
+    },
+    {
+      "id": "da_arp_net_sonar",
+      "name": "Deep Net Sonar Pulse (Fm9 Slow)",
+      "instrument": "Arp",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 70
+        },
+        {
+          "step": 8,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 74
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 80
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 20,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 70
+        },
+        {
+          "step": 24,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 74
+        },
+        {
+          "step": 28,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 76
+        },
+        {
+          "step": 36,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 70
+        },
+        {
+          "step": 40,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 74
+        },
+        {
+          "step": 44,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 52,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 72
+        },
+        {
+          "step": 56,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 74
+        },
+        {
+          "step": 60,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 70
+        }
+      ]
+    },
+    {
+      "id": "da_arp_relic_flicker",
+      "name": "Biochip Static Flicker (Fm Clusters)",
+      "instrument": "Arp",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 76
+        },
+        {
+          "step": 1,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 64
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 70
+        },
+        {
+          "step": 10,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 72
+        },
+        {
+          "step": 11,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 62
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 68
+        },
+        {
+          "step": 18,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 76
+        },
+        {
+          "step": 19,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 66
+        },
+        {
+          "step": 20,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 72
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 74
+        },
+        {
+          "step": 29,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 66
+        },
+        {
+          "step": 30,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 70
+        }
+      ]
+    },
+    {
+      "id": "da_arp_neon_drift",
+      "name": "Midnight Megabuilding Drift (Fm - Db)",
+      "instrument": "Arp",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 76
+        },
+        {
+          "step": 3,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 70
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 68
+        },
+        {
+          "step": 13,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 72
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 76
+        },
+        {
+          "step": 19,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 72
+        },
+        {
+          "step": 22,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 80
+        },
+        {
+          "step": 26,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 70
+        },
+        {
+          "step": 29,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 68
+        },
+        {
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 76
+        },
+        {
+          "step": 35,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 70
+        },
+        {
+          "step": 38,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 42,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 72
+        },
+        {
+          "step": 45,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 68
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 78
+        },
+        {
+          "step": 51,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 72
+        },
+        {
+          "step": 54,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 80
+        },
+        {
+          "step": 58,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 70
+        },
+        {
+          "step": 61,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 72
+        }
+      ]
+    },
+    {
+      "id": "da_arp_void_chime",
+      "name": "Blackwall Void Chimes (Fm Locrian)",
+      "instrument": "Arp",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 74
+        },
+        {
+          "step": 4,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 72
+        },
+        {
+          "step": 8,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 76
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 70
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 74
+        },
+        {
+          "step": 20,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 72
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 76
+        },
+        {
+          "step": 28,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 70
+        }
+      ]
+    },
+    {
+      "id": "da_bass_abyss_drone",
+      "name": "Abyssal Sub-Zero Drone (Fm - Db - C)",
+      "instrument": "Bass",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 16,
+          "vel": 102
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 16,
+          "vel": 98
+        },
+        {
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 100
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 102
+        }
+      ]
+    },
+    {
+      "id": "da_bass_heartbeat",
+      "name": "Flatline Heartbeat Pulse (Fm)",
+      "instrument": "Bass",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 108
+        },
+        {
+          "step": 4,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 86
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 108
+        },
+        {
+          "step": 20,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 86
+        },
+        {
+          "step": 28,
+          "pitch": "D#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "da_bass_reactor_hum",
+      "name": "Mikoshi Reactor Low Hum (Fm - Gb)",
+      "instrument": "Bass",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 12,
+          "vel": 100
+        },
+        {
+          "step": 12,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 16,
+          "vel": 98
+        },
+        {
+          "step": 32,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 12,
+          "vel": 102
+        },
+        {
+          "step": 44,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 94
+        },
+        {
+          "step": 48,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 8,
+          "vel": 98
+        },
+        {
+          "step": 56,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 8,
+          "vel": 100
+        }
+      ]
+    },
+    {
+      "id": "da_bass_hollow_swell",
+      "name": "Pacifica Hollow Sub Swell (Fm - Eb - Db)",
+      "instrument": "Bass",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 10,
+          "vel": 98
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": -3,
+          "durSteps": 10,
+          "vel": 96
+        },
+        {
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 10,
+          "vel": 98
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 100
+        },
+        {
+          "step": 58,
+          "pitch": "C4",
+          "octShift": -3,
+          "durSteps": 6,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "da_bass_shadow_walk",
+      "name": "Badlands Night Stalk (Fm Sparse)",
+      "instrument": "Bass",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 102
+        },
+        {
+          "step": 6,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 88
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 94
+        },
+        {
+          "step": 14,
+          "pitch": "D#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 88
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 100
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 96
+        },
+        {
+          "step": 28,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 98
+        }
+      ]
+    },
+    {
+      "id": "da_pad_mikoshi_void",
+      "name": "Mikoshi Data Void (Fm9 - Dbmaj7 - Bbm9 - Csus4)",
+      "instrument": "Pad",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 70
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 72
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 68
+        },
+        {
+          "step": 32,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 70
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 72
+        }
+      ]
+    },
+    {
+      "id": "da_pad_blackwall_dissonance",
+      "name": "Blackwall Dissonance Wall (Fm - Gb - Eb)",
+      "instrument": "Pad",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 0,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 32,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 48,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        }
+      ]
+    },
+    {
+      "id": "da_pad_rainy_megablock",
+      "name": "Megablock H10 Rain Wash (Fm - Eb - Db - C)",
+      "instrument": "Pad",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 0,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 72
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 16,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 70
+        },
+        {
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 72
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 48,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 74
+        }
+      ]
+    },
+    {
+      "id": "da_pad_abandoned_net",
+      "name": "Abandoned Old Net Shroud (Fm - Bdim - Db - C7)",
+      "instrument": "Pad",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 0,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 72
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 70
+        },
+        {
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 72
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 48,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 48,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 72
+        }
+      ]
+    },
+    {
+      "id": "da_pad_cryo_stasis",
+      "name": "Cryo-Stasis Hollow Fifths (F5 - Db5 - Eb5 - C5)",
+      "instrument": "Pad",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 70
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 70
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 72
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 74
+        }
+      ]
+    }
+  ]
+}

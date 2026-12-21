@@ -1,0 +1,2430 @@
+{
+  "bankId": "dark_club_8bit",
+  "name": "Dark Club 8-Bit Techno & EBM",
+  "genre": "Dark Club",
+  "bpmDefault": 126,
+  "tags": [
+    "club",
+    "techno",
+    "ebm",
+    "acid",
+    "totentanz",
+    "afterlife",
+    "dance"
+  ],
+  "chords": [
+    {
+      "id": "dc_lead_totentanz_hook",
+      "name": "Totentanz Acid Hook (Gm)",
+      "instrument": "Lead",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 3,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 8,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 19,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 22,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 24,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 26,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 28,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 30,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "dc_lead_afterlife_vip",
+      "name": "Afterlife VIP Hypnotic Lead (Gm)",
+      "instrument": "Lead",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 116
+        },
+        {
+          "step": 4,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 114
+        },
+        {
+          "step": 14,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 16,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 118
+        },
+        {
+          "step": 20,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 26,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 28,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "dc_lead_riot_rave_stab",
+      "name": "Riot Underground Rave Stabs (Gm - Eb)",
+      "instrument": "Lead",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 0,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 3,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 3,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 6,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 14,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 14,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 19,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 19,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 22,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 22,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 26,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 26,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 30,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 30,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "dc_lead_strobe_siren",
+      "name": "Strobe Laser Siren (Gm High)",
+      "instrument": "Lead",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 116
+        },
+        {
+          "step": 4,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 8,
+          "pitch": "A#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 120
+        },
+        {
+          "step": 12,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 114
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 18,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 20,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 116
+        },
+        {
+          "step": 24,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 114
+        },
+        {
+          "step": 28,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "dc_lead_lizzies_electro",
+      "name": "Lizzie's Electro-Funk Lead (Gm)",
+      "instrument": "Lead",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 2,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 7,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 10,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 14,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 18,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 20,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 23,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 24,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 26,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 28,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        }
+      ]
+    },
+    {
+      "id": "dc_arp_acid_303",
+      "name": "303 Acid Squelch 16th Arp (Gm)",
+      "instrument": "Arp",
+      "key": "Gm",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 1,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 2,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 3,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 5,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 7,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 9,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 10,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 11,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 12,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 13,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 15,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "dc_arp_warehouse_pulse",
+      "name": "Warehouse Techno Polyrhythm (Gm 3-over-16)",
+      "instrument": "Arp",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 3,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 9,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 12,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 15,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 19,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 22,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 25,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 28,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 30,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "dc_arp_ebm_sequence",
+      "name": "Dark EBM Driving 16th Sequence (Gm - Eb - D)",
+      "instrument": "Arp",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 1,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 2,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 3,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 4,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 5,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 6,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 7,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 9,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 10,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 11,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 12,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 13,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 14,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 15,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 17,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 18,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 19,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 20,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 21,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 23,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 24,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 25,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 26,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 27,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 28,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 29,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 30,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 31,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        }
+      ]
+    },
+    {
+      "id": "dc_arp_neon_trance",
+      "name": "Neon Laser Trance Gate (Gm9)",
+      "instrument": "Arp",
+      "key": "Gm",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 2,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 3,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 5,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 11,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 13,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        }
+      ]
+    },
+    {
+      "id": "dc_arp_berlin_minimal",
+      "name": "Berlin Dark-Room Minimal Pluck (Gm)",
+      "instrument": "Arp",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 6,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 14,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 18,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 22,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 26,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 30,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "dc_bass_offbeat_pump",
+      "name": "Dark Club Offbeat Pump (Gm - Eb - D)",
+      "instrument": "Bass",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 14,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 18,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 22,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 26,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 30,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "dc_bass_rolling_ebm",
+      "name": "Rolling 16th EBM Techno Bass (Gm)",
+      "instrument": "Bass",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 1,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 3,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 5,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 7,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 9,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 11,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 13,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 15,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 17,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 18,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 19,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 20,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 21,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 22,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 23,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 24,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 25,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 26,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 27,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 28,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 29,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 30,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 31,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 108
+        }
+      ]
+    },
+    {
+      "id": "dc_bass_acid_groove",
+      "name": "Totentanz Acid Sub Groove (Gm)",
+      "instrument": "Bass",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 3,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 10,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 19,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 24,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 26,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 28,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 30,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "dc_bass_octave_bounce",
+      "name": "Underground Octave Bounce (Gm - F - Eb - D)",
+      "instrument": "Bass",
+      "key": "Gm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 18,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 20,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 22,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 24,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 26,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 28,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 30,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 34,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 36,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 38,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 40,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 42,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 44,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 46,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 48,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 50,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 52,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 54,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 56,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 58,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 60,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 62,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "dc_bass_dub_techno",
+      "name": "Dark Warehouse Dub Sub (Gm Syncopated)",
+      "instrument": "Bass",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 10,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 22,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 26,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 30,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        }
+      ]
+    },
+    {
+      "id": "dc_pad_afterlife_chords",
+      "name": "Afterlife Dark Club Chords (Gm - Eb - Cm - D7)",
+      "instrument": "Pad",
+      "key": "Gm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 0,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 16,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 48,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 96
+        },
+        {
+          "step": 48,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 48,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 84
+        }
+      ]
+    },
+    {
+      "id": "dc_pad_dub_stabs",
+      "name": "Warehouse Dub-Techno Chord Stabs (Gm7)",
+      "instrument": "Pad",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 2,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 2,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 2,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 90
+        },
+        {
+          "step": 9,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 9,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 9,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 88
+        },
+        {
+          "step": 9,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 14,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 14,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 14,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 88
+        },
+        {
+          "step": 18,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 18,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 18,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 18,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 90
+        },
+        {
+          "step": 25,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 104
+        },
+        {
+          "step": 25,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 100
+        },
+        {
+          "step": 25,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 25,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "dc_pad_sidechain_wash",
+      "name": "Sidechain Club Wash (Gm - F - Eb - D)",
+      "instrument": "Pad",
+      "key": "Gm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 92
+        },
+        {
+          "step": 2,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 88
+        },
+        {
+          "step": 2,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 6,
+          "vel": 84
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 90
+        },
+        {
+          "step": 10,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 86
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 6,
+          "vel": 82
+        },
+        {
+          "step": 18,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 92
+        },
+        {
+          "step": 18,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 88
+        },
+        {
+          "step": 18,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 6,
+          "vel": 84
+        },
+        {
+          "step": 26,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 90
+        },
+        {
+          "step": 26,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 86
+        },
+        {
+          "step": 26,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 6,
+          "vel": 82
+        },
+        {
+          "step": 34,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 94
+        },
+        {
+          "step": 34,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 90
+        },
+        {
+          "step": 34,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 86
+        },
+        {
+          "step": 42,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 92
+        },
+        {
+          "step": 42,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 88
+        },
+        {
+          "step": 42,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 84
+        },
+        {
+          "step": 50,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 96
+        },
+        {
+          "step": 50,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 92
+        },
+        {
+          "step": 50,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 88
+        },
+        {
+          "step": 58,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 98
+        },
+        {
+          "step": 58,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 94
+        },
+        {
+          "step": 58,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 90
+        }
+      ]
+    },
+    {
+      "id": "dc_pad_neon_haze",
+      "name": "Midnight Neon Haze (Gm9 - Ebmaj7)",
+      "instrument": "Pad",
+      "key": "Gm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 88
+        },
+        {
+          "step": 0,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 84
+        },
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 32,
+          "vel": 80
+        },
+        {
+          "step": 0,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 32,
+          "vel": 76
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 90
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 86
+        },
+        {
+          "step": 32,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 82
+        },
+        {
+          "step": 32,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 32,
+          "vel": 78
+        }
+      ]
+    },
+    {
+      "id": "dc_pad_strobe_tension",
+      "name": "Dancefloor Tension Swell (Gm - C#dim - D7)",
+      "instrument": "Pad",
+      "key": "Gm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 0,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 92
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 88
+        },
+        {
+          "step": 16,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 84
+        },
+        {
+          "step": 24,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 100
+        },
+        {
+          "step": 24,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 96
+        },
+        {
+          "step": 24,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 92
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 88
+        }
+      ]
+    }
+  ]
+}

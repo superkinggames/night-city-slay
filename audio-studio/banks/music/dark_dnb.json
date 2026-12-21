@@ -1,0 +1,1603 @@
+{
+  "bankId": "dark_dnb_8bit",
+  "name": "Dark Drum n Bass 8-Bit Neuro & Jungle",
+  "genre": "Dark Drum n Bass",
+  "bpmDefault": 172,
+  "tags": [
+    "dnb",
+    "drum and bass",
+    "neurofunk",
+    "jungle",
+    "techstep",
+    "reese"
+  ],
+  "chords": [
+    {
+      "id": "dnb_lead_neuro_blade",
+      "name": "Neurofunk Razor Hook (Em)",
+      "instrument": "Lead",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 3,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 6,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 10,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 14,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 19,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 22,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "dnb_lead_tech_stab",
+      "name": "Techstep Metallic Stabs (Em - C)",
+      "instrument": "Lead",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 7,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 7,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 12,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 23,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 23,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 28,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 116
+        },
+        {
+          "step": 28,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 112
+        }
+      ]
+    },
+    {
+      "id": "dnb_lead_dogtown_siren",
+      "name": "Dogtown Foghorn Glide (Em High)",
+      "instrument": "Lead",
+      "key": "Em",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 8,
+          "vel": 116
+        },
+        {
+          "step": 10,
+          "pitch": "A#4",
+          "octShift": 1,
+          "durSteps": 6,
+          "vel": 112
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 10,
+          "vel": 118
+        },
+        {
+          "step": 28,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 114
+        },
+        {
+          "step": 32,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 12,
+          "vel": 120
+        },
+        {
+          "step": 46,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 114
+        },
+        {
+          "step": 58,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 6,
+          "vel": 122
+        }
+      ]
+    },
+    {
+      "id": "dnb_lead_jungle_chop",
+      "name": "Ragga-Jungle Dub Horn (Em)",
+      "instrument": "Lead",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 120
+        },
+        {
+          "step": 4,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 7,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 10,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 118
+        },
+        {
+          "step": 14,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 18,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 21,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 116
+        },
+        {
+          "step": 29,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 120
+        }
+      ]
+    },
+    {
+      "id": "dnb_lead_blackwall_ping",
+      "name": "Blackwall Counter-Pulse (Em)",
+      "instrument": "Lead",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 11,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 15,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 18,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 23,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 27,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        }
+      ]
+    },
+    {
+      "id": "dnb_arp_neuro_16",
+      "name": "Neuro 16th Grid Arp (Em)",
+      "instrument": "Arp",
+      "key": "Em",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 1,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 3,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 4,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 5,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 6,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 7,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 8,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 9,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 10,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 11,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 12,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 13,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 14,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 15,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "dnb_arp_amen_chime",
+      "name": "Amen Break Bell Arp (Em - Am)",
+      "instrument": "Arp",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 3,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 6,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 10,
+          "pitch": "E4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 14,
+          "pitch": "D4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 16,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 19,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 22,
+          "pitch": "E4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 26,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 30,
+          "pitch": "D#4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "dnb_arp_cyber_latch",
+      "name": "Cyberdeck Ratchet Arp (Em Phrygian)",
+      "instrument": "Arp",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 2,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 4,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 5,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 10,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 14,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 18,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 20,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 21,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 24,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 28,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 30,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "dnb_arp_liquid_dark",
+      "name": "Dark Liquid Ghost Arp (Em7)",
+      "instrument": "Arp",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 3,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 13,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 16,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 19,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 22,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 26,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 29,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "dnb_arp_halftime_ticks",
+      "name": "Half-Time Clock Ticks (Em)",
+      "instrument": "Arp",
+      "key": "Em",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 4,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 7,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 13,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 15,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "dnb_bass_reese_roller",
+      "name": "Reese Sub Roller (Em - F)",
+      "instrument": "Bass",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 6,
+          "vel": 124
+        },
+        {
+          "step": 7,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 10,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 120
+        },
+        {
+          "step": 14,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 6,
+          "vel": 124
+        },
+        {
+          "step": 23,
+          "pitch": "D#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 26,
+          "pitch": "D4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 118
+        },
+        {
+          "step": 30,
+          "pitch": "B4",
+          "octShift": -4,
+          "durSteps": 2,
+          "vel": 122
+        }
+      ]
+    },
+    {
+      "id": "dnb_bass_foghorn_wobble",
+      "name": "Foghorn Wobble Pressure (Em)",
+      "instrument": "Bass",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 6,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 8,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 12,
+          "pitch": "D#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 24,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 28,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "dnb_bass_two_step_sub",
+      "name": "Two-Step Sub Anchor (Em - C - D)",
+      "instrument": "Bass",
+      "key": "Em",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 8,
+          "vel": 124
+        },
+        {
+          "step": 10,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 116
+        },
+        {
+          "step": 14,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 124
+        },
+        {
+          "step": 26,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 32,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 8,
+          "vel": 122
+        },
+        {
+          "step": 42,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 114
+        },
+        {
+          "step": 46,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 48,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 8,
+          "vel": 124
+        },
+        {
+          "step": 58,
+          "pitch": "D#4",
+          "octShift": -3,
+          "durSteps": 6,
+          "vel": 126
+        }
+      ]
+    },
+    {
+      "id": "dnb_bass_neuro_stabs",
+      "name": "Neuro Bass Stabs (Em Syncopated)",
+      "instrument": "Bass",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 3,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 6,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 10,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 13,
+          "pitch": "B4",
+          "octShift": -4,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 20,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 23,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 27,
+          "pitch": "D#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 30,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 126
+        }
+      ]
+    },
+    {
+      "id": "dnb_bass_jungle_808",
+      "name": "Jungle 808 Slide Sub (Em)",
+      "instrument": "Bass",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 5,
+          "vel": 126
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 10,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 6,
+          "vel": 124
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 21,
+          "pitch": "D4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 118
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 28,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "dnb_pad_atmospheric_em",
+      "name": "Dark Atmospheric Pad (Em9 - Cmaj7)",
+      "instrument": "Pad",
+      "key": "Em",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 86
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 78
+        },
+        {
+          "step": 0,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 32,
+          "vel": 74
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 88
+        },
+        {
+          "step": 32,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 76
+        }
+      ]
+    },
+    {
+      "id": "dnb_pad_tech_drone",
+      "name": "Techstep Drone Wash (Em - F)",
+      "instrument": "Pad",
+      "key": "Em",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 48,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 48,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 84
+        }
+      ]
+    },
+    {
+      "id": "dnb_pad_dub_chord",
+      "name": "Jungle Dub Chord Stabs (Em7)",
+      "instrument": "Pad",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 86
+        },
+        {
+          "step": 10,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 10,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 86
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 86
+        },
+        {
+          "step": 26,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 102
+        },
+        {
+          "step": 26,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 98
+        },
+        {
+          "step": 26,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 94
+        },
+        {
+          "step": 26,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 90
+        }
+      ]
+    },
+    {
+      "id": "dnb_pad_night_rain",
+      "name": "Night City Rain Pad (Em - Am - D - G)",
+      "instrument": "Pad",
+      "key": "Em",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 16,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 32,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 32,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 48,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        }
+      ]
+    },
+    {
+      "id": "dnb_pad_sub_swell",
+      "name": "Submerged Fifth Swell (Em - Bb5)",
+      "instrument": "Pad",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 16,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 90
+        }
+      ]
+    }
+  ]
+}
