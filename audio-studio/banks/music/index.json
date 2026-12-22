@@ -87,6 +87,60 @@
         "jungle",
         "techstep"
       ]
+    },
+    {
+      "id": "glitch_hop_8bit",
+      "name": "Glitch Hop 8-Bit Funk & Wobble",
+      "file": "glitch_hop.json",
+      "genre": "Glitch Hop",
+      "tags": [
+        "glitch hop",
+        "funk",
+        "neurohop",
+        "wonky",
+        "heywood",
+        "mox"
+      ]
+    },
+    {
+      "id": "dark_lofi_hiphop_8bit",
+      "name": "Dark Lofi Hip Hop 8-Bit Vinyl & Noir",
+      "file": "dark_lofi_hiphop.json",
+      "genre": "Dark Lofi Hip Hop",
+      "tags": [
+        "lofi",
+        "hip hop",
+        "boom-bap",
+        "dark",
+        "noir",
+        "rain"
+      ]
+    },
+    {
+      "id": "sleazy_club_8bit",
+      "name": "Sleazy Club 8-Bit Dirty Electro-House",
+      "file": "sleazy_club.json",
+      "genre": "Sleazy Club",
+      "tags": [
+        "sleazy",
+        "club",
+        "electro-house",
+        "benassi",
+        "sidechain"
+      ]
+    },
+    {
+      "id": "dance_industrial_8bit",
+      "name": "Dance Industrial 8-Bit Ultra-Heavy Beat",
+      "file": "dance_industrial.json",
+      "genre": "Dance Industrial",
+      "tags": [
+        "dance industrial",
+        "kmfdm",
+        "ebm",
+        "aggrotech",
+        "stomp"
+      ]
     }
   ]
 }

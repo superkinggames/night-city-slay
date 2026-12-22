@@ -1,0 +1,1828 @@
+{
+  "bankId": "dark_lofi_hiphop_8bit",
+  "name": "Dark Lofi Hip Hop 8-Bit Vinyl & Noir",
+  "genre": "Dark Lofi Hip Hop",
+  "bpmDefault": 82,
+  "tags": [
+    "lofi",
+    "hip hop",
+    "boom-bap",
+    "dark",
+    "noir",
+    "rain",
+    "chill"
+  ],
+  "chords": [
+    {
+      "id": "dlofi_lead_watson_rain",
+      "name": "Watson Rain Rhodes Hook (Cm9)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 84
+        },
+        {
+          "step": 7,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 10,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 92
+        },
+        {
+          "step": 14,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 6,
+          "vel": 90
+        },
+        {
+          "step": 22,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 86
+        },
+        {
+          "step": 29,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 82
+        },
+        {
+          "step": 34,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 84
+        },
+        {
+          "step": 39,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 82
+        },
+        {
+          "step": 42,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 88
+        },
+        {
+          "step": 46,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 90
+        },
+        {
+          "step": 56,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 82
+        },
+        {
+          "step": 60,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 84
+        }
+      ]
+    },
+    {
+      "id": "dlofi_lead_misty_tape",
+      "name": "Misty's Esoterica Tape Lead (Cm)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 86
+        },
+        {
+          "step": 4,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 80
+        },
+        {
+          "step": 7,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 5,
+          "vel": 88
+        },
+        {
+          "step": 14,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 84
+        },
+        {
+          "step": 22,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 24,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 82
+        },
+        {
+          "step": 29,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 86
+        }
+      ]
+    },
+    {
+      "id": "dlofi_lead_kabuki_flute",
+      "name": "Kabuki Noodle-Stand Vinyl Flute (Cm)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 6,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 88
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 11,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 14,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 19,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 86
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 88
+        },
+        {
+          "step": 27,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 29,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 84
+        }
+      ]
+    },
+    {
+      "id": "dlofi_lead_smoke_blues",
+      "name": "Afterhours Smoke Turnaround (Cm - G7b9)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 86
+        },
+        {
+          "step": 3,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 78
+        },
+        {
+          "step": 4,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 84
+        },
+        {
+          "step": 8,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 82
+        },
+        {
+          "step": 14,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 88
+        },
+        {
+          "step": 20,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 82
+        },
+        {
+          "step": 23,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 84
+        },
+        {
+          "step": 26,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 82
+        },
+        {
+          "step": 30,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 86
+        }
+      ]
+    },
+    {
+      "id": "dlofi_lead_broken_cassette",
+      "name": "Pacifica Broken-Cassette Motif (Cm)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 6,
+          "vel": 84
+        },
+        {
+          "step": 9,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 14,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 82
+        },
+        {
+          "step": 18,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 86
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 84
+        },
+        {
+          "step": 40,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 80
+        },
+        {
+          "step": 46,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 50,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 86
+        },
+        {
+          "step": 58,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 84
+        }
+      ]
+    },
+    {
+      "id": "dlofi_arp_vinyl_rhodes",
+      "name": "Dusty Vinyl Rhodes Roll (Cm9)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 82
+        },
+        {
+          "step": 2,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 6,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 8,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 86
+        },
+        {
+          "step": 13,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 76
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 82
+        },
+        {
+          "step": 18,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 20,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 86
+        },
+        {
+          "step": 29,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 78
+        }
+      ]
+    },
+    {
+      "id": "dlofi_arp_raindrop_kalimba",
+      "name": "Late-Night Raindrop Plucks (Cm - Abmaj7)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 6,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 82
+        },
+        {
+          "step": 13,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 74
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 19,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 22,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 86
+        },
+        {
+          "step": 29,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 76
+        }
+      ]
+    },
+    {
+      "id": "dlofi_arp_noir_jazz",
+      "name": "Noir Alley Jazz Extensions (Fm9 - G7alt)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 82
+        },
+        {
+          "step": 3,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 9,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 86
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 19,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 22,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 86
+        },
+        {
+          "step": 25,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 82
+        },
+        {
+          "step": 28,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 88
+        }
+      ]
+    },
+    {
+      "id": "dlofi_arp_tape_flutter",
+      "name": "Lo-Fi Tape Flutter Arp (Cm11)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 74
+        },
+        {
+          "step": 4,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 82
+        },
+        {
+          "step": 7,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 86
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 12,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 14,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 76
+        }
+      ]
+    },
+    {
+      "id": "dlofi_arp_safehouse_bells",
+      "name": "Safehouse Lo-Fi Bell Drift (Cm - Eb - Ab)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 78
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 74
+        },
+        {
+          "step": 11,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 80
+        },
+        {
+          "step": 22,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 74
+        },
+        {
+          "step": 27,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 80
+        },
+        {
+          "step": 38,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 76
+        },
+        {
+          "step": 43,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 82
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 82
+        },
+        {
+          "step": 54,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 78
+        },
+        {
+          "step": 59,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 5,
+          "vel": 84
+        }
+      ]
+    },
+    {
+      "id": "dlofi_bass_boombap_walk",
+      "name": "Dusty Boom-Bap Sub Walk (Cm - Fm - G)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 108
+        },
+        {
+          "step": 7,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 10,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 102
+        },
+        {
+          "step": 14,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 108
+        },
+        {
+          "step": 23,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 106
+        },
+        {
+          "step": 30,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 100
+        }
+      ]
+    },
+    {
+      "id": "dlofi_bass_muffled_808",
+      "name": "Muffled 808 Noir Groove (Cm - Ab - G)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 110
+        },
+        {
+          "step": 10,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 102
+        },
+        {
+          "step": 14,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 6,
+          "vel": 110
+        },
+        {
+          "step": 26,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 102
+        },
+        {
+          "step": 30,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 108
+        },
+        {
+          "step": 42,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 100
+        },
+        {
+          "step": 46,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 6,
+          "vel": 110
+        },
+        {
+          "step": 56,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 100
+        },
+        {
+          "step": 60,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 106
+        }
+      ]
+    },
+    {
+      "id": "dlofi_bass_jazz_upright",
+      "name": "Jazzy Upright 8-Bit Pluck (Cm9 - Fm9)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 104
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 8,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 100
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 14,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 106
+        },
+        {
+          "step": 20,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 102
+        },
+        {
+          "step": 28,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 30,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 100
+        }
+      ]
+    },
+    {
+      "id": "dlofi_bass_dilla_pocket",
+      "name": "Off-Grid Dilla Pocket Sub (Cm)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 108
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 9,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 104
+        },
+        {
+          "step": 13,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 108
+        },
+        {
+          "step": 19,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 25,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 106
+        },
+        {
+          "step": 29,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 100
+        }
+      ]
+    },
+    {
+      "id": "dlofi_bass_subway_drone",
+      "name": "Rainy Subway Drone-Hop Bass (Cm - Bb - Ab - G)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 10,
+          "vel": 106
+        },
+        {
+          "step": 11,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 5,
+          "vel": 98
+        },
+        {
+          "step": 16,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 10,
+          "vel": 106
+        },
+        {
+          "step": 27,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 5,
+          "vel": 98
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 10,
+          "vel": 108
+        },
+        {
+          "step": 43,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 5,
+          "vel": 98
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 10,
+          "vel": 108
+        },
+        {
+          "step": 60,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 102
+        }
+      ]
+    },
+    {
+      "id": "dlofi_pad_jazz_noir",
+      "name": "Dusty Jazz-Noir Rhodes (Cm9 - Abmaj7 - Fm9 - G7b9)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 0,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 72
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 70
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 72
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 48,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        }
+      ]
+    },
+    {
+      "id": "dlofi_pad_rain_window",
+      "name": "Rain-on-Window Tape Swells (Cm11 - Ebmaj9)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 80
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 76
+        },
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 72
+        },
+        {
+          "step": 0,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 68
+        },
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 32,
+          "vel": 64
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 82
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 78
+        },
+        {
+          "step": 32,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 74
+        },
+        {
+          "step": 32,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 32,
+          "vel": 70
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 32,
+          "vel": 66
+        }
+      ]
+    },
+    {
+      "id": "dlofi_pad_vinyl_chops",
+      "name": "Off-Beat Boom-Bap Chord Chops (Cm7 - Fm7 - G7)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 86
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 78
+        },
+        {
+          "step": 7,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 7,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 7,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 7,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 72
+        },
+        {
+          "step": 10,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 88
+        },
+        {
+          "step": 10,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 84
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 80
+        },
+        {
+          "step": 10,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 76
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 86
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 78
+        },
+        {
+          "step": 23,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 23,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 84
+        },
+        {
+          "step": 23,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 80
+        },
+        {
+          "step": 23,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 76
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 92
+        },
+        {
+          "step": 28,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 88
+        },
+        {
+          "step": 28,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 84
+        },
+        {
+          "step": 28,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 80
+        }
+      ]
+    },
+    {
+      "id": "dlofi_pad_megablock_velvet",
+      "name": "Midnight Megablock Velvet (Cm - Bb6 - Abmaj7 - Gsus4)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 16,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 72
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 70
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 84
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 80
+        },
+        {
+          "step": 48,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 76
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 72
+        },
+        {
+          "step": 56,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 86
+        },
+        {
+          "step": 56,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 82
+        },
+        {
+          "step": 56,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 78
+        },
+        {
+          "step": 56,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 74
+        }
+      ]
+    },
+    {
+      "id": "dlofi_pad_noir_cliche",
+      "name": "Cracked Cassette Noir Line (Cm - Cmmaj7 - Cm7 - Fm9)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 70
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 70
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 32,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 70
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 48,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 72
+        }
+      ]
+    }
+  ]
+}

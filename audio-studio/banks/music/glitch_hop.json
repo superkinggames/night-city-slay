@@ -1,0 +1,2717 @@
+{
+  "bankId": "glitch_hop_8bit",
+  "name": "Glitch Hop 8-Bit Funk & Wobble",
+  "genre": "Glitch Hop",
+  "bpmDefault": 105,
+  "tags": [
+    "glitch hop",
+    "funk",
+    "neurohop",
+    "wonky",
+    "heywood",
+    "mox",
+    "streetkid"
+  ],
+  "chords": [
+    {
+      "id": "gh_lead_heywood_bounce",
+      "name": "Heywood Chrome Bounce (Bm Funk)",
+      "instrument": "Lead",
+      "key": "Bm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 3,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 5,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 7,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 8,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 11,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 13,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 14,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 19,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 22,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 24,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 27,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 29,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 30,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 31,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "gh_lead_mox_glitch_vox",
+      "name": "Mox Chopped Vocal-Synth (Bm Stutter)",
+      "instrument": "Lead",
+      "key": "Bm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 1,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 7,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 10,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 14,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 15,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 18,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 19,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 20,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 23,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 25,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 27,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 28,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 29,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "gh_lead_neuro_clav",
+      "name": "Cyber-Clavinet Funk Riff (Bm)",
+      "instrument": "Lead",
+      "key": "Bm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 2,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 3,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 6,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 7,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 9,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 10,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 13,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 14,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 15,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 18,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 19,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 22,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 23,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 25,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 26,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 29,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "gh_lead_streetkid_talkbox",
+      "name": "Vista Del Rey Talkbox Glide (Bm - G - F#7)",
+      "instrument": "Lead",
+      "key": "Bm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 114
+        },
+        {
+          "step": 3,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 116
+        },
+        {
+          "step": 6,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 120
+        },
+        {
+          "step": 11,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 14,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 114
+        },
+        {
+          "step": 19,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 118
+        },
+        {
+          "step": 22,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 120
+        },
+        {
+          "step": 27,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 30,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 32,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 118
+        },
+        {
+          "step": 35,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 38,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 116
+        },
+        {
+          "step": 43,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 46,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 48,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 118
+        },
+        {
+          "step": 54,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 57,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 61,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 120
+        }
+      ]
+    },
+    {
+      "id": "gh_lead_laser_scratch",
+      "name": "Turntable Glitch Scratch Lead (Bm)",
+      "instrument": "Lead",
+      "key": "Bm",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 1,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 2,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 5,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 6,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 7,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 11,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 13,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 14,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 15,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 122
+        }
+      ]
+    },
+    {
+      "id": "gh_arp_wonky_chip",
+      "name": "Wonky 8-Bit Funk Arp (Bm7)",
+      "instrument": "Arp",
+      "key": "Bm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 2,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 3,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 6,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 7,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 9,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 12,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 14,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 15,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 18,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 19,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 22,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 23,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 25,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 26,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 28,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 30,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 31,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "gh_arp_glitch_ratchet",
+      "name": "Glitch-Burst 16th Ratchet Arp (Bm)",
+      "instrument": "Arp",
+      "key": "Bm",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 1,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 2,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 4,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 6,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 7,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 8,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 10,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 11,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 12,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 13,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 14,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 15,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "gh_arp_offbeat_bubble",
+      "name": "Off-Beat Laser Bubble Arp (Bm - Em - F#7)",
+      "instrument": "Arp",
+      "key": "Bm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 3,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 10,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 14,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 18,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 19,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 22,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 26,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 29,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 31,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "gh_arp_neon_blues",
+      "name": "Neon Pentatonic Funk Cascade (Bm)",
+      "instrument": "Arp",
+      "key": "Bm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 1,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 2,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 3,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 4,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 8,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 11,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 13,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 14,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 18,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 19,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 21,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 22,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 24,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 26,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 28,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 29,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 31,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        }
+      ]
+    },
+    {
+      "id": "gh_arp_stutter_chords",
+      "name": "Micro-Gated Chord Pluck Arp (Bm9)",
+      "instrument": "Arp",
+      "key": "Bm",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 1,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 3,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 5,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 8,
+          "pitch": "C#4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 10,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 11,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 13,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 15,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        }
+      ]
+    },
+    {
+      "id": "gh_bass_neuro_slap",
+      "name": "Neuro-Funk Slap Bounce (Bm)",
+      "instrument": "Bass",
+      "key": "Bm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 3,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 9,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 11,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 14,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 19,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 25,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 28,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 31,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 122
+        }
+      ]
+    },
+    {
+      "id": "gh_bass_wobble_drop",
+      "name": "Glitch Wobble Sub-Drop (Bm - G - F#)",
+      "instrument": "Bass",
+      "key": "Bm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 126
+        },
+        {
+          "step": 3,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 6,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 8,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 10,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 14,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 19,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 22,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 24,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 126
+        },
+        {
+          "step": 27,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 29,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        }
+      ]
+    },
+    {
+      "id": "gh_bass_stutter_pocket",
+      "name": "16th-Stutter Pocket Bass (Bm)",
+      "instrument": "Bass",
+      "key": "Bm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 2,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 3,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 7,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 10,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 13,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 14,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 15,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 18,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 19,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 22,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 26,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 29,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 31,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 120
+        }
+      ]
+    },
+    {
+      "id": "gh_bass_boombap_808",
+      "name": "Cyber Boom-Bap 808 Sub (Bm - Em)",
+      "instrument": "Bass",
+      "key": "Bm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 5,
+          "vel": 126
+        },
+        {
+          "step": 7,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 120
+        },
+        {
+          "step": 14,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 5,
+          "vel": 124
+        },
+        {
+          "step": 23,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 26,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 30,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "gh_bass_synthfunk_walk",
+      "name": "Ripperdoc Synth-Funk Walk (Bm)",
+      "instrument": "Bass",
+      "key": "Bm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 2,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 4,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 6,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 10,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 12,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 14,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 18,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 20,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 22,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 24,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 28,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 30,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        }
+      ]
+    },
+    {
+      "id": "gh_pad_chopped_funk",
+      "name": "Chopped Neo-Soul Stabs (Bm7 - Gmaj7 - Em9 - F#7#9)",
+      "instrument": "Pad",
+      "key": "Bm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 102
+        },
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 0,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 0,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 6,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 6,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 88
+        },
+        {
+          "step": 6,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 10,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 100
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 10,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 92
+        },
+        {
+          "step": 10,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 102
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 16,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 22,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 22,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 88
+        },
+        {
+          "step": 22,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 100
+        },
+        {
+          "step": 26,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 26,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 92
+        },
+        {
+          "step": 26,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 32,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 102
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 32,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 32,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 38,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 38,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 38,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 88
+        },
+        {
+          "step": 38,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 42,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 100
+        },
+        {
+          "step": 42,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 42,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 92
+        },
+        {
+          "step": 42,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 48,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 106
+        },
+        {
+          "step": 48,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 102
+        },
+        {
+          "step": 48,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 98
+        },
+        {
+          "step": 48,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 94
+        },
+        {
+          "step": 54,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 54,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 54,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 90
+        },
+        {
+          "step": 54,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 86
+        },
+        {
+          "step": 58,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 108
+        },
+        {
+          "step": 58,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 104
+        },
+        {
+          "step": 58,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 100
+        },
+        {
+          "step": 58,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 96
+        }
+      ]
+    },
+    {
+      "id": "gh_pad_sidechain_breeze",
+      "name": "Sidechain Glitch-Soul Wash (Bm9 - Em9)",
+      "instrument": "Pad",
+      "key": "Bm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 92
+        },
+        {
+          "step": 2,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 88
+        },
+        {
+          "step": 2,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 84
+        },
+        {
+          "step": 2,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 80
+        },
+        {
+          "step": 10,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 90
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 86
+        },
+        {
+          "step": 10,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 82
+        },
+        {
+          "step": 10,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 78
+        },
+        {
+          "step": 18,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 92
+        },
+        {
+          "step": 18,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 88
+        },
+        {
+          "step": 18,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 84
+        },
+        {
+          "step": 18,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 80
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 90
+        },
+        {
+          "step": 26,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 86
+        },
+        {
+          "step": 26,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 82
+        },
+        {
+          "step": 26,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 78
+        },
+        {
+          "step": 34,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 94
+        },
+        {
+          "step": 34,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 90
+        },
+        {
+          "step": 34,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 86
+        },
+        {
+          "step": 34,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 82
+        },
+        {
+          "step": 42,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 92
+        },
+        {
+          "step": 42,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 88
+        },
+        {
+          "step": 42,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 84
+        },
+        {
+          "step": 42,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 80
+        },
+        {
+          "step": 50,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 96
+        },
+        {
+          "step": 50,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 92
+        },
+        {
+          "step": 50,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 88
+        },
+        {
+          "step": 50,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 84
+        },
+        {
+          "step": 58,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 98
+        },
+        {
+          "step": 58,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 94
+        },
+        {
+          "step": 58,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 90
+        },
+        {
+          "step": 58,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 86
+        }
+      ]
+    },
+    {
+      "id": "gh_pad_wonky_rhodes",
+      "name": "Wonky Cyber-Rhodes Swells (Bm7 - A6 - Gmaj7)",
+      "instrument": "Pad",
+      "key": "Bm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 0,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 16,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 16,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 32,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 32,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 32,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 48,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 48,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 48,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 48,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        }
+      ]
+    },
+    {
+      "id": "gh_pad_stutter_hits",
+      "name": "Micro-Stutter Synth Hits (Bm - G - F#7)",
+      "instrument": "Pad",
+      "key": "Bm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 0,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 3,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 3,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 90
+        },
+        {
+          "step": 3,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 86
+        },
+        {
+          "step": 10,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 10,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 14,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 14,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 14,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 90
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 19,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 19,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 90
+        },
+        {
+          "step": 19,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 86
+        },
+        {
+          "step": 24,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 24,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 24,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 27,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 27,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 27,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 88
+        },
+        {
+          "step": 28,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 28,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 28,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 30,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 30,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 30,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 100
+        }
+      ]
+    },
+    {
+      "id": "gh_pad_midnight_alley",
+      "name": "Heywood Midnight Velvet (Bm11 - Em9)",
+      "instrument": "Pad",
+      "key": "Bm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 86
+        },
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 78
+        },
+        {
+          "step": 0,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 74
+        },
+        {
+          "step": 32,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 88
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 32,
+          "vel": 76
+        }
+      ]
+    }
+  ]
+}
