@@ -1,0 +1,1926 @@
+{
+  "schemaVersion": "1.1.0",
+  "trackId": "kabuki_neon_01",
+  "header": {
+    "title": "Kabuki Neon",
+    "actScope": "Act 1",
+    "bpm": 136,
+    "ppq": 96,
+    "timeSig": "4/4",
+    "key": "Em",
+    "loopBars": 4
+  },
+  "sequencer": {
+    "enabled": true,
+    "stepsCount": 32,
+    "barsPerStep": 16,
+    "activeStep": 0,
+    "slots": [
+      {
+        "id": 0,
+        "label": "S1",
+        "bars": 4,
+        "synthNotes": {
+          "lead": [],
+          "arp": [
+            {
+              "step": 0,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 120
+            },
+            {
+              "step": 1,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 2,
+              "pitch": "E4",
+              "octShift": 1,
+              "durSteps": 1,
+              "vel": 112
+            },
+            {
+              "step": 3,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 4,
+              "pitch": "G4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 120
+            },
+            {
+              "step": 5,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 6,
+              "pitch": "A4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 112
+            },
+            {
+              "step": 7,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 8,
+              "pitch": "A#4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 120
+            },
+            {
+              "step": 9,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 10,
+              "pitch": "A4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 112
+            },
+            {
+              "step": 11,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 12,
+              "pitch": "G4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 120
+            },
+            {
+              "step": 13,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 14,
+              "pitch": "F#4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 112
+            },
+            {
+              "step": 15,
+              "pitch": "D4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 16,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 120
+            },
+            {
+              "step": 17,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 18,
+              "pitch": "E4",
+              "octShift": 1,
+              "durSteps": 1,
+              "vel": 112
+            },
+            {
+              "step": 19,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 20,
+              "pitch": "G4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 120
+            },
+            {
+              "step": 21,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 22,
+              "pitch": "B4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 112
+            },
+            {
+              "step": 23,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 24,
+              "pitch": "C4",
+              "octShift": 1,
+              "durSteps": 1,
+              "vel": 120
+            },
+            {
+              "step": 25,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 26,
+              "pitch": "B4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 112
+            },
+            {
+              "step": 27,
+              "pitch": "E4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 28,
+              "pitch": "A4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 120
+            },
+            {
+              "step": 29,
+              "pitch": "G4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            },
+            {
+              "step": 30,
+              "pitch": "F#4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 112
+            },
+            {
+              "step": 31,
+              "pitch": "D#4",
+              "octShift": 0,
+              "durSteps": 1,
+              "vel": 100
+            }
+          ],
+          "bass": [],
+          "pad": []
+        },
+        "drumSteps": [
+          {
+            "ch": "kick",
+            "step": 0,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 4,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 8,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 12,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 14,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "snare",
+            "step": 4,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "snare",
+            "step": 12,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "hats",
+            "step": 0,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 2,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 4,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 6,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 8,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 10,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 12,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 14,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "cymbal",
+            "step": 0,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "cymbal",
+            "step": 8,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "kick",
+            "step": 16,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 20,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 24,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 28,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 30,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "snare",
+            "step": 20,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "snare",
+            "step": 28,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "hats",
+            "step": 16,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 18,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 20,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 22,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 24,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 26,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 28,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 30,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "cymbal",
+            "step": 16,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "cymbal",
+            "step": 24,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "kick",
+            "step": 32,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 36,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 40,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 44,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 46,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "snare",
+            "step": 36,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "snare",
+            "step": 44,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "hats",
+            "step": 32,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 34,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 36,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 38,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 40,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 42,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 44,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 46,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "cymbal",
+            "step": 32,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "cymbal",
+            "step": 40,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "kick",
+            "step": 48,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 52,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 56,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 60,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "kick",
+            "step": 62,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "snare",
+            "step": 52,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "snare",
+            "step": 60,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "hats",
+            "step": 48,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 50,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 52,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 54,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 56,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 58,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 60,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 62,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "cymbal",
+            "step": 48,
+            "vel": 122,
+            "accent": true
+          },
+          {
+            "ch": "cymbal",
+            "step": 56,
+            "vel": 104,
+            "accent": false
+          },
+          {
+            "ch": "snare",
+            "step": 48,
+            "vel": 106,
+            "accent": false
+          },
+          {
+            "ch": "snare",
+            "step": 54,
+            "vel": 106,
+            "accent": false
+          },
+          {
+            "ch": "snare",
+            "step": 56,
+            "vel": 106,
+            "accent": false
+          },
+          {
+            "ch": "snare",
+            "step": 58,
+            "vel": 106,
+            "accent": false
+          },
+          {
+            "ch": "snare",
+            "step": 59,
+            "vel": 106,
+            "accent": false
+          },
+          {
+            "ch": "snare",
+            "step": 61,
+            "vel": 106,
+            "accent": false
+          },
+          {
+            "ch": "snare",
+            "step": 63,
+            "vel": 124,
+            "accent": true
+          },
+          {
+            "ch": "snare",
+            "step": 62,
+            "vel": 124,
+            "accent": true
+          },
+          {
+            "ch": "cymbal",
+            "step": 63,
+            "vel": 106,
+            "accent": false
+          },
+          {
+            "ch": "cymbal",
+            "step": 62,
+            "vel": 106,
+            "accent": false
+          },
+          {
+            "ch": "cymbal",
+            "step": 60,
+            "vel": 106,
+            "accent": false
+          },
+          {
+            "ch": "hats",
+            "step": 63,
+            "vel": 106,
+            "accent": false
+          },
+          {
+            "ch": "kick",
+            "step": 63,
+            "vel": 106,
+            "accent": false
+          }
+        ]
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hardwareCap": {
+    "enabled": true,
+    "maxVoices": 8,
+    "chiptuneStrict": false
+  },
+  "midiImport": null,
+  "synthLanes": [
+    {
+      "laneId": "lead",
+      "name": "LEAD",
+      "presetId": "gb_dmg_square",
+      "wave": "square",
+      "duty": 0.5,
+      "octaveOffset": 0,
+      "visibleOctave": 4,
+      "viewMode": "fit",
+      "viewOctaveCount": 2,
+      "adsr": {
+        "attackMs": 5,
+        "decayMs": 130,
+        "sustain": 0.5,
+        "releaseMs": 90
+      },
+      "gain": 0.39,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.24,
+          "count": 1
+        },
+        "distortion": {
+          "on": false,
+          "amt": 0.35,
+          "count": 1
+        },
+        "lowpass": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.35,
+          "count": 4
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.3,
+          "count": 1
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.25,
+          "count": 5
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.25,
+          "count": 2
+        }
+      },
+      "notes": []
+    },
+    {
+      "laneId": "arp",
+      "name": "ARP",
+      "presetId": "std_tyger_arp",
+      "wave": "saw",
+      "duty": 0.5,
+      "octaveOffset": 1,
+      "visibleOctave": 4,
+      "viewMode": "fit",
+      "viewOctaveCount": 2,
+      "adsr": {
+        "attackMs": 3,
+        "decayMs": 90,
+        "sustain": 0.3,
+        "releaseMs": 95
+      },
+      "gain": 0.66,
+      "pan": 0.18,
+      "mute": false,
+      "solo": false,
+      "fxChain": {
+        "bitcrush": {
+          "on": false,
+          "amt": 0.4,
+          "count": 1
+        },
+        "distortion": {
+          "on": false,
+          "amt": 0.35,
+          "count": 1
+        },
+        "lowpass": {
+          "on": true,
+          "amt": 0.18,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.35,
+          "count": 4
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.3,
+          "count": 1
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.35,
+          "count": 4
+        },
+        "reverb": {
+          "on": false,
+          "amt": 0.25,
+          "count": 2
+        }
+      },
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 1,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 3,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 5,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 6,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 7,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 8,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 9,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 10,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 11,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 13,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 14,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 15,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 17,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 18,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 19,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 20,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 21,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 22,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 23,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 25,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 26,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 27,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 28,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 29,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 30,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 31,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        }
+      ]
+    },
+    {
+      "laneId": "bass",
+      "name": "BASS",
+      "presetId": "nes_tri_bass",
+      "wave": "triangle",
+      "duty": 0.5,
+      "octaveOffset": -1,
+      "visibleOctave": 2,
+      "viewMode": "fit",
+      "viewOctaveCount": 2,
+      "adsr": {
+        "attackMs": 3,
+        "decayMs": 90,
+        "sustain": 0.85,
+        "releaseMs": 60
+      },
+      "gain": 0.92,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "fxChain": {
+        "bitcrush": {
+          "on": false,
+          "amt": 0.4,
+          "count": 1
+        },
+        "distortion": {
+          "on": false,
+          "amt": 0.35,
+          "count": 1
+        },
+        "lowpass": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.35,
+          "count": 4
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.3,
+          "count": 1
+        },
+        "delay": {
+          "on": false,
+          "amt": 0.25,
+          "count": 3
+        },
+        "reverb": {
+          "on": false,
+          "amt": 0.25,
+          "count": 2
+        }
+      },
+      "notes": []
+    },
+    {
+      "laneId": "pad",
+      "name": "PAD",
+      "presetId": "snes_warm_pad",
+      "wave": "triangle",
+      "duty": 0.5,
+      "octaveOffset": 0,
+      "visibleOctave": 3,
+      "viewMode": "fit",
+      "viewOctaveCount": 2,
+      "adsr": {
+        "attackMs": 140,
+        "decayMs": 320,
+        "sustain": 0.76,
+        "releaseMs": 420
+      },
+      "gain": 0.66,
+      "pan": 0,
+      "mute": false,
+      "solo": false,
+      "fxChain": {
+        "bitcrush": {
+          "on": false,
+          "amt": 0.4,
+          "count": 1
+        },
+        "distortion": {
+          "on": false,
+          "amt": 0.35,
+          "count": 1
+        },
+        "lowpass": {
+          "on": true,
+          "amt": 0.38,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.35,
+          "count": 4
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.3,
+          "count": 1
+        },
+        "delay": {
+          "on": false,
+          "amt": 0.25,
+          "count": 3
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.42,
+          "count": 3
+        }
+      },
+      "notes": []
+    }
+  ],
+  "drumBus": {
+    "channels": [
+      "kick",
+      "snare",
+      "hats",
+      "cymbal"
+    ],
+    "presetId": "kit_kabuki_synthwave",
+    "patternRef": "di_drm_megalomaniac_stomp",
+    "gain": 0.88,
+    "mute": false,
+    "solo": false,
+    "channelSettings": {
+      "kick": {
+        "tuneHz": 48,
+        "decayMs": 195,
+        "punch": 0.88,
+        "gain": 0.95,
+        "mute": false
+      },
+      "snare": {
+        "tuneHz": 175,
+        "decayMs": 210,
+        "snappy": 0.84,
+        "gain": 0.88,
+        "mute": false
+      },
+      "hats": {
+        "toneHz": 9400,
+        "decayMs": 42,
+        "openDecayMs": 200,
+        "gain": 0.6,
+        "mute": false
+      },
+      "cymbal": {
+        "toneHz": 6400,
+        "decayMs": 480,
+        "metal": 0.66,
+        "gain": 0.56,
+        "mute": false
+      }
+    },
+    "fxChain": {
+      "bitcrush": {
+        "on": false,
+        "amt": 0.4,
+        "count": 1
+      },
+      "distortion": {
+        "on": true,
+        "amt": 0.18,
+        "count": 1
+      },
+      "lowpass": {
+        "on": false,
+        "amt": 0.25,
+        "count": 1
+      },
+      "phaser": {
+        "on": false,
+        "amt": 0.35,
+        "count": 4
+      },
+      "flanger": {
+        "on": false,
+        "amt": 0.3,
+        "count": 1
+      },
+      "delay": {
+        "on": false,
+        "amt": 0.25,
+        "count": 3
+      },
+      "reverb": {
+        "on": true,
+        "amt": 0.34,
+        "count": 2
+      }
+    },
+    "steps": [
+      {
+        "ch": "kick",
+        "step": 0,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 4,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 8,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 12,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 14,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "snare",
+        "step": 4,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "snare",
+        "step": 12,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "hats",
+        "step": 0,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 2,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 4,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 6,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 8,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 10,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 12,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 14,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "cymbal",
+        "step": 0,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "cymbal",
+        "step": 8,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "kick",
+        "step": 16,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 20,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 24,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 28,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 30,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "snare",
+        "step": 20,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "snare",
+        "step": 28,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "hats",
+        "step": 16,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 18,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 20,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 22,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 24,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 26,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 28,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 30,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "cymbal",
+        "step": 16,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "cymbal",
+        "step": 24,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "kick",
+        "step": 32,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 36,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 40,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 44,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 46,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "snare",
+        "step": 36,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "snare",
+        "step": 44,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "hats",
+        "step": 32,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 34,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 36,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 38,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 40,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 42,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 44,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 46,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "cymbal",
+        "step": 32,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "cymbal",
+        "step": 40,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "kick",
+        "step": 48,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 52,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 56,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 60,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "kick",
+        "step": 62,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "snare",
+        "step": 52,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "snare",
+        "step": 60,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "hats",
+        "step": 48,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 50,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 52,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 54,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 56,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 58,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 60,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 62,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "cymbal",
+        "step": 48,
+        "vel": 122,
+        "accent": true
+      },
+      {
+        "ch": "cymbal",
+        "step": 56,
+        "vel": 104,
+        "accent": false
+      },
+      {
+        "ch": "snare",
+        "step": 48,
+        "vel": 106,
+        "accent": false
+      },
+      {
+        "ch": "snare",
+        "step": 54,
+        "vel": 106,
+        "accent": false
+      },
+      {
+        "ch": "snare",
+        "step": 56,
+        "vel": 106,
+        "accent": false
+      },
+      {
+        "ch": "snare",
+        "step": 58,
+        "vel": 106,
+        "accent": false
+      },
+      {
+        "ch": "snare",
+        "step": 59,
+        "vel": 106,
+        "accent": false
+      },
+      {
+        "ch": "snare",
+        "step": 61,
+        "vel": 106,
+        "accent": false
+      },
+      {
+        "ch": "snare",
+        "step": 63,
+        "vel": 124,
+        "accent": true
+      },
+      {
+        "ch": "snare",
+        "step": 62,
+        "vel": 124,
+        "accent": true
+      },
+      {
+        "ch": "cymbal",
+        "step": 63,
+        "vel": 106,
+        "accent": false
+      },
+      {
+        "ch": "cymbal",
+        "step": 62,
+        "vel": 106,
+        "accent": false
+      },
+      {
+        "ch": "cymbal",
+        "step": 60,
+        "vel": 106,
+        "accent": false
+      },
+      {
+        "ch": "hats",
+        "step": 63,
+        "vel": 106,
+        "accent": false
+      },
+      {
+        "ch": "kick",
+        "step": 63,
+        "vel": 106,
+        "accent": false
+      }
+    ]
+  },
+  "bankRefs": {
+    "musicBankId": "dance_industrial_8bit",
+    "chordPresetId": "di_arp_factory_ebm",
+    "drumBankId": "dance_industrial_drums",
+    "drumPatternId": "di_drm_megalomaniac_stomp"
+  },
+  "busFx": {
+    "synthBus": {
+      "bitcrush": {
+        "on": false,
+        "amt": 0.4,
+        "count": 1
+      },
+      "distortion": {
+        "on": false,
+        "amt": 0.35,
+        "count": 1
+      },
+      "lowpass": {
+        "on": false,
+        "amt": 0.25,
+        "count": 1
+      },
+      "phaser": {
+        "on": false,
+        "amt": 0.35,
+        "count": 4
+      },
+      "flanger": {
+        "on": false,
+        "amt": 0.3,
+        "count": 1
+      },
+      "delay": {
+        "on": false,
+        "amt": 0.25,
+        "count": 3
+      },
+      "reverb": {
+        "on": false,
+        "amt": 0.25,
+        "count": 2
+      }
+    },
+    "drumBus": {
+      "bitcrush": {
+        "on": false,
+        "amt": 0.4,
+        "count": 1
+      },
+      "distortion": {
+        "on": false,
+        "amt": 0.35,
+        "count": 1
+      },
+      "lowpass": {
+        "on": false,
+        "amt": 0.25,
+        "count": 1
+      },
+      "phaser": {
+        "on": false,
+        "amt": 0.35,
+        "count": 4
+      },
+      "flanger": {
+        "on": false,
+        "amt": 0.3,
+        "count": 1
+      },
+      "delay": {
+        "on": false,
+        "amt": 0.25,
+        "count": 3
+      },
+      "reverb": {
+        "on": false,
+        "amt": 0.25,
+        "count": 2
+      }
+    },
+    "master": {
+      "limiter": true,
+      "gain": 0.9
+    }
+  },
+  "reactiveHooks": {
+    "intensity": {
+      "exploreGain": 0.75,
+      "combatLowPassHz": 16000,
+      "bossLayerUnmute": true,
+      "hpCriticalBpmBoost": 1.08
+    },
+    "statusMod": {
+      "relicGlitch": "detune_stutter",
+      "overload": "bitcrush_up",
+      "netHack": "lowpass_sweep"
+    }
+  },
+  "saveScopes": {
+    "scope": "full_track"
+  },
+  "exportNaming": {
+    "presetSlug": "",
+    "lockedFallbackName": "neon-protocol",
+    "tokenFlags": [
+      "bpm",
+      "key",
+      "cap"
+    ],
+    "wavExport": "",
+    "jsonExport": "neon-protocol_136B_Em_CAP8.json"
+  }
+}
