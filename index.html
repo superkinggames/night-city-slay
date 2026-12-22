@@ -14,6 +14,7 @@
       <span class="brand">┌─NCS─┐</span>
       <button id="btnView" class="primary">PIXEL 11 XL</button>
       <button id="btnCrt">CRT:ON</button>
+      <button id="btnBgm" class="cyan-btn">BGM:ON</button>
       <button id="btnSfx" class="cyan-btn">SFX:ON</button>
       <button id="btnDeck">DECK</button>
       <button id="btnFxLab" class="primary">FX LAB</button>
@@ -44,7 +45,7 @@
 
     <div id="belt-box" class="ascii-box">
       <div class="ascii-box-hdr">
-        <span>╟─BELT [NON-DECK • TAP TO USE]─╢</span>
+        <span>╟─BELT [NON-DECK • TAP TO INSPECT]─╢</span>
         <span id="belt-spin" class="pill">[|]</span>
       </div>
       <div id="belt" class="belt-grid"></div>
@@ -72,10 +73,30 @@
   <div id="drawer-fx" class="drawer">
     <div class="drawer-box">
       <div class="ascii-box-hdr">
-        <span>FX &amp; SFX LAB // PORTRAITS, BELT, AI, AUDIO &amp; HACKS</span>
+        <span>FX, MUSIC &amp; SFX LAB // TRACKS, PROGRESSION, SWEEPS &amp; HACKS</span>
         <button id="btnCloseFx">X</button>
       </div>
       <div id="fx-lab-body"></div>
+    </div>
+  </div>
+
+  <div id="drawer-item" class="drawer">
+    <div class="drawer-box">
+      <div class="ascii-box-hdr">
+        <span id="drawer-item-title">BELT ITEM INSPECTION</span>
+        <button id="btnCloseItemModal">X</button>
+      </div>
+      <div id="item-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="drawer-char" class="drawer">
+    <div class="drawer-box">
+      <div class="ascii-box-hdr">
+        <span id="drawer-char-title">V // CHARACTER &amp; PROGRESSION</span>
+        <button id="btnCloseCharModal">X</button>
+      </div>
+      <div id="char-modal-body"></div>
     </div>
   </div>
 
@@ -83,11 +104,14 @@
   <script src="data/sfx_catalog.js"></script>
   <script src="data/game_catalog.js"></script>
   <script src="data/enemies_roster.js"></script>
+  <script src="data/progression_data.js"></script>
   <script src="data/status_effects.js"></script>
   <script src="data/vfx_registry.js"></script>
 
-  <!-- 2. Audio, Consumables, Enemy AI & Core Engine -->
+  <!-- 2. Audio, 5-Track Music, Progression, Belt Consumables, Enemy AI & Core Engine -->
   <script src="src/game_audio.js"></script>
+  <script src="src/game_music.js"></script>
+  <script src="src/progression.js"></script>
   <script src="src/belt_items.js"></script>
   <script src="src/enemy_ai.js"></script>
   <script src="src/engine.js"></script>
@@ -97,12 +121,12 @@
   <script src="src/cell_shaders.js"></script>
   <script src="src/action_overlays.js"></script>
   <script src="src/anim_patterns.js"></script>
-  <script src="src/anim_player.js"></script>
   <script src="src/title_screen.js"></script>
   <script src="src/sprite_canvas.js"></script>
 
-  <!-- 4. Modular Views, Renderer Boot & Topbar / FX Lab Controls -->
+  <!-- 4. Modular Views, Modals, Renderer Boot & Topbar / FX Lab Controls -->
   <script src="src/render_views.js"></script>
+  <script src="src/modals.js"></script>
   <script src="src/render.js"></script>
   <script src="src/fx_lab.js"></script>
   <script src="src/ui_controls.js"></script>
