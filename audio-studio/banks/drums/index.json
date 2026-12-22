@@ -71,6 +71,58 @@
         "two-step",
         "neurofunk"
       ]
+    },
+    {
+      "id": "glitch_hop_drums",
+      "name": "Glitch Hop 8-Bit Funk & Stutter Drums",
+      "file": "glitch_hop_drums.json",
+      "genre": "Glitch Hop",
+      "tags": [
+        "glitch hop",
+        "funk",
+        "wonky",
+        "stutter",
+        "neurohop"
+      ]
+    },
+    {
+      "id": "dark_lofi_hiphop_drums",
+      "name": "Dark Lofi Hip Hop 8-Bit Boom-Bap Drums",
+      "file": "dark_lofi_hiphop_drums.json",
+      "genre": "Dark Lofi Hip Hop",
+      "tags": [
+        "lofi",
+        "hip hop",
+        "boom-bap",
+        "chill",
+        "noir"
+      ]
+    },
+    {
+      "id": "sleazy_club_drums",
+      "name": "Sleazy Club 8-Bit Electro-House Drums",
+      "file": "sleazy_club_drums.json",
+      "genre": "Sleazy Club",
+      "tags": [
+        "sleazy",
+        "club",
+        "electro-house",
+        "benassi",
+        "pump"
+      ]
+    },
+    {
+      "id": "dance_industrial_drums",
+      "name": "Dance Industrial 8-Bit Ultra-Heavy Drums",
+      "file": "dance_industrial_drums.json",
+      "genre": "Dance Industrial",
+      "tags": [
+        "dance industrial",
+        "kmfdm",
+        "ebm",
+        "aggrotech",
+        "stomp"
+      ]
     }
   ]
 }
