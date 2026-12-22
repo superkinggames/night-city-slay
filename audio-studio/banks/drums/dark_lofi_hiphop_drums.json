@@ -1,0 +1,230 @@
+{
+  "bankId": "dark_lofi_hiphop_drums",
+  "name": "Dark Lofi Hip Hop 8-Bit Boom-Bap Drums",
+  "genre": "Dark Lofi Hip Hop",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "dlofi_drm_boombap_nod",
+      "name": "Dusty Boom-Bap Head-Nod (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        7,
+        10
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          6,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dlofi_drm_dilla_pocket",
+      "name": "Dilla-Style Lazy Pocket (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        9,
+        10
+      ],
+      "snare": [
+        4,
+        12,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        7,
+        8,
+        10,
+        12,
+        15
+      ],
+      "cymbal": [],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          7
+        ]
+      }
+    },
+    {
+      "id": "dlofi_drm_rainy_shuffle",
+      "name": "Rainy Night Lo-Fi Shuffle (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        6,
+        10
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        3,
+        6,
+        8,
+        10,
+        11,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          14
+        ]
+      }
+    },
+    {
+      "id": "dlofi_drm_subway_dust",
+      "name": "Subway Vinyl Dust Groove (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        1,
+        10,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        4,
+        6,
+        8,
+        12,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          6,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dlofi_drm_midnight_rim",
+      "name": "Midnight Chill Minimal Tap (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        10
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "cymbal": [],
+      "accents": {
+        "hats": [
+          14
+        ]
+      }
+    },
+    {
+      "id": "dlofi_drm_boombap_fill",
+      "name": "1-Bar Dusty Boom-Bap Fill (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        7,
+        10,
+        14
+      ],
+      "snare": [
+        4,
+        11,
+        12,
+        13,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "cymbal": [
+        0,
+        15
+      ],
+      "accents": {
+        "snare": [
+          4,
+          12,
+          15
+        ],
+        "cymbal": [
+          15
+        ]
+      }
+    }
+  ]
+}

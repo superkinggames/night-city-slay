@@ -1,0 +1,285 @@
+{
+  "bankId": "glitch_hop_drums",
+  "name": "Glitch Hop 8-Bit Funk & Stutter Drums",
+  "genre": "Glitch Hop",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "gh_drm_classic_bounce",
+      "name": "Heywood Glitch-Hop Bounce (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        10
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        7,
+        8,
+        10,
+        12,
+        14,
+        15
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          6,
+          14
+        ]
+      }
+    },
+    {
+      "id": "gh_drm_wonky_stutter",
+      "name": "Wonky 16th-Stutter Pocket (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        6,
+        9,
+        10
+      ],
+      "snare": [
+        4,
+        12,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8,
+        10,
+        11,
+        13,
+        14
+      ],
+      "cymbal": [
+        0,
+        10
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          3,
+          11
+        ]
+      }
+    },
+    {
+      "id": "gh_drm_neurohop_heavy",
+      "name": "Neurohop Heavy Crunch (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        2,
+        7,
+        10
+      ],
+      "snare": [
+        4,
+        12,
+        14
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0,
+        4,
+        12
+      ],
+      "accents": {
+        "kick": [
+          0,
+          7
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          10
+        ]
+      }
+    },
+    {
+      "id": "gh_drm_electro_funk",
+      "name": "Mox Electro-Funk Ghost Groove (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        6,
+        10,
+        14
+      ],
+      "snare": [
+        4,
+        9,
+        12,
+        15
+      ],
+      "hats": [
+        0,
+        1,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        13,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          14
+        ]
+      }
+    },
+    {
+      "id": "gh_drm_halftime_sway",
+      "name": "Vista Del Rey Swung Sway (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        11,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        5,
+        6,
+        8,
+        10,
+        13,
+        14
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          6,
+          14
+        ]
+      }
+    },
+    {
+      "id": "gh_drm_glitch_roll_fill",
+      "name": "1-Bar Glitch-Hop Ratchet Fill (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        8,
+        10,
+        14
+      ],
+      "snare": [
+        4,
+        9,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        12,
+        15
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12,
+          14,
+          15
+        ],
+        "cymbal": [
+          15
+        ]
+      }
+    }
+  ]
+}

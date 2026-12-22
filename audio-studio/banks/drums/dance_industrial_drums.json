@@ -1,0 +1,299 @@
+{
+  "bankId": "dance_industrial_drums",
+  "name": "Dance Industrial 8-Bit Ultra-Heavy Drums",
+  "genre": "Dance Industrial",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "di_drm_megalomaniac_stomp",
+      "name": "Megalomaniac Industrial Dance Stomp (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "cymbal": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "di_drm_ultraheavy_16",
+      "name": "Ultra-Heavy Beat 16th Machine (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "di_drm_aggro_disco",
+      "name": "Aggrotech Cyber-Disco Crusher (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12,
+        15
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "di_drm_ind_rock_dance",
+      "name": "Industrial Rock-Dance Swagger (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        4,
+        8,
+        10,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0,
+        4,
+        12
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "cymbal": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "di_drm_ebm_march",
+      "name": "EBM Militant Boot-March (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12,
+        14
+      ],
+      "hats": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ]
+      }
+    },
+    {
+      "id": "di_drm_megalomaniac_fill",
+      "name": "1-Bar Megalomaniac Stomp & Crash Fill (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        10,
+        12,
+        14,
+        15
+      ],
+      "snare": [
+        4,
+        8,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "cymbal": [
+        0,
+        8,
+        12,
+        15
+      ],
+      "accents": {
+        "kick": [
+          0,
+          12,
+          15
+        ],
+        "snare": [
+          4,
+          12,
+          14,
+          15
+        ],
+        "cymbal": [
+          12,
+          15
+        ]
+      }
+    }
+  ]
+}

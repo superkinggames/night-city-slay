@@ -1,0 +1,263 @@
+{
+  "bankId": "sleazy_club_drums",
+  "name": "Sleazy Club 8-Bit Electro-House Drums",
+  "genre": "Sleazy Club",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "sc_drm_benassi_pump",
+      "name": "Benassi Electro-House Pump (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "sc_drm_jigjig_bounce",
+      "name": "Jig-Jig Street Sleazy Bounce (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12,
+        15
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "sc_drm_sawhouse_16",
+      "name": "Dirty Saw-House 16th Sizzle (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "sc_drm_electroclash_stomp",
+      "name": "VIP Electro-Clash Stomp (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        6,
+        8,
+        10,
+        14
+      ],
+      "cymbal": [
+        0,
+        4,
+        12
+      ],
+      "accents": {
+        "kick": [
+          0,
+          8
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          10
+        ]
+      }
+    },
+    {
+      "id": "sc_drm_strip_minimal",
+      "name": "Minimal Sleaze Strip-Beat (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        2,
+        10,
+        14
+      ],
+      "cymbal": [],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "hats": [
+          2,
+          14
+        ]
+      }
+    },
+    {
+      "id": "sc_drm_electro_riser",
+      "name": "1-Bar Electro-House Drop Fill (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        8,
+        10,
+        12,
+        13,
+        14,
+        15
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "cymbal": [
+        0,
+        12,
+        14,
+        15
+      ],
+      "accents": {
+        "snare": [
+          12,
+          14,
+          15
+        ],
+        "cymbal": [
+          15
+        ]
+      }
+    }
+  ]
+}
