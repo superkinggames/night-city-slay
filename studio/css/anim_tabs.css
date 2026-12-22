@@ -1,0 +1,800 @@
+/* ==========================================================================
+   NIGHT CITY // ASCII & HALF-BLOCK STUDIO V2 — ANIMATION TABS STYLESHEET
+   File 4 of 10: studio/css/anim_tabs.css
+   Styles the 3-tab workspace switcher, [Animation Gallery] inspector &
+   stacker, shared Pixel 11 Pro XL live stage, Mode A Procedural Choreographer,
+   and Mode B Keyframe Flipbook Editor with Onion Skinning.
+   Harmonizes with studio/css/studio.css root design tokens.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. TOP HEADER WORKSPACE TAB SWITCHER
+   -------------------------------------------------------------------------- */
+.studio-tab-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  background: #07080D;
+  border: 1px solid #252C40;
+  border-radius: 6px;
+}
+
+.studio-tab-btn {
+  padding: 5px 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.studio-tab-btn:hover {
+  color: var(--text);
+  background: rgba(0, 240, 255, 0.07);
+}
+
+.studio-tab-btn.is-active {
+  background: rgba(0, 240, 255, 0.16);
+  border-color: var(--cyan);
+  color: var(--cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.18);
+}
+
+.studio-tab-btn[data-tab="creator"].is-active {
+  background: rgba(252, 238, 10, 0.16);
+  border-color: var(--yellow);
+  color: var(--yellow);
+  box-shadow: 0 0 12px rgba(252, 238, 10, 0.18);
+}
+
+.studio-tab-btn[data-tab="gallery"].is-active {
+  background: rgba(0, 255, 157, 0.14);
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 0 12px rgba(0, 255, 157, 0.16);
+}
+
+.studio-tab-panel.hidden {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. SHARED ANIMATION TAB WORKSPACE LAYOUT
+   Left rail: Catalog or Layer/Keyframe Controls | Right: Live Stage & Dock
+   -------------------------------------------------------------------------- */
+.anim-workspace-shell {
+  display: grid;
+  grid-template-columns: 390px minmax(0, 1fr);
+  min-height: calc(100vh - 52px);
+  background: #07080D;
+}
+
+.anim-workspace-shell.creator-layout {
+  grid-template-columns: 370px minmax(0, 1fr) 310px;
+}
+
+.anim-rail {
+  background: #0D1018;
+  border-right: 1px solid var(--border);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(100vh - 52px);
+  overflow-y: auto;
+  min-width: 0;
+}
+
+.anim-rail.right-rail {
+  border-right: none;
+  border-left: 1px solid var(--border);
+}
+
+.anim-stage-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: calc(100vh - 52px);
+  overflow-y: auto;
+  background: #07080D;
+}
+
+@media (max-width: 1240px) {
+  .anim-workspace-shell,
+  .anim-workspace-shell.creator-layout {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .anim-rail,
+  .anim-rail.right-rail,
+  .anim-stage-col {
+    max-height: none;
+    border-right: none;
+    border-left: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+/* Shared Panel Cards */
+.anim-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.anim-card-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(31, 38, 56, 0.9);
+  padding-bottom: 5px;
+}
+
+.anim-label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.anim-input,
+.anim-select,
+.anim-textarea {
+  background: #090A0F;
+  border: 1px solid #252C40;
+  border-radius: 4px;
+  padding: 4px 7px;
+  color: #FFFFFF;
+  font-family: var(--mono);
+  font-size: 11px;
+  outline: none;
+  width: 100%;
+}
+
+.anim-input:focus,
+.anim-select:focus,
+.anim-textarea:focus {
+  border-color: var(--cyan);
+}
+
+.anim-btn {
+  padding: 5px 8px;
+  border-radius: 4px;
+  border: 1px solid #252C40;
+  background: #141926;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+
+.anim-btn:hover:not(:disabled) {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.anim-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.anim-btn.primary {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #090A0F;
+  font-weight: 900;
+}
+
+.anim-btn.primary:hover {
+  background: #FFF65C;
+  color: #090A0F;
+}
+
+.anim-btn.cyan {
+  background: rgba(0, 240, 255, 0.14);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.anim-btn.cyan:hover {
+  background: var(--cyan);
+  color: #090A0F;
+}
+
+.anim-btn.green {
+  background: rgba(0, 255, 157, 0.14);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.anim-btn.green:hover {
+  background: var(--green);
+  color: #090A0F;
+}
+
+.anim-btn.danger {
+  background: rgba(255, 0, 85, 0.14);
+  border-color: var(--magenta);
+  color: var(--magenta);
+}
+
+.anim-btn.danger:hover {
+  background: var(--magenta);
+  color: #FFFFFF;
+}
+
+.anim-btn.is-toggled {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #090A0F;
+  font-weight: 900;
+}
+
+/* --------------------------------------------------------------------------
+   3. GALLERY KPI STRIP, STATUS BADGES & CATALOG LIST
+   -------------------------------------------------------------------------- */
+.anm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.anm-kpi-tile {
+  background: #090A0F;
+  border: 1px solid #1F2638;
+  border-radius: 5px;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.anm-kpi-tile:hover {
+  border-color: var(--cyan);
+}
+
+.anm-kpi-tile.is-active {
+  border-color: var(--yellow);
+  background: rgba(252, 238, 10, 0.08);
+}
+
+.anm-kpi-val {
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.anm-kpi-lbl {
+  font-size: 8px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Status Pill Colors */
+.anm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 8px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: 1px solid #252C40;
+  white-space: nowrap;
+}
+
+.anm-status-implemented { color: #00FF9D; border-color: rgba(0, 255, 157, 0.5); background: rgba(0, 255, 157, 0.12); }
+.anm-status-prototype   { color: #00F0FF; border-color: rgba(0, 240, 255, 0.5); background: rgba(0, 240, 255, 0.12); }
+.anm-status-requested   { color: #FCEE0A; border-color: rgba(252, 238, 10, 0.5); background: rgba(252, 238, 10, 0.12); }
+.anm-status-missing     { color: #FF0055; border-color: rgba(255, 0, 85, 0.5); background: rgba(255, 0, 85, 0.12); }
+.anm-status-potential   { color: #C084FC; border-color: rgba(184, 41, 255, 0.5); background: rgba(184, 41, 255, 0.14); }
+.anm-status-custom      { color: #FFAA00; border-color: rgba(255, 170, 0, 0.55); background: rgba(255, 170, 0, 0.14); }
+
+.anm-target-pill {
+  color: var(--muted);
+  border-color: #263047;
+  background: #07080D;
+}
+
+.anm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.anm-item-card {
+  background: #090C14;
+  border: 1px solid #1E2538;
+  border-left: 3px solid #2A3550;
+  border-radius: 5px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.anm-item-card:hover {
+  border-color: rgba(0, 240, 255, 0.55);
+  background: #0D1322;
+}
+
+.anm-item-card.is-selected {
+  border-color: var(--cyan);
+  border-left-color: var(--yellow);
+  background: rgba(0, 240, 255, 0.08);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.12);
+}
+
+.anm-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.anm-item-id {
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--yellow);
+}
+
+.anm-item-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.25;
+}
+
+.anm-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.anm-swatch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.anm-swatch-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: inline-block;
+}
+
+/* --------------------------------------------------------------------------
+   4. SHARED LIVE ANIMATION STAGE (PIXEL 11 PRO XL, TRANSPORT & STACKER)
+   -------------------------------------------------------------------------- */
+.anim-transport-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  background: #0B0E16;
+  border-bottom: 1px solid var(--border);
+}
+
+.anim-stage-viewport {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  min-height: 290px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.06), transparent 65%),
+    #06070B;
+  position: relative;
+}
+
+.anim-stage-frame {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  background: #090A0F;
+  border: 1px solid #252C40;
+  border-radius: 8px;
+  padding: 10px;
+  max-width: 100%;
+  transition: all 0.16s ease;
+}
+
+/* Pixel 11 Pro XL (448px) Mobile Frame inside Animation Stage */
+.anim-stage-frame.is-p11 {
+  width: 448px;
+  border: 2px solid #00F0FF;
+  border-radius: 22px;
+  box-shadow: 0 0 36px rgba(0, 240, 255, 0.14), inset 0 0 0 3px #050609;
+  padding: 12px;
+}
+
+.anim-stage-frame.is-crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 20;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.24) 3px
+  );
+}
+
+.anim-canvas-wrap {
+  position: relative;
+  display: inline-block;
+  border: 1.5px dashed rgba(0, 240, 255, 0.55);
+  background: #090A0F;
+  line-height: 0;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.anim-canvas-wrap.crit-flash {
+  box-shadow: inset 0 0 22px rgba(252, 238, 10, 0.72), 0 0 18px rgba(0, 240, 255, 0.72);
+}
+
+.anim-stage-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.anim-callout-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 12;
+  font-family: var(--mono);
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 1.1;
+  white-space: pre;
+  text-align: center;
+  opacity: 0;
+}
+
+.anim-callout-overlay.go {
+  animation: animCalloutPop 0.65s steps(5) forwards;
+}
+
+@keyframes animCalloutPop {
+  0%   { opacity: 1; transform: scale(0.92); }
+  45%  { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+
+.anim-hud-preview-strip {
+  margin-top: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  background: #060912;
+  border: 1px solid #1E2538;
+  border-radius: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+}
+
+.anim-scrub-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #0B0E16;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.anim-scrub-bar input[type="range"] {
+  flex: 1;
+}
+
+/* Multi-Layer Stacker Chips */
+.anm-stack-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.anm-stack-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: rgba(0, 240, 255, 0.12);
+  border: 1px solid rgba(0, 240, 255, 0.5);
+  color: var(--cyan);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.anm-stack-chip button {
+  background: transparent;
+  border: none;
+  color: var(--magenta);
+  font-weight: 900;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+/* --------------------------------------------------------------------------
+   5. ANIMATION CREATOR — MODE A PROCEDURAL LAYER CARDS
+   -------------------------------------------------------------------------- */
+.creator-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.creator-mode-btn {
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid #252C40;
+  background: #090A0F;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.creator-mode-btn.is-active {
+  background: rgba(252, 238, 10, 0.16);
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.proc-layer-card {
+  background: #090C14;
+  border: 1px solid #222B40;
+  border-left: 3px solid var(--cyan);
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.proc-layer-card.is-disabled {
+  opacity: 0.52;
+  border-left-color: #4A5568;
+}
+
+.proc-layer-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.proc-color-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.proc-color-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: #101522;
+  border: 1px solid #2A3550;
+  border-radius: 4px;
+  padding: 2px;
+}
+
+.proc-color-chip input[type="color"] {
+  width: 22px;
+  height: 18px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* --------------------------------------------------------------------------
+   6. ANIMATION CREATOR — MODE B KEYFRAME TIMELINE & ONION SKIN CELL EDITOR
+   -------------------------------------------------------------------------- */
+.kf-editor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: #0A0D15;
+  border-top: 1px solid var(--border);
+}
+
+.kf-paint-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  background: #10131C;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 10px;
+}
+
+.kf-grid-viewport {
+  overflow: auto;
+  max-height: 360px;
+  padding: 10px;
+  background: #05060B;
+  border: 1px solid #252C40;
+  border-radius: 6px;
+  display: flex;
+  justify-content: center;
+}
+
+.kf-cell-grid {
+  display: inline-block;
+  font-family: var(--mono);
+  line-height: 1;
+  white-space: pre;
+  user-select: none;
+  cursor: crosshair;
+  border: 1px dashed rgba(252, 238, 10, 0.55);
+  background: #090A0F;
+}
+
+.kf-cell {
+  display: inline-block;
+  text-align: center;
+  line-height: 1;
+  position: relative;
+  vertical-align: top;
+}
+
+.kf-cell:hover {
+  outline: 1px solid var(--yellow);
+  z-index: 4;
+}
+
+/* Onion Skinning Ghosts (Previous Frame = Cyan Tint, Next Frame = Magenta Tint) */
+.kf-cell.onion-prev {
+  box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.35);
+}
+
+.kf-cell.onion-next {
+  box-shadow: inset 0 0 0 1px rgba(255, 0, 85, 0.35);
+}
+
+.kf-cell.is-base-ref {
+  opacity: 0.32;
+}
+
+/* Horizontal Keyframe Timeline Strip */
+.kf-timeline-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px 2px 8px;
+}
+
+.kf-frame-card {
+  min-width: 96px;
+  background: #0E1320;
+  border: 1px solid #252C40;
+  border-radius: 6px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.kf-frame-card:hover {
+  border-color: var(--cyan);
+}
+
+.kf-frame-card.is-active {
+  border-color: var(--yellow);
+  background: rgba(252, 238, 10, 0.1);
+  box-shadow: 0 0 10px rgba(252, 238, 10, 0.18);
+}
+
+.kf-frame-num {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9px;
+  font-weight: 900;
+  color: var(--yellow);
+}
+
+.kf-frame-ops {
+  font-size: 9px;
+  color: var(--cyan);
+}
+
+.kf-frame-dur {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.kf-frame-dur input {
+  width: 48px;
+  background: #07080D;
+  border: 1px solid #252C40;
+  border-radius: 3px;
+  color: #FFFFFF;
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 1px 3px;
+  text-align: right;
+}
+
+/* Creator Export Footer Bar */
+.anim-export-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #0D1018;
+  border-top: 1px solid var(--border);
+}
