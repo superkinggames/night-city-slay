@@ -1,0 +1,1008 @@
+// ============================================================================
+// NIGHT CITY SLAY // 8-BIT MULTI-TRACK MUSIC RUNTIME (src/game_music.js)
+// Lightweight, self-contained Web Audio player for exported Audio Studio
+// v1.0 / v1.1 .JSON tracks (including 32-step Song Sequencer slots, 4 synth
+// lanes, 4-channel retro drums, insert & bus FX chains, and CAP8 polyphony).
+//
+// Features:
+// - Phase-aware soundtrack routing via data/manifest.json -> audio.music:
+//     * TITLE / BOARD / HUB -> watson_static_108B_Fm_CAP8.json
+//     * Standard BATTLE     -> zero-breach_136B_Gm_CAP8.json
+//     * Boss / Elite BATTLE -> blackwall-spike_145B_Dm_CAP8.json
+//     * VICTORY_SCREEN      -> fractured_victory_150B_Am_CAP8.json
+//     * FLATLINE            -> static_defeat_88B_Cm_CAP8.json
+// - Reactive gameplay hooks: <35% HP BPM boost (1.08x), explore gain trim,
+//   Relic glitch detune stutter, and NetHack lowpass sweep
+// - Persistent BGM mute & volume controls (independent of SFX)
+// - Auto-unlocks on first user gesture (mobile/browser policy compliant)
+// - Live hot-preview bridge from Audio Studio (localStorage: ncs_audio_live_bridge)
+// ============================================================================
+window.GameMusic = (() => {
+  const AUDIO_BRIDGE_KEY = "ncs_audio_live_bridge";
+  const PREFS_KEY = "ncs_game_music_prefs_v1";
+  const NOTE_SEMITONES = { C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4, F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11 };
+
+  const state = {
+    ctx: null,
+    masterGain: null,
+    limiter: null,
+    reactiveFilter: null,
+    noiseBuffer: null,
+    pulseWaveCache: {},
+    reverbCache: {},
+    trackCache: {},       // filename -> parsed JSON track
+    loadingMap: {},       // filename -> Promise
+    activeVoices: [],
+    muted: false,
+    volume: 0.56,
+    ducked: false,
+    unlocked: false,
+    desiredFile: null,
+    desiredMode: "explore", // explore | combat | boss | victory | flatline
+    currentFile: null,
+    currentTrack: null,
+    bpmMultiplier: 1.0,
+    glitchUntil: 0,
+    musicBaseUrl: "./assets/audio/music/",
+    manifestMusic: {
+      title:    "watson_static_108B_Fm_CAP8.json",
+      board:    "watson_static_108B_Fm_CAP8.json",
+      hub:      "watson_static_108B_Fm_CAP8.json",
+      combat:   "zero-breach_136B_Gm_CAP8.json",
+      boss:     "blackwall-spike_145B_Dm_CAP8.json",
+      victory:  "fractured_victory_150B_Am_CAP8.json",
+      flatline: "static_defeat_88B_Cm_CAP8.json"
+    }
+  };
+
+  const transport = {
+    playing: false,
+    songMode: true,
+    currentSeqStep: 0,
+    stepInSeq: 0,
+    currentStep: 0,
+    nextStepTime: 0,
+    timerId: null,
+    lookaheadMs: 30,
+    scheduleAheadSec: 0.14,
+    busNodes: null
+  };
+
+  // --------------------------------------------------------------------------
+  // UTILITIES & PITCH MATH (Exact parity with audio-studio/src/audio_schema.js)
+  // --------------------------------------------------------------------------
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function noteToMidi(noteName) {
+    const m = /^([A-Ga-g])([#b]?)(-?\d+)$/.exec(String(noteName || "C4").trim());
+    if (!m) return 60;
+    const key = m[1].toUpperCase() + (m[2] || "");
+    const semi = NOTE_SEMITONES[key] != null ? NOTE_SEMITONES[key] : 0;
+    const oct = parseInt(m[3], 10);
+    return (oct + 1) * 12 + semi;
+  }
+
+  function midiToFreq(midi, octShift, detuneCents) {
+    const shifted = midi + (octShift || 0) * 12;
+    const hz = 440 * Math.pow(2, (shifted - 69) / 12);
+    return detuneCents ? hz * Math.pow(2, detuneCents / 1200) : hz;
+  }
+
+  function isSlotNonEmpty(slot) {
+    if (!slot || typeof slot !== "object") return false;
+    if (Array.isArray(slot.drumSteps) && slot.drumSteps.length > 0) return true;
+    if (slot.synthNotes && typeof slot.synthNotes === "object") {
+      const keys = Object.keys(slot.synthNotes);
+      for (let i = 0; i < keys.length; i++) {
+        if (Array.isArray(slot.synthNotes[keys[i]]) && slot.synthNotes[keys[i]].length > 0) return true;
+      }
+    }
+    return false;
+  }
+
+  function getSlotBars(slot, track) {
+    const raw = (slot && slot.bars)
+      ? slot.bars
+      : ((track && track.header && track.header.loopBars) || 4);
+    return clamp(Math.round(raw), 1, 16);
+  }
+
+  // --------------------------------------------------------------------------
+  // PREFS PERSISTENCE
+  // --------------------------------------------------------------------------
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (typeof p.muted === "boolean") state.muted = p.muted;
+      if (typeof p.volume === "number") state.volume = clamp(p.volume, 0, 1);
+    } catch (_) {}
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        muted: state.muted,
+        volume: state.volume
+      }));
+    } catch (_) {}
+  }
+
+  // --------------------------------------------------------------------------
+  // WEB AUDIO CONTEXT, MASTER BUS & 8-BIT GENERATORS
+  // --------------------------------------------------------------------------
+  function getTargetMasterGain() {
+    if (state.muted) return 0;
+    const modeScale = (state.desiredMode === "explore")
+      ? ((state.currentTrack && state.currentTrack.reactiveHooks && state.currentTrack.reactiveHooks.intensity && state.currentTrack.reactiveHooks.intensity.exploreGain) || 0.78)
+      : 1.0;
+    const duckScale = state.ducked ? 0.55 : 1.0;
+    return clamp(state.volume * modeScale * duckScale, 0, 1.0);
+  }
+
+  function applyGainSmooth() {
+    if (!state.masterGain || !state.ctx) return;
+    state.masterGain.gain.setTargetAtTime(getTargetMasterGain(), state.ctx.currentTime, 0.06);
+  }
+
+  function ensureContext() {
+    if (!state.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      state.ctx = new AC();
+
+      const rf = state.ctx.createBiquadFilter();
+      rf.type = "lowpass";
+      rf.frequency.value = 18000;
+      rf.Q.value = 0.7;
+
+      const mg = state.ctx.createGain();
+      mg.gain.value = getTargetMasterGain();
+
+      const lim = state.ctx.createDynamicsCompressor();
+      lim.threshold.value = -1.8;
+      lim.knee.value = 3;
+      lim.ratio.value = 16;
+      lim.attack.value = 0.002;
+      lim.release.value = 0.09;
+
+      rf.connect(mg);
+      mg.connect(lim);
+      lim.connect(state.ctx.destination);
+
+      state.reactiveFilter = rf;
+      state.masterGain = mg;
+      state.limiter = lim;
+    }
+    if (state.ctx.state === "suspended") {
+      state.ctx.resume().catch(() => {});
+    }
+    state.unlocked = true;
+    return state.ctx;
+  }
+
+  function getNoiseBuffer(ctx) {
+    if (state.noiseBuffer && state.noiseBuffer.sampleRate === ctx.sampleRate) {
+      return state.noiseBuffer;
+    }
+    const len = ctx.sampleRate * 2;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    let lfsr = 0x7FFF;
+    for (let i = 0; i < len; i++) {
+      if ((i & 1) === 0) {
+        const bit = ((lfsr >> 0) ^ (lfsr >> 1)) & 1;
+        lfsr = (lfsr >> 1) | (bit << 14);
+      }
+      data[i] = (lfsr & 1) ? 0.85 : -0.85;
+    }
+    state.noiseBuffer = buf;
+    return buf;
+  }
+
+  function getPulseWave(ctx, duty) {
+    const d = clamp(duty != null ? duty : 0.5, 0.1, 0.9);
+    const qDuty = Math.round(d * 8) / 8;
+    if (Math.abs(qDuty - 0.5) < 0.02) return null;
+    const key = "p_" + qDuty;
+    if (state.pulseWaveCache[key]) return state.pulseWaveCache[key];
+    const harmonics = 32;
+    const real = new Float32Array(harmonics + 1);
+    const imag = new Float32Array(harmonics + 1);
+    for (let n = 1; n <= harmonics; n++) {
+      real[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * qDuty);
+    }
+    const wave = ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+    state.pulseWaveCache[key] = wave;
+    return wave;
+  }
+
+  // --------------------------------------------------------------------------
+  // COMPACT INSERT & BUS FX CHAIN (Parity with audio-studio/src/fx_chain.js)
+  // --------------------------------------------------------------------------
+  function makeBitcrushCurve(amt) {
+    const steps = Math.max(4, Math.round(36 - amt * 30));
+    const n = 2048;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      curve[i] = Math.round(x * steps) / steps;
+    }
+    return curve;
+  }
+
+  function makeDistortionCurve(amt) {
+    const k = 4 + amt * 65;
+    const n = 1024;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+    }
+    return curve;
+  }
+
+  function getReverbImpulse(ctx, seconds) {
+    const key = "rev_" + Math.round(seconds * 100);
+    if (state.reverbCache[key]) return state.reverbCache[key];
+    const len = Math.max(1024, Math.floor(ctx.sampleRate * seconds));
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    let seed = (4099 + Math.round(seconds * 100)) >>> 0;
+    function rnd() {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        data[i] = (rnd() * 2 - 1) * Math.pow(1 - i / len, 2.3) * 0.58;
+      }
+    }
+    state.reverbCache[key] = buf;
+    return buf;
+  }
+
+  function buildFxChain(ctx, fxChain, bpm) {
+    const input = ctx.createGain();
+    let tail = input;
+    const fx = fxChain || {};
+    const nodes = [input];
+
+    if (fx.bitcrush && fx.bitcrush.on && fx.bitcrush.amt > 0.02) {
+      const sh = ctx.createWaveShaper();
+      sh.curve = makeBitcrushCurve(clamp(fx.bitcrush.amt, 0, 1));
+      tail.connect(sh);
+      tail = sh;
+      nodes.push(sh);
+    }
+
+    if (fx.distortion && fx.distortion.on && fx.distortion.amt > 0.02) {
+      const sh = ctx.createWaveShaper();
+      sh.curve = makeDistortionCurve(clamp(fx.distortion.amt, 0, 1));
+      sh.oversample = "2x";
+      tail.connect(sh);
+      tail = sh;
+      nodes.push(sh);
+    }
+
+    if (fx.lowpass && fx.lowpass.on && fx.lowpass.amt > 0.02) {
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = clamp(12000 * Math.pow(0.07, clamp(fx.lowpass.amt, 0, 1)), 280, 16000);
+      lp.Q.value = clamp((fx.lowpass.count || 1) * 1.15, 0.7, 6);
+      tail.connect(lp);
+      tail = lp;
+      nodes.push(lp);
+    }
+
+    if (fx.phaser && fx.phaser.on && fx.phaser.amt > 0.02) {
+      const stages = clamp(Math.round(fx.phaser.count || 2), 1, 6);
+      const dry = ctx.createGain();
+      const wet = ctx.createGain();
+      const mix = ctx.createGain();
+      dry.gain.value = 1 - fx.phaser.amt * 0.4;
+      wet.gain.value = fx.phaser.amt * 0.55;
+      tail.connect(dry);
+      dry.connect(mix);
+      let apTail = tail;
+      for (let i = 0; i < stages; i++) {
+        const ap = ctx.createBiquadFilter();
+        ap.type = "allpass";
+        ap.frequency.value = 380 + i * 340;
+        ap.Q.value = 1.4;
+        apTail.connect(ap);
+        apTail = ap;
+        nodes.push(ap);
+      }
+      apTail.connect(wet);
+      wet.connect(mix);
+      tail = mix;
+      nodes.push(dry, wet, mix);
+    }
+
+    if (fx.flanger && fx.flanger.on && fx.flanger.amt > 0.02) {
+      const d = ctx.createDelay(0.05);
+      d.delayTime.value = 0.004 + fx.flanger.amt * 0.005;
+      const wet = ctx.createGain();
+      wet.gain.value = fx.flanger.amt * 0.45;
+      const mix = ctx.createGain();
+      tail.connect(mix);
+      tail.connect(d);
+      d.connect(wet);
+      wet.connect(mix);
+      tail = mix;
+      nodes.push(d, wet, mix);
+    }
+
+    if (fx.delay && fx.delay.on && fx.delay.amt > 0.02) {
+      const beatSec = 60 / clamp(bpm || 136, 60, 220);
+      const taps = clamp(Math.round(fx.delay.count || 3), 1, 8);
+      const d = ctx.createDelay(1.0);
+      d.delayTime.value = clamp(beatSec * 0.375, 0.06, 0.48); // dotted-8th cyberpunk delay
+      const fb = ctx.createGain();
+      fb.gain.value = clamp(0.16 + taps * 0.055, 0.14, 0.56);
+      const wet = ctx.createGain();
+      wet.gain.value = clamp(fx.delay.amt * 0.44, 0.05, 0.45);
+      const mix = ctx.createGain();
+      tail.connect(mix);
+      tail.connect(d);
+      d.connect(fb);
+      fb.connect(d);
+      d.connect(wet);
+      wet.connect(mix);
+      tail = mix;
+      nodes.push(d, fb, wet, mix);
+    }
+
+    if (fx.reverb && fx.reverb.on && fx.reverb.amt > 0.02) {
+      const sec = clamp(0.32 + (fx.reverb.count || 2) * 0.22, 0.3, 1.5);
+      const conv = ctx.createConvolver();
+      conv.buffer = getReverbImpulse(ctx, sec);
+      const wet = ctx.createGain();
+      wet.gain.value = clamp(fx.reverb.amt * 0.42, 0.05, 0.42);
+      const mix = ctx.createGain();
+      tail.connect(mix);
+      tail.connect(conv);
+      conv.connect(wet);
+      wet.connect(mix);
+      tail = mix;
+      nodes.push(conv, wet, mix);
+    }
+
+    function dispose() {
+      nodes.forEach(n => { try { n.disconnect(); } catch (_) {} });
+    }
+
+    return { input, output: tail, dispose };
+  }
+
+  function buildTrackBusGraph(ctx, track, dest) {
+    const bpm = (track.header && track.header.bpm) || 136;
+    const trackMaster = ctx.createGain();
+    trackMaster.gain.value = clamp(
+      (track.busFx && track.busFx.master && track.busFx.master.gain != null) ? track.busFx.master.gain : 0.9,
+      0.1, 1.1
+    );
+    trackMaster.connect(dest);
+
+    const synthBusFx = buildFxChain(ctx, track.busFx && track.busFx.synthBus, bpm);
+    const drumBusFx = buildFxChain(ctx, track.busFx && track.busFx.drumBus, bpm);
+    synthBusFx.output.connect(trackMaster);
+    drumBusFx.output.connect(trackMaster);
+
+    const laneFxMap = {};
+    (track.synthLanes || []).forEach(lane => {
+      const lfx = buildFxChain(ctx, lane.fxChain, bpm);
+      lfx.output.connect(synthBusFx.input);
+      laneFxMap[lane.laneId] = lfx;
+    });
+
+    const drumInsert = buildFxChain(ctx, track.drumBus && track.drumBus.fxChain, bpm);
+    drumInsert.output.connect(drumBusFx.input);
+
+    return {
+      synthBusFx,
+      drumBusFx,
+      drumInsert,
+      laneFxMap,
+      trackMaster,
+      dispose() {
+        synthBusFx.dispose();
+        drumBusFx.dispose();
+        drumInsert.dispose();
+        Object.values(laneFxMap).forEach(x => x.dispose());
+        try { trackMaster.disconnect(); } catch (_) {}
+      }
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // HARDWARE VOICE CAP & SYNTH / DRUM VOICE SCHEDULERS
+  // --------------------------------------------------------------------------
+  function registerVoice(stopFn, endTime, capConfig) {
+    if (!state.ctx) return;
+    const now = state.ctx.currentTime;
+    for (let i = state.activeVoices.length - 1; i >= 0; i--) {
+      if (state.activeVoices[i].endTime <= now) state.activeVoices.splice(i, 1);
+    }
+    const cap = capConfig || { enabled: true, maxVoices: 8 };
+    if (cap.enabled) {
+      const maxV = clamp(cap.maxVoices || 8, 4, 32);
+      while (state.activeVoices.length >= maxV) {
+        const victim = state.activeVoices.shift();
+        if (victim && victim.stop) {
+          try { victim.stop(now); } catch (_) {}
+        }
+      }
+    }
+    state.activeVoices.push({ endTime, stop: stopFn });
+  }
+
+  function scheduleSynthNote(ctx, dest, opts) {
+    const t0 = opts.time;
+    const dur = Math.max(0.03, opts.durationSec || 0.2);
+    const freq = clamp(opts.freqHz || 261.63, 24, 14000);
+    const wave = opts.wave || "square";
+    const vel = clamp((opts.vel != null ? opts.vel : 104) / 127, 0.05, 1.0);
+    const laneGain = clamp(opts.gain != null ? opts.gain : 0.72, 0, 1.2);
+    const adsr = opts.adsr || { attackMs: 8, decayMs: 120, sustain: 0.55, releaseMs: 110 };
+
+    const atk = Math.max(0.002, (adsr.attackMs || 8) / 1000);
+    const dec = Math.max(0.01, (adsr.decayMs || 120) / 1000);
+    const sus = clamp(adsr.sustain != null ? adsr.sustain : 0.55, 0.02, 1.0);
+    const rel = Math.max(0.015, (adsr.releaseMs || 110) / 1000);
+
+    const peakGain = vel * laneGain * 0.40;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.linearRampToValueAtTime(peakGain, t0 + atk);
+    env.gain.exponentialRampToValueAtTime(Math.max(0.0001, peakGain * sus), t0 + atk + dec);
+
+    const noteOff = t0 + Math.max(dur, atk + 0.01);
+    env.gain.setValueAtTime(Math.max(0.0001, peakGain * sus), noteOff);
+    env.gain.exponentialRampToValueAtTime(0.0001, noteOff + rel);
+
+    let outNode = env;
+    if (ctx.createStereoPanner && opts.pan) {
+      const panner = ctx.createStereoPanner();
+      panner.pan.setValueAtTime(clamp(opts.pan, -1, 1), t0);
+      env.connect(panner);
+      outNode = panner;
+    }
+    outNode.connect(dest);
+
+    let src;
+    if (wave === "noise") {
+      src = ctx.createBufferSource();
+      src.buffer = getNoiseBuffer(ctx);
+      src.loop = true;
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(clamp(freq * 2.2, 180, 12000), t0);
+      bp.Q.value = 3.2;
+      src.connect(bp);
+      bp.connect(env);
+    } else {
+      src = ctx.createOscillator();
+      if (wave === "square" || wave === "pulse") {
+        const pw = getPulseWave(ctx, opts.duty);
+        if (pw) src.setPeriodicWave(pw);
+        else src.type = "square";
+      } else if (wave === "saw" || wave === "sawtooth") {
+        src.type = "sawtooth";
+      } else if (wave === "triangle" || wave === "tri") {
+        src.type = "triangle";
+      } else {
+        src.type = "sine";
+      }
+      src.frequency.setValueAtTime(freq, t0);
+      if (performance.now() < state.glitchUntil) {
+        src.detune.setValueAtTime((Math.random() - 0.5) * 90, t0);
+      }
+      src.connect(env);
+    }
+
+    const endTime = noteOff + rel + 0.03;
+    src.start(t0);
+    src.stop(endTime);
+
+    registerVoice(stopT => {
+      try {
+        env.gain.cancelScheduledValues(stopT);
+        env.gain.setTargetAtTime(0.0001, stopT, 0.01);
+        src.stop(stopT + 0.03);
+      } catch (_) {}
+    }, endTime, opts.capConfig);
+  }
+
+  function scheduleDrumHit(ctx, dest, channel, opts) {
+    const t0 = opts.time;
+    const vel = clamp((opts.vel != null ? opts.vel : 108) / 127, 0.08, 1.0);
+    const accent = opts.accent ? 1.18 : 1.0;
+    const cfg = opts.settings || {};
+    const busGain = clamp(opts.busGain != null ? opts.busGain : 0.85, 0, 1.3);
+    const chGain = clamp(cfg.gain != null ? cfg.gain : 0.85, 0, 1.3);
+    const amp = vel * accent * busGain * chGain * 0.62;
+
+    if (channel === "kick") {
+      const tune = clamp(cfg.tuneHz || 56, 32, 130);
+      const decay = clamp((cfg.decayMs || 160) / 1000, 0.05, 0.55);
+      const punch = clamp(cfg.punch != null ? cfg.punch : 0.75, 0.1, 1.0);
+
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(tune * (2.2 + punch * 2.4), t0);
+      osc.frequency.exponentialRampToValueAtTime(tune, t0 + 0.045);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(24, tune * 0.62), t0 + decay);
+      g.gain.setValueAtTime(amp, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(t0);
+      osc.stop(t0 + decay + 0.02);
+
+      const click = ctx.createOscillator();
+      const cg = ctx.createGain();
+      click.type = "square";
+      click.frequency.setValueAtTime(220 + punch * 260, t0);
+      click.frequency.exponentialRampToValueAtTime(70, t0 + 0.018);
+      cg.gain.setValueAtTime(amp * 0.35 * punch, t0);
+      cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.02);
+      click.connect(cg);
+      cg.connect(dest);
+      click.start(t0);
+      click.stop(t0 + 0.025);
+      return;
+    }
+
+    if (channel === "snare") {
+      const tune = clamp(cfg.tuneHz || 195, 100, 420);
+      const decay = clamp((cfg.decayMs || 140) / 1000, 0.05, 0.45);
+      const snappy = clamp(cfg.snappy != null ? cfg.snappy : 0.8, 0.1, 1.0);
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = getNoiseBuffer(ctx);
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(1100, t0);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(amp * snappy, t0);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+      noise.connect(hp);
+      hp.connect(ng);
+      ng.connect(dest);
+      noise.start(t0);
+      noise.stop(t0 + decay + 0.02);
+
+      const body = ctx.createOscillator();
+      const bg = ctx.createGain();
+      body.type = "triangle";
+      body.frequency.setValueAtTime(tune * 1.45, t0);
+      body.frequency.exponentialRampToValueAtTime(tune * 0.65, t0 + decay * 0.65);
+      bg.gain.setValueAtTime(amp * 0.6, t0);
+      bg.gain.exponentialRampToValueAtTime(0.0001, t0 + decay * 0.7);
+      body.connect(bg);
+      bg.connect(dest);
+      body.start(t0);
+      body.stop(t0 + decay + 0.02);
+      return;
+    }
+
+    if (channel === "hats") {
+      const tone = clamp(cfg.toneHz || 7800, 3000, 14000);
+      const decay = clamp(((opts.accent ? (cfg.openDecayMs || 180) : (cfg.decayMs || 48))) / 1000, 0.02, 0.4);
+      const noise = ctx.createBufferSource();
+      noise.buffer = getNoiseBuffer(ctx);
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(tone, t0);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(amp * 0.72, t0);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+      noise.connect(hp);
+      hp.connect(ng);
+      ng.connect(dest);
+      noise.start(t0);
+      noise.stop(t0 + decay + 0.02);
+      return;
+    }
+
+    // Cymbal
+    const tone = clamp(cfg.toneHz || 5200, 2200, 12000);
+    const decay = clamp((cfg.decayMs || 360) / 1000, 0.1, 1.2);
+    const metal = clamp(cfg.metal != null ? cfg.metal : 0.7, 0.1, 1.0);
+    const noise = ctx.createBufferSource();
+    noise.buffer = getNoiseBuffer(ctx);
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(tone, t0);
+    bp.Q.value = 1.4;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(amp * 0.65, t0);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+    noise.connect(bp);
+    bp.connect(ng);
+    ng.connect(dest);
+    noise.start(t0);
+    noise.stop(t0 + decay + 0.03);
+
+    [1.0, 1.47, 1.93].forEach(r => {
+      const osc = ctx.createOscillator();
+      const og = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(clamp((tone * 0.16) * r, 300, 6000), t0);
+      og.gain.setValueAtTime(amp * 0.14 * metal, t0);
+      og.gain.exponentialRampToValueAtTime(0.0001, t0 + decay * 0.75);
+      osc.connect(og);
+      og.connect(dest);
+      osc.start(t0);
+      osc.stop(t0 + decay + 0.03);
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // 32-STEP SONG SEQUENCER LOOKAHEAD SCHEDULER
+  // --------------------------------------------------------------------------
+  function scheduleTrackStep(ctx, track, busGraph, stepIdx, timeSec, slotData, effBpm) {
+    const stepDurSec = (60 / effBpm) / 4;
+    const slotBars = getSlotBars(slotData, track);
+    const localSteps = Math.max(16, slotBars * 16);
+    const localStep = ((Math.round(stepIdx) % localSteps) + localSteps) % localSteps;
+
+    const lanes = track.synthLanes || [];
+    const anySolo = lanes.some(l => l.solo) || (track.drumBus && track.drumBus.solo);
+    const capConfig = track.hardwareCap || { enabled: true, maxVoices: 8 };
+
+    for (let i = 0; i < lanes.length; i++) {
+      const lane = lanes[i];
+      if (lane.mute) continue;
+      if (anySolo && !lane.solo) continue;
+      const dest = (busGraph.laneFxMap && busGraph.laneFxMap[lane.laneId])
+        ? busGraph.laneFxMap[lane.laneId].input
+        : busGraph.synthBusFx.input;
+
+      const laneNotes = (slotData && slotData.synthNotes)
+        ? (slotData.synthNotes[lane.laneId] || [])
+        : (lane.notes || []);
+
+      for (let n = 0; n < laneNotes.length; n++) {
+        const note = laneNotes[n];
+        if (Math.round(note.step) !== localStep) continue;
+        const baseMidi = noteToMidi(note.pitch);
+        const totalOct = (lane.octaveOffset || 0) + (note.octShift || 0);
+        const freq = midiToFreq(baseMidi, totalOct, 0);
+        const durSec = Math.max(0.04, (note.durSteps || 1) * stepDurSec * 0.94);
+
+        scheduleSynthNote(ctx, dest, {
+          time: timeSec,
+          freqHz: freq,
+          durationSec: durSec,
+          wave: lane.wave,
+          duty: lane.duty,
+          vel: note.vel != null ? note.vel : 104,
+          gain: lane.gain,
+          pan: lane.pan,
+          adsr: lane.adsr,
+          capConfig
+        });
+      }
+    }
+
+    const db = track.drumBus;
+    if (db && !db.mute && (!anySolo || db.solo)) {
+      const chSettings = db.channelSettings || {};
+      const drumSteps = (slotData && Array.isArray(slotData.drumSteps))
+        ? slotData.drumSteps
+        : (db.steps || []);
+
+      for (let d = 0; d < drumSteps.length; d++) {
+        const hit = drumSteps[d];
+        if (Math.round(hit.step) !== localStep) continue;
+        const sc = chSettings[hit.ch] || {};
+        if (sc.mute) continue;
+        scheduleDrumHit(ctx, busGraph.drumInsert.input, hit.ch, {
+          time: timeSec,
+          vel: hit.vel != null ? hit.vel : 108,
+          accent: !!hit.accent,
+          busGain: db.gain,
+          settings: sc
+        });
+      }
+    }
+  }
+
+  function schedulerTick() {
+    if (!transport.playing || !state.currentTrack || !state.ctx || !transport.busNodes) return;
+    const track = state.currentTrack;
+    const seq = track.sequencer && track.sequencer.enabled && Array.isArray(track.sequencer.slots)
+      ? track.sequencer
+      : null;
+
+    const baseBpm = clamp((track.header && track.header.bpm) || 136, 60, 220);
+    const effBpm = clamp(baseBpm * state.bpmMultiplier, 60, 240);
+    const stepDurSec = (60 / effBpm) / 4;
+
+    while (transport.nextStepTime < state.ctx.currentTime + transport.scheduleAheadSec) {
+      const runTime = transport.nextStepTime;
+
+      if (seq && transport.songMode) {
+        let slotData = seq.slots[transport.currentSeqStep];
+        if (!isSlotNonEmpty(slotData) && transport.currentSeqStep > 0) {
+          transport.currentSeqStep = 0;
+          transport.stepInSeq = 0;
+          slotData = seq.slots[0];
+        }
+        const slotBars = getSlotBars(slotData, track);
+        const slotTotalSteps = Math.max(16, slotBars * 16);
+        if (transport.stepInSeq >= slotTotalSteps) transport.stepInSeq = 0;
+
+        if (isSlotNonEmpty(slotData)) {
+          scheduleTrackStep(state.ctx, track, transport.busNodes, transport.stepInSeq, runTime, slotData, effBpm);
+        }
+
+        transport.stepInSeq++;
+        if (transport.stepInSeq >= slotTotalSteps) {
+          transport.stepInSeq = 0;
+          const nextIdx = (transport.currentSeqStep + 1) % seq.slots.length;
+          transport.currentSeqStep = isSlotNonEmpty(seq.slots[nextIdx]) ? nextIdx : 0;
+        }
+      } else {
+        const loopSteps = Math.max(16, getSlotBars(null, track) * 16);
+        const local = transport.currentStep % loopSteps;
+        scheduleTrackStep(state.ctx, track, transport.busNodes, local, runTime, null, effBpm);
+        transport.currentStep = (local + 1) % loopSteps;
+      }
+
+      transport.nextStepTime += stepDurSec;
+    }
+  }
+
+  function stop() {
+    transport.playing = false;
+    if (transport.timerId) {
+      clearInterval(transport.timerId);
+      transport.timerId = null;
+    }
+    if (transport.busNodes) {
+      transport.busNodes.dispose();
+      transport.busNodes = null;
+    }
+    const now = state.ctx ? state.ctx.currentTime : 0;
+    state.activeVoices.forEach(v => { try { v.stop(now); } catch (_) {} });
+    state.activeVoices = [];
+  }
+
+  function startTrackObject(track, labelFile) {
+    if (!track) return false;
+    stop();
+    state.currentTrack = track;
+    state.currentFile = labelFile || track.trackId || "custom_track";
+
+    if (state.muted || !state.unlocked) return false;
+    const ctx = ensureContext();
+    if (!ctx || !state.reactiveFilter) return false;
+
+    const seq = track.sequencer && track.sequencer.enabled && Array.isArray(track.sequencer.slots)
+      ? track.sequencer
+      : null;
+    const hasSeqContent = !!(seq && seq.slots.some(isSlotNonEmpty));
+
+    transport.songMode = hasSeqContent;
+    transport.currentSeqStep = 0;
+    transport.stepInSeq = 0;
+    transport.currentStep = 0;
+    transport.busNodes = buildTrackBusGraph(ctx, track, state.reactiveFilter);
+    transport.nextStepTime = ctx.currentTime + 0.05;
+    transport.playing = true;
+    applyGainSmooth();
+
+    transport.timerId = setInterval(schedulerTick, transport.lookaheadMs);
+    schedulerTick();
+    return true;
+  }
+
+  // --------------------------------------------------------------------------
+  // TRACK FETCHING & GAME-PHASE ROUTING
+  // --------------------------------------------------------------------------
+  async function fetchTrack(filename) {
+    if (!filename) return null;
+    if (state.trackCache[filename]) return state.trackCache[filename];
+    if (state.loadingMap[filename]) return state.loadingMap[filename];
+
+    const url = state.musicBaseUrl + encodeURIComponent(filename);
+    const p = fetch(url)
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (data && typeof data === "object") state.trackCache[filename] = data;
+        delete state.loadingMap[filename];
+        return data;
+      })
+      .catch(() => {
+        delete state.loadingMap[filename];
+        return null;
+      });
+    state.loadingMap[filename] = p;
+    return p;
+  }
+
+  async function playFile(filename, modeLabel) {
+    if (!filename) return false;
+    state.desiredFile = filename;
+    if (modeLabel) state.desiredMode = modeLabel;
+
+    if (state.currentFile === filename && transport.playing) {
+      applyGainSmooth();
+      return true;
+    }
+
+    const track = await fetchTrack(filename);
+    if (!track || state.desiredFile !== filename) return false;
+    return startTrackObject(track, filename);
+  }
+
+  function configureFromManifest(manifestObj) {
+    if (!manifestObj || !manifestObj.audio) return;
+    if (manifestObj.audio.musicBaseUrl) state.musicBaseUrl = manifestObj.audio.musicBaseUrl;
+    if (manifestObj.audio.music && typeof manifestObj.audio.music === "object") {
+      Object.assign(state.manifestMusic, manifestObj.audio.music);
+    }
+  }
+
+  function syncToState(gameState, manifestObj) {
+    if (manifestObj) configureFromManifest(manifestObj);
+    if (!gameState) return;
+
+    const m = state.manifestMusic;
+    let targetFile = m.title;
+    let mode = "explore";
+
+    if (gameState.phase === "BATTLE") {
+      const hasBossOrElite = Array.isArray(gameState.enemies) && gameState.enemies.some(e => e && e.hp > 0 && (e.tier === "BOSS" || e.tier === "ELITE"));
+      targetFile = hasBossOrElite ? (m.boss || m.combat) : m.combat;
+      mode = hasBossOrElite ? "boss" : "combat";
+
+      // Reactive <35% HP BPM boost (Audio Spec reactiveHooks.intensity)
+      const hpPct = (gameState.hp || 0) / Math.max(1, gameState.maxHp || 1);
+      const boost = (state.currentTrack && state.currentTrack.reactiveHooks && state.currentTrack.reactiveHooks.intensity && state.currentTrack.reactiveHooks.intensity.hpCriticalBpmBoost) || 1.08;
+      state.bpmMultiplier = hpPct < 0.35 ? boost : 1.0;
+    } else if (gameState.phase === "VICTORY_SCREEN") {
+      targetFile = m.victory || m.title;
+      mode = "victory";
+      state.bpmMultiplier = 1.0;
+    } else if (gameState.phase === "FLATLINE") {
+      targetFile = m.flatline || m.title;
+      mode = "flatline";
+      state.bpmMultiplier = 1.0;
+    } else {
+      targetFile = (gameState.phase === "HUB") ? (m.hub || m.title) : (m.board || m.title);
+      mode = "explore";
+      state.bpmMultiplier = 1.0;
+    }
+
+    state.desiredMode = mode;
+    if (targetFile && (targetFile !== state.desiredFile || (!transport.playing && state.unlocked && !state.muted))) {
+      playFile(targetFile, mode);
+    } else {
+      applyGainSmooth();
+    }
+  }
+
+  function triggerNetHackSweep() {
+    if (!state.reactiveFilter || !state.ctx || state.muted) return;
+    const now = state.ctx.currentTime;
+    state.reactiveFilter.frequency.cancelScheduledValues(now);
+    state.reactiveFilter.frequency.setValueAtTime(16000, now);
+    state.reactiveFilter.frequency.exponentialRampToValueAtTime(1400, now + 0.14);
+    state.reactiveFilter.frequency.exponentialRampToValueAtTime(18000, now + 0.72);
+  }
+
+  function triggerRelicGlitch(durationMs) {
+    state.glitchUntil = performance.now() + (durationMs || 900);
+  }
+
+  function setDucked(flag) {
+    state.ducked = !!flag;
+    applyGainSmooth();
+  }
+
+  function setMuted(flag) {
+    state.muted = !!flag;
+    savePrefs();
+    if (state.muted) {
+      stop();
+    } else {
+      ensureContext();
+      if (state.currentTrack) startTrackObject(state.currentTrack, state.currentFile);
+      else if (state.desiredFile) playFile(state.desiredFile, state.desiredMode);
+    }
+    return state.muted;
+  }
+
+  function toggleMute() {
+    return setMuted(!state.muted);
+  }
+
+  function setVolume(v) {
+    state.volume = clamp(Number(v), 0, 1);
+    savePrefs();
+    applyGainSmooth();
+    return state.volume;
+  }
+
+  function listManifestTracks() {
+    return Object.assign({}, state.manifestMusic);
+  }
+
+  function getStatus() {
+    return {
+      muted: state.muted,
+      volume: state.volume,
+      playing: transport.playing,
+      currentFile: state.currentFile,
+      desiredMode: state.desiredMode,
+      bpmMultiplier: state.bpmMultiplier,
+      unlocked: state.unlocked
+    };
+  }
+
+  function checkLiveBridge() {
+    try {
+      const raw = localStorage.getItem(AUDIO_BRIDGE_KEY);
+      if (!raw) return false;
+      const msg = JSON.parse(raw);
+      if (msg && msg.kind === "music" && msg.payload) {
+        if (typeof window.logMsg === "function") {
+          window.logMsg(">> AUDIO BRIDGE: Playing live Studio track [" + (msg.payload.trackId || "studio") + "]");
+        }
+        return startTrackObject(msg.payload, "studio_bridge_track");
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function armAutoUnlock() {
+    if (typeof window === "undefined") return;
+    const unlock = () => {
+      if (!state.unlocked) {
+        ensureContext();
+        if (!state.muted && !transport.playing) {
+          if (state.currentTrack) startTrackObject(state.currentTrack, state.currentFile);
+          else if (state.desiredFile) playFile(state.desiredFile, state.desiredMode);
+        }
+      }
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+    };
+    window.addEventListener("pointerdown", unlock, { passive: true });
+    window.addEventListener("keydown", unlock, { passive: true });
+    window.addEventListener("storage", e => {
+      if (e.key === AUDIO_BRIDGE_KEY) checkLiveBridge();
+    });
+  }
+
+  loadPrefs();
+  armAutoUnlock();
+
+  return {
+    configureFromManifest,
+    syncToState,
+    playFile,
+    startTrackObject,
+    stop,
+    setMuted,
+    toggleMute,
+    setVolume,
+    setDucked,
+    triggerNetHackSweep,
+    triggerRelicGlitch,
+    listManifestTracks,
+    getStatus,
+    checkLiveBridge
+  };
+})();

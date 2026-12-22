@@ -1,10 +1,14 @@
-// Night City Slay - Action Sprite Overlay Engine (src/action_overlays.js)
-// Implements ANM-064 (22x16 rotatable/mirrorable Action Overlays) & ANM-065 (80x22 Comic Impacts):
-// - Triggers immediately on card press or enemy hit for 0.5s (500ms)
-// - Supports 90° increment rotation (0°/90°/180°/270°) + Horizontal/Vertical mirroring
-// - Half-block subpixel rotation preserves true visual aspect ratio on 90°/270° turns
-// - Random placement inside target sprite (Enemy 80x22 or V Avatar 22x16)
-// - Random static weathering (grunge / rust / scratched wear) applied per trigger for variety
+// ============================================================================
+// NIGHT CITY SLAY // ACTION SPRITE OVERLAY ENGINE (src/action_overlays.js)
+// Implements:
+// - ANM-064: 22x16 rotatable (0°/90°/180°/270°) & H/V mirrorable overlays
+// - ANM-065: 80x22 Full-Width Comic Impacts
+// - ANM-069: Automatic Burst Directional Bullet Sweeps:
+//     * Side-to-Side (horizontal strafe sweep) for SMGs & smaller auto firearms
+//     * Up-and-Down (vertical recoil/suppression sweep) for Heavy / MG / LMG / AR
+// - Shock 01/02: 3-6 sequential random-spot lightning flashes
+// - Luminance-masked random static weathering per overlay trigger
+// ============================================================================
 
 window.ActionOverlays = (function () {
   const gridRegistry = {};
@@ -166,7 +170,7 @@ window.ActionOverlays = (function () {
     return { cols: outC, rows: outR, cells: cells };
   }
 
-  function pushSingleOverlay(unitId, category, list, o, delayMs, overrideDur) {
+  function pushSingleOverlay(unitId, category, list, o, delayMs, overrideDur, posR, posC) {
     const chosenFile = (typeof o.variantIndex === "number" && list[o.variantIndex])
       ? list[o.variantIndex]
       : list[Math.floor(Math.random() * list.length)];
@@ -187,7 +191,8 @@ window.ActionOverlays = (function () {
     if (weather !== "none" && window.CellShaders) {
       window.CellShaders.applyWeathering(
         xformed.cells, xformed.rows, xformed.cols,
-        weather, weatherIntensity, weatherSeed, null
+        weather, weatherIntensity, weatherSeed, null,
+        { maskDark: true, minLuma: 30 }
       );
     }
 
@@ -195,12 +200,44 @@ window.ActionOverlays = (function () {
     activeOverlays[unitId].push({
       grid: xformed,
       isFullWidth: isFullWidth,
-      seedR: Math.random(),
-      seedC: Math.random(),
+      seedR: typeof posR === "number" ? Math.max(0, Math.min(1, posR)) : Math.random(),
+      seedC: typeof posC === "number" ? Math.max(0, Math.min(1, posC)) : Math.random(),
       startedAt: performance.now() + (delayMs || 0),
       duration: overrideDur || o.duration || 500
     });
     return true;
+  }
+
+  // ANM-069: Automatic Burst Directional Bullet Sweep
+  // - mode "horizontal" / "smg": side-to-side strafe across sprite (SMGs & smaller auto firearms)
+  // - mode "vertical" / "heavy": up-and-down recoil/suppression sweep (Heavy Weapons, MGs, LMGs, ARs)
+  function triggerBulletSweep(unitId, mode, opts) {
+    if (!unitId) return false;
+    const o = opts || {};
+    const list = categoryMap.bullet;
+    if (!list || !list.length) return false;
+
+    const isVert = (mode === "vertical" || mode === "heavy" || mode === "mg");
+    const count = Math.max(3, Math.min(6, o.count || (isVert ? 4 : 4)));
+    const reverse = typeof o.reverse === "boolean" ? o.reverse : (Math.random() < 0.5);
+    const stepMs = o.stepMs || (isVert ? 115 : 100);
+    const flashDur = o.duration || (isVert ? 360 : 340);
+
+    // Anchor band along the perpendicular axis with tight jitter
+    const anchor = 0.25 + Math.random() * 0.5;
+    let any = false;
+
+    for (let i = 0; i < count; i++) {
+      const t = count > 1 ? (i / (count - 1)) : 0.5;
+      const sweepPos = reverse ? (1 - t) : t;
+      const jitter = (Math.random() - 0.5) * 0.16;
+      const posR = isVert ? sweepPos : (anchor + jitter);
+      const posC = isVert ? (anchor + jitter) : sweepPos;
+      if (pushSingleOverlay(unitId, "bullet", list, o, i * stepMs, flashDur, posR, posC)) {
+        any = true;
+      }
+    }
+    return any;
   }
 
   function trigger(unitId, category, opts) {
@@ -209,9 +246,14 @@ window.ActionOverlays = (function () {
     const list = categoryMap[category];
     if (!list || !list.length) return false;
 
-    // Shock 01/02: 3-6 sequential random-spot flashes one after another!
+    // ANM-069 Directional Bullet Sweeps when sweep option is specified
+    if (category === "bullet" && o.sweep) {
+      return triggerBulletSweep(unitId, o.sweep, o);
+    }
+
+    // Shock 01/02: 3-6 sequential random-spot flashes one after another
     if (category === "shock" && !o.single) {
-      const count = 3 + Math.floor(Math.random() * 4); // 3 to 6 sequential flashes
+      const count = 3 + Math.floor(Math.random() * 4);
       const stepMs = 125;
       const flashDur = 210;
       let any = false;
@@ -221,7 +263,7 @@ window.ActionOverlays = (function () {
       return any;
     }
 
-    return pushSingleOverlay(unitId, category, list, o, o.delayMs || 0, o.duration || 500);
+    return pushSingleOverlay(unitId, category, list, o, o.delayMs || 0, o.duration || 500, o.posR, o.posC);
   }
 
   function clearUnit(unitId) {
@@ -248,15 +290,15 @@ window.ActionOverlays = (function () {
         startR = Math.floor((rows - g.rows) / 2);
         startC = Math.floor((cols - g.cols) / 2);
       } else if (cols <= 28 && rows <= 20) {
-        const jitterR = Math.round((ov.seedR - 0.5) * 4);
-        const jitterC = Math.round((ov.seedC - 0.5) * 6);
+        const jitterR = Math.round((ov.seedR - 0.5) * 6);
+        const jitterC = Math.round((ov.seedC - 0.5) * 8);
         startR = Math.floor((rows - g.rows) / 2) + jitterR;
         startC = Math.floor((cols - g.cols) / 2) + jitterC;
       } else {
         const maxR = Math.max(0, rows - g.rows);
         const maxC = Math.max(0, cols - g.cols);
-        startR = maxR > 0 ? Math.floor(ov.seedR * (maxR + 1)) : Math.floor((rows - g.rows) / 2);
-        startC = maxC > 0 ? Math.floor(ov.seedC * (maxC + 1)) : Math.floor((cols - g.cols) / 2);
+        startR = maxR > 0 ? Math.round(ov.seedR * maxR) : Math.floor((rows - g.rows) / 2);
+        startC = maxC > 0 ? Math.round(ov.seedC * maxC) : Math.floor((cols - g.cols) / 2);
       }
 
       for (let r = 0; r < g.rows; r++) {
@@ -284,6 +326,7 @@ window.ActionOverlays = (function () {
     hasGrid: hasGrid,
     transformGrid: transformGrid,
     trigger: trigger,
+    triggerBulletSweep: triggerBulletSweep,
     clearUnit: clearUnit,
     compositeOntoBuffer: compositeOntoBuffer
   };

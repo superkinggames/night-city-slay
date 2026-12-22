@@ -1,22 +1,39 @@
 // ============================================================================
-// NIGHT CITY SLAY // CANVAS ORCHESTRATOR, ASSET LOADER & STUDIO BRIDGE (src/render.js)
-// Slimmed renderer delegating HTML templates to window.RenderViews (src/render_views.js).
-// Handles:
-//   - Manifest loading & lazy asset caching (including named Boss/Elite portraits)
-//   - Battle-Start 0.5-0.8s Faction Logo Flash -> Named/Faction Unit Portrait
-//   - Progressive HP Damage Weathering (ANM-057) & ASCII Studio Live Bridge
-//   - Daemon Typing telemetry + 8-bit tick SFX + Combat Callout VFX
-//   - 90ms live canvas & status-badge animation loop
+// NIGHT CITY SLAY // CANVAS ORCHESTRATOR, ASSET LOADER & LIVE LOOP (src/render.js)
+// Delegating HTML templates to window.RenderViews (src/render_views.js).
+//
+// Build Updates Included:
+//   - Animated Dynamic Battle Telemetry Ticker (#battle-ticker beside TURN X)
+//     while keeping the bottom #log strictly plain static history
+//   - ANM-070: Staggered 8-12s periodic HUD glitch sweep across Hand Card titles
+//     (0.45-0.68s cryptic sweep preserving rarity color)
+//   - 5-Track 8-Bit Music sync via window.GameMusic.syncToState()
+//   - Shared asset cache API (window.RenderAssets) for Belt Item Inspection modal
+//   - Non-dark luminance-masked progressive HP damage weathering (ANM-057)
 // ============================================================================
 let manifest = null;
 const assetCache = {};
 let tick = 0;
-let typingTimer = null;
-let activeTypingText = "";
+
+// Dynamic Battle Telemetry Ticker state (Hostiles header left slot)
+let tickerTimer = null;
+let tickerFullText = "";
+let tickerCurrentText = "";
+let tickerTone = "cyan";
+
+// ANM-070: Per-card staggered 8-12s Hand Card title glitch schedule
+const cardGlitchSched = {};
 
 const STUDIO_BRIDGE_KEY = "ncs_studio_live_bridge";
 window.studioOverrides = {};
 window.weatheringOverride = { mode: "auto", animated: false };
+
+function escLog(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
 
 function loadStudioBridge() {
   try {
@@ -73,6 +90,13 @@ async function fetchAsset(filename) {
   }
 }
 
+// Shared asset helper for Belt Item Inspection modal & FX Lab
+window.RenderAssets = {
+  fetchAsset: fetchAsset,
+  getCachedAsset: function (filename) { return filename ? (assetCache[filename] || null) : null; },
+  getManifest: function () { return manifest; }
+};
+
 async function loadManifestAndUi() {
   const pill = document.getElementById("hdr-pill");
   try {
@@ -82,6 +106,10 @@ async function loadManifestAndUi() {
 
     if (window.ActionOverlays && manifest.actions) {
       window.ActionOverlays.setCategories(manifest.actions);
+    }
+    if (window.GameMusic) {
+      window.GameMusic.configureFromManifest(manifest);
+      if (window.state) window.GameMusic.syncToState(window.state, manifest);
     }
 
     const corePreload = [
@@ -129,7 +157,6 @@ async function preloadSecondaryAssets() {
     });
   }
 
-  // Load 22x16 action overlays first so Title screen Lifepath flashes immediately
   await Promise.all(actionFiles.map(async fn => {
     const raw = await fetchAsset(fn);
     if (raw && window.SpriteCanvas && window.ActionOverlays) {
@@ -152,7 +179,6 @@ function getEnemyLogoAssetName(enemy) {
 
 function getEnemyPortraitAssetName(enemy) {
   if (!enemy) return null;
-  // Prefer dedicated named Boss/Elite portrait from data/enemies_roster.js
   if (enemy.portraitAsset) return enemy.portraitAsset;
   if (!manifest || !manifest.portraits) return null;
   const list = manifest.portraits[enemy.faction];
@@ -161,7 +187,6 @@ function getEnemyPortraitAssetName(enemy) {
   return list[idx];
 }
 
-// Battle-Start Only Logo Flash (0.5-0.8s) -> Named/Faction Portrait (w/ Logo fallback)
 function getActiveEnemyVisualFile(enemy, now) {
   const st = window.state;
   const logoFile = getEnemyLogoAssetName(enemy);
@@ -187,13 +212,13 @@ function getGridOrStudio(slotKey, fileKey, fallbackText) {
   return window.SpriteCanvas.getGrid(fileKey || slotKey, fileKey ? assetCache[fileKey] : null, fallbackText);
 }
 
-// Rolled Progressive HP Damage Weathering (ANM-057) for BOTH Enemies and V; Grunge is static-only (ANM-039)
+// Rolled Progressive HP Damage Weathering (ANM-057) with Non-Dark Luminance Masking
 function resolveUnitDamageShaders(unit, isPlayer) {
   const ov = window.weatheringOverride || { mode: "auto", animated: false };
   if (ov.mode === "off") return [];
   if (ov.mode && ov.mode !== "auto") {
     const isAnim = (ov.mode === "grunge") ? false : !!ov.animated;
-    return [{ mode: ov.mode, intensity: 0.68, animated: isAnim, seed: unit ? unit.weatheringSeed : 42 }];
+    return [{ mode: ov.mode, intensity: 0.68, animated: isAnim, seed: unit ? unit.weatheringSeed : 42, maskDark: true, minLuma: 30 }];
   }
   if (!unit) return [];
   if (!isPlayer && unit.hp <= 0) return [];
@@ -206,10 +231,10 @@ function resolveUnitDamageShaders(unit, isPlayer) {
   if (hpPct < 0.75) {
     const intensity = hpPct < 0.25 ? 0.82 : (hpPct < 0.50 ? 0.60 : 0.38);
     const anim = (rolled === "rust" && hpPct < 0.25);
-    out.push({ mode: rolled, intensity: intensity, animated: anim, seed: seed });
+    out.push({ mode: rolled, intensity: intensity, animated: anim, seed: seed, maskDark: true, minLuma: 30 });
   }
   if (!isPlayer && unit.status && unit.status.MALFUNCTION && rolled !== "rust") {
-    out.push({ mode: "rust", intensity: 0.55, animated: true, seed: seed + 19 });
+    out.push({ mode: "rust", intensity: 0.55, animated: true, seed: seed + 19, maskDark: true, minLuma: 30 });
   }
   return out.slice(0, 2);
 }
@@ -218,23 +243,49 @@ window.fitArt = function () {
   drawAllCanvases();
 };
 
-window.startDaemonTyping = function (fullText) {
-  if (typingTimer) clearInterval(typingTimer);
+// ----------------------------------------------------------------------------
+// ANIMATED DYNAMIC BATTLE TELEMETRY TICKER (Replaces "HOSTILES [TAP TO TARGET]")
+// ----------------------------------------------------------------------------
+function paintBattleTickerDom(isTyping) {
+  const el = document.getElementById("battle-ticker");
+  if (!el) return;
+  el.textContent = tickerCurrentText || tickerFullText || "SYS.NET // HOSTILES LOCKED";
+  el.className = "battle-ticker ticker-" + (tickerTone || "cyan") + (isTyping ? " is-typing" : "");
+}
+
+window.startBattleTicker = function (fullText, tone) {
+  if (tickerTimer) {
+    clearInterval(tickerTimer);
+    tickerTimer = null;
+  }
+  tickerFullText = String(fullText || "SYS.NET // READY");
+  tickerTone = tone || "cyan";
   let i = 0;
-  activeTypingText = "";
-  typingTimer = setInterval(() => {
-    i++;
-    activeTypingText = fullText.slice(0, i);
-    renderLog();
-    if (i % 3 === 1 && window.GameAudio) {
-      window.GameAudio.playEvent("ui_tick", { gainScale: 0.35 });
+  tickerCurrentText = "";
+  paintBattleTickerDom(true);
+
+  tickerTimer = setInterval(() => {
+    i += 2;
+    if (i >= tickerFullText.length) {
+      tickerCurrentText = tickerFullText;
+      paintBattleTickerDom(false);
+      clearInterval(tickerTimer);
+      tickerTimer = null;
+      return;
     }
-    if (i >= fullText.length) {
-      clearInterval(typingTimer);
-      typingTimer = null;
-      setTimeout(() => { activeTypingText = ""; renderLog(); }, 800);
+    const glyphs = window.NCS_CRYPTIC || ["░", "▒", "▓"];
+    const cursorGlyph = glyphs[i % glyphs.length];
+    tickerCurrentText = tickerFullText.slice(0, i) + cursorGlyph;
+    paintBattleTickerDom(true);
+    if (i % 6 === 2 && window.GameAudio) {
+      window.GameAudio.playEvent("ui_tick", { gainScale: 0.28 });
     }
-  }, 30);
+  }, 24);
+};
+
+// Backwards-compatible alias routed to the Hostiles header ticker
+window.startDaemonTyping = function (fullText) {
+  window.startBattleTicker(fullText, "cyan");
 };
 
 window.fireVfx = function (targetId, frameId, type, isCrit) {
@@ -258,12 +309,12 @@ window.fireVfx = function (targetId, frameId, type, isCrit) {
   }
 };
 
+// Bottom TELEMETRY log is strictly plain static action history (no animations)
 function renderLog() {
   const st = window.state;
   const el = document.getElementById("log");
   if (!st || !el) return;
-  const top = activeTypingText ? '<div class="typing-line">' + activeTypingText + "</div>" : "";
-  el.innerHTML = top + st.logs.map(l => "<div>" + l + "</div>").join("");
+  el.innerHTML = st.logs.map(l => "<div>" + escLog(l) + "</div>").join("");
 }
 window.renderLogOnly = renderLog;
 
@@ -290,6 +341,56 @@ function updateLiveStatusBadges(now) {
   });
 }
 
+// ANM-070: Hand Card Title Periodic Glitch Sweep (staggered every 8-12s per card)
+function updateHandCardTitleGlitches(now) {
+  const st = window.state;
+  if (!st || st.phase !== "BATTLE") return;
+  const glyphs = window.NCS_CRYPTIC || ["░", "▒", "▓", "§", "Ø", "҂", "╳", "╬", "⌘", "¿"];
+  const frame = Math.floor(now / 90);
+
+  document.querySelectorAll(".card-title-text[data-card-uid]").forEach(el => {
+    if (el.getAttribute("data-relic-scramble") === "1") return;
+    const uid = el.getAttribute("data-card-uid");
+    const orig = el.getAttribute("data-orig-title") || "";
+    if (!uid || !orig) return;
+
+    let slot = cardGlitchSched[uid];
+    if (!slot) {
+      const firstDelay = 3200 + Math.floor(Math.random() * 8800);
+      const dur = 440 + Math.floor(Math.random() * 240);
+      slot = { nextStart: now + firstDelay, endAt: now + firstDelay + dur, seed: Math.floor(Math.random() * 999) };
+      cardGlitchSched[uid] = slot;
+    }
+
+    if (now > slot.endAt) {
+      // Roll next glitch 8-12 seconds out
+      const wait = 8000 + Math.floor(Math.random() * 4000);
+      const dur = 440 + Math.floor(Math.random() * 240);
+      slot.nextStart = now + wait;
+      slot.endAt = slot.nextStart + dur;
+      slot.seed = (slot.seed + 73) % 999;
+    }
+
+    if (now >= slot.nextStart && now <= slot.endAt) {
+      const p = (now - slot.nextStart) / Math.max(1, slot.endAt - slot.nextStart);
+      const chars = orig.split("");
+      const sweepIdx = Math.floor(p * chars.length);
+      for (let d = -1; d <= 1; d++) {
+        const idx = sweepIdx + d;
+        if (idx >= 0 && idx < chars.length && chars[idx] !== " ") {
+          chars[idx] = glyphs[(idx + frame + slot.seed) % glyphs.length];
+        }
+      }
+      const nextStr = chars.join("");
+      if (el.textContent !== nextStr) el.textContent = nextStr;
+      el.classList.add("title-glitching");
+    } else {
+      if (el.textContent !== orig) el.textContent = orig;
+      el.classList.remove("title-glitching");
+    }
+  });
+}
+
 function drawAllCanvases(now) {
   const st = window.state;
   if (!st || !window.SpriteCanvas) return;
@@ -298,14 +399,14 @@ function drawAllCanvases(now) {
   const isTitle = st.phase === "TITLE";
   const bootP = (isTitle && window.TitleScreen) ? window.TitleScreen.getBootProgress(ts) : 1;
 
-  // 1. Top Header (Glitch Tear + Bayer 4x4 Boot Dissolve on Title)
+  // 1. Top Header
   const hdrFile = manifest && manifest.ui ? manifest.ui.header : null;
   const hdrGrid = getGridOrStudio("header", hdrFile, "NIGHT CITY SLAY");
   window.SpriteCanvas.draw("canvas-header", hdrGrid, {
     now: ts, unitId: "header", flatlineTint: isFlatline, headerGlitchTear: true, bootDissolve: bootP
   });
 
-  // 2. Sub-Header Slot: Lifepath Start Screen Header on Title, District Header during Run
+  // 2. Sub-Header Slot
   if (isTitle) {
     const lpFile = manifest && manifest.ui ? manifest.ui.lifepath_header : null;
     const lpGrid = getGridOrStudio("district", lpFile, "CHOOSE YOUR PATH");
@@ -411,7 +512,6 @@ window.renderApp = function () {
   const isTitle = st.phase === "TITLE";
   if (shell) shell.classList.toggle("flatline-mode", isFlatline);
 
-  // Hide empty combat Belt panel on Title Screen for clean Pixel 11 Pro XL framing
   const beltBox = document.getElementById("belt-box");
   if (beltBox) beltBox.classList.toggle("hidden", isTitle);
 
@@ -425,7 +525,10 @@ window.renderApp = function () {
   if (runStrip) runStrip.textContent = RV.renderRunStripText(st);
 
   const beltEl = document.getElementById("belt");
-  if (beltEl) beltEl.innerHTML = RV.renderBeltHtml(st);
+  if (beltEl) {
+    beltEl.classList.toggle("belt-cols-5", Array.isArray(st.belt) && st.belt.length >= 5);
+    beltEl.innerHTML = RV.renderBeltHtml(st);
+  }
 
   const now = performance.now();
   const v = document.getElementById("view");
@@ -441,6 +544,7 @@ window.renderApp = function () {
       if (logoFile && !assetCache[logoFile]) fetchAsset(logoFile).then(r => { if (r) drawAllCanvases(); });
       if (portFile && !assetCache[portFile]) fetchAsset(portFile).then(r => { if (r) drawAllCanvases(); });
       v.innerHTML = RV.renderBattleHtml(st, now, tick);
+      paintBattleTickerDom(!!tickerTimer);
     } else if (st.phase === "VICTORY_SCREEN") {
       v.innerHTML = RV.renderVictoryHtml(st);
     } else if (st.phase === "HUB") {
@@ -454,9 +558,11 @@ window.renderApp = function () {
 
   renderLog();
   drawAllCanvases(now);
+  if (window.GameMusic) window.GameMusic.syncToState(st, manifest);
 };
 
 window.rebootToTitle = function () {
+  if (window.Modals && typeof window.Modals.closeAll === "function") window.Modals.closeAll();
   window.state = makeState("Corpo");
   if (window.TitleScreen) {
     window.TitleScreen.resetBootDissolve();
@@ -477,6 +583,7 @@ setInterval(() => {
 
   drawAllCanvases(now);
   updateLiveStatusBadges(now);
+  updateHandCardTitleGlitches(now);
 
   if (st.phase === "BATTLE" && window.SpriteFX) {
     document.querySelectorAll(".enemy-row.defeated").forEach(row => {

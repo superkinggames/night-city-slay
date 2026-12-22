@@ -1,7 +1,12 @@
-// Night City Slay - Shared Cell-Grid Weathering & Glitch Tear Shaders (src/cell_shaders.js)
+// ============================================================================
+// NIGHT CITY SLAY // SHARED CELL-GRID WEATHERING & GLITCH SHADERS (src/cell_shaders.js)
 // Shared by BOTH the Game (index.html) and ASCII Studio (studio/index.html).
 // Exact cell-grid port of tone_dither.js math & swatches:
-// Glitch Tear, Grunge, Scratched Wear, Rust & Corrosion, Digital Camo, Urban Camo.
+//   - Glitch Tear, Grunge, Scratched Wear, Rust & Corrosion, Digital Camo, Urban Camo
+//   - ANM-057 Non-Dark Luminance Masking: cumulative HP damage dithers only
+//     affect illuminated / non-dark sprite colors (skipping #090A0F & dark
+//     background cells so silhouettes stay razor-sharp).
+// ============================================================================
 
 window.CellShaders = (function () {
   const RUST_SWATCHES = [
@@ -25,10 +30,16 @@ window.CellShaders = (function () {
     [164, 174, 186]  // pale urban highlight #A4AEBA
   ];
 
+  const DEFAULT_MIN_LUMA = 30; // Protects #090A0F (luma ~10.2) & dark canvas backdrops
+  const LUMA_FEATHER_SPAN = 28;
   const colorCache = {};
 
   function clamp(v, lo, hi) {
     return v < lo ? lo : (v > hi ? hi : v);
+  }
+
+  function luminance(r, g, b) {
+    return 0.299 * r + 0.587 * g + 0.114 * b;
   }
 
   function parseColor(css) {
@@ -83,26 +94,34 @@ window.CellShaders = (function () {
     return valueNoise2D(x, y, scale, seed) * 0.65 + valueNoise2D(x, y, scale * 0.45, seed + 131) * 0.35;
   }
 
-  function shadePixel(r, g, b, x, y, mode, intensity, seed) {
-    const str = clamp(intensity, 0, 1);
+  function shadePixel(r, g, b, x, y, mode, intensity, seed, maskDark, minLuma) {
+    let str = clamp(intensity, 0, 1);
     if (str <= 0 || !mode || mode === "none") return [r, g, b];
+
+    const lum = luminance(r, g, b);
+    if (maskDark !== false) {
+      const floor = typeof minLuma === "number" ? minLuma : DEFAULT_MIN_LUMA;
+      if (lum < floor) return [r, g, b];
+      // Smoothly feather dither strength above dark floor so edges stay crisp
+      const lumaFade = clamp((lum - floor) / LUMA_FEATHER_SPAN, 0.15, 1.0);
+      str *= lumaFade;
+    }
 
     if (mode === "grunge") {
       const patch = fbm2D(x, y, 5.5, seed);
       const grit = hash2D(x, y, seed + 51);
-      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-      const desat = 0.35 * str;
+      const desat = 0.38 * str;
       let nr = r * (1 - desat) + lum * desat;
       let ng = g * (1 - desat) + lum * desat;
       let nb = b * (1 - desat) + lum * desat;
-      if (patch < 0.42) {
-        const pit = (0.42 - patch) / 0.42;
-        const dark = 1 - pit * 0.82 * str;
-        nr = nr * dark + 26 * pit * str * 0.35;
-        ng = ng * dark + 22 * pit * str * 0.35;
-        nb = nb * dark + 16 * pit * str * 0.35;
+      if (patch < 0.44 + 0.14 * str) {
+        const pit = (0.44 + 0.14 * str - patch) / Math.max(0.1, 0.44 + 0.14 * str);
+        const dark = 1 - pit * 0.78 * str;
+        nr = nr * dark + 18 * pit * str * 0.30;
+        ng = ng * dark + 15 * pit * str * 0.30;
+        nb = nb * dark + 12 * pit * str * 0.30;
       }
-      const grain = (grit - 0.5) * 90 * str;
+      const grain = (grit - 0.5) * 76 * str;
       return [clamp(nr + grain, 0, 255), clamp(ng + grain, 0, 255), clamp(nb + grain, 0, 255)];
     }
 
@@ -112,12 +131,14 @@ window.CellShaders = (function () {
       const speck = hash2D(x, y, seed + 203);
       let nr = r, ng = g, nb = b;
       if (diag1 > 0.82 - 0.16 * str && speck > 0.32) {
-        const mix = 0.65 * str;
+        // Metallic bare-chrome scratch highlight on lit armor
+        const mix = 0.62 * str;
         nr = nr + (228 - nr) * mix;
         ng = ng + (235 - ng) * mix;
         nb = nb + (242 - nb) * mix;
-      } else if (diag2 < 0.22 + 0.12 * str) {
-        const gouge = 1 - 0.68 * str;
+      } else if (diag2 < 0.24 + 0.14 * str) {
+        // Deep dark gouge/chip into lit sprite surface
+        const gouge = 1 - 0.72 * str;
         nr *= gouge; ng *= gouge; nb *= gouge;
       }
       return [clamp(nr, 0, 255), clamp(ng, 0, 255), clamp(nb, 0, 255)];
@@ -130,15 +151,15 @@ window.CellShaders = (function () {
       if (blotch > threshold) {
         const amt = clamp(((blotch - threshold) / Math.max(0.08, 1 - threshold)) * (0.65 + str * 0.45), 0, 1);
         const rustRgb = RUST_SWATCHES[Math.min(RUST_SWATCHES.length - 1, Math.floor(pit * RUST_SWATCHES.length))];
-        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-        const shade = 0.45 + lum * 0.85;
+        const lumNorm = lum / 255;
+        const shade = 0.45 + lumNorm * 0.85;
         return [
           clamp(r * (1 - amt) + rustRgb[0] * shade * amt, 0, 255),
           clamp(g * (1 - amt) + rustRgb[1] * shade * amt, 0, 255),
           clamp(b * (1 - amt) + rustRgb[2] * shade * amt, 0, 255)
         ];
       }
-      const dust = (pit - 0.5) * 28 * str;
+      const dust = (pit - 0.5) * 26 * str;
       return [clamp(r + dust, 0, 255), clamp(g + dust * 0.8, 0, 255), clamp(b + dust * 0.6, 0, 255)];
     }
 
@@ -147,8 +168,7 @@ window.CellShaders = (function () {
       const h2 = hash2D(Math.floor(x / 2), Math.floor(y / 2), seed + 61);
       const pick = h2 > 0.76 ? h2 : h1;
       const camo = DIGICAMO_SWATCHES[Math.min(DIGICAMO_SWATCHES.length - 1, Math.floor(pick * DIGICAMO_SWATCHES.length))];
-      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      const shade = 0.45 + lum * 0.95;
+      const shade = 0.45 + (lum / 255) * 0.95;
       const mix = str * 0.82;
       return [
         clamp(r * (1 - mix) + camo[0] * shade * mix, 0, 255),
@@ -160,8 +180,7 @@ window.CellShaders = (function () {
     if (mode === "urbancamo") {
       const n = fbm2D(x + y * 0.45, y - x * 0.25, 5.2, seed + 41);
       const camo = URBANCAMO_SWATCHES[Math.min(URBANCAMO_SWATCHES.length - 1, Math.floor(n * URBANCAMO_SWATCHES.length))];
-      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      const shade = 0.4 + lum * 1.0;
+      const shade = 0.4 + (lum / 255) * 1.0;
       const mix = str * 0.78;
       return [
         clamp(r * (1 - mix) + camo[0] * shade * mix, 0, 255),
@@ -173,11 +192,14 @@ window.CellShaders = (function () {
     return [r, g, b];
   }
 
-  function applyWeathering(buf, rows, cols, mode, intensity, seed, animDrift) {
+  function applyWeathering(buf, rows, cols, mode, intensity, seed, animDrift, opts) {
     if (!mode || mode === "none" || intensity <= 0) return;
     const dx = animDrift ? animDrift.x || 0 : 0;
     const dy = animDrift ? animDrift.y || 0 : 0;
     const s = (seed || 42) + (animDrift ? animDrift.seedOffset || 0 : 0);
+    const o = opts || {};
+    const maskDark = o.maskDark !== false;
+    const minLuma = typeof o.minLuma === "number" ? o.minLuma : DEFAULT_MIN_LUMA;
 
     for (let r = 0; r < rows; r++) {
       const row = buf[r];
@@ -190,14 +212,14 @@ window.CellShaders = (function () {
         if (hasFg) {
           const fgRgb = parseColor(cell.fg);
           if (fgRgb) {
-            const out = shadePixel(fgRgb[0], fgRgb[1], fgRgb[2], c + dx, r * 2 + dy, mode, intensity, s);
+            const out = shadePixel(fgRgb[0], fgRgb[1], fgRgb[2], c + dx, r * 2 + dy, mode, intensity, s, maskDark, minLuma);
             cell.fg = rgbToHex(out[0], out[1], out[2]);
           }
         }
         if (hasBg) {
           const bgRgb = parseColor(cell.bg);
           if (bgRgb) {
-            const out = shadePixel(bgRgb[0], bgRgb[1], bgRgb[2], c + dx, r * 2 + 1 + dy, mode, intensity, s);
+            const out = shadePixel(bgRgb[0], bgRgb[1], bgRgb[2], c + dx, r * 2 + 1 + dy, mode, intensity, s, maskDark, minLuma);
             cell.bg = rgbToHex(out[0], out[1], out[2]);
           }
         }
@@ -281,7 +303,6 @@ window.CellShaders = (function () {
     }
   }
 
-
   const BAYER_4 = [
     [ 0,  8,  2, 10],
     [12,  4, 14,  6],
@@ -320,6 +341,7 @@ window.CellShaders = (function () {
   }
 
   return {
+    luminance: luminance,
     hash2D: hash2D,
     valueNoise2D: valueNoise2D,
     fbm2D: fbm2D,

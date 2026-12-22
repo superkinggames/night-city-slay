@@ -2,11 +2,20 @@
 // NIGHT CITY SLAY // MODULAR HTML VIEW TEMPLATES (src/render_views.js)
 // Pure view/DOM template module separated from canvas & asset orchestration
 // in src/render.js to prevent layout/logic drift.
-// Renders:
-//   - Title Lifepath Dossier, Quest Board, Battle Arena, Victory, Hub, Flatline
-//   - Interactive Belt Slots (clickable consumables wired to BeltItems / useBeltSlot)
-//   - Color-coded Enemy Intent Badges ([ATK], [DEF], [HEAL], [BUFF], [HACK])
-//   - V HUD with Cyberware pills & active combat buff indicators
+//
+// Build Updates Included:
+//   - Gig Board: No rewards shown, approximate battle-count ranges (e.g. 3-5
+//     BATTLES), and stripped duplicate "Gig:" prefix on [GIG] entries
+//   - Hand Cards: Card Type badge (WEAPON / CLOTHING / QUICK HACK) in left slot,
+//     Card Name colored by Rarity (Common = bright white #FFFFFF, Uncommon =
+//     green #00FF9D, Rare = cyan, Epic = purple, Iconic = gold), plus data hooks
+//     for ANM-070 8-12s periodic title glitch sweep
+//   - Battle Hostiles Header: Dynamic animated telemetry ticker on the left
+//     beside TURN X (bottom TELEMETRY log stays plain static history)
+//   - Clickable Belt Slots: Tap any filled slot to open Belt Item Inspection
+//     modal (22x16 sprite preview + effects + [USE ITEM] / [CLOSE])
+//   - Clickable V Avatar: Tap V Avatar to open Character & Leveling modal with
+//     unspent Attribute/Perk/Relic point badge and Street Cred readout
 // ============================================================================
 window.RenderViews = (function () {
   function escHtml(str) {
@@ -93,9 +102,32 @@ window.RenderViews = (function () {
     );
   }
 
-  function renderCardQualityTag(c) {
-    if (!c || !c.quality) return "";
-    return '<span class="q-tag q-' + escHtml(c.quality) + '">' + escHtml(c.quality.slice(0, 3).toUpperCase()) + "</span>";
+  // Left badge slot shows Card Type (WEAPON / CLOTHING / QUICK HACK) instead of rarity
+  function formatCardTypeLabel(type) {
+    const t = String(type || "CARD").toUpperCase();
+    if (t === "HACK") return "QUICK HACK";
+    return t;
+  }
+
+  function renderCardTypeTag(c) {
+    if (!c || !c.type) return "";
+    const t = String(c.type).toUpperCase();
+    return '<span class="type-tag type-' + escHtml(t) + '">' + escHtml(formatCardTypeLabel(t)) + "</span>";
+  }
+
+  function getRarityClass(rarity) {
+    const r = rarity || "Common";
+    return "rarity-" + escHtml(r);
+  }
+
+  function renderCardNameHtml(c, displayLabel, uidAttr, isRelicScrambled) {
+    const rCls = getRarityClass(c && c.quality);
+    const orig = (c && c.name) ? c.name : (displayLabel || "");
+    const uid = uidAttr || (c && c.uid) || "";
+    const dataAttrs = uid
+      ? (' data-card-uid="' + escHtml(uid) + '" data-orig-title="' + escHtml(orig) + '"' + (isRelicScrambled ? ' data-relic-scramble="1"' : ""))
+      : "";
+    return '<span class="card-title-text ' + rCls + '"' + dataAttrs + ">" + escHtml(displayLabel || orig) + "</span>";
   }
 
   function scrambleTitle(name, tick) {
@@ -115,12 +147,16 @@ window.RenderViews = (function () {
       const sel = (st.selectedLifepath || "Corpo").toUpperCase();
       return "╔═ NCS.OS // LIFEPATH DOSSIER: " + sel + " // 3 RAM • 0 ITEMS ═╗";
     }
-    const qName = st.active ? st.active.quest.name : ("MAIN " + st.mainIdx + "/4");
+    const cleanQName = st.active
+      ? ((window.NCS_CATALOG && window.NCS_CATALOG.formatQuestBoardTitle)
+          ? window.NCS_CATALOG.formatQuestBoardTitle(st.active.quest)
+          : st.active.quest.name)
+      : ("MAIN " + st.mainIdx + "/4");
     const stage = st.phase === "BATTLE" ? ("STAGE " + st.battleIdx + "/" + st.battleTotal) : st.phase;
-    return "╔═ " + (st.district || "WATSON").toUpperCase() + " // " + st.lifepath.toUpperCase() + " // " + qName + " // " + stage + " ═╗";
+    return "╔═ " + (st.district || "WATSON").toUpperCase() + " // " + st.lifepath.toUpperCase() + " // " + cleanQName + " // " + stage + " ═╗";
   }
 
-  // Interactive Belt Slots (resolves Items!J8 UI execution)
+  // Click-to-Inspect Belt Slots (always clickable when filled so player can read effects & see 22x16 sprite)
   function renderBeltHtml(st) {
     if (!st || !Array.isArray(st.belt)) return "";
     return st.belt.map((raw, i) => {
@@ -129,16 +165,17 @@ window.RenderViews = (function () {
       }
       const check = window.BeltItems
         ? window.BeltItems.canUseSlot(st, i)
-        : { ok: false, reason: "Belt engine loading", item: null, ramCost: 0 };
-      const item = check.item || { name: raw, icon: "[ITM]", desc: raw, tradeoff: "" };
-      const tip = item.name + " — " + (item.desc || "") + (item.tradeoff ? (" | Tradeoff: " + item.tradeoff) : "") + (!check.ok && check.reason ? (" [" + check.reason + "]") : "");
+        : { ok: false, reason: "Inspect item", item: null, ramCost: 0 };
+      const item = check.item || { name: raw, icon: "[ITM]", rarity: "Common", desc: raw, tradeoff: "" };
+      const tip = "Click to inspect " + item.name + (check.ok ? " (Ready)" : (" (" + check.reason + ")"));
       const cls = "belt-slot filled " + (check.ok ? "usable" : "locked");
       const ramBadge = check.ramCost > 0 ? ('<span class="belt-ram">' + check.ramCost + "R</span>") : "";
+      const rCls = getRarityClass(item.rarity);
       return (
         '<button type="button" class="' + cls + '" title="' + escHtml(tip) + '" ' +
-        (check.ok ? ('onclick="useBeltSlot(' + i + ')"') : "disabled") + ">" +
+        'onclick="window.Modals ? window.Modals.openBeltItem(' + i + ') : useBeltSlot(' + i + ')">' +
           '<span class="belt-icon">' + escHtml(item.icon || "[ITM]") + "</span>" +
-          '<span class="belt-name">' + escHtml(item.name) + "</span>" +
+          '<span class="belt-name ' + rCls + '">' + escHtml(item.name) + "</span>" +
           ramBadge +
         "</button>"
       );
@@ -166,9 +203,19 @@ window.RenderViews = (function () {
   }
 
   function renderVHudHtml(st, now) {
+    const p = st.prog || null;
+    const sc = p ? p.streetCred : 1;
+    const unspent = p ? ((p.attrPoints || 0) + (p.perkPoints || 0) + (p.relicPoints || 0)) : 0;
+    const ptsBadge = unspent > 0
+      ? ('<span class="avatar-pts-badge" title="Unspent Character Points — Click V Avatar">+' + unspent + " PTS</span>")
+      : '<span class="avatar-hint-badge">CHAR</span>';
+
     return (
       '<div id="v-box" class="ascii-box cyan">' +
-        '<div class="ascii-box-hdr"><span>╟─V [' + escHtml(st.lifepath.toUpperCase()) + ']─╢</span><span class="pill">BLK:' + st.block + " | E$:" + st.eddies + " | L" + st.level + "</span></div>" +
+        '<div class="ascii-box-hdr">' +
+          "<span>╟─V [" + escHtml(st.lifepath.toUpperCase()) + "]─╢</span>" +
+          '<span class="pill">BLK:' + st.block + " | E$:" + st.eddies + " | L" + st.level + " • SC" + sc + "</span>" +
+        "</div>" +
         '<div class="v-grid">' +
           "<div>" +
             buildHpBar(st) +
@@ -181,7 +228,11 @@ window.RenderViews = (function () {
               '<div class="v-mini-cell">GLITCH:T' + st.glitchTier + "</div>" +
             "</div>" +
           "</div>" +
-          '<div class="v-avatar-box"><div id="v-vfx" class="vfx-layer"></div><canvas id="canvas-v" class="sprite-canvas"></canvas></div>' +
+          '<div class="v-avatar-box clickable" role="button" tabindex="0" title="Click V Avatar: Level, Street Cred, Attributes, Perks, Passive Skills & Relic Tree" onclick="window.Modals && window.Modals.openCharModal()">' +
+            ptsBadge +
+            '<div id="v-vfx" class="vfx-layer"></div>' +
+            '<canvas id="canvas-v" class="sprite-canvas"></canvas>' +
+          "</div>" +
         "</div>" +
       "</div>"
     );
@@ -213,7 +264,7 @@ window.RenderViews = (function () {
             '<div class="dossier-passive">' + escHtml(dossier.passive) + "</div>" +
             '<div class="dossier-loadout">' +
               (lp.weapons || []).map(w =>
-                '<div class="dossier-weapon-row"><span>' + renderCardQualityTag(w) + "<strong>" + escHtml(w.name) + '</strong></span><span style="color:var(--muted);">' + escHtml(w.desc) + "</span></div>"
+                '<div class="dossier-weapon-row"><span>' + renderCardTypeTag(w) + '<strong class="' + getRarityClass(w.quality) + '">' + escHtml(w.name) + '</strong></span><span style="color:var(--muted);">' + escHtml(w.desc) + "</span></div>"
               ).join("") +
             "</div>" +
           "</div>" +
@@ -224,17 +275,15 @@ window.RenderViews = (function () {
     );
   }
 
-  function formatQuestRewardHint(q) {
-    if (!q) return "";
-    const tags = [];
-    if (q.rewardItem) tags.push("ITEM: " + q.rewardItem);
-    if (q.rewardCard) tags.push("CARD: " + q.rewardCard);
-    if (q.rewardEddies) tags.push("+E$" + q.rewardEddies);
-    if (q.lifepathRewardCard) tags.push("ICONIC REWARD");
-    return tags.length ? (" // " + tags.join(" • ")) : "";
-  }
-
+  // Gig Board: NO rewards shown, battle count RANGE only, stripped duplicate "Gig:" prefix
   function renderBoardHtml(st, now) {
+    const fmtTitle = (window.NCS_CATALOG && window.NCS_CATALOG.formatQuestBoardTitle)
+      ? window.NCS_CATALOG.formatQuestBoardTitle
+      : (q => String((q && q.name) || "").replace(/^Gig:\s*/i, ""));
+    const fmtRange = (window.NCS_CATALOG && window.NCS_CATALOG.formatBattleRange)
+      ? window.NCS_CATALOG.formatBattleRange
+      : (q => (q && q.battles ? (Math.max(1, q.battles - 1) + "-" + (q.battles + 1)) : "3-5") + " BATTLES");
+
     return (
       renderVHudHtml(st, now) +
       '<div class="ascii-box">' +
@@ -242,10 +291,11 @@ window.RenderViews = (function () {
         '<div class="choice-stack">' +
           st.options.map((o, i) => {
             const q = o.quest;
-            const hint = formatQuestRewardHint(q);
+            const title = fmtTitle(q);
+            const range = fmtRange(q);
             return (
               '<button class="choice-btn ' + (o.kind === "MAIN" ? "main" : "") + '" onclick="startQuest(' + i + ')">' +
-                "[" + o.kind + "] " + escHtml(q.name) + " [" + escHtml(q.district || "Watson") + " • " + q.battles + " battles" + escHtml(hint) + "]" +
+                "[" + o.kind + "] " + escHtml(title) + " [" + escHtml(q.district || "Watson") + " • " + escHtml(range) + "]" +
               "</button>"
             );
           }).join("") +
@@ -257,6 +307,8 @@ window.RenderViews = (function () {
   function renderBattleHtml(st, now, tick) {
     const target = st.enemies[st.targetIdx] || st.enemies[0];
     const effCostFn = typeof cardEffectiveCost === "function" ? cardEffectiveCost : (c => c.cost || 0);
+    const tickerText = st.battleTicker || "SYS.NET // HOSTILES LOCKED";
+    const tickerTone = "ticker-" + (st.battleTickerTone || "cyan");
 
     return (
       '<div id="enemy-box" class="ascii-box pink">' +
@@ -264,7 +316,10 @@ window.RenderViews = (function () {
         '<div class="canvas-slot enemy-slot"><div id="enemy-vfx" class="vfx-layer"></div><canvas id="canvas-enemy" class="sprite-canvas"></canvas></div>' +
       "</div>" +
       '<div class="ascii-box pink">' +
-        '<div class="ascii-box-hdr"><span>HOSTILES [TAP TO TARGET]</span><span class="pill">TURN ' + (st.turnNum || 1) + "</span></div>" +
+        '<div class="ascii-box-hdr hostiles-hdr">' +
+          '<span id="battle-ticker" class="battle-ticker ' + escHtml(tickerTone) + '">' + escHtml(tickerText) + "</span>" +
+          '<span class="pill">TURN ' + (st.turnNum || 1) + "</span>" +
+        "</div>" +
         '<div class="enemy-list">' +
           st.enemies.map((e, i) => {
             const dead = e.hp <= 0;
@@ -306,9 +361,13 @@ window.RenderViews = (function () {
             const labelName = c.glitchScramble ? scrambleTitle(c.name, tick) : c.name;
             const glitchCls = (c.glitchScramble || typeof c.tempCost === "number") ? "glitch-card" : "";
             const discounted = effCost < (c.cost || 0) ? " discounted-ram" : "";
+            const cardUid = (c.uid || ("h_" + i)) + "_" + i;
             return (
               '<div class="card ' + escHtml(c.type) + " " + glitchCls + " " + (effCost > st.ram ? "low-ram" : "") + '" onclick="playCard(' + i + ')">' +
-                '<div class="card-hdr"><span>' + renderCardQualityTag(c) + escHtml(labelName) + '</span><span class="ram-tag' + discounted + '">' + effCost + "R</span></div>" +
+                '<div class="card-hdr">' +
+                  '<span class="card-hdr-left">' + renderCardTypeTag(c) + renderCardNameHtml(c, labelName, cardUid, !!c.glitchScramble) + "</span>" +
+                  '<span class="ram-tag' + discounted + '">' + effCost + "R</span>" +
+                "</div>" +
                 '<div style="color:var(--muted);font-size:9px;">' + escHtml(c.desc) + "</div>" +
               "</div>"
             );
@@ -320,15 +379,19 @@ window.RenderViews = (function () {
 
   function renderVictoryHtml(st) {
     const w = st.victory;
+    const scLine = w.scXp ? ("  //  SC: +" + w.scXp) : "";
     return (
       '<div class="ascii-box green">' +
         '<div class="ascii-box-hdr"><span>╔═BATTLE VICTORY═╗</span><button onclick="skipCard()">SKIP</button></div>' +
         '<div class="canvas-slot banner-slot"><canvas id="canvas-victory" class="sprite-canvas"></canvas></div>' +
-        '<div class="victory-ascii-box">PAYOUT: +E$' + w.ed + "  //  XP: +" + w.xp + "  //  SELECT 1 CARD REWARD</div>" +
+        '<div class="victory-ascii-box">PAYOUT: +E$' + w.ed + "  //  XP: +" + w.xp + scLine + "  //  SELECT 1 CARD</div>" +
         '<div class="card-grid">' +
           w.cards.map((c, i) =>
             '<div class="card ' + escHtml(c.type) + '" onclick="claimCard(' + i + ')">' +
-              '<div class="card-hdr"><span>' + renderCardQualityTag(c) + escHtml(c.name) + '</span><span class="ram-tag">' + c.cost + "R</span></div>" +
+              '<div class="card-hdr">' +
+                '<span class="card-hdr-left">' + renderCardTypeTag(c) + renderCardNameHtml(c, c.name, "", false) + "</span>" +
+                '<span class="ram-tag">' + c.cost + "R</span>" +
+              "</div>" +
               '<div style="font-size:9px;color:var(--muted);">' + escHtml(c.desc) + "</div>" +
             "</div>"
           ).join("") +
@@ -376,11 +439,12 @@ window.RenderViews = (function () {
   }
 
   function renderActDoneHtml(st) {
+    const sc = (st.prog && st.prog.streetCred) ? st.prog.streetCred : 1;
     return (
       '<div class="ascii-box green">' +
         '<div class="ascii-box-hdr"><span>╔═ACT 1 COMPLETE // WATSON CLEARED═╗</span><button class="primary" onclick="rebootToTitle()">NEW RUN</button></div>' +
         '<div style="padding:8px;font-size:10px;color:var(--text);">' +
-          "LIFEPATH: <strong>" + escHtml(st.lifepath.toUpperCase()) + "</strong> // LEVEL: <strong>" + st.level + "</strong> // EDDIES: <strong>E$" + st.eddies + "</strong> // DECK: <strong>" + st.deck.length + "</strong>" +
+          "LIFEPATH: <strong>" + escHtml(st.lifepath.toUpperCase()) + "</strong> // LEVEL: <strong>" + st.level + "</strong> // SC: <strong>" + sc + "</strong> // EDDIES: <strong>E$" + st.eddies + "</strong> // DECK: <strong>" + st.deck.length + "</strong>" +
         "</div>" +
       "</div>"
     );
@@ -392,7 +456,10 @@ window.RenderViews = (function () {
     buildRamBar,
     formatBadgeLabel,
     renderStatusPills,
-    renderCardQualityTag,
+    renderCardTypeTag,
+    renderCardQualityTag: renderCardTypeTag,
+    getRarityClass,
+    renderCardNameHtml,
     scrambleTitle,
     renderRunStripText,
     renderBeltHtml,

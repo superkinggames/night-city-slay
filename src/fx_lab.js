@@ -1,8 +1,13 @@
 // ============================================================================
-// NIGHT CITY SLAY // EXPANDED FX, BELT, ENEMY AI & 8-BIT SFX LAB (src/fx_lab.js)
-// Split out of src/ui_controls.js to prevent drift as new animations, items,
-// enemy actions, and Audio Studio SFX cues are added.
-// Exposes: window.FxLab = { build, ensureBattleTarget }
+// NIGHT CITY SLAY // EXPANDED FX, MUSIC, PROGRESSION & 8-BIT SFX LAB (src/fx_lab.js)
+// Split out of src/ui_controls.js to prevent drift. Covers:
+//   1. 5-Track 8-Bit Music Studio Test Deck (BGM Mute/Vol + Track Picker + Reactive FX)
+//   2. Progression, Modals & Loot/Grace Testers (V Char Modal, Belt Inspect, XP/SC/Relic)
+//   3. Directional MG/SMG Bullet Sweeps (ANM-069), Action Sprites & Shock Chain Arcs
+//   4. Belt Consumables (ANM-049) & Enemy Intent AI (ANM-068)
+//   5. Turn-Start Status Animations (ANM-044) & Luminance-Masked Weathering (ANM-057)
+//   6. All 17 Quick Hack Cast Animations (+ 8-Bit SFX)
+//   7. 8-Bit SFX Audition Pad & Hubs / Headers / Studio Bridge
 // ============================================================================
 window.FxLab = (function () {
   function ensureBattleTarget() {
@@ -42,62 +47,91 @@ window.FxLab = (function () {
       ? window.NCS_CATALOG.listBeltItemNames()
       : ["MaxDoc Mk.1", "Black Lace", "Frag Grenade", "EMP Grenade", "RAM Jolt"];
 
-    const audioStatus = window.GameAudio ? window.GameAudio.getStatus() : { muted: false, masterVolume: 0.78, cueCount: 0, bridgeCueCount: 0 };
+    const audioStatus = window.GameAudio ? window.GameAudio.getStatus() : { muted: false, masterVolume: 0.78, cueCount: 0 };
     const cueIds = window.GameAudio ? window.GameAudio.listCues() : [];
+    const musStatus = window.GameMusic ? window.GameMusic.getStatus() : { muted: false, volume: 0.56, playing: false, currentFile: null };
+
+    const trackButtons = [
+      { label: "WATSON STATIC (108B)", file: "watson_static_108B_Fm_CAP8.json", mode: "explore" },
+      { label: "ZERO-BREACH (136B)",   file: "zero-breach_136B_Gm_CAP8.json",   mode: "combat" },
+      { label: "BLACKWALL SPIKE (145B)", file: "blackwall-spike_145B_Dm_CAP8.json", mode: "boss" },
+      { label: "FRACTURED VICTORY (150B)", file: "fractured_victory_150B_Am_CAP8.json", mode: "victory" },
+      { label: "STATIC DEFEAT (88B)",  file: "static_defeat_88B_Cm_CAP8.json",  mode: "flatline" }
+    ];
 
     body.innerHTML =
       '<div style="font-size:9px;color:var(--muted);margin-bottom:6px;">' +
-        'Test Portraits, Shock Chain Arcs, Belt Consumables (ANM-049), Enemy Intent AI (ANM-068), 8-Bit Audio Studio SFX (' + audioStatus.cueCount + ' cues), Status Loops (4-7s), and all 17 Quick Hacks.' +
-      '</div>' +
+        "Test 5 Uploaded 8-Bit Music Tracks, CP2077 Leveling Modal, Belt Inspection (22x16), MG/SMG Bullet Sweeps (ANM-069), Turn-Start Statuses (ANM-044), Luminance-Masked Weathering (ANM-057), and " + audioStatus.cueCount + " SFX cues." +
+      "</div>" +
 
-      // SECTION 1: PORTRAITS, SHOCK ARC & START SCREEN
-      '<div class="fx-section-title">1. PORTRAITS, SHOCK CHAIN ARC &amp; START SCREEN</div>' +
+      // SECTION 1: 5-TRACK 8-BIT MUSIC PLAYER
+      '<div class="fx-section-title">1. 8-BIT SOUNDTRACK DECK (assets/audio/music/ • VOL: <span id="fxBgmVolLbl">' + Math.round(musStatus.volume * 100) + '%</span>)</div>' +
+      '<div class="fx-audio-bar">' +
+        '<button id="btnFxBgmMute" class="' + (musStatus.muted ? "danger" : "cyan-btn") + '">' + (musStatus.muted ? "BGM: MUTED" : "BGM: ON") + "</button>" +
+        '<input id="rngFxBgmVol" type="range" min="0" max="100" step="2" value="' + Math.round(musStatus.volume * 100) + '" />' +
+        '<button id="btnFxBgmSweep">NETHACK SWEEP</button>' +
+        '<button id="btnFxBgmGlitch" class="danger">RELIC DETUNE</button>' +
+        '<button id="btnFxBgmBridge" class="cyan-btn">SYNC STUDIO SONG</button>' +
+      "</div>" +
       '<div class="fx-btn-grid">' +
-        '<button id="btnTestLogoFlash" class="primary">REPLAY LOGO -&gt; PORTRAIT (0.5-0.8S)</button>' +
-        '<button data-arc-q="Common" class="cyan-btn">SHOCK ARC: COMMON (1 STACK)</button>' +
-        '<button data-arc-q="Rare" class="cyan-btn">SHOCK ARC: RARE (65% DMG)</button>' +
-        '<button data-arc-q="Iconic" class="primary">SHOCK ARC: ICONIC (FULL)</button>' +
-        '<button id="btnTestTitleBoot" class="primary">REPLAY TITLE BIOS BOOT</button>' +
-      '</div>' +
+        trackButtons.map(t => {
+          const active = musStatus.currentFile === t.file && musStatus.playing;
+          return '<button data-play-bgm="' + t.file + '" data-bgm-mode="' + t.mode + '" class="' + (active ? "primary" : "") + '">♪ ' + t.label + "</button>";
+        }).join("") +
+      "</div>" +
 
-      // SECTION 2: BELT ITEMS (ANM-049) & ENEMY AI INTENTS (ANM-068)
-      '<div class="fx-section-title">2. BELT CONSUMABLES (ANM-049) &amp; ENEMY INTENT AI (ANM-068)</div>' +
+      // SECTION 2: LEVELING, MODALS & NEW BUILD MECHANICS
+      '<div class="fx-section-title">2. V LEVELING MODAL, BELT INSPECT &amp; NEW MECHANICS</div>' +
+      '<div class="fx-btn-grid">' +
+        '<button id="btnFxOpenChar" class="primary">OPEN V CHAR &amp; LEVELING MODAL</button>' +
+        '<button id="btnFxGrantXp" class="cyan-btn">+120 XP (LEVEL UP)</button>' +
+        '<button id="btnFxGrantSc" class="cyan-btn">+120 STREET CRED</button>' +
+        '<button id="btnFxGrantRelic" class="primary">+3 RELIC PTS</button>' +
+        '<button id="btnFxInspectBelt" class="cyan-btn">LOAD &amp; INSPECT BELT ITEM</button>' +
+        '<button id="btnFxTickerDemo">TEST BATTLE TICKER</button>' +
+        '<button id="btnFxTurnStatusBurst" class="primary">FIRE TURN-START STATUSES (ANM-044)</button>' +
+      "</div>" +
+
+      // SECTION 3: ACTION SPRITES & DIRECTIONAL MG/SMG BULLET SWEEPS (ANM-069)
+      '<div class="fx-section-title">3. ACTION SPRITES &amp; ANM-069 DIRECTIONAL BULLET SWEEPS</div>' +
+      '<div class="fx-btn-grid">' +
+        '<button data-sweep-tgt="enemy" data-sweep-dir="smg" class="primary">ENEMY: SMG SWEEP (SIDE-TO-SIDE)</button>' +
+        '<button data-sweep-tgt="enemy" data-sweep-dir="heavy" class="danger">ENEMY: HEAVY MG SWEEP (UP-DOWN)</button>' +
+        '<button data-sweep-tgt="player" data-sweep-dir="smg">V: SMG SWEEP</button>' +
+        '<button data-sweep-tgt="player" data-sweep-dir="heavy">V: HEAVY MG SWEEP</button>' +
+        '<button data-act-tgt="enemy" data-act-cat="bullet">ENEMY: BULLET</button>' +
+        '<button data-act-tgt="enemy" data-act-cat="blood" class="danger">ENEMY: BLOOD</button>' +
+        '<button data-act-tgt="enemy" data-act-cat="impact">ENEMY: IMPACT</button>' +
+        '<button data-act-tgt="enemy" data-act-cat="shock" class="cyan-btn">ENEMY: SHOCK (3-6 SEQ)</button>' +
+        '<button data-act-tgt="enemy" data-act-cat="explode" class="danger">ENEMY: EXPLODE</button>' +
+        '<button data-act-tgt="enemy" data-act-cat="special" data-act-var="0" class="primary">80x22 COMIC 01</button>' +
+        '<button data-act-tgt="enemy" data-act-cat="special" data-act-var="1" class="primary">80x22 COMIC 02</button>' +
+        '<button data-arc-q="Common" class="cyan-btn">SHOCK ARC: COM</button>' +
+        '<button data-arc-q="Rare" class="cyan-btn">SHOCK ARC: RARE</button>' +
+        '<button data-arc-q="Iconic" class="primary">SHOCK ARC: ICONIC</button>' +
+      "</div>" +
+
+      // SECTION 4: BELT ITEMS (ANM-049) & ENEMY INTENT AI (ANM-068)
+      '<div class="fx-section-title">4. BELT CONSUMABLES (ANM-049) &amp; ENEMY INTENT AI (ANM-068)</div>' +
       '<div class="fx-btn-grid">' +
         '<button id="btnFillTestBelt" class="primary">LOAD 4-ITEM TEST BELT</button>' +
-        beltNames.map(n => '<button data-give-item="' + n.replace(/"/g, "&quot;") + '" class="cyan-btn">+ ' + n + '</button>').join("") +
-      '</div>' +
+        beltNames.map(n => '<button data-give-item="' + n.replace(/"/g, "&quot;") + '" class="cyan-btn">+ ' + n + "</button>").join("") +
+      "</div>" +
       '<div class="fx-btn-grid" style="margin-top:4px;">' +
         '<button id="btnRerollIntents" class="primary">REROLL ENEMY INTENTS</button>' +
         '<button data-anm68="enemy_armor" data-vfx68="enemyArmor" data-sfx68="enemy_armor_up">ENEMY: [+ARMOR]</button>' +
         '<button data-anm68="enemy_heal" data-vfx68="enemyHeal" data-sfx68="enemy_heal">ENEMY: [+HP HEAL]</button>' +
         '<button data-anm68="enemy_buff" data-vfx68="enemyBuff" data-sfx68="enemy_buff">ENEMY: [▲BUFF]</button>' +
         '<button data-anm68="enemy_daemon" data-vfx68="enemyDaemon" data-sfx68="enemy_daemon_cast" class="danger">ENEMY: [HACK CAST]</button>' +
-      '</div>' +
+      "</div>" +
 
-      // SECTION 3: ACTION SPRITES
-      '<div class="fx-section-title">3. ACTION SPRITES (0.5S • ROTATED 90° &amp; MIRRORED • SHOCK = 3-6 SEQ)</div>' +
+      // SECTION 5: STATUS EFFECTS & LUMINANCE-MASKED WEATHERING (ANM-057)
+      '<div class="fx-section-title">5. STATUS EFFECTS (TURN-START) &amp; LUMINANCE-MASKED WEATHERING (V: ' + vStyle + " • MODE: " + String(shOv.mode).toUpperCase() + ")</div>" +
       '<div class="fx-btn-grid">' +
-        '<button data-act-tgt="enemy" data-act-cat="bullet" class="primary">ENEMY: BULLET</button>' +
-        '<button data-act-tgt="enemy" data-act-cat="blood" class="danger">ENEMY: BLOOD</button>' +
-        '<button data-act-tgt="enemy" data-act-cat="impact" class="primary">ENEMY: IMPACT</button>' +
-        '<button data-act-tgt="enemy" data-act-cat="shock" class="cyan-btn">ENEMY: SHOCK (3-6 SEQ)</button>' +
-        '<button data-act-tgt="enemy" data-act-cat="explode" class="danger">ENEMY: EXPLODE</button>' +
-        '<button data-act-tgt="enemy" data-act-cat="special" data-act-var="0" class="primary">80x22 COMIC BURST 01</button>' +
-        '<button data-act-tgt="enemy" data-act-cat="special" data-act-var="1" class="primary">80x22 COMIC BORDER 02</button>' +
-        '<button data-act-tgt="player" data-act-cat="bullet">V: BULLET</button>' +
-        '<button data-act-tgt="player" data-act-cat="blood">V: BLOOD</button>' +
-        '<button data-act-tgt="player" data-act-cat="impact">V: IMPACT</button>' +
-        '<button data-act-tgt="player" data-act-cat="shock">V: SHOCK (3-6 SEQ)</button>' +
-        '<button data-act-tgt="player" data-act-cat="explode">V: EXPLODE</button>' +
-      '</div>' +
-
-      // SECTION 4: STATUS EFFECTS & WEATHERING
-      '<div class="fx-section-title">4. STATUS EFFECTS (4-7S LOOP) &amp; WEATHERING (V: ' + vStyle + ' • MODE: ' + String(shOv.mode).toUpperCase() + ')</div>' +
-      '<div class="fx-btn-grid">' +
-        statuses.map(k => '<button data-fx-status="' + k + '">' + k + '</button>').join("") +
+        statuses.map(k => '<button data-fx-status="' + k + '">' + k + "</button>").join("") +
         '<button id="btnFxStackDemo" class="primary">STACK: BURN+SHOCK+BLEED</button>' +
         '<button id="btnFxKillDemo" class="danger">TEST DEAD NAME SCROLL</button>' +
-        '<button id="btnTestDamageWeather" class="cyan-btn">TEST DAMAGE (35% HP)</button>' +
+        '<button id="btnTestDamageWeather" class="cyan-btn">TEST DAMAGE (35% HP • MASKED)</button>' +
         '<button data-sh-mode="auto" data-sh-anim="0">AUTO HP</button>' +
         '<button data-sh-mode="grunge" data-sh-anim="0">GRUNGE</button>' +
         '<button data-sh-mode="wear" data-sh-anim="0">WEAR</button>' +
@@ -105,58 +139,200 @@ window.FxLab = (function () {
         '<button data-sh-mode="digicamo" data-sh-anim="1">DIGI CAMO</button>' +
         '<button data-sh-mode="urbancamo" data-sh-anim="1">URBAN CAMO</button>' +
         '<button id="btnFxClear" class="danger">CLEAR STATUSES</button>' +
-      '</div>' +
+      "</div>" +
 
-      // SECTION 5: ALL 17 QUICK HACK CAST ANIMATIONS
-      '<div class="fx-section-title">5. ALL 17 QUICK HACK CAST ANIMATIONS (+ 8-BIT SFX)</div>' +
+      // SECTION 6: ALL 17 QUICK HACK CAST ANIMATIONS
+      '<div class="fx-section-title">6. ALL 17 QUICK HACK CAST ANIMATIONS (+ 8-BIT SFX)</div>' +
       '<div class="fx-btn-grid">' +
-        hacks.map(h => '<button data-fx-hack="' + h.replace(/"/g, "&quot;") + '">' + h + '</button>').join("") +
-      '</div>' +
+        hacks.map(h => '<button data-fx-hack="' + h.replace(/"/g, "&quot;") + '">' + h + "</button>").join("") +
+      "</div>" +
 
-      // SECTION 6: 8-BIT AUDIO STUDIO SFX AUDITION PAD
-      '<div class="fx-section-title">6. 8-BIT SFX AUDITION PAD (DEFAULT AUDIO STUDIO PRESETS • VOL: <span id="fxSfxVolLbl">' + Math.round(audioStatus.masterVolume * 100) + '%</span>)</div>' +
+      // SECTION 7: 8-BIT AUDIO STUDIO SFX AUDITION PAD
+      '<div class="fx-section-title">7. 8-BIT SFX AUDITION PAD (VOL: <span id="fxSfxVolLbl">' + Math.round(audioStatus.masterVolume * 100) + "%</span>)</div>" +
       '<div class="fx-audio-bar">' +
-        '<button id="btnFxSfxMute" class="' + (audioStatus.muted ? "danger" : "cyan-btn") + '">' + (audioStatus.muted ? "SFX: MUTED" : "SFX: ACTIVE") + '</button>' +
+        '<button id="btnFxSfxMute" class="' + (audioStatus.muted ? "danger" : "cyan-btn") + '">' + (audioStatus.muted ? "SFX: MUTED" : "SFX: ACTIVE") + "</button>" +
         '<input id="rngFxSfxVol" type="range" min="0" max="100" step="2" value="' + Math.round(audioStatus.masterVolume * 100) + '" />' +
         '<button id="btnFxShock3Hop" class="primary">TEST 3-HOP SHOCK ARC</button>' +
-        '<button id="btnFxReloadAudioBridge" class="cyan-btn">SYNC AUDIO STUDIO BRIDGE</button>' +
-      '</div>' +
+        '<button id="btnFxReloadAudioBridge" class="cyan-btn">SYNC STUDIO SFX</button>' +
+      "</div>" +
       '<div class="fx-btn-grid">' +
         cueIds.map(id => {
           const c = window.GameAudio.getCue(id);
           const lbl = id.replace(/^sfx_/, "").replace(/_/g, " ");
-          return '<button data-play-cue="' + id + '" title="' + (c ? c.name : id) + '">▶ ' + lbl + '</button>';
+          return '<button data-play-cue="' + id + '" title="' + (c ? c.name : id) + '">▶ ' + lbl + "</button>";
         }).join("") +
-      '</div>' +
+      "</div>" +
 
-      // SECTION 7: HUBS, HEADERS & STUDIO BRIDGE
-      '<div class="fx-section-title">7. HUBS (80x14 + 80x22), HEADERS &amp; STUDIO BRIDGE</div>' +
+      // SECTION 8: PORTRAITS, HUBS, HEADERS & STUDIO BRIDGE
+      '<div class="fx-section-title">8. PORTRAITS, HUBS, HEADERS &amp; STUDIO BRIDGE</div>' +
       '<div class="fx-btn-grid">' +
+        '<button id="btnTestLogoFlash" class="primary">REPLAY LOGO -&gt; PORTRAIT</button>' +
+        '<button id="btnTestTitleBoot" class="primary">REPLAY TITLE BIOS BOOT</button>' +
         '<button data-hub-prev="0" class="cyan-btn">HUB: V&apos;S APT</button>' +
         '<button data-hub-prev="1" class="cyan-btn">HUB: VIKTOR</button>' +
         '<button data-hub-prev="2" class="cyan-btn">HUB: MISTY</button>' +
-        '<button id="btnHeaderTearNow" class="cyan-btn">ALL HEADERS GLITCH TEAR NOW</button>' +
-        '<button id="btnVictoryPreview" class="primary">PREVIEW VICTORY</button>' +
+        '<button id="btnHeaderTearNow" class="cyan-btn">ALL HEADERS GLITCH TEAR</button>' +
+        '<button id="btnVictoryPreview" class="primary">PREVIEW VICTORY (NORMAL)</button>' +
+        '<button id="btnBossVictoryPreview" class="primary">PREVIEW BOSS VICTORY (ICONIC)</button>' +
         '<button id="btnDefeatPreview" class="danger">PREVIEW DEFEAT</button>' +
         '<button id="btnDistWatson">WATSON</button>' +
         '<button id="btnDistJapantown">JAPANTOWN</button>' +
-        (studioCount > 0 ? '<button id="btnClearStudio" class="danger">CLEAR STUDIO OVERRIDE (' + studioCount + ')</button>' : '') +
-      '</div>';
+        (studioCount > 0 ? '<button id="btnClearStudio" class="danger">CLEAR STUDIO OVERRIDE (' + studioCount + ")</button>" : "") +
+      "</div>";
 
     bindEvents(body);
   }
 
   function bindEvents(body) {
-    // 1. Portraits, Shock Chain Arc & Boot
-    const btnLogo = document.getElementById("btnTestLogoFlash");
-    if (btnLogo) {
-      btnLogo.onclick = () => {
-        ensureBattleTarget();
-        window.state.battleIntroUntil = performance.now() + (500 + Math.floor(Math.random() * 301));
-        closeDrawer();
-        if (window.renderApp) window.renderApp();
+    // 1. 8-Bit Music Deck
+    const btnBgmMute = document.getElementById("btnFxBgmMute");
+    if (btnBgmMute && window.GameMusic) {
+      btnBgmMute.onclick = () => {
+        const muted = window.GameMusic.toggleMute();
+        btnBgmMute.textContent = muted ? "BGM: MUTED" : "BGM: ON";
+        btnBgmMute.className = muted ? "danger" : "cyan-btn";
+        const topBgm = document.getElementById("btnBgm");
+        if (topBgm) {
+          topBgm.textContent = muted ? "BGM:OFF" : "BGM:ON";
+          topBgm.classList.toggle("danger", muted);
+          topBgm.classList.toggle("cyan-btn", !muted);
+        }
       };
     }
+
+    const rngBgm = document.getElementById("rngFxBgmVol");
+    const bgmLbl = document.getElementById("fxBgmVolLbl");
+    if (rngBgm && window.GameMusic) {
+      rngBgm.oninput = () => {
+        const pct = parseInt(rngBgm.value, 10) || 0;
+        window.GameMusic.setVolume(pct / 100);
+        if (bgmLbl) bgmLbl.textContent = pct + "%";
+      };
+    }
+
+    const btnSweep = document.getElementById("btnFxBgmSweep");
+    if (btnSweep && window.GameMusic) btnSweep.onclick = () => window.GameMusic.triggerNetHackSweep();
+    const btnGlitchBgm = document.getElementById("btnFxBgmGlitch");
+    if (btnGlitchBgm && window.GameMusic) btnGlitchBgm.onclick = () => window.GameMusic.triggerRelicGlitch(1200);
+    const btnBgmBridge = document.getElementById("btnFxBgmBridge");
+    if (btnBgmBridge && window.GameMusic) btnBgmBridge.onclick = () => { window.GameMusic.checkLiveBridge(); build(); };
+
+    body.querySelectorAll("[data-play-bgm]").forEach(btn => {
+      btn.onclick = () => {
+        if (!window.GameMusic) return;
+        if (window.GameMusic.getStatus().muted) window.GameMusic.setMuted(false);
+        window.GameMusic.playFile(btn.getAttribute("data-play-bgm"), btn.getAttribute("data-bgm-mode") || "combat").then(() => build());
+      };
+    });
+
+    // 2. Progression & Modals
+    const btnOpenChar = document.getElementById("btnFxOpenChar");
+    if (btnOpenChar) {
+      btnOpenChar.onclick = () => {
+        closeDrawer();
+        if (window.Modals) window.Modals.openCharModal("overview");
+      };
+    }
+
+    const btnGrantXp = document.getElementById("btnFxGrantXp");
+    if (btnGrantXp) {
+      btnGrantXp.onclick = () => {
+        if (window.state && window.Progression) {
+          window.Progression.awardXp(window.state, 120, window.logMsg);
+          if (window.renderApp) window.renderApp();
+        }
+      };
+    }
+
+    const btnGrantSc = document.getElementById("btnFxGrantSc");
+    if (btnGrantSc) {
+      btnGrantSc.onclick = () => {
+        if (window.state && window.Progression) {
+          window.Progression.awardStreetCred(window.state, 120, window.logMsg);
+          if (window.renderApp) window.renderApp();
+        }
+      };
+    }
+
+    const btnGrantRelic = document.getElementById("btnFxGrantRelic");
+    if (btnGrantRelic) {
+      btnGrantRelic.onclick = () => {
+        if (window.state && window.Progression) {
+          window.Progression.awardRelicPoints(window.state, 3, window.logMsg);
+          if (window.renderApp) window.renderApp();
+        }
+      };
+    }
+
+    const btnInspectBelt = document.getElementById("btnFxInspectBelt");
+    if (btnInspectBelt) {
+      btnInspectBelt.onclick = () => {
+        ensureBattleTarget();
+        if (!window.state.belt[0]) window.state.belt[0] = "MaxDoc Mk.1";
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+        if (window.Modals) window.Modals.openBeltItem(0);
+      };
+    }
+
+    const btnTicker = document.getElementById("btnFxTickerDemo");
+    if (btnTicker) {
+      btnTicker.onclick = () => {
+        ensureBattleTarget();
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+        if (window.startBattleTicker) window.startBattleTicker("[>..] BREACH_TEST // DYNAMIC TELEMETRY ONLINE", "yellow");
+      };
+    }
+
+    const btnTurnSt = document.getElementById("btnFxTurnStatusBurst");
+    if (btnTurnSt) {
+      btnTurnSt.onclick = () => {
+        const target = ensureBattleTarget();
+        closeDrawer();
+        if (target && window.SpriteAnim) {
+          if (!Object.keys(target.status || {}).length && typeof applyStatusToUnit === "function") {
+            applyStatusToUnit(target, "BURN", 2, false);
+            applyStatusToUnit(target, "SHOCK", 2, false);
+          }
+          window.SpriteAnim.triggerTurnStartStatuses("enemy-" + target.id, target.status);
+          if (window.renderApp) window.renderApp();
+        }
+      };
+    }
+
+    // 3. Directional MG/SMG Sweeps & Action Sprites
+    body.querySelectorAll("[data-sweep-dir]").forEach(btn => {
+      btn.onclick = () => {
+        const tgt = btn.getAttribute("data-sweep-tgt");
+        const dir = btn.getAttribute("data-sweep-dir");
+        const target = ensureBattleTarget();
+        const uid = tgt === "player" ? "player-v" : (target ? ("enemy-" + target.id) : null);
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+        if (uid && window.ActionOverlays) {
+          window.ActionOverlays.triggerBulletSweep(uid, dir, { count: 4 });
+          if (window.GameAudio) window.GameAudio.playEvent("weapon_smg");
+        }
+      };
+    });
+
+    body.querySelectorAll("[data-act-cat]").forEach(btn => {
+      btn.onclick = () => {
+        const tgt = btn.getAttribute("data-act-tgt");
+        const cat = btn.getAttribute("data-act-cat");
+        const varIdxRaw = btn.getAttribute("data-act-var");
+        const target = ensureBattleTarget();
+        const uid = tgt === "player" ? "player-v" : (target ? ("enemy-" + target.id) : null);
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+        if (uid && window.ActionOverlays) {
+          const opts = { duration: 500 };
+          if (varIdxRaw !== null && varIdxRaw !== "") opts.variantIndex = parseInt(varIdxRaw, 10);
+          window.ActionOverlays.trigger(uid, cat, opts);
+        }
+      };
+    });
 
     body.querySelectorAll("[data-arc-q]").forEach(btn => {
       btn.onclick = () => {
@@ -173,21 +349,16 @@ window.FxLab = (function () {
       };
     });
 
-    const btnBoot = document.getElementById("btnTestTitleBoot");
-    if (btnBoot) {
-      btnBoot.onclick = () => {
-        closeDrawer();
-        if (window.rebootToTitle) window.rebootToTitle();
-      };
-    }
-
-    // 2. Belt Consumables & Enemy Intent AI
+    // 4. Belt Items & Enemy Intent AI
     const btnFillBelt = document.getElementById("btnFillTestBelt");
     if (btnFillBelt) {
       btnFillBelt.onclick = () => {
         ensureBattleTarget();
-        window.state.belt = ["MaxDoc Mk.1", "Black Lace", "Frag Grenade", "RAM Jolt"];
-        if (typeof logMsg === "function") logMsg(">> FX LAB: Loaded 4 test consumables into Belt.");
+        window.state.belt[0] = "MaxDoc Mk.1";
+        window.state.belt[1] = "Black Lace";
+        window.state.belt[2] = "Frag Grenade";
+        window.state.belt[3] = "RAM Jolt";
+        if (typeof logMsg === "function") logMsg(">> FX LAB: Loaded 4 test consumables into Belt (tap any slot to inspect).");
         if (window.GameAudio) window.GameAudio.playEvent("ui_select");
         closeDrawer();
         if (window.renderApp) window.renderApp();
@@ -201,8 +372,8 @@ window.FxLab = (function () {
         if (window.BeltItems) {
           const slot = window.BeltItems.addToBelt(window.state, itemName, window.logMsg);
           if (slot === -1) {
-            window.state.belt[3] = itemName;
-            if (typeof logMsg === "function") logMsg(">> FX LAB: Replaced Slot 4 with " + itemName);
+            window.state.belt[window.state.belt.length - 1] = itemName;
+            if (typeof logMsg === "function") logMsg(">> FX LAB: Replaced last Belt slot with " + itemName);
           }
         }
         if (window.GameAudio) window.GameAudio.playEvent("ui_select");
@@ -240,25 +411,7 @@ window.FxLab = (function () {
       };
     });
 
-    // 3. Action Sprites
-    body.querySelectorAll("[data-act-cat]").forEach(btn => {
-      btn.onclick = () => {
-        const tgt = btn.getAttribute("data-act-tgt");
-        const cat = btn.getAttribute("data-act-cat");
-        const varIdxRaw = btn.getAttribute("data-act-var");
-        const target = ensureBattleTarget();
-        const uid = tgt === "player" ? "player-v" : (target ? ("enemy-" + target.id) : null);
-        closeDrawer();
-        if (window.renderApp) window.renderApp();
-        if (uid && window.ActionOverlays) {
-          const opts = { duration: 500 };
-          if (varIdxRaw !== null && varIdxRaw !== "") opts.variantIndex = parseInt(varIdxRaw, 10);
-          window.ActionOverlays.trigger(uid, cat, opts);
-        }
-      };
-    });
-
-    // 4. Status Effects & Weathering
+    // 5. Status Effects & Weathering
     body.querySelectorAll("[data-fx-status]").forEach(btn => {
       btn.onclick = () => {
         const key = btn.getAttribute("data-fx-status");
@@ -301,7 +454,7 @@ window.FxLab = (function () {
           target.hp = Math.max(1, Math.floor(target.maxHp * 0.35));
         }
         if (typeof logMsg === "function") {
-          logMsg(">> ROLLED DAMAGE WEATHERING: V=" + window.state.weatheringStyle.toUpperCase() + " | ENEMY=" + (target ? target.weatheringStyle.toUpperCase() : "-"));
+          logMsg(">> LUMINANCE-MASKED DAMAGE WEATHERING: V=" + window.state.weatheringStyle.toUpperCase() + " | ENEMY=" + (target ? target.weatheringStyle.toUpperCase() : "-"));
         }
         closeDrawer();
         if (window.renderApp) window.renderApp();
@@ -348,7 +501,7 @@ window.FxLab = (function () {
       };
     }
 
-    // 5. All 17 Quick Hacks
+    // 6. All 17 Quick Hacks
     body.querySelectorAll("[data-fx-hack]").forEach(btn => {
       btn.onclick = () => {
         const name = btn.getAttribute("data-fx-hack");
@@ -358,6 +511,7 @@ window.FxLab = (function () {
           if (fx.status && typeof applyStatusToUnit === "function") applyStatusToUnit(target, fx.status, 2, false);
           if (window.SpriteAnim) window.SpriteAnim.triggerCast("enemy-" + target.id, fx.pattern, { duration: 1100 });
           if (window.GameAudio) window.GameAudio.playQuickHack(name);
+          if (window.GameMusic) window.GameMusic.triggerNetHackSweep();
           if (typeof logDaemonUpload === "function") logDaemonUpload(name, target.name);
           closeDrawer();
           if (window.renderApp) window.renderApp();
@@ -365,7 +519,7 @@ window.FxLab = (function () {
       };
     });
 
-    // 6. 8-Bit SFX Audition Pad
+    // 7. 8-Bit SFX Audition Pad
     const btnMute = document.getElementById("btnFxSfxMute");
     if (btnMute && window.GameAudio) {
       btnMute.onclick = () => {
@@ -417,7 +571,25 @@ window.FxLab = (function () {
       };
     });
 
-    // 7. Hubs, Headers & Studio Bridge
+    // 8. Portraits, Hubs, Headers & Studio Bridge
+    const btnLogo = document.getElementById("btnTestLogoFlash");
+    if (btnLogo) {
+      btnLogo.onclick = () => {
+        ensureBattleTarget();
+        window.state.battleIntroUntil = performance.now() + (500 + Math.floor(Math.random() * 301));
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+      };
+    }
+
+    const btnBoot = document.getElementById("btnTestTitleBoot");
+    if (btnBoot) {
+      btnBoot.onclick = () => {
+        closeDrawer();
+        if (window.rebootToTitle) window.rebootToTitle();
+      };
+    }
+
     const HUB_NAMES = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica"];
     body.querySelectorAll("[data-hub-prev]").forEach(btn => {
       btn.onclick = () => {
@@ -453,8 +625,27 @@ window.FxLab = (function () {
     if (btnVic) {
       btnVic.onclick = () => {
         ensureBattleTarget();
-        const pool = (window.NCS_CATALOG && window.NCS_CATALOG.REWARD_POOL) || (typeof REWARD_POOL !== "undefined" ? REWARD_POOL : []);
-        window.state.victory = { ed: 54, xp: 40, cards: pool.slice(0, 3), final: false };
+        const pool = (window.NCS_CATALOG && window.NCS_CATALOG.getDraftPool)
+          ? window.NCS_CATALOG.getDraftPool(false, false)
+          : [];
+        window.state.victory = { ed: 54, xp: 40, scXp: 24, allowIconic: false, cards: pool.slice(0, 3), final: false };
+        window.state.phase = "VICTORY_SCREEN";
+        if (window.GameAudio) window.GameAudio.playEvent("victory");
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+        if (window.SpriteAnim) window.SpriteAnim.triggerHeaderTear("victory-banner", 500);
+      };
+    }
+
+    const btnBossVic = document.getElementById("btnBossVictoryPreview");
+    if (btnBossVic) {
+      btnBossVic.onclick = () => {
+        ensureBattleTarget();
+        const pool = (window.NCS_CATALOG && window.NCS_CATALOG.getDraftPool)
+          ? window.NCS_CATALOG.getDraftPool(true, true)
+          : [];
+        const iconics = pool.filter(c => c.quality === "Iconic");
+        window.state.victory = { ed: 180, xp: 140, scXp: 140, allowIconic: true, cards: (iconics.length >= 3 ? iconics : pool).slice(0, 3), final: false };
         window.state.phase = "VICTORY_SCREEN";
         if (window.GameAudio) window.GameAudio.playEvent("victory");
         closeDrawer();
