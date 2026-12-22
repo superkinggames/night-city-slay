@@ -2,8 +2,12 @@
 // NIGHT CITY SLAY // GAME CATALOG DATA MODULE (data/game_catalog.js)
 // Pure data module — lifepaths, decks, reward pool, belt consumables,
 // cyberware implants, Act 1 sequential quests, and rollable side gigs.
-// Synced to CP - MDS (Weapons, Clothing, Quick Hacks, Cyberware, Items, Quests).
-// Edit stats, costs, or rewards here without risking logic drift in engine.js.
+// Synced to CP - MDS (Weapons, Clothing, Quick Hacks, Cyberware, Items, Quests):
+//   - Request Backup buffed to skip target action + +2 RAM next turn
+//   - Iconic Weapons strictly gated to Boss / sheet-noted Elite drafts & quests
+//   - Directional bulletSweep tags (smg = side-to-side, heavy = up-and-down)
+//   - Battle count ranges (battlesMin..battlesMax) for Gig Board display
+//   - 22x16 spriteAsset paths on all Belt Items for Inspection Modal preview
 // ============================================================================
 window.NCS_CATALOG = (() => {
   // Quality-based Shock 35% Chain Arc scaling (Status Effects & Attacks!D4)
@@ -31,7 +35,8 @@ window.NCS_CATALOG = (() => {
         {
           name: "Militech Saratoga", type: "WEAPON", weaponClass: "Firearms", quality: "Uncommon",
           cost: 1, dmg: 5, hits: 2, status: "BLEED", stacks: 2, vfx: "burst", actionFx: "bullet",
-          desc: "5x2 DMG, +2 BLEED."
+          bulletSweep: "smg",
+          desc: "5x2 DMG, +2 BLEED. SMG strafe."
         }
       ]
     },
@@ -101,21 +106,36 @@ window.NCS_CATALOG = (() => {
     },
     "M251s Ajax": {
       name: "M251s Ajax", type: "WEAPON", weaponClass: "Firearms", quality: "Uncommon",
-      cost: 2, dmg: 5, hits: 2, stripArmor: 3, vfx: "burst", actionFx: "bullet", heavy: true,
+      cost: 2, dmg: 5, hits: 2, stripArmor: 3, vfx: "burst", actionFx: "bullet",
+      bulletSweep: "heavy", heavy: true,
       desc: "5x2 DMG, Strip 3 ARM (+2 DMG vs Gangs)."
     }
   };
 
   // Draftable battle & gig card reward pool (Weapons, Quick Hacks, Clothing)
+  // NOTE: Iconic Weapons are filtered out for Normal encounters via getDraftPool().
   const REWARD_POOL = [
+    // --- Standard / Non-Iconic Weapons (Normal, Elite & Boss drafts) ---
+    QUEST_REWARD_CARDS["M251s Ajax"],
+    { name: "Pulsar SMG",            type: "WEAPON",   weaponClass: "Firearms", quality: "Common",   cost: 1, dmg: 3,  hits: 3, vfx: "burst", actionFx: "bullet", bulletSweep: "smg", desc: "3x3 SMG burst (side-to-side sweep)." },
+    { name: "Saratoga Mk.2",         type: "WEAPON",   weaponClass: "Firearms", quality: "Rare",     cost: 1, dmg: 3,  hits: 4, status: "BLEED", stacks: 1, vfx: "burst", actionFx: "bullet", bulletSweep: "smg", desc: "3x4 SMG burst, +1 BLEED." },
+    { name: "Masamune Rifle",        type: "WEAPON",   weaponClass: "Firearms", quality: "Uncommon", cost: 2, dmg: 5,  hits: 3, vfx: "burst", actionFx: "bullet", bulletSweep: "heavy", heavy: true, desc: "5x3 AR volley (vertical sweep)." },
+    { name: "Defender LMG",          type: "WEAPON",   weaponClass: "Firearms", quality: "Rare",     cost: 2, dmg: 4,  hits: 4, stripArmor: 4, vfx: "burst", actionFx: "bullet", bulletSweep: "heavy", heavy: true, desc: "4x4 Heavy MG suppression, Strip 4 ARM." },
+    { name: "Combat Knife",          type: "WEAPON",   weaponClass: "Edged",    quality: "Rare",     cost: 1, dmg: 7,  hits: 1, status: "BLEED", stacks: 3, vfx: "slash", actionFx: "blood", desc: "7 DMG, +3 BLEED." },
+    { name: "Katana Mk.3",           type: "WEAPON",   weaponClass: "Edged",    quality: "Rare",     cost: 1, dmg: 10, hits: 1, status: "BLEED", stacks: 3, vfx: "slash", actionFx: "blood", desc: "10 DMG, +3 BLEED." },
+    { name: "Crowbar",               type: "WEAPON",   weaponClass: "Blunt",    quality: "Common",   cost: 1, dmg: 6,  hits: 1, stripArmor: 5, vfx: "burst", actionFx: "impact", desc: "Strip 5 ARM, 6 DMG." },
+    { name: "Electric Baton",        type: "WEAPON",   weaponClass: "Blunt",    quality: "Uncommon", cost: 1, dmg: 7,  hits: 1, status: "SHOCK", stacks: 2, vfx: "shock", actionFx: "shock", desc: "7 DMG, +2 SHOCK (Uncommon Arc)." },
+    { name: "Gorilla Arms",          type: "WEAPON",   weaponClass: "Blunt",    quality: "Rare",     cost: 1, dmg: 7,  hits: 2, status: "BURN", stacks: 2, vfx: "burn", actionFx: "explode", desc: "7x2 DMG, +2 BURN." },
+    { name: "Reinforced Bat",        type: "WEAPON",   weaponClass: "Blunt",    quality: "Rare",     cost: 2, dmg: 11, hits: 1, block: 4, vfx: "burst", actionFx: "impact", heavy: true, desc: "11 DMG, +4 BLK." },
+
+    // --- Iconic Weapons (BOSS & SHEET-NOTED ELITE DROPS ONLY) ---
     QUEST_REWARD_CARDS["Satori"],
     QUEST_REWARD_CARDS["Kongou"],
     QUEST_REWARD_CARDS["Nehan"],
-    QUEST_REWARD_CARDS["M251s Ajax"],
-    { name: "Tinker Bell",           type: "WEAPON",   weaponClass: "Blunt", quality: "Iconic",   cost: 1, dmg: 10, hits: 1, status: "SHOCK", stacks: 3, vfx: "shock", actionFx: "shock", desc: "10 DMG, +3 SHOCK (Iconic Full Arc)." },
-    { name: "Gorilla Arms",          type: "WEAPON",   weaponClass: "Blunt", quality: "Rare",     cost: 1, dmg: 7,  hits: 2, status: "BURN", stacks: 2, vfx: "burn", actionFx: "explode", desc: "7x2 DMG, +2 BURN." },
-    { name: "Iconic Crowbar",        type: "WEAPON",   weaponClass: "Blunt", quality: "Rare",     cost: 1, dmg: 9,  hits: 1, stripArmor: 8, vfx: "burst", actionFx: "impact", desc: "Strip 8 ARM, 9 DMG." },
-    { name: "Electric Baton Gamma",  type: "WEAPON",   weaponClass: "Blunt", quality: "Iconic",   cost: 1, dmg: 7,  hits: 1, status: "SHOCK", stacks: 3, vfx: "shock", actionFx: "shock", desc: "7 DMG, +3 SHOCK (Iconic Full Arc)." },
+    { name: "Tinker Bell",           type: "WEAPON",   weaponClass: "Blunt",    quality: "Iconic",   cost: 1, dmg: 10, hits: 1, status: "SHOCK", stacks: 3, vfx: "shock", actionFx: "shock", desc: "10 DMG, +3 SHOCK (Iconic Full Arc)." },
+    { name: "Electric Baton Gamma",  type: "WEAPON",   weaponClass: "Blunt",    quality: "Iconic",   cost: 1, dmg: 7,  hits: 1, status: "SHOCK", stacks: 3, vfx: "shock", actionFx: "shock", desc: "7 DMG, +3 SHOCK (Iconic Full Arc)." },
+
+    // --- Quick Hacks ---
     { name: "Short Circuit Mk.4",    type: "HACK",     quality: "Epic",     cost: 1, dmg: 12, status: "SHOCK", stacks: 3, vfx: "shock", actionFx: "shock", desc: "12 DMG, +3 SHOCK (Epic Arc)." },
     { name: "Contagion",             type: "HACK",     quality: "Rare",     cost: 2, dmg: 7,  aoe: true, status: "CONTAGION", stacks: 2, vfx: "hack", actionFx: "explode", heavy: true, desc: "7 AoE, +2 CONTAGION." },
     { name: "Synapse Burnout",       type: "HACK",     quality: "Epic",     cost: 2, dmg: 15, refundOnKill: 2, vfx: "hack", actionFx: "shock", heavy: true, desc: "15 Neural DMG (+2 RAM on kill)." },
@@ -125,8 +145,10 @@ window.NCS_CATALOG = (() => {
     { name: "Bait",                  type: "HACK",     quality: "Common",   cost: 0, stripArmor: 4, draw: 1, vfx: "ping", desc: "Strip 4 ARM, Draw 1." },
     { name: "Sonic Shock",           type: "HACK",     quality: "Uncommon", cost: 1, stripArmor: 5, cancelBuff: true, vfx: "hack", desc: "Strip 5 ARM, silence enemy buffs." },
     { name: "Memory Wipe",           type: "HACK",     quality: "Rare",     cost: 2, cancelIntent: true, vfx: "hack", desc: "Reset target intent this turn." },
-    { name: "Request Backup",        type: "HACK",     quality: "Uncommon", cost: 1, cancelIntent: true, nextTurnRam: 1, vfx: "hack", desc: "Skip target action, +1 RAM next turn." },
+    { name: "Request Backup",        type: "HACK",     quality: "Uncommon", cost: 1, cancelIntent: true, nextTurnRam: 2, vfx: "hack", desc: "Skip target action, +2 RAM next turn." },
     { name: "Detonate Grenade",      type: "HACK",     quality: "Iconic",   cost: 3, dmg: 22, aoe: true, nextHackDiscount: 2, vfx: "burn", actionFx: "explode", heavy: true, desc: "22 AoE DMG, next Hack -2 RAM." },
+
+    // --- Clothing / Defense ---
     { name: "Arasaka Tactical Vest", type: "CLOTHING", quality: "Rare",     cost: 2, block: 14, retainBlock: true, vfx: "shield", desc: "+14 BLK, Retain unused BLK." },
     { name: "Reinforced Exo-Jacks",  type: "CLOTHING", quality: "Uncommon", cost: 1, block: 6, draw: 1, nextTurnRam: 1, vfx: "shield", desc: "+6 BLK, Draw 1, +1 RAM next turn." },
     { name: "Netrunner Suit",        type: "CLOTHING", quality: "Uncommon", cost: 1, block: 5, nextHackDiscount: 1, vfx: "shield", desc: "+5 BLK, Next Hack -1 RAM." },
@@ -134,11 +156,12 @@ window.NCS_CATALOG = (() => {
     { name: "Optical Camo Cloak",    type: "CLOTHING", quality: "Rare",     cost: 2, block: 10, dodgeHalf: true, vfx: "shield", desc: "+10 BLK, -50% enemy DMG this turn." }
   ];
 
-  // All 11 Belt Consumables (CP - MDS Items tab — resolves Items!J8 runtime gap)
+  // All 11 Belt Consumables (CP - MDS Items tab + 22x16 spriteAsset paths)
   const BELT_ITEMS = {
     "Black Lace": {
       id: "black_lace", name: "Black Lace", category: "Combat Stim", rarity: "Rare",
       cost: 65, ramCost: 0, icon: "[!BL!]", inCombatOnly: true,
+      spriteAsset: "item_black_lace_22x16.json",
       desc: "Heal 8 HP & +2 Attack DMG this turn.",
       tradeoff: "+2 self-BLEED at turn end.",
       sfxEvent: "item_boost", vfxType: "itemBoost",
@@ -147,6 +170,7 @@ window.NCS_CATALOG = (() => {
     "MaxDoc Mk.1": {
       id: "maxdoc_mk1", name: "MaxDoc Mk.1", category: "Medical Inhaler", rarity: "Common",
       cost: 40, ramCost: 1, icon: "[+HP+]", inCombatOnly: false,
+      spriteAsset: "item_maxdoc_mk1_22x16.json",
       desc: "Restore 20 HP (costs 1 RAM in combat).",
       tradeoff: "1 RAM cost mid-combat.",
       sfxEvent: "item_heal", vfxType: "itemHeal",
@@ -155,6 +179,7 @@ window.NCS_CATALOG = (() => {
     "Bounce Back Mk.1": {
       id: "bounce_back_mk1", name: "Bounce Back Mk.1", category: "Medical Inhaler", rarity: "Common",
       cost: 45, ramCost: 0, icon: "[~HP~]", inCombatOnly: true,
+      spriteAsset: "item_bounce_back_mk1_22x16.json",
       desc: "Regenerate 6 HP at turn start for 3 turns.",
       tradeoff: "No instant burst heal.",
       sfxEvent: "item_heal", vfxType: "itemHeal",
@@ -163,6 +188,7 @@ window.NCS_CATALOG = (() => {
     "Frag Grenade": {
       id: "frag_grenade", name: "Frag Grenade", category: "Throwable", rarity: "Common",
       cost: 35, ramCost: 0, icon: "(*o*)", inCombatOnly: true,
+      spriteAsset: "item_frag_grenade_22x16.json",
       desc: "Deal 14 physical DMG to all enemies.",
       tradeoff: "Ignores single-target buffs.",
       sfxEvent: "item_frag", vfxType: "burn", actionFx: "explode",
@@ -171,6 +197,7 @@ window.NCS_CATALOG = (() => {
     "EMP Grenade": {
       id: "emp_grenade", name: "EMP Grenade", category: "Throwable", rarity: "Uncommon",
       cost: 55, ramCost: 0, icon: "[⚡*⚡]", inCombatOnly: true,
+      spriteAsset: "item_emp_grenade_22x16.json",
       desc: "10 AoE DMG + 2 SHOCK (Uncommon 35% Arc).",
       tradeoff: "Strips 4 of your current Block.",
       sfxEvent: "item_emp", vfxType: "shock", actionFx: "shock",
@@ -179,6 +206,7 @@ window.NCS_CATALOG = (() => {
     "Capacity Booster": {
       id: "capacity_booster", name: "Capacity Booster", category: "Combat Booster", rarity: "Uncommon",
       cost: 80, ramCost: 0, icon: "[+RAM]", inCombatOnly: true,
+      spriteAsset: "item_capacity_booster_22x16.json",
       desc: "+1 Max RAM for this combat (+1 RAM now).",
       tradeoff: "-1 Card Draw next turn.",
       sfxEvent: "item_ram_jolt", vfxType: "itemRam",
@@ -187,6 +215,7 @@ window.NCS_CATALOG = (() => {
     "Militech Credchip": {
       id: "militech_credchip", name: "Militech Credchip", category: "Quest / Currency", rarity: "Rare",
       cost: 0, ramCost: 0, icon: "[$CHIP$]", inCombatOnly: false,
+      spriteAsset: "item_militech_credchip_22x16.json",
       desc: "Redeem for +150 E$ & add Synapse Burnout to deck.",
       tradeoff: "Single use.",
       sfxEvent: "victory", vfxType: "itemRam",
@@ -195,6 +224,7 @@ window.NCS_CATALOG = (() => {
     "Breach Shard": {
       id: "breach_shard", name: "Breach Shard", category: "Data Shard", rarity: "Uncommon",
       cost: 50, ramCost: 0, icon: "[0x1F]", inCombatOnly: true,
+      spriteAsset: "item_breach_shard_22x16.json",
       desc: "All Quick Hacks cost -1 RAM this turn.",
       tradeoff: "Single use.",
       sfxEvent: "item_ram_jolt", vfxType: "hack",
@@ -203,6 +233,7 @@ window.NCS_CATALOG = (() => {
     "Tyrosine Injector": {
       id: "tyrosine_injector", name: "Tyrosine Injector", category: "Combat Booster", rarity: "Uncommon",
       cost: 50, ramCost: 0, icon: "[+INJ]", inCombatOnly: true,
+      spriteAsset: "item_tyrosine_injector_22x16.json",
       desc: "+20% Crit Chance & +2 Attack DMG this turn.",
       tradeoff: "Single use per combat.",
       sfxEvent: "item_boost", vfxType: "itemBoost",
@@ -211,6 +242,7 @@ window.NCS_CATALOG = (() => {
     "Health Booster": {
       id: "health_booster", name: "Health Booster", category: "Combat Booster", rarity: "Common",
       cost: 45, ramCost: 0, icon: "[+MHP]", inCombatOnly: true,
+      spriteAsset: "item_health_booster_22x16.json",
       desc: "+10 Max HP for combat & heal 10 HP.",
       tradeoff: "Bonus Max HP expires after combat.",
       sfxEvent: "item_heal", vfxType: "itemHeal",
@@ -219,6 +251,7 @@ window.NCS_CATALOG = (() => {
     "RAM Jolt": {
       id: "ram_jolt", name: "RAM Jolt", category: "Combat Booster", rarity: "Uncommon",
       cost: 55, ramCost: 0, icon: "[⚡RAM]", inCombatOnly: true,
+      spriteAsset: "item_ram_jolt_22x16.json",
       desc: "Immediately gain +2 RAM this turn.",
       tradeoff: "Take 2 Burn DMG at turn end.",
       sfxEvent: "item_ram_jolt", vfxType: "itemRam",
@@ -226,7 +259,7 @@ window.NCS_CATALOG = (() => {
     }
   };
 
-  // All 11 Cyberware Implants (CP - MDS Cyberware tab)
+  // Starter & Core Cyberware Implants (subset wired to Viktor's Clinic & passives)
   const CYBERWARE_CATALOG = [
     { id: "basic_kiroshi_optics", name: "Basic Kiroshi Optics", slot: "Face / Eyes", rarity: "Starter", unlockLevel: 1, cost: 60, icon: "(O-O)", desc: "Reveals exact enemy intent values and status thresholds." },
     { id: "ballistic_coprocessor", name: "Ballistic Coprocessor", slot: "Hands", rarity: "Common", unlockLevel: 1, cost: 75, icon: "[>|*|<]", desc: "Firearms deal +2 bonus DMG and gain +10% Crit chance." },
@@ -241,82 +274,121 @@ window.NCS_CATALOG = (() => {
     { id: "second_heart", name: "Second Heart", slot: "Circulatory", rarity: "Iconic", unlockLevel: 7, cost: 240, icon: "<3+3>", desc: "Once/run: survive fatal damage and revive at 25% Max HP." }
   ];
 
-  // Act 1 Sequential Main Quests (CP - MDS Quests tab)
+  // Act 1 Sequential Main Quests (battlesMin..battlesMax rolled secretly on start)
   const MAIN_QUESTS = [
     {
       id: "q1", name: "1. The Rescue", location: "Scavenger Den", district: "Japantown",
-      faction: "Scavengers", battles: 5, elite: null, boss: "Cyber-Butcher",
+      faction: "Scavengers", battles: 5, battlesMin: 4, battlesMax: 6,
+      elite: null, boss: "Cyber-Butcher",
       pickCount: 1, allHubsAllowed: false, rewardItem: "MaxDoc Mk.1"
     },
     {
       id: "q2", name: "2. The Ripperdoc", location: "Viktor's Clinic", district: "Watson",
-      faction: "Maelstrom", battles: 3, elite: null, boss: null,
+      faction: "Maelstrom", battles: 3, battlesMin: 2, battlesMax: 4,
+      elite: null, boss: null,
       pickCount: 3, allHubsAllowed: true,
       shopCyberware: ["Basic Kiroshi Optics", "Ballistic Coprocessor", "Subdermal Armor"]
     },
     {
       id: "q3", name: "3. The Pickup", location: "All Foods Factory", district: "Watson",
-      faction: "Maelstrom", battles: 7, elite: "Dum Dum", boss: "Royce",
+      faction: "Maelstrom", battles: 7, battlesMin: 5, battlesMax: 8,
+      elite: "Dum Dum", boss: "Royce",
       pickCount: 1, allHubsAllowed: false, rewardItem: "Black Lace"
     },
     {
       id: "q4", name: "4. The Heist", location: "Konpeki Plaza", district: "Watson",
-      faction: "Arasaka", battles: 9, elite: "Arasaka Armored Enforcer", boss: "Arasaka Heavy Mech",
+      faction: "Arasaka", battles: 9, battlesMin: 7, battlesMax: 10,
+      elite: "Arasaka Armored Enforcer", boss: "Arasaka Heavy Mech",
       pickCount: 3, allHubsAllowed: true, postHeistFree: true,
       lifepathRewardCard: { Corpo: "Kongou", "Street Kid": "Satori", Nomad: "Nehan" }
     }
   ];
 
-  // All 9 Act 1 Rollable Unnumbered Quests (Gigs & NCPD Assaults — CP - MDS Quests tab)
+  // All 9 Act 1 Rollable Unnumbered Quests (Gigs & NCPD Assaults)
+  // NOTE: Leading "Gig: " is stripped on the Gig Board so [GIG] is never duplicated.
   const SIDE_GIGS = [
     {
       id: "g1", name: "Assault: Pinewood St.", location: "Pinewood Street", district: "Watson",
-      faction: "Tyger Claws", battles: 3, elite: "Tyger Claws Blitzer", boss: "Hiroto Saiki",
+      faction: "Tyger Claws", battles: 3, battlesMin: 2, battlesMax: 4,
+      elite: "Tyger Claws Blitzer", boss: "Hiroto Saiki",
       rewardItem: "Tyrosine Injector"
     },
     {
-      id: "g2", name: "Gig: Hippocratic Oath", location: "Clean Cut Clinic", district: "Watson",
-      faction: "Maelstrom", battles: 4, elite: "Hans Otto", boss: null,
+      id: "g2", name: "Hippocratic Oath", location: "Clean Cut Clinic", district: "Watson",
+      faction: "Maelstrom", battles: 4, battlesMin: 3, battlesMax: 5,
+      elite: "Hans Otto", boss: null,
       rewardItem: "Bounce Back Mk.1"
     },
     {
-      id: "g3", name: "Gig: Many Ways to Skin a Cat", location: "Revere Courier Services", district: "Watson",
-      faction: "Tyger Claws", battles: 4, elite: "Sobotka", boss: null,
+      id: "g3", name: "Many Ways to Skin a Cat", location: "Revere Courier Services", district: "Watson",
+      faction: "Tyger Claws", battles: 4, battlesMin: 3, battlesMax: 6,
+      elite: "Sobotka", boss: null,
       rewardItem: "Breach Shard"
     },
     {
-      id: "g4", name: "Gig: Monster Hunt", location: "Ho-Oh Club", district: "Watson",
-      faction: "Tyger Claws", battles: 5, elite: "Tyger Claws Blitzer", boss: "Jotaro Shobo",
+      id: "g4", name: "Monster Hunt", location: "Ho-Oh Club", district: "Watson",
+      faction: "Tyger Claws", battles: 5, battlesMin: 4, battlesMax: 6,
+      elite: "Tyger Claws Blitzer", boss: "Jotaro Shobo",
       rewardEddies: 150, rewardItem: "Frag Grenade"
     },
     {
-      id: "g5", name: "Gig: Rite of Passage", location: "HeavenMed Clinic", district: "Watson",
-      faction: "Maelstrom", battles: 4, elite: "Othmar Brasi", boss: "Brandon Frost",
+      id: "g5", name: "Rite of Passage", location: "HeavenMed Clinic", district: "Watson",
+      faction: "Maelstrom", battles: 4, battlesMin: 3, battlesMax: 5,
+      elite: "Othmar Brasi", boss: "Brandon Frost",
       rewardEddies: 120, rewardItem: "EMP Grenade"
     },
     {
-      id: "g6", name: "Gig: Playing for Keeps", location: "Kashuu Hanten Bar", district: "Watson",
-      faction: "Tyger Claws", battles: 4, elite: null, boss: "Keisuke Kagawa",
+      id: "g6", name: "Playing for Keeps", location: "Kashuu Hanten Bar", district: "Watson",
+      faction: "Tyger Claws", battles: 4, battlesMin: 3, battlesMax: 5,
+      elite: null, boss: "Keisuke Kagawa",
       rewardEddies: 100
     },
     {
       id: "g7", name: "Assault: Charter St.", location: "Charter Street", district: "Watson",
-      faction: "Tyger Claws", battles: 3, elite: "Tyger Claws Blitzer", boss: null,
+      faction: "Tyger Claws", battles: 3, battlesMin: 2, battlesMax: 4,
+      elite: "Tyger Claws Blitzer", boss: null,
       rewardItem: "Health Booster"
     },
     {
       id: "g8", name: "Assault: Charter St. Industrial", location: "Industrial Site", district: "Watson",
-      faction: "Scavengers", secondaryFaction: "Tyger Claws", battles: 4, elite: "Tyger Claws Blitzer", boss: "Peter Upmann (Scav Ripper)",
+      faction: "Scavengers", secondaryFaction: "Tyger Claws", battles: 4, battlesMin: 3, battlesMax: 5,
+      elite: "Tyger Claws Blitzer", boss: "Peter Upmann (Scav Ripper)",
       rewardCard: "M251s Ajax"
     },
     {
       id: "g9", name: "Assault: Malley Place", location: "Roof Top", district: "Watson",
-      faction: "Tyger Claws", battles: 3, elite: "Tyger Claws Blitzer", boss: null,
+      faction: "Tyger Claws", battles: 3, battlesMin: 2, battlesMax: 4,
+      elite: "Tyger Claws Blitzer", boss: null,
       rewardItem: "RAM Jolt"
     }
   ];
 
-  // Read-only helper lookups
+  // Draft pool filter enforcing Iconic Weapons Drop Restriction:
+  // Normal units NEVER drop Iconic weapons; only Bosses & noted Elites may roll them.
+  function getDraftPool(allowIconic, preferRare) {
+    let pool = REWARD_POOL.filter(c => {
+      if (!allowIconic && c.quality === "Iconic") return false;
+      return true;
+    });
+    if (preferRare) {
+      const highTier = pool.filter(c => c.quality === "Rare" || c.quality === "Epic" || (allowIconic && c.quality === "Iconic"));
+      if (highTier.length >= 3) return highTier;
+    }
+    return pool;
+  }
+
+  function formatQuestBoardTitle(quest) {
+    if (!quest || !quest.name) return "CONTRACT";
+    return String(quest.name).replace(/^Gig:\s*/i, "").trim();
+  }
+
+  function formatBattleRange(quest) {
+    if (!quest) return "3-5 BATTLES";
+    const lo = quest.battlesMin != null ? quest.battlesMin : Math.max(1, (quest.battles || 3) - 1);
+    const hi = quest.battlesMax != null ? quest.battlesMax : ((quest.battles || 3) + 1);
+    return lo + "-" + hi + " BATTLES";
+  }
+
   function getBeltItem(nameOrId) {
     if (!nameOrId) return null;
     if (BELT_ITEMS[nameOrId]) return BELT_ITEMS[nameOrId];
@@ -351,6 +423,9 @@ window.NCS_CATALOG = (() => {
     CYBERWARE_CATALOG,
     MAIN_QUESTS,
     SIDE_GIGS,
+    getDraftPool,
+    formatQuestBoardTitle,
+    formatBattleRange,
     getBeltItem,
     getCyberware,
     getQuestRewardCard,
