@@ -5,27 +5,33 @@
 // ============================================================================
 window.NCS_PRESETS = (() => {
   /**
-   * Night City Slay canvas slot presets (Pixel 7 412x915 portrait budget)
-   * Includes battle slots + Victory, Flatline, Hub Location, and Tarot/Relic art.
+   * Night City Slay canvas slot presets (Pixel 11 Pro XL 448x997 portrait budget)
+   * Includes battle slots + Unit Portraits, Action Overlays/Impacts, District,
+   * Victory, Flatline, Hub Headers/Sprites, and Tarot/Relic art.
    */
   const CANVAS_PRESETS = [
-    { value: 'custom',      label: 'Custom Dimensions',                            cols: null, rows: null, slug: '' },
-    { value: '80x12',       label: 'Top Header / Logo (80 × 12)',                  cols: 80,   rows: 12,   slug: 'top_header_logo' },
-    { value: '56x20',       label: 'Enemy Sprite — Side-by-Side (56 × 20)',        cols: 56,   rows: 20,   slug: 'enemy_sprite_side_by_side' },
-    { value: '80x22',       label: 'Enemy Sprite — Full-Width Stacked (80 × 22)',  cols: 80,   rows: 22,   slug: 'enemy_sprite_full_width_stacked', default: true },
-    { value: '24x8',        label: 'Enemy HUD & Intent — Side-by-Side (24 × 8)',   cols: 24,   rows: 8,    slug: 'enemy_hud_side_by_side' },
-    { value: '80x8',        label: 'Enemy HUD & Intent — Stacked (80 × 8)',        cols: 80,   rows: 8,    slug: 'enemy_hud_stacked' },
-    { value: '80x4',        label: 'Telemetry / Log Strip (80 × 4)',               cols: 80,   rows: 4,    slug: 'telemetry_log_strip' },
-    { value: '22x16',       label: 'Runner V Emblem (22 × 16)',                    cols: 22,   rows: 16,   slug: 'runner_v_emblem' },
-    { value: '58x10',       label: 'Runner Status Box (58 × 10)',                  cols: 58,   rows: 10,   slug: 'runner_status_box' },
-    { value: '40x7',        label: 'Action / Card Slot — 2×2 Grid (40 × 7)',       cols: 40,   rows: 7,    slug: 'card_slot_2x2' },
-    { value: '80x7',        label: 'Action / Card Slot — Stacked (80 × 7)',        cols: 80,   rows: 7,    slug: 'card_slot_stacked' },
-    { value: '80x4_end',    label: 'End Turn Trigger (80 × 4)',                    cols: 80,   rows: 4,    slug: 'end_turn_trigger' },
-    { value: '44x12',       label: 'Full Pixel 7 Banner (44 × 12)',                cols: 44,   rows: 12,   slug: 'pixel7_banner' },
-    { value: '80x12_vic',   label: 'Victory Banner (80 × 12)',                     cols: 80,   rows: 12,   slug: 'victory_banner' },
-    { value: '80x12_flat',  label: 'Flatline Banner (80 × 12)',                    cols: 80,   rows: 12,   slug: 'flatline_banner' },
-    { value: '80x14_hub',   label: 'Hub Location Art (80 × 14)',                   cols: 80,   rows: 14,   slug: 'hub_location' },
-    { value: '36x18_tarot', label: 'Tarot / Relic Card Art (36 × 18)',             cols: 36,   rows: 18,   slug: 'tarot_relic_card' }
+    { value: 'custom',         label: 'Custom Dimensions',                            cols: null, rows: null, slug: '' },
+    { value: '80x12',          label: 'Top Header / Logo (80 × 12)',                  cols: 80,   rows: 12,   slug: 'top_header_logo' },
+    { value: '80x12_dist',     label: 'District Header (80 × 12)',                    cols: 80,   rows: 12,   slug: 'district_header' },
+    { value: '56x20',          label: 'Enemy Sprite — Side-by-Side (56 × 20)',        cols: 56,   rows: 20,   slug: 'enemy_sprite_side_by_side' },
+    { value: '80x22',          label: 'Enemy Sprite — Full-Width Stacked (80 × 22)',  cols: 80,   rows: 22,   slug: 'enemy_sprite_full_width_stacked', default: true },
+    { value: '80x22_portrait', label: 'Unit Portrait (80 × 22)',                      cols: 80,   rows: 22,   slug: 'unit_portrait' },
+    { value: '22x16_action',   label: 'Action Overlay — Rot/Mirror (22 × 16)',        cols: 22,   rows: 16,   slug: 'action_overlay' },
+    { value: '80x22_impact',   label: 'Action Impact — Full-Width (80 × 22)',         cols: 80,   rows: 22,   slug: 'action_impact' },
+    { value: '24x8',           label: 'Enemy HUD & Intent — Side-by-Side (24 × 8)',   cols: 24,   rows: 8,    slug: 'enemy_hud_side_by_side' },
+    { value: '80x8',           label: 'Enemy HUD & Intent — Stacked (80 × 8)',        cols: 80,   rows: 8,    slug: 'enemy_hud_stacked' },
+    { value: '80x4',           label: 'Telemetry / Log Strip (80 × 4)',               cols: 80,   rows: 4,    slug: 'telemetry_log_strip' },
+    { value: '22x16',          label: 'Runner V Emblem (22 × 16)',                    cols: 22,   rows: 16,   slug: 'runner_v_emblem' },
+    { value: '58x10',          label: 'Runner Status Box (58 × 10)',                  cols: 58,   rows: 10,   slug: 'runner_status_box' },
+    { value: '40x7',           label: 'Action / Card Slot — 2×2 Grid (40 × 7)',       cols: 40,   rows: 7,    slug: 'card_slot_2x2' },
+    { value: '80x7',           label: 'Action / Card Slot — Stacked (80 × 7)',        cols: 80,   rows: 7,    slug: 'card_slot_stacked' },
+    { value: '80x4_end',       label: 'End Turn Trigger (80 × 4)',                    cols: 80,   rows: 4,    slug: 'end_turn_trigger' },
+    { value: '44x12',          label: 'Full Mobile Banner (44 × 12)',                 cols: 44,   rows: 12,   slug: 'mobile_banner' },
+    { value: '80x12_vic',      label: 'Victory Banner (80 × 12)',                     cols: 80,   rows: 12,   slug: 'victory_banner' },
+    { value: '80x12_flat',     label: 'Flatline Banner (80 × 12)',                    cols: 80,   rows: 12,   slug: 'flatline_banner' },
+    { value: '80x14_hub',      label: 'Hub Location Header (80 × 14)',                cols: 80,   rows: 14,   slug: 'hub_location_art' },
+    { value: '80x22_hub',      label: 'Hub Location Sprite (80 × 22)',                cols: 80,   rows: 22,   slug: 'hub_sprite' },
+    { value: '36x18_tarot',    label: 'Tarot / Relic Card Art (36 × 18)',             cols: 36,   rows: 18,   slug: 'tarot_relic_card' }
   ];
 
   /**
@@ -181,13 +187,13 @@ window.NCS_PRESETS = (() => {
     textScale: 100,
     textSpacing: 1,
     textLineHeight: 2,
-    textOffsetX: 0,
-    textOffsetY: 0,
-
-    // Viewport, Guides & FX
+    // Viewport, Guides & FX (Aligned with Pixel 11 Pro XL 448x997 live Studio)
     showBounds: true,
     showCrosshair: false,
     showRuler: true,
+    pixel11Frame: false,
+    p11CombatMockup: false,
+    p11Crt: false,
     pixel7Frame: false,
     p7CombatMockup: false,
     p7Crt: false,
