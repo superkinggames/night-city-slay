@@ -15,6 +15,11 @@
       <button id="btnView" class="primary">PIXEL 11 XL</button>
       <button id="btnCrt">CRT:ON</button>
       <button id="btnBgm" class="cyan-btn">BGM:ON</button>
+      <div class="topbar-audio" title="Current 8-Bit Music Track & Volume Control">
+        <span id="topbar-track" class="topbar-track">♪ WATSON STATIC</span>
+        <input id="rngTopBgmVol" class="topbar-vol-slider" type="range" min="0" max="100" step="2" value="56" aria-label="Music Volume" />
+        <span id="topbar-vol-lbl" class="topbar-vol-lbl">56%</span>
+      </div>
       <button id="btnSfx" class="cyan-btn">SFX:ON</button>
       <button id="btnDeck">DECK</button>
       <button id="btnFxLab" class="primary">FX LAB</button>
@@ -73,7 +78,7 @@
   <div id="drawer-fx" class="drawer">
     <div class="drawer-box">
       <div class="ascii-box-hdr">
-        <span>FX, MUSIC &amp; SFX LAB // TRACKS, PROGRESSION, SWEEPS &amp; HACKS</span>
+        <span>FX, 7-TRACK MUSIC &amp; PLAYTEST LAB</span>
         <button id="btnCloseFx">X</button>
       </div>
       <div id="fx-lab-body"></div>
@@ -102,16 +107,20 @@
 
   <!-- 1. Pure Data Catalogs (Zero Logic Drift) -->
   <script src="data/sfx_catalog.js"></script>
+  <script src="data/cyberware_catalog.js"></script>
+  <script src="data/tarot_catalog.js"></script>
   <script src="data/game_catalog.js"></script>
   <script src="data/enemies_roster.js"></script>
   <script src="data/progression_data.js"></script>
   <script src="data/status_effects.js"></script>
   <script src="data/vfx_registry.js"></script>
 
-  <!-- 2. Audio, 5-Track Music, Progression, Belt Consumables, Enemy AI & Core Engine -->
+  <!-- 2. Audio, 7-Track Music, Progression, Combat Rules, Hub Services, Belt, AI & Engine -->
   <script src="src/game_audio.js"></script>
   <script src="src/game_music.js"></script>
   <script src="src/progression.js"></script>
+  <script src="src/combat_rules.js"></script>
+  <script src="src/hub_services.js"></script>
   <script src="src/belt_items.js"></script>
   <script src="src/enemy_ai.js"></script>
   <script src="src/engine.js"></script>
@@ -124,9 +133,11 @@
   <script src="src/title_screen.js"></script>
   <script src="src/sprite_canvas.js"></script>
 
-  <!-- 4. Modular Views, Modals, Renderer Boot & Topbar / FX Lab Controls -->
+  <!-- 4. Modular Hub/Battle Views, Split Modals, Renderer Boot & Topbar / FX Lab Controls -->
+  <script src="src/hub_views.js"></script>
   <script src="src/render_views.js"></script>
-  <script src="src/modals.js"></script>
+  <script src="src/item_modal.js"></script>
+  <script src="src/char_modal.js"></script>
   <script src="src/render.js"></script>
   <script src="src/fx_lab.js"></script>
   <script src="src/ui_controls.js"></script>
