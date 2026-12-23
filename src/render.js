@@ -130,6 +130,7 @@ async function loadManifestAndUi() {
       manifest.ui && manifest.ui.v_avatar,
       manifest.ui && manifest.ui.victory,
       manifest.ui && manifest.ui.defeat,
+      manifest.ui && manifest.ui.cyberware_body,
       manifest.districts && manifest.districts.Watson,
       manifest.districts && manifest.districts.Japantown
     ].filter(Boolean);
@@ -583,6 +584,10 @@ window.renderApp = function () {
     if (window.ItemModal && typeof window.ItemModal.renderShopCanvases === "function") {
       window.ItemModal.renderShopCanvases(v);
     }
+    // Hydrate transparent 40x36 body cutout + live half-block red reticle backdrop if Cyberware Screen is present
+    if (window.CyberwareScreen && typeof window.CyberwareScreen.mount === "function") {
+      window.CyberwareScreen.mount(v);
+    }
   }
 
   renderLog();
@@ -614,6 +619,9 @@ setInterval(() => {
   drawAllCanvases(now);
   updateLiveStatusBadges(now);
   updateHandCardTitleGlitches(now);
+  if (window.CyberwareScreen && typeof window.CyberwareScreen.tick === "function") {
+    window.CyberwareScreen.tick(now);
+  }
 
   if (st.phase === "BATTLE" && window.RenderViews && window.RenderViews.formatObscuredIntent) {
     document.querySelectorAll(".enemy-intent-line[data-obscured-intent='1']").forEach(el => {

@@ -373,6 +373,9 @@ window.CharModal = (function () {
     if (window.ItemModal && typeof window.ItemModal.renderShopCanvases === "function") {
       window.ItemModal.renderShopCanvases(body);
     }
+    if (window.CyberwareScreen && typeof window.CyberwareScreen.mount === "function") {
+      window.CyberwareScreen.mount(body);
+    }
   }
 
   function open(tabName) {
