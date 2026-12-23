@@ -45,7 +45,9 @@ window.FxLab = (function () {
 
     const audioStatus = window.GameAudio ? window.GameAudio.getStatus() : { muted: false, masterVolume: 0.78, cueCount: 0 };
     const cueIds = window.GameAudio ? window.GameAudio.listCues() : [];
-    const musStatus = window.GameMusic ? window.GameMusic.getStatus() : { muted: false, volume: 0.56, playing: false, currentFile: null };
+    const musStatus = window.GameMusic ? window.GameMusic.getStatus() : { muted: false, volume: 0.56, playing: false, currentFile: null, procMode: "hybrid", isProcedural: false, procSeed: null, lockedSeed: null };
+    const procMode = musStatus.procMode || "hybrid";
+    const genreFiles = (window.MusicProc && typeof window.MusicProc.listGenreFiles === "function") ? window.MusicProc.listGenreFiles() : [];
 
     const trackButtons = [
       { label: "WATSON STATIC (108B)",     file: "watson_static_108B_Fm_CAP8.json",     mode: "explore" },
@@ -79,6 +81,20 @@ window.FxLab = (function () {
           const active = musStatus.currentFile === t.file && musStatus.playing;
           return '<button data-play-bgm="' + t.file + '" data-bgm-mode="' + t.mode + '" class="' + (active ? "primary" : "") + '">♪ ' + t.label + "</button>";
         }).join("") +
+      "</div>" +
+
+      // SECTION 1B: LIVE PROCEDURAL MUSIC ENGINE (MusicProc + GameMusic)
+      '<div class="fx-section-title">1B. LIVE PROCEDURAL MUSIC ENGINE (MODE: ' + String(procMode).toUpperCase() + (musStatus.procSeed ? (" • SEED #" + musStatus.procSeed) : "") + ")</div>" +
+      '<div class="fx-audio-bar">' +
+        '<button data-proc-mode="hybrid" class="' + (procMode === "hybrid" ? "primary" : "") + '">HYBRID</button>' +
+        '<button data-proc-mode="proc" class="' + (procMode === "proc" ? "primary" : "") + '">PROC ONLY</button>' +
+        '<button data-proc-mode="curated" class="' + (procMode === "curated" ? "primary" : "") + '">CURATED</button>' +
+        '<button id="btnFxProcReroll" class="cyan-btn">↻ REROLL</button>' +
+        '<button id="btnFxProcLockSeed" class="' + (musStatus.lockedSeed != null ? "primary" : "") + '">' + (musStatus.lockedSeed != null ? ("🔒 SEED #" + musStatus.lockedSeed) : "🔓 LOCK SEED") + "</button>" +
+        '<button id="btnFxProcExport" class="primary" ' + (musStatus.isProcedural ? "" : "disabled") + '>EXPORT .JSON</button>' +
+      "</div>" +
+      '<div class="fx-btn-grid">' +
+        genreFiles.map(g => '<button data-proc-genre="' + g.file + '">🎲 ' + g.label + "</button>").join("") +
       "</div>" +
 
       // SECTION 2: PLAYTEST FIX VERIFICATION & PROGRESSION
@@ -241,6 +257,67 @@ window.FxLab = (function () {
         if (!window.GameMusic) return;
         if (window.GameMusic.getStatus().muted) window.GameMusic.setMuted(false);
         window.GameMusic.playFile(btn.getAttribute("data-play-bgm"), btn.getAttribute("data-bgm-mode") || "combat").then(() => {
+          if (typeof window.syncTopbarAudio === "function") window.syncTopbarAudio();
+          build();
+        });
+      };
+    });
+
+    // 1B. Live Procedural Music Engine Controls
+    body.querySelectorAll("[data-proc-mode]").forEach(btn => {
+      btn.onclick = () => {
+        if (!window.GameMusic || typeof window.GameMusic.setProcMode !== "function") return;
+        const m = btn.getAttribute("data-proc-mode");
+        window.GameMusic.setProcMode(m);
+        if (typeof logMsg === "function") logMsg(">> MUSIC ENGINE: Mode -> " + String(m).toUpperCase());
+        if (typeof window.syncTopbarAudio === "function") window.syncTopbarAudio();
+        setTimeout(() => build(), 120);
+      };
+    });
+
+    const btnProcReroll = document.getElementById("btnFxProcReroll");
+    if (btnProcReroll) {
+      btnProcReroll.onclick = () => {
+        if (!window.GameMusic || typeof window.GameMusic.rerollProcedural !== "function") return;
+        if (window.GameMusic.getStatus().muted) window.GameMusic.setMuted(false);
+        window.GameMusic.rerollProcedural().then(() => {
+          if (typeof window.syncTopbarAudio === "function") window.syncTopbarAudio();
+          build();
+        });
+      };
+    }
+
+    const btnProcLock = document.getElementById("btnFxProcLockSeed");
+    if (btnProcLock) {
+      btnProcLock.onclick = () => {
+        if (!window.GameMusic || typeof window.GameMusic.setLockedSeed !== "function") return;
+        const stMus = window.GameMusic.getStatus();
+        if (stMus.lockedSeed != null) {
+          window.GameMusic.setLockedSeed(null);
+          if (typeof logMsg === "function") logMsg(">> MUSIC ENGINE: Seed unlocked.");
+        } else if (stMus.procSeed != null) {
+          window.GameMusic.setLockedSeed(stMus.procSeed);
+          if (typeof logMsg === "function") logMsg(">> MUSIC ENGINE: Locked Seed #" + stMus.procSeed);
+        }
+        build();
+      };
+    }
+
+    const btnProcExport = document.getElementById("btnFxProcExport");
+    if (btnProcExport) {
+      btnProcExport.onclick = () => {
+        if (!window.GameMusic || typeof window.GameMusic.exportCurrentTrackJson !== "function") return;
+        const fname = window.GameMusic.exportCurrentTrackJson();
+        if (fname && typeof logMsg === "function") logMsg(">> MUSIC EXPORT: Downloaded " + fname);
+      };
+    }
+
+    body.querySelectorAll("[data-proc-genre]").forEach(btn => {
+      btn.onclick = () => {
+        if (!window.GameMusic || typeof window.GameMusic.rerollProcedural !== "function") return;
+        if (window.GameMusic.getStatus().muted) window.GameMusic.setMuted(false);
+        const gFile = btn.getAttribute("data-proc-genre");
+        window.GameMusic.rerollProcedural(null, gFile).then(() => {
           if (typeof window.syncTopbarAudio === "function") window.syncTopbarAudio();
           build();
         });

@@ -60,6 +60,10 @@ window.GameMusic = (() => {
     desiredMode: "explore",
     currentFile: null,
     currentTrack: null,
+    procMode: "hybrid", // "hybrid" (default) | "proc" | "curated"
+    lastProcContext: "combat",
+    lastContextKey: null,
+    lockedSeed: null,
     bpmMultiplier: 1.0,
     glitchUntil: 0,
     musicBaseUrl: "./assets/audio/music/",
@@ -130,6 +134,9 @@ window.GameMusic = (() => {
   }
 
   function formatTrackLabel(filename, trackObj) {
+    if (trackObj && trackObj.proceduralMeta && trackObj.header && trackObj.header.title) {
+      return String(trackObj.header.title).toUpperCase() + " [PROC]";
+    }
     if (filename && TRACK_LABELS[filename]) return TRACK_LABELS[filename];
     if (trackObj && trackObj.header && trackObj.header.title) return String(trackObj.header.title).toUpperCase();
     if (!filename) return "READY";
@@ -163,6 +170,7 @@ window.GameMusic = (() => {
       const p = JSON.parse(raw);
       if (typeof p.muted === "boolean") state.muted = p.muted;
       if (typeof p.volume === "number") state.volume = clamp(p.volume, 0, 1);
+      if (p.procMode === "hybrid" || p.procMode === "proc" || p.procMode === "curated") state.procMode = p.procMode;
     } catch (_) {}
   }
 
@@ -170,7 +178,8 @@ window.GameMusic = (() => {
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify({
         muted: state.muted,
-        volume: state.volume
+        volume: state.volume,
+        procMode: state.procMode
       }));
     } catch (_) {}
   }
@@ -752,7 +761,8 @@ window.GameMusic = (() => {
   function schedulerTick() {
     if (!transport.playing || !state.currentTrack || !state.ctx || !transport.busNodes) return;
     const track = state.currentTrack;
-    const seq = track.sequencer && track.sequencer.enabled && Array.isArray(track.sequencer.slots)
+    const hasTopNotes = Array.isArray(track.synthLanes) && track.synthLanes.some(l => Array.isArray(l.notes) && l.notes.length > 0);
+    const seq = track.sequencer && Array.isArray(track.sequencer.slots) && (track.sequencer.enabled || !hasTopNotes)
       ? track.sequencer
       : null;
 
@@ -824,7 +834,8 @@ window.GameMusic = (() => {
     const ctx = ensureContext();
     if (!ctx || !state.reactiveFilter) return false;
 
-    const seq = track.sequencer && track.sequencer.enabled && Array.isArray(track.sequencer.slots)
+    const hasTopNotes = Array.isArray(track.synthLanes) && track.synthLanes.some(l => Array.isArray(l.notes) && l.notes.length > 0);
+    const seq = track.sequencer && Array.isArray(track.sequencer.slots) && (track.sequencer.enabled || !hasTopNotes)
       ? track.sequencer
       : null;
     const hasSeqContent = !!(seq && seq.slots.some(isSlotNonEmpty));
@@ -943,13 +954,105 @@ window.GameMusic = (() => {
       state.bpmMultiplier = 1.0;
     }
 
+    // Determine procedural context key for HYBRID / PROC modes
+    let procCtx = "board";
+    let isHeroTrack = (gameState.phase === "TITLE" || gameState.phase === "VICTORY_SCREEN" || gameState.phase === "FLATLINE");
+    if (gameState.phase === "BATTLE") {
+      const living = Array.isArray(gameState.enemies) ? gameState.enemies.filter(e => e && e.hp > 0) : [];
+      const hasBossOrElite = living.some(e => e.tier === "BOSS" || e.tier === "ELITE");
+      if (hasBossOrElite) {
+        procCtx = "boss";
+        isHeroTrack = true;
+      } else if (living.some(e => e.faction === "Maelstrom")) {
+        procCtx = "combat_maelstrom";
+      } else if (living.some(e => e.faction === "Arasaka") || (gameState.active && gameState.active.quest && gameState.active.quest.id === "q4")) {
+        procCtx = "combat_arasaka";
+      } else if (gameState.district === "Japantown") {
+        procCtx = "combat_japantown";
+      } else if (living.some(e => e.faction === "Tyger Claws")) {
+        procCtx = "combat_tyger";
+      } else {
+        procCtx = "combat";
+      }
+    } else if (gameState.phase === "HUB") {
+      procCtx = "hub";
+    }
+
+    const useProc = !!window.MusicProc && (
+      (state.procMode === "proc" && gameState.phase !== "VICTORY_SCREEN" && gameState.phase !== "FLATLINE") ||
+      (state.procMode === "hybrid" && !isHeroTrack)
+    );
+
     state.desiredMode = mode;
+    if (useProc) {
+      const sceneTag = procCtx + ":" + (gameState.phase === "BATTLE" ? ("b" + (gameState.battleIdx || 1)) : gameState.phase);
+      state.lastProcContext = procCtx;
+      if (sceneTag !== state.lastContextKey || !state.currentTrack || !state.currentTrack.proceduralMeta) {
+        state.lastContextKey = sceneTag;
+        playProcedural(procCtx, mode);
+      } else if (!transport.playing && state.unlocked && !state.muted) {
+        startTrackObject(state.currentTrack, state.currentFile);
+      } else {
+        applyGainSmooth();
+        notifyListeners();
+      }
+      return;
+    }
+
+    state.lastContextKey = null;
     if (targetFile && (targetFile !== state.desiredFile || (!transport.playing && state.unlocked && !state.muted))) {
       playFile(targetFile, mode);
     } else {
       applyGainSmooth();
       notifyListeners();
     }
+  }
+
+  async function playProcedural(contextKey, modeLabel, opts) {
+    if (!window.MusicProc) return false;
+    const ctxKey = contextKey || state.lastProcContext || "combat";
+    const o = Object.assign({}, opts || {});
+    if (o.seed == null && state.lockedSeed != null) o.seed = state.lockedSeed;
+    const reqTag = "proc:" + ctxKey + ":" + Date.now();
+    state.desiredFile = reqTag;
+    if (modeLabel) state.desiredMode = modeLabel;
+    const track = await window.MusicProc.generateForContext(ctxKey, o);
+    if (!track || state.desiredFile !== reqTag) return false;
+    return startTrackObject(track, track.trackId);
+  }
+
+  function rerollProcedural(contextOverride, forcedGenreFile) {
+    const ctxKey = contextOverride || state.lastProcContext || "combat";
+    state.lastProcContext = ctxKey;
+    return playProcedural(ctxKey, state.desiredMode || "combat", {
+      seed: 1000 + Math.floor(Math.random() * 8999),
+      forcedGenreFile: forcedGenreFile || null
+    });
+  }
+
+  function setProcMode(mode) {
+    if (mode !== "hybrid" && mode !== "proc" && mode !== "curated") return state.procMode;
+    state.procMode = mode;
+    state.lastContextKey = null;
+    savePrefs();
+    notifyListeners();
+    if (window.state) syncToState(window.state);
+    return state.procMode;
+  }
+
+  function getProcMode() {
+    return state.procMode;
+  }
+
+  function setLockedSeed(seed) {
+    state.lockedSeed = (seed === null || seed === "" || isNaN(Number(seed))) ? null : (Number(seed) >>> 0);
+    notifyListeners();
+    return state.lockedSeed;
+  }
+
+  function exportCurrentTrackJson() {
+    if (!state.currentTrack || !window.MusicProc) return false;
+    return window.MusicProc.exportTrackJson(state.currentTrack);
   }
 
   function triggerNetHackSweep() {
@@ -1009,7 +1112,11 @@ window.GameMusic = (() => {
       displayName: getDisplayTrackName(),
       desiredMode: state.desiredMode,
       bpmMultiplier: state.bpmMultiplier,
-      unlocked: state.unlocked
+      unlocked: state.unlocked,
+      procMode: state.procMode,
+      isProcedural: !!(state.currentTrack && state.currentTrack.proceduralMeta),
+      procSeed: (state.currentTrack && state.currentTrack.proceduralMeta) ? state.currentTrack.proceduralMeta.seed : null,
+      lockedSeed: state.lockedSeed
     };
   }
 
@@ -1067,6 +1174,12 @@ window.GameMusic = (() => {
     getDisplayTrackName,
     getStatus,
     onStatusChange,
-    checkLiveBridge
+    checkLiveBridge,
+    playProcedural,
+    rerollProcedural,
+    setProcMode,
+    getProcMode,
+    setLockedSeed,
+    exportCurrentTrackJson
   };
 })();
