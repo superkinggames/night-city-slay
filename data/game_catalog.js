@@ -170,7 +170,7 @@ window.NCS_CATALOG = (() => {
   const BELT_ITEMS = {
     "Black Lace": {
       id: "black_lace", name: "Black Lace", category: "Combat Stim", rarity: "Rare",
-      cost: 65, ramCost: 0, icon: "[!BL!]", inCombatOnly: true,
+      cost: 65, ramCost: 1, icon: "[!BL!]", inCombatOnly: true,
       spriteAsset: "items/black_lace_runner_v_emblem_22x16.json",
       desc: "Heal 8 HP & +2 Attack DMG this turn.",
       tradeoff: "+2 self-BLEED at turn end.",
@@ -188,7 +188,7 @@ window.NCS_CATALOG = (() => {
     },
     "Bounce Back Mk.1": {
       id: "bounce_back_mk1", name: "Bounce Back Mk.1", category: "Medical Inhaler", rarity: "Common",
-      cost: 45, ramCost: 0, icon: "[~HP~]", inCombatOnly: true,
+      cost: 45, ramCost: 1, icon: "[~HP~]", inCombatOnly: true,
       spriteAsset: "items/bounce_back_mk-1_runner_v_emblem_22x16.json",
       desc: "Regenerate 6 HP at turn start for 3 turns.",
       tradeoff: "No instant burst heal.",
@@ -197,7 +197,7 @@ window.NCS_CATALOG = (() => {
     },
     "Frag Grenade": {
       id: "frag_grenade", name: "Frag Grenade", category: "Throwable", rarity: "Common",
-      cost: 35, ramCost: 0, icon: "(*o*)", inCombatOnly: true,
+      cost: 35, ramCost: 1, icon: "(*o*)", inCombatOnly: true,
       spriteAsset: "items/frag_grenade_runner_v_emblem_22x16.json",
       desc: "Deal 14 physical DMG to all enemies.",
       tradeoff: "Ignores single-target buffs.",
@@ -206,7 +206,7 @@ window.NCS_CATALOG = (() => {
     },
     "EMP Grenade": {
       id: "emp_grenade", name: "EMP Grenade", category: "Throwable", rarity: "Uncommon",
-      cost: 55, ramCost: 0, icon: "[⚡*⚡]", inCombatOnly: true,
+      cost: 55, ramCost: 1, icon: "[⚡*⚡]", inCombatOnly: true,
       spriteAsset: "items/emp_grenade_runner_v_emblem_22x16.json",
       desc: "10 AoE DMG + 2 SHOCK (Uncommon 35% Arc).",
       tradeoff: "Strips 4 of your current Block.",
@@ -215,7 +215,7 @@ window.NCS_CATALOG = (() => {
     },
     "Capacity Booster": {
       id: "capacity_booster", name: "Capacity Booster", category: "Combat Booster", rarity: "Uncommon",
-      cost: 80, ramCost: 0, icon: "[+RAM]", inCombatOnly: true,
+      cost: 80, ramCost: 1, icon: "[+RAM]", inCombatOnly: true,
       spriteAsset: "items/capacity_booster_runner_v_emblem_22x16.json",
       desc: "+1 Max RAM for this combat (+1 RAM now).",
       tradeoff: "-1 Card Draw next turn.",
@@ -224,7 +224,7 @@ window.NCS_CATALOG = (() => {
     },
     "Militech Credchip": {
       id: "militech_credchip", name: "Militech Credchip", category: "Quest / Currency", rarity: "Rare",
-      cost: 0, ramCost: 0, icon: "[$CHIP$]", inCombatOnly: false,
+      cost: 0, ramCost: 1, icon: "[$CHIP$]", inCombatOnly: false,
       spriteAsset: "items/militech_credchip_runner_v_emblem_22x16.json",
       desc: "Redeem for +150 E$ & add Synapse Burnout to deck.",
       tradeoff: "Single use.",
@@ -233,7 +233,7 @@ window.NCS_CATALOG = (() => {
     },
     "Breach Shard": {
       id: "breach_shard", name: "Breach Shard", category: "Data Shard", rarity: "Uncommon",
-      cost: 50, ramCost: 0, icon: "[0x1F]", inCombatOnly: true,
+      cost: 50, ramCost: 1, icon: "[0x1F]", inCombatOnly: true,
       spriteAsset: "items/breach_shard_runner_v_emblem_22x16.json",
       desc: "All Quick Hacks cost -1 RAM this turn.",
       tradeoff: "Single use.",
@@ -242,7 +242,7 @@ window.NCS_CATALOG = (() => {
     },
     "Tyrosine Injector": {
       id: "tyrosine_injector", name: "Tyrosine Injector", category: "Combat Booster", rarity: "Uncommon",
-      cost: 50, ramCost: 0, icon: "[+INJ]", inCombatOnly: true,
+      cost: 50, ramCost: 1, icon: "[+INJ]", inCombatOnly: true,
       spriteAsset: "items/tyrosine_injector_runner_v_emblem_22x16.json",
       desc: "+20% Crit Chance & +2 Attack DMG this turn.",
       tradeoff: "Single use per combat.",
@@ -251,7 +251,7 @@ window.NCS_CATALOG = (() => {
     },
     "Health Booster": {
       id: "health_booster", name: "Health Booster", category: "Combat Booster", rarity: "Common",
-      cost: 45, ramCost: 0, icon: "[+MHP]", inCombatOnly: true,
+      cost: 45, ramCost: 1, icon: "[+MHP]", inCombatOnly: true,
       spriteAsset: "items/health_booster_runner_v_emblem_22x16.json",
       desc: "+10 Max HP for combat & heal 10 HP.",
       tradeoff: "Bonus Max HP expires after combat.",
@@ -260,7 +260,7 @@ window.NCS_CATALOG = (() => {
     },
     "RAM Jolt": {
       id: "ram_jolt", name: "RAM Jolt", category: "Combat Booster", rarity: "Uncommon",
-      cost: 55, ramCost: 0, icon: "[⚡RAM]", inCombatOnly: true,
+      cost: 55, ramCost: 1, icon: "[⚡RAM]", inCombatOnly: true,
       spriteAsset: "items/ram_jolt_runner_v_emblem_22x16.json",
       desc: "Immediately gain +2 RAM this turn.",
       tradeoff: "Take 2 Burn DMG at turn end.",
