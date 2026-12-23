@@ -1,21 +1,17 @@
 // ============================================================================
 // NIGHT CITY SLAY // MODULAR HTML VIEW TEMPLATES (src/render_views.js)
-// Pure view/DOM template module separated from canvas & asset orchestration
-// in src/render.js to prevent layout/logic drift.
+// Pure view/DOM template module separated from canvas orchestration
+// (src/render.js) and Hub interiors (src/hub_views.js) to prevent code drift.
 //
-// Build Updates Included:
-//   - Gig Board: No rewards shown, approximate battle-count ranges (e.g. 3-5
-//     BATTLES), and stripped duplicate "Gig:" prefix on [GIG] entries
-//   - Hand Cards: Card Type badge (WEAPON / CLOTHING / QUICK HACK) in left slot,
-//     Card Name colored by Rarity (Common = bright white #FFFFFF, Uncommon =
-//     green #00FF9D, Rare = cyan, Epic = purple, Iconic = gold), plus data hooks
-//     for ANM-070 8-12s periodic title glitch sweep
-//   - Battle Hostiles Header: Dynamic animated telemetry ticker on the left
-//     beside TURN X (bottom TELEMETRY log stays plain static history)
-//   - Clickable Belt Slots: Tap any filled slot to open Belt Item Inspection
-//     modal (22x16 sprite preview + effects + [USE ITEM] / [CLOSE])
-//   - Clickable V Avatar: Tap V Avatar to open Character & Leveling modal with
-//     unspent Attribute/Perk/Relic point badge and Street Cred readout
+// Playtest Fixes & Features Wired Here:
+//   - ANM-071 Level-Up V Avatar Pulsing Alert: pulsing gold/cyan border & glow
+//     whenever Level-Up triggered OR unspent Attribute/Perk/Relic points exist
+//   - V HUD BLK <-> GLITCH Swap: GLITCH:T# moved to top-right V header pill,
+//     BLK:# moved to bottom V mini-row alongside DECK and DISC
+//   - Mechanical Unit Tag: shows [MECH • NO BLD/CTG] on Drones/Turrets/Mechs
+//   - Victory Screen: displays Major Arcana Tarot drops with 36x18 preview slot
+//   - Gig Board: hidden rewards, battle-count range, no duplicate "Gig:" prefix
+//   - Hand Cards: Card Type badge + Rarity-colored Card Name + ANM-070 glitch
 // ============================================================================
 window.RenderViews = (function () {
   function escHtml(str) {
@@ -102,7 +98,6 @@ window.RenderViews = (function () {
     );
   }
 
-  // Left badge slot shows Card Type (WEAPON / CLOTHING / QUICK HACK) instead of rarity
   function formatCardTypeLabel(type) {
     const t = String(type || "CARD").toUpperCase();
     if (t === "HACK") return "QUICK HACK";
@@ -156,7 +151,7 @@ window.RenderViews = (function () {
     return "╔═ " + (st.district || "WATSON").toUpperCase() + " // " + st.lifepath.toUpperCase() + " // " + cleanQName + " // " + stage + " ═╗";
   }
 
-  // Click-to-Inspect Belt Slots (always clickable when filled so player can read effects & see 22x16 sprite)
+  // Click-to-Inspect Belt Slots
   function renderBeltHtml(st) {
     if (!st || !Array.isArray(st.belt)) return "";
     return st.belt.map((raw, i) => {
@@ -173,7 +168,7 @@ window.RenderViews = (function () {
       const rCls = getRarityClass(item.rarity);
       return (
         '<button type="button" class="' + cls + '" title="' + escHtml(tip) + '" ' +
-        'onclick="window.Modals ? window.Modals.openBeltItem(' + i + ') : useBeltSlot(' + i + ')">' +
+        'onclick="window.ItemModal ? window.ItemModal.open(' + i + ') : (window.Modals ? window.Modals.openBeltItem(' + i + ') : useBeltSlot(' + i + '))">' +
           '<span class="belt-icon">' + escHtml(item.icon || "[ITM]") + "</span>" +
           '<span class="belt-name ' + rCls + '">' + escHtml(item.name) + "</span>" +
           ramBadge +
@@ -199,36 +194,48 @@ window.RenderViews = (function () {
         chips.push('<span class="buff-chip buff-cw" title="' + escHtml(cw.name + ": " + cw.desc) + '">' + escHtml((cw.icon || "[CW]") + " " + cw.name) + "</span>");
       });
     }
+    if (st && Array.isArray(st.tarots) && st.tarots.length) {
+      st.tarots.forEach(tc => {
+        chips.push('<span class="buff-chip buff-tarot" title="' + escHtml(tc.name + ": +" + tc.buff + " / -" + tc.debuff) + '">' + escHtml(tc.symbol || tc.name) + "</span>");
+      });
+    }
     return chips.length ? ('<div class="buff-strip">' + chips.join("") + "</div>") : "";
   }
 
+  // V HUD: Swapped BLK <-> GLITCH locations + ANM-071 Level-Up V Avatar Pulse
   function renderVHudHtml(st, now) {
+    const ts = now || performance.now();
     const p = st.prog || null;
     const sc = p ? p.streetCred : 1;
     const unspent = p ? ((p.attrPoints || 0) + (p.perkPoints || 0) + (p.relicPoints || 0)) : 0;
-    const ptsBadge = unspent > 0
-      ? ('<span class="avatar-pts-badge" title="Unspent Character Points — Click V Avatar">+' + unspent + " PTS</span>")
-      : '<span class="avatar-hint-badge">CHAR</span>';
+    const recentLevelUp = !!(st.levelUpPulseUntil && ts < st.levelUpPulseUntil);
+    const shouldPulse = recentLevelUp || unspent > 0;
+
+    const ptsBadge = recentLevelUp
+      ? ('<span class="avatar-pts-badge lvl-up-flash" title="LEVEL UP! Click V Avatar">LVL UP! +' + unspent + "</span>")
+      : (unspent > 0
+          ? ('<span class="avatar-pts-badge" title="Unspent Character Points — Click V Avatar">+' + unspent + " PTS</span>")
+          : '<span class="avatar-hint-badge">CHAR</span>');
 
     return (
       '<div id="v-box" class="ascii-box cyan">' +
         '<div class="ascii-box-hdr">' +
           "<span>╟─V [" + escHtml(st.lifepath.toUpperCase()) + "]─╢</span>" +
-          '<span class="pill">BLK:' + st.block + " | E$:" + st.eddies + " | L" + st.level + " • SC" + sc + "</span>" +
+          '<span class="pill">GLITCH:T' + st.glitchTier + " | E$:" + st.eddies + " | L" + st.level + " • SC" + sc + "</span>" +
         "</div>" +
         '<div class="v-grid">' +
           "<div>" +
             buildHpBar(st) +
             buildRamBar(st) +
-            renderStatusPills(st.playerStatus, st.playerStatusAt, "player-v", now) +
+            renderStatusPills(st.playerStatus, st.playerStatusAt, "player-v", ts) +
             renderActiveBuffChips(st) +
             '<div class="v-mini-row">' +
               '<div class="v-mini-cell">DECK:' + st.deck.length + "</div>" +
               '<div class="v-mini-cell">DISC:' + st.discardPile.length + "</div>" +
-              '<div class="v-mini-cell">GLITCH:T' + st.glitchTier + "</div>" +
+              '<div class="v-mini-cell v-blk-cell">BLK:' + st.block + "</div>" +
             "</div>" +
           "</div>" +
-          '<div class="v-avatar-box clickable" role="button" tabindex="0" title="Click V Avatar: Level, Street Cred, Attributes, Perks, Passive Skills & Relic Tree" onclick="window.Modals && window.Modals.openCharModal()">' +
+          '<div class="v-avatar-box clickable' + (shouldPulse ? " level-up-pulse" : "") + '" role="button" tabindex="0" title="Click V Avatar: Level, Street Cred, Attributes, Perks, Passive Skills & Relic Tree" onclick="window.CharModal ? window.CharModal.open() : (window.Modals && window.Modals.openCharModal())">' +
             ptsBadge +
             '<div id="v-vfx" class="vfx-layer"></div>' +
             '<canvas id="canvas-v" class="sprite-canvas"></canvas>' +
@@ -275,7 +282,6 @@ window.RenderViews = (function () {
     );
   }
 
-  // Gig Board: NO rewards shown, battle count RANGE only, stripped duplicate "Gig:" prefix
   function renderBoardHtml(st, now) {
     const fmtTitle = (window.NCS_CATALOG && window.NCS_CATALOG.formatQuestBoardTitle)
       ? window.NCS_CATALOG.formatQuestBoardTitle
@@ -335,7 +341,9 @@ window.RenderViews = (function () {
             const intentText = dead
               ? "// SIGNAL LOST //"
               : (isDisabled && e.intentKind !== "CANCELLED" ? "[DISABLED] " + e.intentDetail : "INTENT: " + e.intentDetail);
+            const isMech = !dead && window.CombatRules && window.CombatRules.isMechanicalUnit(e);
             const mods = [];
+            if (isMech) mods.push("MECH•IMM:BLD/CTG");
             if (!dead && e.bonusDmg > 0) mods.push("+" + e.bonusDmg + "ATK");
             if (!dead && e.dmgMult && e.dmgMult > 1.01) mods.push("x" + e.dmgMult + "ATK");
             if (!dead && e.counterDmg > 0) mods.push("CTR:" + e.counterDmg);
@@ -380,11 +388,27 @@ window.RenderViews = (function () {
   function renderVictoryHtml(st) {
     const w = st.victory;
     const scLine = w.scXp ? ("  //  SC: +" + w.scXp) : "";
+    const tarotBlock = w.droppedTarot
+      ? (
+          '<div class="hub-tarot-card" style="margin-bottom:6px;border-color:var(--yellow);">' +
+            '<div class="hub-tarot-sprite-36">' +
+              '<canvas id="canvas-victory-tarot" class="sprite-canvas" data-shop-sprite="' + escHtml(w.droppedTarot.spriteAsset || "") + '" data-shop-fallback="' + escHtml(w.droppedTarot.symbol || "[TAROT]") + '" data-shop-w="118"></canvas>' +
+            "</div>" +
+            '<div class="hub-shop-body">' +
+              '<div class="hub-shop-title"><strong class="rarity-Iconic">MAJOR ARCANA DROP: ' + escHtml(w.droppedTarot.name) + "</strong></div>" +
+              '<div class="hub-tarot-buff">+ ' + escHtml(w.droppedTarot.buff) + "</div>" +
+              '<div class="hub-tarot-debuff">- ' + escHtml(w.droppedTarot.debuff) + "</div>" +
+            "</div>" +
+          "</div>"
+        )
+      : "";
+
     return (
       '<div class="ascii-box green">' +
         '<div class="ascii-box-hdr"><span>╔═BATTLE VICTORY═╗</span><button onclick="skipCard()">SKIP</button></div>' +
         '<div class="canvas-slot banner-slot"><canvas id="canvas-victory" class="sprite-canvas"></canvas></div>' +
         '<div class="victory-ascii-box">PAYOUT: +E$' + w.ed + "  //  XP: +" + w.xp + scLine + "  //  SELECT 1 CARD</div>" +
+        tarotBlock +
         '<div class="card-grid">' +
           w.cards.map((c, i) =>
             '<div class="card ' + escHtml(c.type) + '" onclick="claimCard(' + i + ')">' +
@@ -401,30 +425,11 @@ window.RenderViews = (function () {
   }
 
   function renderHubHtml(st, manifest, now) {
-    const curHub = st.activeHub || (st.hubs && st.hubs[0]) || "V's Apartment";
-    const used = st.hubsUsed.includes(curHub);
-    const hubMeta = manifest && manifest.hubs ? manifest.hubs[curHub] : null;
-    const hubDesc = (hubMeta && hubMeta.desc) ? hubMeta.desc : "Safehouse stop.";
-
-    return (
-      '<div class="ascii-box green">' +
-        '<div class="ascii-box-hdr"><span>╔═HUB // ' + escHtml(curHub.toUpperCase()) + '═╗</span><span class="pill">PICKS:' + st.hubPicks + (st.postHeistFree ? " (FREE)" : "") + "</span></div>" +
-        '<div class="canvas-slot hub-header-slot"><canvas id="canvas-hub-header" class="sprite-canvas"></canvas></div>' +
-        '<div class="canvas-slot hub-sprite-slot"><canvas id="canvas-hub-sprite" class="sprite-canvas"></canvas></div>' +
-        '<div class="hub-tabs">' +
-          st.hubs.map((h, hi) => {
-            const isSel = h === curHub;
-            const isUsed = st.hubsUsed.includes(h);
-            return '<button class="hub-tab-btn ' + (isSel ? "active" : "") + '" onclick="selectHubIdx(' + hi + ')">' + escHtml(h) + (isUsed ? " [✓]" : "") + "</button>";
-          }).join("") +
-        "</div>" +
-        '<div class="hub-action-bar">' +
-          '<span style="font-size:9px;color:var(--cyan);">' + escHtml(hubDesc) + "</span>" +
-          '<button class="primary" ' + (used ? "disabled" : "") + ' onclick="useActiveHub()">' + (used ? "VISITED" : ("ENTER " + escHtml(curHub.toUpperCase()))) + "</button>" +
-        "</div>" +
-      "</div>" +
-      renderVHudHtml(st, now)
-    );
+    const vHud = renderVHudHtml(st, now);
+    if (window.HubViews && typeof window.HubViews.renderHubHtml === "function") {
+      return window.HubViews.renderHubHtml(st, manifest, now, vHud);
+    }
+    return vHud;
   }
 
   function renderFlatlineHtml() {

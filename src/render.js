@@ -1,15 +1,19 @@
 // ============================================================================
 // NIGHT CITY SLAY // CANVAS ORCHESTRATOR, ASSET LOADER & LIVE LOOP (src/render.js)
-// Delegating HTML templates to window.RenderViews (src/render_views.js).
+// Delegating HTML templates to window.RenderViews (src/render_views.js) &
+// window.HubViews (src/hub_views.js).
 //
 // Build Updates Included:
-//   - Animated Dynamic Battle Telemetry Ticker (#battle-ticker beside TURN X)
-//     while keeping the bottom #log strictly plain static history
-//   - ANM-070: Staggered 8-12s periodic HUD glitch sweep across Hand Card titles
-//     (0.45-0.68s cryptic sweep preserving rarity color)
-//   - 5-Track 8-Bit Music sync via window.GameMusic.syncToState()
-//   - Shared asset cache API (window.RenderAssets) for Belt Item Inspection modal
-//   - Non-dark luminance-masked progressive HP damage weathering (ANM-057)
+//   - Segment-safe subfolder fetchAsset() supporting assets/items/,
+//     assets/cyberware/, and assets/tarot/ without %2F encoding errors
+//   - ANM-057 Strictly Static Portrait Damage Weathering (animated: false at
+//     ALL HP thresholds & Malfunction; scales only in static intensity as HP drops)
+//   - Automatic ItemModal.renderShopCanvases() hydration for Viktor's Clinic
+//     (22x16 Cyberware), Misty's Esoterica (36x18 Tarot) & Victory Tarot drops
+//   - ANM-070 Staggered 8-12s Hand Card Title Glitch Sweep
+//   - ANM-071 Level-Up V Avatar Pulse live expiry check
+//   - Animated Dynamic Battle Telemetry Ticker beside TURN X + plain static log
+//   - 7-Track 8-Bit Music sync + topbar track/volume readout bridge
 // ============================================================================
 let manifest = null;
 const assetCache = {};
@@ -33,6 +37,14 @@ function escLog(str) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+function encodeAssetPath(relPath) {
+  return String(relPath || "")
+    .split("/")
+    .filter(Boolean)
+    .map(encodeURIComponent)
+    .join("/");
 }
 
 function loadStudioBridge() {
@@ -80,7 +92,7 @@ async function fetchAsset(filename) {
   if (assetCache[filename]) return assetCache[filename];
   const base = (manifest && manifest.assetsBaseUrl) ? manifest.assetsBaseUrl : "./assets/";
   try {
-    const res = await fetch(base + encodeURIComponent(filename));
+    const res = await fetch(base + encodeAssetPath(filename));
     if (!res.ok) return null;
     const text = await res.text();
     assetCache[filename] = text;
@@ -90,7 +102,7 @@ async function fetchAsset(filename) {
   }
 }
 
-// Shared asset helper for Belt Item Inspection modal & FX Lab
+// Shared asset helper for ItemModal, CharModal, Hub shops & FX Lab
 window.RenderAssets = {
   fetchAsset: fetchAsset,
   getCachedAsset: function (filename) { return filename ? (assetCache[filename] || null) : null; },
@@ -212,13 +224,22 @@ function getGridOrStudio(slotKey, fileKey, fallbackText) {
   return window.SpriteCanvas.getGrid(fileKey || slotKey, fileKey ? assetCache[fileKey] : null, fallbackText);
 }
 
-// Rolled Progressive HP Damage Weathering (ANM-057) with Non-Dark Luminance Masking
+// ANM-057: Strictly Static Progressive HP Damage Weathering on Portraits
+// Grunge, Scratched Wear, and Rust & Corrosion NEVER animate on portraits —
+// they only increase in static intensity/coverage as HP drops, masked to non-dark colors.
 function resolveUnitDamageShaders(unit, isPlayer) {
   const ov = window.weatheringOverride || { mode: "auto", animated: false };
   if (ov.mode === "off") return [];
   if (ov.mode && ov.mode !== "auto") {
-    const isAnim = (ov.mode === "grunge") ? false : !!ov.animated;
-    return [{ mode: ov.mode, intensity: 0.68, animated: isAnim, seed: unit ? unit.weatheringSeed : 42, maskDark: true, minLuma: 30 }];
+    const isDamageWear = (ov.mode === "grunge" || ov.mode === "wear" || ov.mode === "rust");
+    return [{
+      mode: ov.mode,
+      intensity: 0.68,
+      animated: isDamageWear ? false : !!ov.animated,
+      seed: unit ? unit.weatheringSeed : 42,
+      maskDark: true,
+      minLuma: 30
+    }];
   }
   if (!unit) return [];
   if (!isPlayer && unit.hp <= 0) return [];
@@ -229,12 +250,12 @@ function resolveUnitDamageShaders(unit, isPlayer) {
   const out = [];
 
   if (hpPct < 0.75) {
-    const intensity = hpPct < 0.25 ? 0.82 : (hpPct < 0.50 ? 0.60 : 0.38);
-    const anim = (rolled === "rust" && hpPct < 0.25);
-    out.push({ mode: rolled, intensity: intensity, animated: anim, seed: seed, maskDark: true, minLuma: 30 });
+    // Progressive static intensity: 0.35 (<75%) -> 0.58 (<50%) -> 0.84 (<25%)
+    const intensity = hpPct < 0.25 ? 0.84 : (hpPct < 0.50 ? 0.58 : 0.35);
+    out.push({ mode: rolled, intensity: intensity, animated: false, seed: seed, maskDark: true, minLuma: 30 });
   }
   if (!isPlayer && unit.status && unit.status.MALFUNCTION && rolled !== "rust") {
-    out.push({ mode: "rust", intensity: 0.55, animated: true, seed: seed + 19, maskDark: true, minLuma: 30 });
+    out.push({ mode: "rust", intensity: 0.50, animated: false, seed: seed + 19, maskDark: true, minLuma: 30 });
   }
   return out.slice(0, 2);
 }
@@ -283,7 +304,6 @@ window.startBattleTicker = function (fullText, tone) {
   }, 24);
 };
 
-// Backwards-compatible alias routed to the Hostiles header ticker
 window.startDaemonTyping = function (fullText) {
   window.startBattleTicker(fullText, "cyan");
 };
@@ -363,7 +383,6 @@ function updateHandCardTitleGlitches(now) {
     }
 
     if (now > slot.endAt) {
-      // Roll next glitch 8-12 seconds out
       const wait = 8000 + Math.floor(Math.random() * 4000);
       const dur = 440 + Math.floor(Math.random() * 240);
       slot.nextStart = now + wait;
@@ -465,9 +484,10 @@ function drawAllCanvases(now) {
     });
   }
 
-  // 6. Hubs (80x14 Header directly above 80x22 Sprite)
+  // 6. Hubs (80x14 Header + optional 80x22 Exterior Sprite when on Hub Selector)
   if (st.phase === "HUB") {
-    const hubKey = st.activeHub || (st.hubs && st.hubs[0]) || "V's Apartment";
+    const insideHub = (st.hubSession && st.hubSession.inside) ? st.hubSession.inside : null;
+    const hubKey = insideHub || st.activeHub || (st.hubs && st.hubs[0]) || "V's Apartment";
     const hubMeta = manifest && manifest.hubs ? manifest.hubs[hubKey] : null;
     if (document.getElementById("canvas-hub-header")) {
       const hhFile = hubMeta ? hubMeta.header : null;
@@ -554,11 +574,17 @@ window.renderApp = function () {
     } else {
       v.innerHTML = RV.renderActDoneHtml(st);
     }
+
+    // Hydrate all 22x16 Cyberware & 36x18 Tarot canvases in Hub shops & Victory drops
+    if (window.ItemModal && typeof window.ItemModal.renderShopCanvases === "function") {
+      window.ItemModal.renderShopCanvases(v);
+    }
   }
 
   renderLog();
   drawAllCanvases(now);
   if (window.GameMusic) window.GameMusic.syncToState(st, manifest);
+  if (typeof window.syncTopbarAudio === "function") window.syncTopbarAudio();
 };
 
 window.rebootToTitle = function () {

@@ -1,0 +1,337 @@
+// ============================================================================
+// NIGHT CITY SLAY // INTERACTIVE HUB SERVICES MODULE (src/hub_services.js)
+// Split out of src/engine.js to fix the instant kick-to-Quest-Board bug on
+// Viktor's Clinic & Misty's Esoterica and deliver rich interactive shops:
+//   - V's Apartment: Full HP Rest (+Hermit bonus), Upgrade 1 Card (+2 DMG/BLK)
+//   - Viktor's Clinic: Full 118-implant Ripperdoc shop (22x16 sprites),
+//       Street Cred vendor discounts (0-15%), Free Clinic Tune-Up (+5 MHP/+15 HP),
+//       Medical Belt supply (MaxDoc Mk.1 / Bounce Back Mk.1), Cyberware Swap
+//   - Misty's Esoterica: Major Arcana Tarot shop (36x18 sprites), Buy & Sell
+//       Tarot cards, Free Tarot Reading (+E$45 + Belt item), Relic Stabilization
+//   - Explicit [LEAVE HUB] button so players browse & transact freely before
+//       advancing to the next hub pick or returning to the Quest Board.
+// ============================================================================
+window.HubServices = (() => {
+  function ensureHubSession(st) {
+    if (!st) return null;
+    if (!st.hubSession) {
+      st.hubSession = {
+        inside: null, // null (Hub Selector) | "V's Apartment" | "Viktor's Clinic" | "Misty's Esoterica"
+        viktorStock: [],
+        mistyStock: [],
+        didRest: false,
+        didUpgrade: false,
+        didTuneUp: false,
+        didReading: false,
+        didStabilize: false
+      };
+    }
+    return st.hubSession;
+  }
+
+  function getPriceMultiplier(st) {
+    const pDiscount = (window.Progression && window.Progression.getDerivedStats)
+      ? (window.Progression.getDerivedStats(st).vendorDiscount || 0)
+      : 0;
+    const pMarkup = (window.CombatRules && window.CombatRules.aggregatePassives)
+      ? (window.CombatRules.aggregatePassives(st).shopMarkup || 0)
+      : 0;
+    return Math.max(0.5, 1 - pDiscount + pMarkup);
+  }
+
+  function getAdjustedPrice(st, baseCost) {
+    if (!baseCost || baseCost <= 0) return 0;
+    return Math.max(10, Math.round(baseCost * getPriceMultiplier(st)));
+  }
+
+  function initPostQuestHubs(st, opt) {
+    const scStats = (window.Progression && window.Progression.getDerivedStats)
+      ? window.Progression.getDerivedStats(st)
+      : { extraGigHubPicks: 0 };
+
+    if (opt && opt.kind === "MAIN") {
+      st.postHeistFree = !!(opt.quest && (opt.quest.postHeistFree || opt.quest.allHubsAllowed));
+      st.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica"];
+      st.hubPicks = st.postHeistFree ? 3 : ((opt.quest && opt.quest.pickCount) || 1);
+    } else {
+      st.postHeistFree = false;
+      st.hubs = ["Viktor's Clinic", "V's Apartment", "Misty's Esoterica"];
+      st.hubPicks = 1 + (scStats.extraGigHubPicks || 0);
+    }
+    st.activeHub = st.hubs[0];
+    st.hubsUsed = [];
+    st.hubSession = {
+      inside: null,
+      viktorStock: window.NCS_CYBERWARE ? window.NCS_CYBERWARE.getRipperdocStock(st, 6) : [],
+      mistyStock: window.NCS_TAROT ? window.NCS_TAROT.getMistyStock(st, 3) : [],
+      didRest: false,
+      didUpgrade: false,
+      didTuneUp: false,
+      didReading: false,
+      didStabilize: false
+    };
+  }
+
+  function selectHub(st, hubName) {
+    if (!st || !hubName) return;
+    const sess = ensureHubSession(st);
+    if (sess.inside) return; // Must click [LEAVE HUB] before switching hubs
+    st.activeHub = hubName;
+    if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+    if (window.renderApp) window.renderApp();
+  }
+
+  function enterHub(st, hubName) {
+    if (!st) return;
+    const target = hubName || st.activeHub || (st.hubs && st.hubs[0]);
+    if (!target) return;
+    if (Array.isArray(st.hubsUsed) && st.hubsUsed.includes(target)) return;
+
+    const sess = ensureHubSession(st);
+    sess.inside = target;
+    st.activeHub = target;
+
+    if (target === "Viktor's Clinic" && (!sess.viktorStock || !sess.viktorStock.length) && window.NCS_CYBERWARE) {
+      sess.viktorStock = window.NCS_CYBERWARE.getRipperdocStock(st, 6);
+    }
+    if (target === "Misty's Esoterica" && (!sess.mistyStock || !sess.mistyStock.length) && window.NCS_TAROT) {
+      sess.mistyStock = window.NCS_TAROT.getMistyStock(st, 3);
+    }
+
+    if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> ENTERED " + target.toUpperCase() + " — Browse services, then click [LEAVE HUB].");
+    }
+    if (window.renderApp) window.renderApp();
+  }
+
+  // --- V'S APARTMENT ACTIONS ---
+  function apartmentRest(st) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didRest) return;
+    sess.didRest = true;
+    const passives = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
+    if (passives.safehouseBonus) {
+      st.maxHp += 5;
+      if (typeof window.logMsg === "function") window.logMsg(">> [THE HERMIT] Safehouse bonus: +5 Max HP!");
+    }
+    st.hp = st.maxHp;
+    if (window.GameAudio) window.GameAudio.playEvent("item_heal");
+    if (typeof window.logMsg === "function") window.logMsg(">> V'S APARTMENT: Rested to full HP (" + st.hp + "/" + st.maxHp + ").");
+    if (window.renderApp) window.renderApp();
+  }
+
+  function apartmentUpgradeCard(st, deckIdx) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didUpgrade || !st.deck || !st.deck[deckIdx]) return;
+    const c = st.deck[deckIdx];
+    if (c.upgraded) return;
+    c.upgraded = true;
+    if (c.name.slice(-1) !== "+") c.name = c.name + "+";
+    if (c.dmg) c.dmg += 2;
+    if (c.block) c.block += 3;
+    if (c.stacks) c.stacks += 1;
+    c.desc = c.desc + " [UPGRADED+]";
+    sess.didUpgrade = true;
+    if (window.GameAudio) window.GameAudio.playEvent("item_boost");
+    if (typeof window.logMsg === "function") window.logMsg(">> WORKBENCH UPGRADE: [" + c.name + "] enhanced!");
+    if (window.renderApp) window.renderApp();
+  }
+
+  // --- VIKTOR'S CLINIC (RIPPERDOC) ACTIONS ---
+  function viktorTuneUp(st) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didTuneUp) return;
+    sess.didTuneUp = true;
+    st.maxHp += 5;
+    st.hp = Math.min(st.maxHp, st.hp + 15);
+    if (window.GameAudio) window.GameAudio.playEvent("item_heal");
+    if (typeof window.logMsg === "function") window.logMsg(">> VIKTOR'S CLINIC: Cyberware Tune-Up (+5 Max HP, +15 HP).");
+    if (window.renderApp) window.renderApp();
+  }
+
+  function viktorBuyCyberware(st, cwId) {
+    const sess = ensureHubSession(st);
+    if (!st || !window.NCS_CYBERWARE) return false;
+    const cw = window.NCS_CYBERWARE.get(cwId);
+    if (!cw) return false;
+    if (!Array.isArray(st.cyberware)) st.cyberware = [];
+    if (st.cyberware.some(x => x.id === cw.id)) return false;
+
+    const price = getAdjustedPrice(st, cw.cost);
+    if (st.eddies < price) {
+      if (typeof window.logMsg === "function") window.logMsg(">> VIKTOR: Need E$" + price + " for " + cw.name + " (have E$" + st.eddies + ").");
+      return false;
+    }
+
+    // Respect Body Slot cap — if full, swap out oldest implant in that slot
+    const limit = window.NCS_CYBERWARE.getSlotLimit(cw.slot, st);
+    const inSlot = st.cyberware.filter(x => x.slot === cw.slot);
+    if (inSlot.length >= limit) {
+      const oldest = inSlot[0];
+      const idx = st.cyberware.indexOf(oldest);
+      if (idx !== -1) {
+        st.cyberware.splice(idx, 1);
+        if (typeof window.logMsg === "function") window.logMsg(">> VIKTOR: Swapped out [" + oldest.name + "] from " + cw.slot + " slot.");
+      }
+    }
+
+    st.eddies -= price;
+    st.cyberware.push({ ...cw });
+    if (window.CombatRules) window.CombatRules.syncPassiveVitals(st);
+    if (window.Progression) window.Progression.awardSkillXp(st, "engineer", 12, window.logMsg);
+    sess.viktorStock = (sess.viktorStock || []).filter(x => x.id !== cw.id);
+
+    if (window.GameAudio) window.GameAudio.playEvent("item_boost");
+    if (typeof window.logMsg === "function") window.logMsg(">> VIKTOR'S CLINIC: Installed [" + cw.name + "] (-E$" + price + ")!");
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  function viktorBuyMed(st, itemName) {
+    if (!st || !window.NCS_CATALOG || !window.BeltItems) return false;
+    const item = window.NCS_CATALOG.getBeltItem(itemName);
+    if (!item) return false;
+    const price = getAdjustedPrice(st, item.cost || 40);
+    if (st.eddies < price) {
+      if (typeof window.logMsg === "function") window.logMsg(">> VIKTOR: Need E$" + price + " for " + item.name + ".");
+      return false;
+    }
+    const slot = window.BeltItems.addToBelt(st, item.name, window.logMsg);
+    if (slot === -1) return false;
+    st.eddies -= price;
+    if (window.GameAudio) window.GameAudio.playEvent("item_heal");
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  // --- MISTY'S ESOTERICA (TAROT) ACTIONS ---
+  function mistyReading(st) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didReading) return;
+    sess.didReading = true;
+    st.eddies += 45;
+    if (window.BeltItems && Array.isArray(st.belt) && st.belt.includes(null)) {
+      const pool = ["MaxDoc Mk.1", "Bounce Back Mk.1", "Tyrosine Injector", "RAM Jolt"];
+      window.BeltItems.addToBelt(st, pool[Math.floor(Math.random() * pool.length)], window.logMsg);
+    }
+    if (window.GameAudio) window.GameAudio.playEvent("victory");
+    if (typeof window.logMsg === "function") window.logMsg(">> MISTY'S ESOTERICA: Tarot Reading (+E$45).");
+    if (window.renderApp) window.renderApp();
+  }
+
+  function mistyStabilizeRelic(st) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didStabilize || (st.glitchTier || 0) <= 0) return;
+    sess.didStabilize = true;
+    st.glitchTier = Math.max(0, (st.glitchTier || 0) - 1);
+    if (st.playerStatus && st.playerStatus.GLITCH) {
+      if (st.glitchTier === 0) delete st.playerStatus.GLITCH;
+      else st.playerStatus.GLITCH = st.glitchTier;
+    }
+    if (window.GameAudio) window.GameAudio.playEvent("item_heal");
+    if (typeof window.logMsg === "function") window.logMsg(">> MISTY'S ESOTERICA: Omega Blockers stabilized Relic -> T" + st.glitchTier + ".");
+    if (window.renderApp) window.renderApp();
+  }
+
+  function mistyBuyTarot(st, tarotId) {
+    const sess = ensureHubSession(st);
+    if (!st || !window.NCS_TAROT) return false;
+    const tc = window.NCS_TAROT.get(tarotId);
+    if (!tc) return false;
+    if (!Array.isArray(st.tarots)) st.tarots = [];
+    if (st.tarots.some(x => x.id === tc.id)) return false;
+
+    const price = getAdjustedPrice(st, tc.buyPrice);
+    if (st.eddies < price) {
+      if (typeof window.logMsg === "function") window.logMsg(">> MISTY: Need E$" + price + " for " + tc.name + " (have E$" + st.eddies + ").");
+      return false;
+    }
+
+    st.eddies -= price;
+    st.tarots.push({ ...tc });
+    if (window.CombatRules) window.CombatRules.syncPassiveVitals(st);
+    sess.mistyStock = (sess.mistyStock || []).filter(x => x.id !== tc.id);
+    if (window.GameAudio) window.GameAudio.playEvent("victory");
+    if (typeof window.logMsg === "function") window.logMsg(">> MISTY'S ESOTERICA: Acquired Major Arcana [" + tc.name + "] (-E$" + price + ").");
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  function mistySellTarot(st, tarotId) {
+    if (!st || !Array.isArray(st.tarots)) return false;
+    const idx = st.tarots.findIndex(x => x.id === tarotId);
+    if (idx === -1) return false;
+    const tc = st.tarots.splice(idx, 1)[0];
+    const payout = tc.sellPrice || 60;
+    st.eddies += payout;
+    if (window.CombatRules) window.CombatRules.syncPassiveVitals(st);
+    if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+    if (typeof window.logMsg === "function") window.logMsg(">> MISTY'S ESOTERICA: Sold [" + tc.name + "] for +E$" + payout + ".");
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  // Explicit [LEAVE HUB] exit — marks hub visited, decrements hubPicks, and transitions cleanly
+  function leaveCurrentHub(st, mainQuestCount) {
+    if (!st) return;
+    const sess = ensureHubSession(st);
+    const leftHub = sess.inside;
+    sess.inside = null;
+
+    if (leftHub && !st.hubsUsed.includes(leftHub)) {
+      st.hubsUsed.push(leftHub);
+      st.hubPicks = Math.max(0, (st.hubPicks || 1) - 1);
+    }
+
+    if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+
+    if (st.hubPicks <= 0) {
+      if (st.mainIdx >= (mainQuestCount || 4)) {
+        st.phase = "ACT_DONE";
+      } else {
+        if (typeof window.rollOptions === "function") window.rollOptions();
+        st.phase = "BOARD";
+      }
+      if (window.GameMusic) window.GameMusic.syncToState(st);
+    } else {
+      const nextAvail = (st.hubs || []).find(x => !st.hubsUsed.includes(x));
+      if (nextAvail) st.activeHub = nextAvail;
+    }
+    if (window.renderApp) window.renderApp();
+  }
+
+  function skipRemainingHubs(st, mainQuestCount) {
+    if (!st) return;
+    const sess = ensureHubSession(st);
+    sess.inside = null;
+    st.hubPicks = 0;
+    if (st.mainIdx >= (mainQuestCount || 4)) st.phase = "ACT_DONE";
+    else {
+      if (typeof window.rollOptions === "function") window.rollOptions();
+      st.phase = "BOARD";
+    }
+    if (window.GameMusic) window.GameMusic.syncToState(st);
+    if (window.renderApp) window.renderApp();
+  }
+
+  return {
+    ensureHubSession,
+    getPriceMultiplier,
+    getAdjustedPrice,
+    initPostQuestHubs,
+    selectHub,
+    enterHub,
+    apartmentRest,
+    apartmentUpgradeCard,
+    viktorTuneUp,
+    viktorBuyCyberware,
+    viktorBuyMed,
+    mistyReading,
+    mistyStabilizeRelic,
+    mistyBuyTarot,
+    mistySellTarot,
+    leaveCurrentHub,
+    skipRemainingHubs
+  };
+})();

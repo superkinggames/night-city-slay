@@ -19,6 +19,7 @@ html, body {
 }
 body { display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
 .hidden { display: none !important; }
+
 .topbar {
   width: 100%; max-width: 980px; display: flex; flex-wrap: wrap; gap: 5px;
   align-items: center; justify-content: space-between; padding: 5px 8px;
@@ -26,6 +27,24 @@ body { display: flex; flex-direction: column; align-items: center; min-height: 1
 }
 .topbar-group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .brand { font-size: 11px; font-weight: 900; color: var(--yellow); letter-spacing: 0.08em; text-shadow: 0 0 6px rgba(252,238,10,0.45); }
+
+/* Topbar Current Track & Volume Control (Audio Spec / Core Mechanics) */
+.topbar-audio {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 6px; border: 1px solid rgba(0, 240, 255, 0.42);
+  background: #050912; font-size: 9px; font-weight: 900;
+}
+.topbar-track {
+  color: var(--cyan); max-width: 130px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; letter-spacing: 0.03em;
+}
+.topbar-track.is-playing { color: var(--green); text-shadow: 0 0 6px rgba(0, 255, 157, 0.45); }
+.topbar-track.is-muted   { color: var(--pink); opacity: 0.78; }
+.topbar-vol-slider {
+  width: 62px; height: 12px; margin: 0; accent-color: var(--cyan); cursor: pointer;
+}
+.topbar-vol-lbl { color: var(--yellow); font-size: 8px; min-width: 24px; text-align: right; }
+
 button {
   background: #0d1424; color: var(--text); border: 1px solid var(--border);
   padding: 4px 8px; font-family: var(--mono); font-size: 10px; font-weight: 900;
@@ -168,8 +187,10 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 
 .v-mini-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 3px; font-size: 10px; }
 .v-mini-cell { border: 1px solid rgba(0, 240, 255, 0.28); padding: 2px 5px; background: #050810; font-weight: 800; }
+.v-blk-cell { border-color: rgba(56, 189, 248, 0.55); color: #38bdf8; }
+
 .v-avatar-box {
-  border: 1px solid var(--yellow); background: #090A0F; padding: 2px;
+  border: 2px solid var(--yellow); background: #090A0F; padding: 2px;
   position: relative; overflow: hidden; width: 102px; height: 82px;
   display: flex; align-items: center; justify-content: center;
 }
@@ -179,18 +200,40 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 }
 .v-avatar-box.clickable:hover {
   border-color: var(--cyan);
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
 }
+
+/* ANM-071: High-visibility Level-Up & Unspent Points Pulsing Avatar Alert */
+.v-avatar-box.level-up-pulse {
+  animation: levelUpAvatarPulse 1.05s ease-in-out infinite;
+}
+@keyframes levelUpAvatarPulse {
+  0%, 100% {
+    border-color: var(--yellow);
+    box-shadow: 0 0 8px rgba(252, 238, 10, 0.65), inset 0 0 8px rgba(252, 238, 10, 0.32);
+    transform: scale(1);
+  }
+  50% {
+    border-color: var(--cyan);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.95), 0 0 8px rgba(252, 238, 10, 0.85), inset 0 0 14px rgba(0, 240, 255, 0.45);
+    transform: scale(1.03);
+  }
+}
+
 .avatar-pts-badge {
   position: absolute; top: 2px; right: 2px; z-index: 15;
   font-size: 8px; font-weight: 900; padding: 1px 4px;
   background: var(--yellow); color: #05060b;
   box-shadow: 0 0 8px rgba(252, 238, 10, 0.75);
-  animation: pulsePts 1.2s ease-in-out infinite;
+  animation: pulsePts 1.05s ease-in-out infinite;
+}
+.avatar-pts-badge.lvl-up-flash {
+  background: var(--cyan); color: #05060b;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.95);
 }
 @keyframes pulsePts {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.6; }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.06); }
 }
 .avatar-hint-badge {
   position: absolute; bottom: 2px; right: 2px; z-index: 15;
@@ -203,17 +246,18 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .st-badge { font-size: 8px; padding: 1px 5px; border: 1px solid var(--border); font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; }
 .st-badge.intro-active { background: rgba(255, 255, 255, 0.14); box-shadow: 0 0 6px currentColor; }
 
-/* Active Combat Buff & Installed Cyberware Chips */
+/* Active Combat Buff, Installed Cyberware & Tarot Chips */
 .buff-strip { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
 .buff-chip {
   font-size: 8px; font-weight: 900; padding: 1px 4px; border: 1px solid var(--border);
   background: rgba(8, 12, 21, 0.9); text-transform: uppercase; letter-spacing: 0.03em;
 }
-.buff-chip.buff-atk  { color: var(--yellow); border-color: rgba(252, 238, 10, 0.55); }
-.buff-chip.buff-heal { color: var(--green);  border-color: rgba(0, 255, 157, 0.55); }
-.buff-chip.buff-ram  { color: var(--cyan);   border-color: rgba(0, 240, 255, 0.55); }
-.buff-chip.buff-def  { color: var(--purple); border-color: rgba(184, 41, 255, 0.55); }
-.buff-chip.buff-cw   { color: #9beeff; border-color: rgba(0, 240, 255, 0.35); background: rgba(0, 240, 255, 0.08); }
+.buff-chip.buff-atk   { color: var(--yellow); border-color: rgba(252, 238, 10, 0.55); }
+.buff-chip.buff-heal  { color: var(--green);  border-color: rgba(0, 255, 157, 0.55); }
+.buff-chip.buff-ram   { color: var(--cyan);   border-color: rgba(0, 240, 255, 0.55); }
+.buff-chip.buff-def   { color: var(--purple); border-color: rgba(184, 41, 255, 0.55); }
+.buff-chip.buff-cw    { color: #9beeff; border-color: rgba(0, 240, 255, 0.35); background: rgba(0, 240, 255, 0.08); }
+.buff-chip.buff-tarot { color: var(--yellow); border-color: rgba(252, 238, 10, 0.55); background: rgba(252, 238, 10, 0.09); }
 
 .enemy-list { display: flex; flex-direction: column; gap: 4px; }
 .enemy-row { border: 1px solid var(--border); background: #0b111e; padding: 5px 6px; font-size: 10px; cursor: pointer; }
@@ -247,7 +291,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .ram-tag { color: var(--yellow); font-size: 9px; flex-shrink: 0; }
 .ram-tag.discounted-ram { color: var(--green); text-shadow: 0 0 6px rgba(0, 255, 157, 0.6); }
 
-/* Card Type Badges (left slot) & Rarity-Colored Action/Card Names */
+/* Card Type Badges & Rarity-Colored Action/Card Names */
 .type-tag {
   font-size: 7px; padding: 1px 4px; border: 1px solid currentColor;
   font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase;
@@ -272,7 +316,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .rarity-Iconic   { color: #fcee0a; text-shadow: 0 0 6px rgba(252, 238, 10, 0.42); }
 .rarity-Boss     { color: #ff0055; text-shadow: 0 0 6px rgba(255, 0, 85, 0.45); }
 
-/* Interactive Belt Consumables Grid (ANM-049 / Items!J8 / SC10+ 5-Slot Logistics) */
+/* Interactive Belt Consumables Grid (4 default -> 5 at Street Cred 10+) */
 .belt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .belt-grid.belt-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .belt-slot {
@@ -286,9 +330,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   border-style: solid; border-color: var(--green); color: var(--green);
   background: rgba(0, 255, 157, 0.08); cursor: pointer;
 }
-.belt-slot.filled.usable {
-  box-shadow: inset 0 0 8px rgba(0, 255, 157, 0.18);
-}
+.belt-slot.filled.usable { box-shadow: inset 0 0 8px rgba(0, 255, 157, 0.18); }
 .belt-slot.filled:hover:not(:disabled) {
   border-color: var(--yellow);
   background: rgba(252, 238, 10, 0.14);
@@ -306,7 +348,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   color: var(--yellow); background: rgba(5, 6, 11, 0.85); padding: 0 2px; border: 1px solid rgba(252, 238, 10, 0.45);
 }
 
-/* Plain Static Bottom Telemetry Log (no animations) */
+/* Plain Static Bottom Telemetry Log */
 .log {
   max-height: 110px; overflow-y: auto; font-size: 9px; background: #04060a;
   border: 1px solid var(--border); padding: 4px 6px; line-height: 1.3; white-space: pre-wrap; word-break: break-word;
@@ -350,7 +392,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 }
 .modal-btn-row { display: flex; gap: 6px; justify-content: flex-end; }
 
-/* V Avatar Character & Leveling Modal (CP2077 2.0+ / Phantom Liberty / Option B) */
+/* V Avatar Character & Leveling Modal */
 .char-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
 .char-tab-btn { padding: 6px 4px; font-size: 9px; text-align: center; border: 1px solid var(--border); background: #0a101d; color: var(--muted); }
 .char-tab-btn.active { border-color: var(--yellow); color: var(--yellow); background: rgba(252, 238, 10, 0.14); }
@@ -373,6 +415,22 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .prog-tier-row.is-current  { border-color: var(--yellow); background: rgba(252, 238, 10, 0.10); }
 .prog-tier-row.is-unlocked { border-color: rgba(0, 255, 157, 0.45); }
 .prog-tier-row.is-locked   { opacity: 0.55; }
+
+/* Char Modal Installed Cyberware & Tarot Sprite Cards */
+.char-gear-list { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.char-gear-chip {
+  display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: center;
+  padding: 4px 6px; border: 1px solid var(--border); background: #080d18;
+}
+.char-gear-sprite {
+  width: 48px; height: 38px; border: 1px solid rgba(0, 240, 255, 0.4);
+  background: #090A0F; display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.char-gear-sprite-wide {
+  width: 68px; height: 38px; border: 1px solid rgba(252, 238, 10, 0.5);
+  background: #090A0F; display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.char-gear-txt { display: flex; flex-direction: column; gap: 1px; font-size: 9px; min-width: 0; }
 
 .attr-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .attr-chip {
@@ -405,17 +463,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .ms-chip.perk-ms { border-style: dashed; }
 .ms-chip.perk-ms.hit { border-color: var(--yellow); color: var(--yellow); border-style: solid; }
 
-@media (max-width: 520px) {
-  .prog-grid-2 { grid-template-columns: 1fr; }
-  .char-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .attr-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-.pill { font-size: 9px; padding: 1px 5px; border: 1px solid var(--border); color: var(--green); flex-shrink: 0; white-space: nowrap; }
-.studio-pill { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 240, 255, 0.12); }
-.flatline-ecg { color: var(--pink); font-size: 11px; line-height: 1.15; white-space: pre; text-align: center; margin: 6px 0; }
-
-/* Hub Location Header (80x14) directly above Hub Sprite (80x22) */
+/* Interactive Hub Interior & Ripperdoc / Tarot Shop Views (src/hub_views.js) */
 .hub-header-slot {
   min-height: 48px;
   border-bottom: 1px dashed rgba(0, 255, 157, 0.35);
@@ -427,9 +475,70 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .hub-tab-btn { padding: 5px 4px; font-size: 9px; text-align: center; border: 1px solid var(--border); }
 .hub-tab-btn.active { border-color: var(--green); color: var(--green); background: rgba(0, 255, 157, 0.12); }
 .hub-action-bar {
-  margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
   border-top: 1px dotted rgba(0, 255, 157, 0.3); padding-top: 6px;
 }
+.hub-inline-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+.hub-interior-panel { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.hub-service-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 6px 7px; border: 1px solid rgba(0, 255, 157, 0.32); background: #050912; font-size: 10px;
+}
+.hub-sub-hdr {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  font-size: 9px; font-weight: 900; color: var(--yellow);
+  border-bottom: 1px dotted var(--border); padding-bottom: 2px;
+}
+.hub-list { display: flex; flex-direction: column; gap: 4px; }
+.hub-card-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  padding: 5px 6px; border: 1px solid var(--border); background: #080d18; font-size: 9px;
+}
+.hub-card-info { min-width: 0; flex: 1; }
+.hub-card-desc { font-size: 9px; color: var(--muted); line-height: 1.25; margin-top: 1px; }
+.hub-empty-note { font-size: 9px; color: var(--muted); padding: 6px; text-align: center; border: 1px dashed var(--border); }
+
+.hub-shop-grid { display: flex; flex-direction: column; gap: 5px; }
+.hub-shop-item {
+  display: grid; grid-template-columns: auto 1fr; gap: 7px; align-items: center;
+  padding: 5px 6px; border: 1px solid rgba(0, 240, 255, 0.3); background: #070c17;
+}
+.hub-shop-sprite-22 {
+  width: 78px; height: 62px; border: 1px solid var(--cyan); background: #090A0F;
+  display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+}
+.hub-shop-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hub-shop-title { display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 10px; }
+.hub-slot-pill {
+  font-size: 8px; padding: 0 4px; border: 1px solid var(--border);
+  color: var(--cyan); background: #050810; font-weight: 800;
+}
+.hub-shop-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; }
+.hub-meta-txt { font-size: 8px; color: var(--muted); font-weight: 800; }
+
+.hub-tarot-list { display: flex; flex-direction: column; gap: 6px; }
+.hub-tarot-card {
+  display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center;
+  padding: 6px; border: 1px solid rgba(252, 238, 10, 0.42); background: #090c14;
+}
+.hub-tarot-sprite-36 {
+  width: 122px; height: 66px; border: 1px solid var(--yellow); background: #090A0F;
+  display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+}
+.hub-tarot-buff   { font-size: 9px; color: var(--green); font-weight: 800; line-height: 1.25; }
+.hub-tarot-debuff { font-size: 9px; color: var(--pink); font-weight: 800; line-height: 1.25; }
+
+@media (max-width: 520px) {
+  .prog-grid-2 { grid-template-columns: 1fr; }
+  .char-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .attr-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hub-tarot-card { grid-template-columns: 1fr; }
+  .hub-tarot-sprite-36 { width: 100%; height: 74px; }
+}
+
+.pill { font-size: 9px; padding: 1px 5px; border: 1px solid var(--border); color: var(--green); flex-shrink: 0; white-space: nowrap; }
+.studio-pill { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 240, 255, 0.12); }
+.flatline-ecg { color: var(--pink); font-size: 11px; line-height: 1.15; white-space: pre; text-align: center; margin: 6px 0; }
 
 /* Start Screen Interactive Lifepath Dossier (Pixel 11 Pro XL) */
 .lp-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-bottom: 6px; }
@@ -453,7 +562,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 }
 .jack-in-btn:hover:not(:disabled) { background: var(--yellow); color: #05060b; text-shadow: none; }
 
-/* Legacy quality tag colors (kept for backwards compatibility) */
+/* Legacy quality tag colors */
 .q-tag { font-size: 8px; padding: 0 3px; border: 1px solid currentColor; font-weight: 900; letter-spacing: 0.04em; margin-right: 3px; }
 .q-Common   { color: #ffffff; }
 .q-Uncommon { color: #00ff9d; }

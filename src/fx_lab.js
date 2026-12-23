@@ -1,13 +1,9 @@
 // ============================================================================
-// NIGHT CITY SLAY // EXPANDED FX, MUSIC, PROGRESSION & 8-BIT SFX LAB (src/fx_lab.js)
-// Split out of src/ui_controls.js to prevent drift. Covers:
-//   1. 5-Track 8-Bit Music Studio Test Deck (BGM Mute/Vol + Track Picker + Reactive FX)
-//   2. Progression, Modals & Loot/Grace Testers (V Char Modal, Belt Inspect, XP/SC/Relic)
-//   3. Directional MG/SMG Bullet Sweeps (ANM-069), Action Sprites & Shock Chain Arcs
-//   4. Belt Consumables (ANM-049) & Enemy Intent AI (ANM-068)
-//   5. Turn-Start Status Animations (ANM-044) & Luminance-Masked Weathering (ANM-057)
-//   6. All 17 Quick Hack Cast Animations (+ 8-Bit SFX)
-//   7. 8-Bit SFX Audition Pad & Hubs / Headers / Studio Bridge
+// NIGHT CITY SLAY // EXPANDED FX, 7-TRACK MUSIC & PLAYTEST LAB (src/fx_lab.js)
+// Covers all 7 uploaded 8-bit tracks, Interactive Hubs (Viktor's / Misty's /
+// Apartment), Level-Up V Avatar Pulse (ANM-071), Machine Immunity (BLEED /
+// CONTAGION), Quality-Scaled Sweep Cleave (ANM-069), Strictly Static Damage
+// Wear (ANM-057), Belt Item 22x16 Inspection, 17 Quick Hacks, and 8-bit SFX.
 // ============================================================================
 window.FxLab = (function () {
   function ensureBattleTarget() {
@@ -52,20 +48,22 @@ window.FxLab = (function () {
     const musStatus = window.GameMusic ? window.GameMusic.getStatus() : { muted: false, volume: 0.56, playing: false, currentFile: null };
 
     const trackButtons = [
-      { label: "WATSON STATIC (108B)", file: "watson_static_108B_Fm_CAP8.json", mode: "explore" },
-      { label: "ZERO-BREACH (136B)",   file: "zero-breach_136B_Gm_CAP8.json",   mode: "combat" },
-      { label: "BLACKWALL SPIKE (145B)", file: "blackwall-spike_145B_Dm_CAP8.json", mode: "boss" },
+      { label: "WATSON STATIC (108B)",     file: "watson_static_108B_Fm_CAP8.json",     mode: "explore" },
+      { label: "ZERO-BREACH (136B)",       file: "zero-breach_136B_Gm_CAP8.json",       mode: "combat" },
+      { label: "TYGER-CHROME (122B)",      file: "tyger-chrome_122B_Dm_CAP8.json",      mode: "combat" },
+      { label: "BLACKWALL SPIKE (145B)",   file: "blackwall-spike_145B_Dm_CAP8.json",   mode: "boss" },
       { label: "FRACTURED VICTORY (150B)", file: "fractured_victory_150B_Am_CAP8.json", mode: "victory" },
-      { label: "STATIC DEFEAT (88B)",  file: "static_defeat_88B_Cm_CAP8.json",  mode: "flatline" }
+      { label: "NEON VICTORY (136B)",      file: "neon-victory_136B_Em_CAP8.json",      mode: "victory" },
+      { label: "STATIC DEFEAT (88B)",      file: "static_defeat_88B_Cm_CAP8.json",      mode: "flatline" }
     ];
 
     body.innerHTML =
       '<div style="font-size:9px;color:var(--muted);margin-bottom:6px;">' +
-        "Test 5 Uploaded 8-Bit Music Tracks, CP2077 Leveling Modal, Belt Inspection (22x16), MG/SMG Bullet Sweeps (ANM-069), Turn-Start Statuses (ANM-044), Luminance-Masked Weathering (ANM-057), and " + audioStatus.cueCount + " SFX cues." +
+        "Test all 7 uploaded 8-bit tracks, Interactive Hubs (118 Cyberware + 10 Tarot sprites), Machine Immunity, Quality-Scaled Sweep Cleave (ANM-069), Static Portrait Wear (ANM-057), Level-Up Pulse (ANM-071), and " + audioStatus.cueCount + " SFX cues." +
       "</div>" +
 
-      // SECTION 1: 5-TRACK 8-BIT MUSIC PLAYER
-      '<div class="fx-section-title">1. 8-BIT SOUNDTRACK DECK (assets/audio/music/ • VOL: <span id="fxBgmVolLbl">' + Math.round(musStatus.volume * 100) + '%</span>)</div>' +
+      // SECTION 1: 7-TRACK 8-BIT SOUNDTRACK DECK
+      '<div class="fx-section-title">1. 7-TRACK 8-BIT SOUNDTRACK DECK (VOL: <span id="fxBgmVolLbl">' + Math.round(musStatus.volume * 100) + '%</span>)</div>' +
       '<div class="fx-audio-bar">' +
         '<button id="btnFxBgmMute" class="' + (musStatus.muted ? "danger" : "cyan-btn") + '">' + (musStatus.muted ? "BGM: MUTED" : "BGM: ON") + "</button>" +
         '<input id="rngFxBgmVol" type="range" min="0" max="100" step="2" value="' + Math.round(musStatus.volume * 100) + '" />' +
@@ -80,19 +78,21 @@ window.FxLab = (function () {
         }).join("") +
       "</div>" +
 
-      // SECTION 2: LEVELING, MODALS & NEW BUILD MECHANICS
-      '<div class="fx-section-title">2. V LEVELING MODAL, BELT INSPECT &amp; NEW MECHANICS</div>' +
+      // SECTION 2: PLAYTEST FIX VERIFICATION & PROGRESSION
+      '<div class="fx-section-title">2. PLAYTEST FIXES, PROGRESSION &amp; MODALS</div>' +
       '<div class="fx-btn-grid">' +
-        '<button id="btnFxOpenChar" class="primary">OPEN V CHAR &amp; LEVELING MODAL</button>' +
-        '<button id="btnFxGrantXp" class="cyan-btn">+120 XP (LEVEL UP)</button>' +
+        '<button id="btnFxOpenChar" class="primary">OPEN V CHAR MODAL</button>' +
+        '<button id="btnFxGrantXp" class="cyan-btn">+120 XP (LVL UP + PULSE)</button>' +
         '<button id="btnFxGrantSc" class="cyan-btn">+120 STREET CRED</button>' +
         '<button id="btnFxGrantRelic" class="primary">+3 RELIC PTS</button>' +
-        '<button id="btnFxInspectBelt" class="cyan-btn">LOAD &amp; INSPECT BELT ITEM</button>' +
-        '<button id="btnFxTickerDemo">TEST BATTLE TICKER</button>' +
-        '<button id="btnFxTurnStatusBurst" class="primary">FIRE TURN-START STATUSES (ANM-044)</button>' +
+        '<button id="btnFxGrantEddies" class="primary">+E$500 (SHOP FUNDS)</button>' +
+        '<button id="btnFxInspectBelt" class="cyan-btn">INSPECT BELT (22x16 ART)</button>' +
+        '<button id="btnFxTestMechImm" class="danger">SPAWN MECH &amp; TEST BLD/CTG IMMUNITY</button>' +
+        '<button id="btnFxGiveFenrir" class="primary">ADD FENRIR (ICONIC SWEEP ALL)</button>' +
+        '<button id="btnFxTurnStatusBurst">FIRE TURN-START STATUSES (ANM-044)</button>' +
       "</div>" +
 
-      // SECTION 3: ACTION SPRITES & DIRECTIONAL MG/SMG BULLET SWEEPS (ANM-069)
+      // SECTION 3: ACTION SPRITES & DIRECTIONAL MG/SMG SWEEPS (ANM-069)
       '<div class="fx-section-title">3. ACTION SPRITES &amp; ANM-069 DIRECTIONAL BULLET SWEEPS</div>' +
       '<div class="fx-btn-grid">' +
         '<button data-sweep-tgt="enemy" data-sweep-dir="smg" class="primary">ENEMY: SMG SWEEP (SIDE-TO-SIDE)</button>' +
@@ -112,7 +112,7 @@ window.FxLab = (function () {
       "</div>" +
 
       // SECTION 4: BELT ITEMS (ANM-049) & ENEMY INTENT AI (ANM-068)
-      '<div class="fx-section-title">4. BELT CONSUMABLES (ANM-049) &amp; ENEMY INTENT AI (ANM-068)</div>' +
+      '<div class="fx-section-title">4. BELT CONSUMABLES (assets/items/) &amp; ENEMY INTENT AI (ANM-068)</div>' +
       '<div class="fx-btn-grid">' +
         '<button id="btnFillTestBelt" class="primary">LOAD 4-ITEM TEST BELT</button>' +
         beltNames.map(n => '<button data-give-item="' + n.replace(/"/g, "&quot;") + '" class="cyan-btn">+ ' + n + "</button>").join("") +
@@ -125,29 +125,30 @@ window.FxLab = (function () {
         '<button data-anm68="enemy_daemon" data-vfx68="enemyDaemon" data-sfx68="enemy_daemon_cast" class="danger">ENEMY: [HACK CAST]</button>' +
       "</div>" +
 
-      // SECTION 5: STATUS EFFECTS & LUMINANCE-MASKED WEATHERING (ANM-057)
-      '<div class="fx-section-title">5. STATUS EFFECTS (TURN-START) &amp; LUMINANCE-MASKED WEATHERING (V: ' + vStyle + " • MODE: " + String(shOv.mode).toUpperCase() + ")</div>" +
+      // SECTION 5: STRICTLY STATIC HP DAMAGE WEAR (ANM-057) & STATUSES
+      '<div class="fx-section-title">5. STATIC HP DAMAGE WEAR (V: ' + vStyle + " • MODE: " + String(shOv.mode).toUpperCase() + ") &amp; STATUSES</div>" +
       '<div class="fx-btn-grid">' +
         statuses.map(k => '<button data-fx-status="' + k + '">' + k + "</button>").join("") +
-        '<button id="btnFxStackDemo" class="primary">STACK: BURN+SHOCK+BLEED</button>' +
-        '<button id="btnFxKillDemo" class="danger">TEST DEAD NAME SCROLL</button>' +
-        '<button id="btnTestDamageWeather" class="cyan-btn">TEST DAMAGE (35% HP • MASKED)</button>' +
+        '<button id="btnDmgStatic60" class="cyan-btn">DAMAGE 60% HP (STATIC)</button>' +
+        '<button id="btnDmgStatic35" class="cyan-btn">DAMAGE 35% HP (STATIC)</button>' +
+        '<button id="btnDmgStatic15" class="danger">DAMAGE 15% HP (STATIC)</button>' +
         '<button data-sh-mode="auto" data-sh-anim="0">AUTO HP</button>' +
         '<button data-sh-mode="grunge" data-sh-anim="0">GRUNGE</button>' +
         '<button data-sh-mode="wear" data-sh-anim="0">WEAR</button>' +
-        '<button data-sh-mode="rust" data-sh-anim="0">RUST</button>' +
+        '<button data-sh-mode="rust" data-sh-anim="0">RUST (STATIC)</button>' +
         '<button data-sh-mode="digicamo" data-sh-anim="1">DIGI CAMO</button>' +
         '<button data-sh-mode="urbancamo" data-sh-anim="1">URBAN CAMO</button>' +
+        '<button id="btnFxKillDemo" class="danger">TEST DEAD NAME SCROLL</button>' +
         '<button id="btnFxClear" class="danger">CLEAR STATUSES</button>' +
       "</div>" +
 
-      // SECTION 6: ALL 17 QUICK HACK CAST ANIMATIONS
+      // SECTION 6: ALL 17 QUICK HACKS
       '<div class="fx-section-title">6. ALL 17 QUICK HACK CAST ANIMATIONS (+ 8-BIT SFX)</div>' +
       '<div class="fx-btn-grid">' +
         hacks.map(h => '<button data-fx-hack="' + h.replace(/"/g, "&quot;") + '">' + h + "</button>").join("") +
       "</div>" +
 
-      // SECTION 7: 8-BIT AUDIO STUDIO SFX AUDITION PAD
+      // SECTION 7: 8-BIT SFX AUDITION PAD
       '<div class="fx-section-title">7. 8-BIT SFX AUDITION PAD (VOL: <span id="fxSfxVolLbl">' + Math.round(audioStatus.masterVolume * 100) + "%</span>)</div>" +
       '<div class="fx-audio-bar">' +
         '<button id="btnFxSfxMute" class="' + (audioStatus.muted ? "danger" : "cyan-btn") + '">' + (audioStatus.muted ? "SFX: MUTED" : "SFX: ACTIVE") + "</button>" +
@@ -163,17 +164,17 @@ window.FxLab = (function () {
         }).join("") +
       "</div>" +
 
-      // SECTION 8: PORTRAITS, HUBS, HEADERS & STUDIO BRIDGE
-      '<div class="fx-section-title">8. PORTRAITS, HUBS, HEADERS &amp; STUDIO BRIDGE</div>' +
+      // SECTION 8: INTERACTIVE HUB SHOPS, VICTORY, DEFEAT & STUDIO BRIDGE
+      '<div class="fx-section-title">8. INTERACTIVE HUB SHOPS, VICTORY, PORTRAITS &amp; BRIDGE</div>' +
       '<div class="fx-btn-grid">' +
-        '<button id="btnTestLogoFlash" class="primary">REPLAY LOGO -&gt; PORTRAIT</button>' +
-        '<button id="btnTestTitleBoot" class="primary">REPLAY TITLE BIOS BOOT</button>' +
-        '<button data-hub-prev="0" class="cyan-btn">HUB: V&apos;S APT</button>' +
-        '<button data-hub-prev="1" class="cyan-btn">HUB: VIKTOR</button>' +
-        '<button data-hub-prev="2" class="cyan-btn">HUB: MISTY</button>' +
+        '<button data-hub-enter="V\'s Apartment" class="cyan-btn">ENTER: V&apos;S APARTMENT</button>' +
+        '<button data-hub-enter="Viktor\'s Clinic" class="primary">ENTER: VIKTOR&apos;S CLINIC (118 CW)</button>' +
+        '<button data-hub-enter="Misty\'s Esoterica" class="primary">ENTER: MISTY&apos;S ESOTERICA (10 TAROT)</button>' +
+        '<button id="btnTestLogoFlash">REPLAY LOGO -&gt; PORTRAIT</button>' +
+        '<button id="btnTestTitleBoot">REPLAY TITLE BIOS BOOT</button>' +
         '<button id="btnHeaderTearNow" class="cyan-btn">ALL HEADERS GLITCH TEAR</button>' +
-        '<button id="btnVictoryPreview" class="primary">PREVIEW VICTORY (NORMAL)</button>' +
-        '<button id="btnBossVictoryPreview" class="primary">PREVIEW BOSS VICTORY (ICONIC)</button>' +
+        '<button id="btnVictoryPreview" class="primary">PREVIEW NORMAL VICTORY</button>' +
+        '<button id="btnBossVictoryPreview" class="primary">PREVIEW BOSS VICTORY + TAROT</button>' +
         '<button id="btnDefeatPreview" class="danger">PREVIEW DEFEAT</button>' +
         '<button id="btnDistWatson">WATSON</button>' +
         '<button id="btnDistJapantown">JAPANTOWN</button>' +
@@ -183,20 +184,31 @@ window.FxLab = (function () {
     bindEvents(body);
   }
 
+  function applyStaticDamageTest(pct) {
+    const target = ensureBattleTarget();
+    window.weatheringOverride = { mode: "auto", animated: false };
+    if (window.state) {
+      window.state.hp = Math.max(1, Math.floor(window.state.maxHp * pct));
+    }
+    if (target) {
+      target.hp = Math.max(1, Math.floor(target.maxHp * pct));
+    }
+    if (typeof logMsg === "function") {
+      logMsg(">> STATIC DAMAGE WEAR TEST (" + Math.round(pct * 100) + "% HP): V=" + window.state.weatheringStyle.toUpperCase() + " | ENEMY=" + (target ? target.weatheringStyle.toUpperCase() : "-"));
+    }
+    closeDrawer();
+    if (window.renderApp) window.renderApp();
+  }
+
   function bindEvents(body) {
-    // 1. 8-Bit Music Deck
+    // 1. 7-Track 8-Bit Soundtrack Deck
     const btnBgmMute = document.getElementById("btnFxBgmMute");
     if (btnBgmMute && window.GameMusic) {
       btnBgmMute.onclick = () => {
         const muted = window.GameMusic.toggleMute();
         btnBgmMute.textContent = muted ? "BGM: MUTED" : "BGM: ON";
         btnBgmMute.className = muted ? "danger" : "cyan-btn";
-        const topBgm = document.getElementById("btnBgm");
-        if (topBgm) {
-          topBgm.textContent = muted ? "BGM:OFF" : "BGM:ON";
-          topBgm.classList.toggle("danger", muted);
-          topBgm.classList.toggle("cyan-btn", !muted);
-        }
+        if (typeof window.syncTopbarAudio === "function") window.syncTopbarAudio();
       };
     }
 
@@ -207,6 +219,7 @@ window.FxLab = (function () {
         const pct = parseInt(rngBgm.value, 10) || 0;
         window.GameMusic.setVolume(pct / 100);
         if (bgmLbl) bgmLbl.textContent = pct + "%";
+        if (typeof window.syncTopbarAudio === "function") window.syncTopbarAudio();
       };
     }
 
@@ -221,16 +234,19 @@ window.FxLab = (function () {
       btn.onclick = () => {
         if (!window.GameMusic) return;
         if (window.GameMusic.getStatus().muted) window.GameMusic.setMuted(false);
-        window.GameMusic.playFile(btn.getAttribute("data-play-bgm"), btn.getAttribute("data-bgm-mode") || "combat").then(() => build());
+        window.GameMusic.playFile(btn.getAttribute("data-play-bgm"), btn.getAttribute("data-bgm-mode") || "combat").then(() => {
+          if (typeof window.syncTopbarAudio === "function") window.syncTopbarAudio();
+          build();
+        });
       };
     });
 
-    // 2. Progression & Modals
+    // 2. Playtest Fixes & Progression
     const btnOpenChar = document.getElementById("btnFxOpenChar");
     if (btnOpenChar) {
       btnOpenChar.onclick = () => {
         closeDrawer();
-        if (window.Modals) window.Modals.openCharModal("overview");
+        if (window.CharModal) window.CharModal.open("overview");
       };
     }
 
@@ -238,7 +254,9 @@ window.FxLab = (function () {
     if (btnGrantXp) {
       btnGrantXp.onclick = () => {
         if (window.state && window.Progression) {
-          window.Progression.awardXp(window.state, 120, window.logMsg);
+          const gained = window.Progression.awardXp(window.state, 120, window.logMsg);
+          if (gained > 0) window.state.levelUpPulseUntil = performance.now() + 10000;
+          closeDrawer();
           if (window.renderApp) window.renderApp();
         }
       };
@@ -264,24 +282,68 @@ window.FxLab = (function () {
       };
     }
 
+    const btnGrantEd = document.getElementById("btnFxGrantEddies");
+    if (btnGrantEd) {
+      btnGrantEd.onclick = () => {
+        if (window.state) {
+          window.state.eddies += 500;
+          if (typeof logMsg === "function") logMsg(">> FX LAB: +E$500 granted (Total E$" + window.state.eddies + ").");
+          if (window.renderApp) window.renderApp();
+        }
+      };
+    }
+
     const btnInspectBelt = document.getElementById("btnFxInspectBelt");
     if (btnInspectBelt) {
       btnInspectBelt.onclick = () => {
         ensureBattleTarget();
-        if (!window.state.belt[0]) window.state.belt[0] = "MaxDoc Mk.1";
+        if (!window.state.belt[0]) window.state.belt[0] = "Black Lace";
         closeDrawer();
         if (window.renderApp) window.renderApp();
-        if (window.Modals) window.Modals.openBeltItem(0);
+        if (window.ItemModal) window.ItemModal.open(0);
       };
     }
 
-    const btnTicker = document.getElementById("btnFxTickerDemo");
-    if (btnTicker) {
-      btnTicker.onclick = () => {
+    const btnMechImm = document.getElementById("btnFxTestMechImm");
+    if (btnMechImm) {
+      btnMechImm.onclick = () => {
         ensureBattleTarget();
+        const st = window.state;
+        const mechTpl = window.NCS_ENEMIES && window.NCS_ENEMIES.getByName("Militech Combat Drone");
+        if (st && st.enemies && mechTpl) {
+          const e = st.enemies[0];
+          e.name = mechTpl.name;
+          e.id = "fx_drone_0";
+          e.faction = mechTpl.faction;
+          e.portraitAsset = mechTpl.portraitAsset;
+          e.augmented = true;
+          e.isMachine = true;
+          e.hp = Math.max(e.hp, 45);
+          e.maxHp = Math.max(e.maxHp, 45);
+          st.targetIdx = 0;
+          if (typeof applyStatusToUnit === "function") {
+            applyStatusToUnit(e, "BLEED", 2, false);
+            applyStatusToUnit(e, "CONTAGION", 2, false);
+          }
+        }
         closeDrawer();
         if (window.renderApp) window.renderApp();
-        if (window.startBattleTicker) window.startBattleTicker("[>..] BREACH_TEST // DYNAMIC TELEMETRY ONLINE", "yellow");
+      };
+    }
+
+    const btnFenrir = document.getElementById("btnFxGiveFenrir");
+    if (btnFenrir) {
+      btnFenrir.onclick = () => {
+        ensureBattleTarget();
+        const fenrir = (window.NCS_CATALOG && window.NCS_CATALOG.getQuestRewardCard)
+          ? window.NCS_CATALOG.getQuestRewardCard("Fenrir")
+          : null;
+        if (window.state && fenrir) {
+          window.state.hand.unshift({ ...fenrir, cost: 0, uid: "fx_fenrir_" + Date.now() });
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Added 0-cost [Fenrir] (Iconic SMG Sweep All) to hand.");
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
       };
     }
 
@@ -358,7 +420,7 @@ window.FxLab = (function () {
         window.state.belt[1] = "Black Lace";
         window.state.belt[2] = "Frag Grenade";
         window.state.belt[3] = "RAM Jolt";
-        if (typeof logMsg === "function") logMsg(">> FX LAB: Loaded 4 test consumables into Belt (tap any slot to inspect).");
+        if (typeof logMsg === "function") logMsg(">> FX LAB: Loaded 4 test consumables into Belt (tap any slot to inspect 22x16 art).");
         if (window.GameAudio) window.GameAudio.playEvent("ui_select");
         closeDrawer();
         if (window.renderApp) window.renderApp();
@@ -388,7 +450,6 @@ window.FxLab = (function () {
         ensureBattleTarget();
         if (window.EnemyAI && window.state && window.state.enemies) {
           window.state.enemies.forEach(e => { if (e.hp > 0) window.EnemyAI.rollNextIntent(e); });
-          if (typeof logMsg === "function") logMsg(">> FX LAB: Rerolled weighted enemy intents.");
         }
         closeDrawer();
         if (window.renderApp) window.renderApp();
@@ -411,7 +472,7 @@ window.FxLab = (function () {
       };
     });
 
-    // 5. Status Effects & Weathering
+    // 5. Static HP Damage Wear & Statuses
     body.querySelectorAll("[data-fx-status]").forEach(btn => {
       btn.onclick = () => {
         const key = btn.getAttribute("data-fx-status");
@@ -424,6 +485,13 @@ window.FxLab = (function () {
       };
     });
 
+    const btn60 = document.getElementById("btnDmgStatic60");
+    if (btn60) btn60.onclick = () => applyStaticDamageTest(0.60);
+    const btn35 = document.getElementById("btnDmgStatic35");
+    if (btn35) btn35.onclick = () => applyStaticDamageTest(0.35);
+    const btn15 = document.getElementById("btnDmgStatic15");
+    if (btn15) btn15.onclick = () => applyStaticDamageTest(0.15);
+
     body.querySelectorAll("[data-sh-mode]").forEach(btn => {
       btn.onclick = () => {
         window.weatheringOverride = {
@@ -435,45 +503,6 @@ window.FxLab = (function () {
         if (window.renderApp) window.renderApp();
       };
     });
-
-    const btnDmgWeather = document.getElementById("btnTestDamageWeather");
-    if (btnDmgWeather) {
-      btnDmgWeather.onclick = () => {
-        const target = ensureBattleTarget();
-        window.weatheringOverride = { mode: "auto", animated: false };
-        if (window.state && typeof rollDamageWeather === "function") {
-          const rwP = rollDamageWeather();
-          window.state.weatheringStyle = rwP.style;
-          window.state.weatheringSeed = rwP.seed;
-          window.state.hp = Math.max(1, Math.floor(window.state.maxHp * 0.35));
-        }
-        if (target && typeof rollDamageWeather === "function") {
-          const rwE = rollDamageWeather();
-          target.weatheringStyle = rwE.style;
-          target.weatheringSeed = rwE.seed;
-          target.hp = Math.max(1, Math.floor(target.maxHp * 0.35));
-        }
-        if (typeof logMsg === "function") {
-          logMsg(">> LUMINANCE-MASKED DAMAGE WEATHERING: V=" + window.state.weatheringStyle.toUpperCase() + " | ENEMY=" + (target ? target.weatheringStyle.toUpperCase() : "-"));
-        }
-        closeDrawer();
-        if (window.renderApp) window.renderApp();
-      };
-    }
-
-    const btnStack = document.getElementById("btnFxStackDemo");
-    if (btnStack) {
-      btnStack.onclick = () => {
-        const target = ensureBattleTarget();
-        if (target && typeof applyStatusToUnit === "function") {
-          applyStatusToUnit(target, "BURN", 3, false);
-          applyStatusToUnit(target, "SHOCK", 2, false);
-          applyStatusToUnit(target, "BLEED", 2, false);
-          closeDrawer();
-          if (window.renderApp) window.renderApp();
-        }
-      };
-    }
 
     const btnKill = document.getElementById("btnFxKillDemo");
     if (btnKill) {
@@ -556,10 +585,7 @@ window.FxLab = (function () {
     const btnBridge = document.getElementById("btnFxReloadAudioBridge");
     if (btnBridge && window.GameAudio) {
       btnBridge.onclick = () => {
-        const n = window.GameAudio.reloadBridge();
-        if (typeof logMsg === "function") {
-          logMsg(n > 0 ? (">> AUDIO BRIDGE: Synced " + n + " Studio cue(s).") : ">> AUDIO BRIDGE: No live Studio SFX payload found.");
-        }
+        window.GameAudio.reloadBridge();
         build();
       };
     }
@@ -571,7 +597,25 @@ window.FxLab = (function () {
       };
     });
 
-    // 8. Portraits, Hubs, Headers & Studio Bridge
+    // 8. Direct Interactive Hub Shop Entries & Screen Previews
+    body.querySelectorAll("[data-hub-enter]").forEach(btn => {
+      btn.onclick = () => {
+        const hubName = btn.getAttribute("data-hub-enter");
+        const cur = window.state;
+        if (!cur) return;
+        cur.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica"];
+        cur.hubPicks = 3;
+        cur.hubsUsed = [];
+        cur.phase = "HUB";
+        if (window.HubServices) {
+          window.HubServices.initPostQuestHubs(cur, { kind: "MAIN", quest: { pickCount: 3, allHubsAllowed: true } });
+          window.HubServices.enterHub(cur, hubName);
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+      };
+    });
+
     const btnLogo = document.getElementById("btnTestLogoFlash");
     if (btnLogo) {
       btnLogo.onclick = () => {
@@ -589,23 +633,6 @@ window.FxLab = (function () {
         if (window.rebootToTitle) window.rebootToTitle();
       };
     }
-
-    const HUB_NAMES = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica"];
-    body.querySelectorAll("[data-hub-prev]").forEach(btn => {
-      btn.onclick = () => {
-        const idx = parseInt(btn.getAttribute("data-hub-prev"), 10) || 0;
-        const cur = window.state;
-        if (cur) {
-          cur.hubs = HUB_NAMES.slice();
-          cur.activeHub = HUB_NAMES[idx] || HUB_NAMES[0];
-          cur.hubPicks = 3;
-          cur.hubsUsed = [];
-          cur.phase = "HUB";
-          closeDrawer();
-          if (window.renderApp) window.renderApp();
-        }
-      };
-    });
 
     const btnTear = document.getElementById("btnHeaderTearNow");
     if (btnTear) {
@@ -625,15 +652,14 @@ window.FxLab = (function () {
     if (btnVic) {
       btnVic.onclick = () => {
         ensureBattleTarget();
-        const pool = (window.NCS_CATALOG && window.NCS_CATALOG.getDraftPool)
-          ? window.NCS_CATALOG.getDraftPool(false, false)
+        const cards = (window.NCS_CATALOG && window.NCS_CATALOG.rollDraftCards)
+          ? window.NCS_CATALOG.rollDraftCards(3, { allowIconic: false })
           : [];
-        window.state.victory = { ed: 54, xp: 40, scXp: 24, allowIconic: false, cards: pool.slice(0, 3), final: false };
+        window.state.victory = { ed: 54, xp: 30, scXp: 18, isBoss: false, allowIconic: false, droppedTarot: null, cards: cards, final: false };
         window.state.phase = "VICTORY_SCREEN";
         if (window.GameAudio) window.GameAudio.playEvent("victory");
         closeDrawer();
         if (window.renderApp) window.renderApp();
-        if (window.SpriteAnim) window.SpriteAnim.triggerHeaderTear("victory-banner", 500);
       };
     }
 
@@ -641,16 +667,15 @@ window.FxLab = (function () {
     if (btnBossVic) {
       btnBossVic.onclick = () => {
         ensureBattleTarget();
-        const pool = (window.NCS_CATALOG && window.NCS_CATALOG.getDraftPool)
-          ? window.NCS_CATALOG.getDraftPool(true, true)
+        const cards = (window.NCS_CATALOG && window.NCS_CATALOG.rollDraftCards)
+          ? window.NCS_CATALOG.rollDraftCards(3, { allowIconic: true, isBoss: true })
           : [];
-        const iconics = pool.filter(c => c.quality === "Iconic");
-        window.state.victory = { ed: 180, xp: 140, scXp: 140, allowIconic: true, cards: (iconics.length >= 3 ? iconics : pool).slice(0, 3), final: false };
+        const sampleTarot = (window.NCS_TAROT && window.NCS_TAROT.LIST && window.NCS_TAROT.LIST[0]) || null;
+        window.state.victory = { ed: 180, xp: 105, scXp: 105, isBoss: true, allowIconic: true, droppedTarot: sampleTarot, cards: cards, final: false };
         window.state.phase = "VICTORY_SCREEN";
         if (window.GameAudio) window.GameAudio.playEvent("victory");
         closeDrawer();
         if (window.renderApp) window.renderApp();
-        if (window.SpriteAnim) window.SpriteAnim.triggerHeaderTear("victory-banner", 500);
       };
     }
 
@@ -661,7 +686,6 @@ window.FxLab = (function () {
         if (window.GameAudio) window.GameAudio.playEvent("flatline");
         closeDrawer();
         if (window.renderApp) window.renderApp();
-        if (window.SpriteAnim) window.SpriteAnim.triggerHeaderTear("defeat-banner", 500);
       };
     }
 

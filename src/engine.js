@@ -1,25 +1,26 @@
 // ============================================================================
-// NIGHT CITY SLAY // CORE COMBAT & PROGRESSION ENGINE (src/engine.js)
-// Drift-proof orchestrator wired to:
-//   - data/game_catalog.js       (window.NCS_CATALOG)
-//   - data/enemies_roster.js     (window.NCS_ENEMIES)
-//   - data/progression_data.js   (window.NCS_PROGRESSION_DATA)
-//   - src/progression.js         (window.Progression)
-//   - src/belt_items.js          (window.BeltItems)
-//   - src/enemy_ai.js            (window.EnemyAI)
-//   - src/game_audio.js          (window.GameAudio)
-//   - src/game_music.js          (window.GameMusic)
+// NIGHT CITY SLAY // CORE COMBAT & RUN ORCHESTRATOR (src/engine.js)
+// Slimmed, drift-proof orchestrator delegating specialized mechanics to:
+//   - data/game_catalog.js      (window.NCS_CATALOG)
+//   - data/cyberware_catalog.js (window.NCS_CYBERWARE)
+//   - data/tarot_catalog.js     (window.NCS_TAROT)
+//   - data/enemies_roster.js    (window.NCS_ENEMIES)
+//   - data/progression_data.js  (window.NCS_PROGRESSION_DATA)
+//   - src/combat_rules.js       (window.CombatRules)
+//   - src/hub_services.js       (window.HubServices)
+//   - src/progression.js        (window.Progression)
+//   - src/belt_items.js         (window.BeltItems)
+//   - src/enemy_ai.js           (window.EnemyAI)
+//   - src/game_audio.js         (window.GameAudio)
+//   - src/game_music.js         (window.GameMusic)
 //
-// Build Updates Included:
-//   - Iconic Weapons NEVER drop from Normal enemies (Bosses / noted Elites only)
-//   - First Battle Opening Grace (-25% HP & -25% DMG on first battle of 1st quest)
-//   - Secret Battle Count Roll inside quest [battlesMin..battlesMax] range
-//   - Request Backup: Skip target action & +2 RAM next turn
-//   - Post-action status sprite animations trigger once at Beginning of Turn (ANM-044)
-//   - Directional MG/Heavy (vertical) vs SMG (horizontal) bullet sweeps (ANM-069)
-//   - Animated Dynamic Battle Telemetry Ticker beside TURN X + plain static bottom log
-//   - Full CP2077 2.0+ / Option B Leveling, Street Cred, Attributes, Perks & Relic hooks
-//   - 5-Track 8-Bit Soundtrack routing via GameMusic.syncToState()
+// Playtest Fixes & Features Wired Here:
+//   - Machine Immunity: Mechs/Bots/Turrets/Drones immune to BLEED & CONTAGION
+//   - Sweep Multi-Target Cleave: Common=1, Uncommon=2, Rare=3, Epic=4, Iconic=All
+//   - XP Pacing: -25% XP gain (0.75x) + Level-Up V Avatar Pulse alert (ANM-071)
+//   - Iconic Drop Cap: Normal=0%, Boss/Elite=-50% random drop chance
+//   - Interactive Hubs: Viktor's Clinic & Misty's Esoterica via HubServices
+//   - 7-Track 8-Bit Soundtrack routing + Elite/Boss Tarot Card drops
 // ============================================================================
 
 window.NCS_CRYPTIC = ["░", "▒", "▓", "§", "Ø", "҂", "╳", "╬", "⌘", "¿"];
@@ -31,15 +32,9 @@ window.ECG_FRAMES = [
 
 const DAMAGE_WEATHER_STYLES = ["grunge", "wear", "rust"];
 const GANG_FACTIONS = ["Scavengers", "Maelstrom", "Tyger Claws", "Animals"];
+const XP_SCALE_MULTIPLIER = 0.75; // -25% XP gain playtest pacing adjustment
 
 const CAT = window.NCS_CATALOG || {};
-const SHOCK_ARC_SCALING = CAT.SHOCK_ARC_SCALING || {
-  Common:   { dmgMult: 0.00, stackMode: "one"  },
-  Uncommon: { dmgMult: 0.35, stackMode: "one"  },
-  Rare:     { dmgMult: 0.65, stackMode: "half" },
-  Epic:     { dmgMult: 0.85, stackMode: "full" },
-  Iconic:   { dmgMult: 1.00, stackMode: "full" }
-};
 const LIFEPATHS   = CAT.LIFEPATHS   || {};
 const BASE_DECK   = CAT.BASE_DECK   || [];
 const REWARD_POOL = CAT.REWARD_POOL || [];
@@ -88,18 +83,30 @@ function makeState(lpKey) {
     eddies: 100,
     xp: 0,
     level: 1,
+    levelUpPulseUntil: 0,
     prog: prog,
     _progHpBonus: 0,
     _progRamBonus: 0,
+    _cwTarotHpBonus: 0,
+    _cwTarotRamBonus: 0,
     turnNum: 0,
     cardsPlayedThisTurn: 0,
+    weaponsPlayedThisTurn: 0,
+    killsThisCombat: 0,
+    lastHackBuffsWpn: 0,
     firstBattleGraceUsed: false,
     isFirstBattleGrace: false,
     firstHackPlayedInCombat: false,
     firstClothingPlayedThisTurn: false,
     biomonitorUsedInCombat: false,
     secondHeartUsedInRun: false,
+    _selfIceUsed: false,
+    _revulsorUsed: false,
+    _reflexTunerUsed: false,
+    _ramReallocUsed: false,
+    _camilloUsed: false,
     cyberware: [],
+    tarots: [],
     playerStatus: {},
     playerStatusAt: {},
     combatBuffs: baseBuffs,
@@ -128,11 +135,13 @@ function makeState(lpKey) {
     activeHub: "V's Apartment",
     hubPicks: 0,
     hubsUsed: [],
+    hubSession: null,
     postHeistFree: false,
     logs: []
   };
 
   if (window.Progression) window.Progression.syncPlayerVitals(st);
+  if (window.CombatRules) window.CombatRules.syncPassiveVitals(st);
   return st;
 }
 
@@ -145,7 +154,7 @@ function hasCyberware(st, idOrName) {
   );
 }
 
-// Bottom TELEMETRY log receives plain static action history (no animations)
+// Bottom TELEMETRY log stays plain static action history (no typing animations)
 function logMsg(msg) {
   if (!window.state) return;
   window.state.logs.unshift(msg);
@@ -168,64 +177,24 @@ function logDaemonUpload(hackName, targetName) {
 }
 
 function applyStatusToUnit(unit, statusKey, stacks, isPlayer) {
-  if (!unit || !statusKey) return;
-  const map = isPlayer ? unit.playerStatus : unit.status;
-  const tsMap = isPlayer ? unit.playerStatusAt : unit.statusAt;
-  const isNew = !map[statusKey];
-  map[statusKey] = (map[statusKey] || 0) + (stacks || 1);
-  if (isNew || statusKey === "PING") {
-    tsMap[statusKey] = performance.now();
-  }
-  const meta = window.STATUS_EFFECTS && window.STATUS_EFFECTS[statusKey];
-  if (meta && window.SpriteAnim) {
-    const uid = isPlayer ? "player-v" : ("enemy-" + unit.id);
-    window.SpriteAnim.triggerCast(uid, meta.pattern, {
-      duration: statusKey === "PING" ? 900 : 1050,
-      cryptic: meta.cryptic
+  if (window.CombatRules) {
+    return window.CombatRules.applyStatus(unit, statusKey, stacks, isPlayer, {
+      logMsg: logMsg,
+      emitBattleTicker: emitBattleTicker
     });
   }
+  if (!unit || !statusKey) return { applied: false };
+  const map = isPlayer ? unit.playerStatus : unit.status;
+  map[statusKey] = (map[statusKey] || 0) + (stacks || 1);
+  return { applied: true };
 }
 
-// Quality-Scaled Shock 35% Chain Arc (Tech Legend Chain Lightning = 100%, Engineer R40 = 50%)
 function tryShockChainArc(primaryEnemy, baseDmg, baseStacks, quality, forceArc) {
-  const st = window.state;
-  if (!st || !st.enemies) return;
-  const qKey = SHOCK_ARC_SCALING[quality] ? quality : "Common";
-  const rule = SHOCK_ARC_SCALING[qKey];
-  const others = st.enemies.filter(other => other && other !== primaryEnemy && other.hp > 0);
-  if (!others.length) return;
-
-  let arcChance = 0.35;
-  if (window.Progression) {
-    if (window.Progression.getPerkRank(st, "tech_chain_light")) arcChance = 1.0;
-    else if (window.Progression.getSkillRank(st, "engineer") >= 40) arcChance = 0.50;
-  }
-  const engBurn = window.Progression && window.Progression.getSkillRank(st, "engineer") >= 55;
-
-  let hop = 0;
-  others.forEach(other => {
-    if (!forceArc && Math.random() >= arcChance) return;
-    hop++;
-    let arcDmg = rule.dmgMult > 0 ? Math.max(1, Math.round((baseDmg || 0) * rule.dmgMult)) : 0;
-    if (arcDmg > 0 && other.augmented) arcDmg = Math.round(arcDmg * 1.5);
-    const arcStacks = rule.stackMode === "full"
-      ? Math.max(1, baseStacks || 1)
-      : (rule.stackMode === "half" ? Math.max(1, Math.ceil((baseStacks || 1) * 0.5)) : 1);
-
-    if (arcDmg > 0) hitEnemy(other, arcDmg);
-    applyStatusToUnit(other, "SHOCK", arcStacks, false);
-    if (engBurn) applyStatusToUnit(other, "BURN", 1, false);
-
-    if (window.ActionOverlays) {
-      window.ActionOverlays.trigger("enemy-" + other.id, "shock", { duration: 500 });
-    }
-    if (window.GameAudio) {
-      window.GameAudio.playEvent("hack_shock_arc", { chainHop: hop, delaySec: hop * 0.085 });
-    }
-    const arcLine = "[⚡⚡] SHOCK ARC (" + qKey.toUpperCase() + ") -> " + other.name + " (+" + arcStacks + " SHOCK" + (arcDmg > 0 ? ", -" + arcDmg + " DMG" : "") + ")";
-    logMsg(arcLine);
-    emitBattleTicker(arcLine, "cyan");
-  });
+  if (!window.state || !window.CombatRules) return;
+  window.CombatRules.tryShockChainArc(
+    window.state, primaryEnemy, baseDmg, baseStacks, quality, forceArc,
+    { logMsg: logMsg, emitBattleTicker: emitBattleTicker, hitEnemy: hitEnemy }
+  );
 }
 
 function rollOptions() {
@@ -256,7 +225,6 @@ function startQuest(idx) {
   st.active = opt;
   st.district = opt.quest.district || "Watson";
 
-  // Roll hidden battle count inside [battlesMin..battlesMax] so player only sees the range on the Board
   const maxCap = opt.kind === "MAIN" ? 20 : 10;
   const lo = opt.quest.battlesMin != null ? opt.quest.battlesMin : (opt.quest.battles || 3);
   const hi = opt.quest.battlesMax != null ? opt.quest.battlesMax : (opt.quest.battles || 3);
@@ -277,13 +245,9 @@ function setupBattle() {
   const q = st.active.quest;
   st.battleIntroUntil = performance.now() + (500 + Math.floor(Math.random() * 301));
 
-  if (window.EnemyAI) {
-    st.enemies = window.EnemyAI.spawnEncounter(q, st.battleIdx, st.battleTotal);
-  } else {
-    st.enemies = [];
-  }
+  st.enemies = window.EnemyAI ? window.EnemyAI.spawnEncounter(q, st.battleIdx, st.battleTotal) : [];
 
-  // First Battle Opening Grace Scaling: -25% HP & -25% DMG on first battle of first chosen quest/gig ONLY
+  // First Battle Opening Grace Scaling (-25% HP & -25% DMG on first battle of first quest/gig ONLY)
   st.isFirstBattleGrace = !st.firstBattleGraceUsed;
   if (st.isFirstBattleGrace) {
     st.firstBattleGraceUsed = true;
@@ -298,18 +262,51 @@ function setupBattle() {
 
   st.targetIdx = 0;
   st.turnNum = 0;
+  st.killsThisCombat = 0;
+  st.lastHackBuffsWpn = 0;
   st.firstHackPlayedInCombat = false;
   st.biomonitorUsedInCombat = false;
+  st._selfIceUsed = false;
+  st._revulsorUsed = false;
+  st._reflexTunerUsed = false;
+  st._ramReallocUsed = false;
+  st._camilloUsed = false;
   st.combatBuffs = window.BeltItems ? window.BeltItems.createEmptyCombatBuffs() : {};
-  st.block = hasCyberware(st, "subdermal_armor") ? 6 : 0;
 
-  if (window.Progression) {
-    window.Progression.onCombatStart(st, logMsg);
+  if (window.CombatRules) window.CombatRules.syncPassiveVitals(st);
+  const cw = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
+  st.block = Math.max(0, cw.startBlock || 0);
+
+  if (cw.battleStartHeal > 0) {
+    st.hp = Math.min(st.maxHp, st.hp + cw.battleStartHeal);
+    logMsg(">> [THE EMPRESS] Battle start heal: +" + cw.battleStartHeal + " HP");
   }
+  if (hasCyberware(st, "relic_biochip") && st.maxHp > 20) {
+    st.maxHp -= 1;
+    st.hp = Math.min(st.hp, st.maxHp);
+  }
+  if (cw.turn1Camo > 0) st.combatBuffs.dodgeHalf = true;
+
+  if (window.Progression) window.Progression.onCombatStart(st, logMsg);
 
   st.drawPile = shuffle(st.deck.map(c => ({ ...c })));
   st.discardPile = [];
   st.hand = [];
+
+  if (cw.turn1PingAll > 0) {
+    st.enemies.forEach(e => { if (e && e.hp > 0) applyStatusToUnit(e, "PING", 1, false); });
+    logMsg(">> [KIROSHI OPTICS] Turn 1 PING applied to all hostiles!");
+  }
+  if (cw.turn1AoeDmg > 0) {
+    st.enemies.forEach(e => {
+      if (e && e.hp > 0) {
+        hitEnemy(e, cw.turn1AoeDmg);
+        if (cw.turn1AoeStatus) applyStatusToUnit(e, cw.turn1AoeStatus, 2, false);
+        if (window.ActionOverlays) window.ActionOverlays.trigger("enemy-" + e.id, "explode", { duration: 480 });
+      }
+    });
+    logMsg(">> [PROJECTILE LAUNCH SYSTEM] Opening wrist salvo: " + cw.turn1AoeDmg + " AoE DMG!");
+  }
 
   if (st.block > 0) logMsg(">> STARTING DEFENSE: +" + st.block + " BLK");
   emitBattleTicker("HOSTILES ENGAGED // " + st.enemies.map(e => e.name.toUpperCase()).join(" + "), "pink");
@@ -359,53 +356,63 @@ function startTurn() {
   const st = window.state;
   st.turnNum = (st.turnNum || 0) + 1;
   st.cardsPlayedThisTurn = 0;
+  st.weaponsPlayedThisTurn = 0;
   st.firstClothingPlayedThisTurn = false;
 
+  const cw = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
   const buffs = window.BeltItems ? window.BeltItems.ensureCombatBuffs(st) : (st.combatBuffs || {});
-  const retain = !!buffs.retainBlock;
+  const retain = !!buffs.retainBlock && !cw.noRetainBlock;
   buffs.retainBlock = false;
   if (!retain && st.turnNum > 1) {
-    // Solo R55 retains 50% of unused Block
-    if (window.Progression && window.Progression.getSkillRank(st, "solo") >= 55 && st.block > 0) {
+    if (!cw.noRetainBlock && window.Progression && window.Progression.getSkillRank(st, "solo") >= 55 && st.block > 0) {
       st.block = Math.floor(st.block * 0.5);
+    } else if (!cw.noRetainBlock && cw.retainBlockCap > 0 && st.block > 0) {
+      st.block = Math.min(st.block, cw.retainBlockCap);
     } else {
       st.block = 0;
     }
   }
 
-  const turnMods = window.BeltItems
-    ? window.BeltItems.onTurnStart(st, { logMsg: logMsg })
-    : { extraRam: 0, drawPenalty: 0 };
+  const turnMods = window.BeltItems ? window.BeltItems.onTurnStart(st, { logMsg: logMsg }) : { extraRam: 0, drawPenalty: 0 };
+  const progMods = window.Progression ? window.Progression.onTurnStart(st, logMsg) : { extraDraw: 0, extraRam: 0, extraBlock: 0 };
 
-  const progMods = window.Progression
-    ? window.Progression.onTurnStart(st, logMsg)
-    : { extraDraw: 0, extraRam: 0, extraBlock: 0 };
+  let extraRam = (turnMods.extraRam || 0) + (progMods.extraRam || 0);
+  let extraDraw = (progMods.extraDraw || 0);
 
-  st.ram = st.maxRam + (turnMods.extraRam || 0) + (progMods.extraRam || 0);
-
-  let extraDraw = progMods.extraDraw || 0;
-  if (hasCyberware(st, "sandevistan") && st.turnNum % 3 === 0) {
-    st.ram += 2;
-    extraDraw += 2;
-    logMsg(">> [SANDEVISTAN] Time Dilated: +2 RAM, +2 Draw!");
-    emitBattleTicker("[>>>⚡<<<] SANDEVISTAN OVERCLOCK: +2 RAM, +2 DRAW!", "yellow");
+  if (st.turnNum === 1) {
+    extraRam += (cw.startRam || 0);
+    extraDraw += (cw.turn1Draw || 0);
+    const hasBoss = Array.isArray(st.enemies) && st.enemies.some(e => e && e.hp > 0 && e.tier === "BOSS");
+    if (hasBoss && cw.bossTurn1Ram > 0) extraRam += cw.bossTurn1Ram;
   }
+
+  if (cw.turnBlock > 0) st.block += cw.turnBlock;
+  if (cw.lowHpBlock > 0 && st.hp < Math.floor(st.maxHp * 0.5)) st.block += cw.lowHpBlock;
+  if (cw.lowHpDraw > 0 && st.hp < Math.floor(st.maxHp * 0.3)) extraDraw += cw.lowHpDraw;
+  if (cw.turnHeal > 0) st.hp = Math.min(st.maxHp, st.hp + cw.turnHeal);
+
+  if (cw.sandyTurn > 0 && st.turnNum % cw.sandyTurn === 0) {
+    extraRam += (cw.sandyRam || 1);
+    extraDraw += (cw.sandyDraw || 0);
+    if (cw.sandyBlock > 0) st.block += cw.sandyBlock;
+    logMsg(">> [SANDEVISTAN] Time Dilated: +" + (cw.sandyRam || 1) + " RAM" + (cw.sandyDraw ? (", +" + cw.sandyDraw + " Draw") : "") + "!");
+    emitBattleTicker("[>>>⚡<<<] SANDEVISTAN OVERCLOCK!", "yellow");
+  }
+
+  st.ram = st.maxRam + extraRam;
 
   if (st.hand.length) {
     st.discardPile.push(...st.hand);
     st.hand = [];
   }
-  const drawCount = Math.max(1, 5 + extraDraw - (turnMods.drawPenalty || 0));
-  drawCards(drawCount);
+  drawCards(Math.max(1, 5 + extraDraw - (turnMods.drawPenalty || 0)));
   applyTurnRelicGlitch();
 
   // ANM-044: Trigger post-action active status animations on sprites once at Beginning of Turn
   if (window.SpriteAnim && typeof window.SpriteAnim.triggerTurnStartStatuses === "function") {
     window.SpriteAnim.triggerTurnStartStatuses("player-v", st.playerStatus);
     (st.enemies || []).forEach(e => {
-      if (e && e.hp > 0) {
-        window.SpriteAnim.triggerTurnStartStatuses("enemy-" + e.id, e.status);
-      }
+      if (e && e.hp > 0) window.SpriteAnim.triggerTurnStartStatuses("enemy-" + e.id, e.status);
     });
   }
 }
@@ -443,18 +450,24 @@ function cardEffectiveCost(c) {
 
   const P = window.Progression;
   const f = (st.prog && st.prog.combatFlags) ? st.prog.combatFlags : {};
+  const cw = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
 
   if (c.type === "HACK") {
-    if (hasCyberware(st, "tetratronic_rippler") && !st.firstHackPlayedInCombat) return 0;
+    if (cw.firstHackFree > 0 && !st.firstHackPlayedInCombat) return 0;
     if (P && P.getPerkRank(st, "int_queue_mastery") && f.hacksThisTurn === 2) return 0;
     const buffs = st.combatBuffs || {};
     let disc = (buffs.turnHackDiscount || 0) + (buffs.nextHackDiscount || 0);
     if (P && P.getPerkRank(st, "int_queue_accel") && f.hacksThisTurn % 2 === 1) disc += 1;
-    base = Math.max(0, base - disc);
-  } else if (c.type === "WEAPON" && c.weaponClass === "Firearms") {
-    if (P && P.getPerkRank(st, "cool_run_n_gun") && !f.firstFirearmDoneTurn) {
-      base = Math.max(0, base - 1);
+    if (cw.covertDiscount > 0 && (c.name === "Ping" || c.name === "Bait" || c.name === "Sonic Shock" || c.name === "Memory Wipe" || c.name === "Request Backup")) {
+      disc += cw.covertDiscount;
     }
+    base = Math.max(0, base - disc);
+  } else if (c.type === "WEAPON") {
+    let disc = 0;
+    if (P && c.weaponClass === "Firearms" && P.getPerkRank(st, "cool_run_n_gun") && !f.firstFirearmDoneTurn) disc += 1;
+    if (cw.firstWpnDiscount > 0 && !f.firstWeaponDoneTurn) disc += cw.firstWpnDiscount;
+    if (cw.clothingWpnDiscount > 0 && f.playedClothingBeforeWpn) disc += cw.clothingWpnDiscount;
+    base = Math.max(0, base - disc);
   }
   return base;
 }
@@ -483,7 +496,6 @@ function useBeltSlot(slotIdx) {
   const rawItem = st.belt[slotIdx];
   const itemDef = rawItem && window.BeltItems.getCatalogItem(rawItem);
 
-  // Health Freak perk: medical belt items cost 0 RAM in combat
   let savedRamCost = null;
   if (itemDef && window.Progression && window.Progression.getPerkRank(st, "tech_health_freak") && itemDef.category === "Medical Inhaler" && itemDef.ramCost > 0) {
     savedRamCost = itemDef.ramCost;
@@ -502,6 +514,8 @@ function useBeltSlot(slotIdx) {
   if (savedRamCost !== null && itemDef) itemDef.ramCost = savedRamCost;
 
   if (ok) {
+    const cw = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
+    if (cw.beltBlock > 0 && st.phase === "BATTLE") st.block += cw.beltBlock;
     if (itemDef) emitBattleTicker("[BELT] " + itemDef.icon + " " + itemDef.name.toUpperCase() + " ACTIVATED!", "green");
     if (window.Progression) {
       window.Progression.awardSkillXp(st, "engineer", 10, logMsg);
@@ -515,38 +529,45 @@ function useBeltSlot(slotIdx) {
   return ok;
 }
 
-function handleEnemyKilledPerks(st, card, deadEnemy) {
-  if (!window.Progression || !deadEnemy) return;
-  const P = window.Progression;
+function handleEnemyKilled(st, card, deadEnemy, cw) {
+  if (!deadEnemy) return;
+  st.killsThisCombat = (st.killsThisCombat || 0) + 1;
+  const buffs = window.BeltItems ? window.BeltItems.ensureCombatBuffs(st) : (st.combatBuffs || {});
 
-  // Pain to Gain (Body Legend)
+  if (cw.ramOnKill > 0) st.ram += cw.ramOnKill;
+  if (cw.ramOnKillNext > 0) buffs.nextTurnRamBonus = (buffs.nextTurnRamBonus || 0) + cw.ramOnKillNext;
+  if (cw.healOnKill > 0) st.hp = Math.min(st.maxHp, st.hp + cw.healOnKill);
+  if (cw.blockOnKill > 0) st.block += cw.blockOnKill;
+  if (cw.newtonBonus > 0 && st.killsThisCombat % 2 === 0) {
+    st.ram += 1;
+    st.block += 3;
+    logMsg(">> [NEWTON MODULE] 2nd kill surge: +1 RAM & +3 BLK!");
+  }
+
+  const P = window.Progression;
+  if (!P) return;
   if (P.getPerkRank(st, "bod_pain_to_gain") && st.block > 0) {
     st.hp = Math.min(st.maxHp, st.hp + 8);
     logMsg(">> [PAIN TO GAIN] Shielded kill: +8 HP!");
   }
-  // Savage Sling (Body Legend)
   if (P.getPerkRank(st, "bod_savage_sling") && card.weaponClass === "Blunt") {
     const heal = Math.round(st.maxHp * 0.15);
     st.hp = Math.min(st.maxHp, st.hp + heal);
     st.enemies.filter(o => o !== deadEnemy && o.hp > 0).forEach(o => hitEnemy(o, 10));
     logMsg(">> [SAVAGE SLING] +" + heal + " HP & 10 AoE Blunt splash!");
   }
-  // Slaughterhouse (Reflexes Legend)
   if (P.getPerkRank(st, "ref_slaughterhouse") && deadEnemy.status && deadEnemy.status.BLEED) {
     st.ram += 1;
     drawCards(1);
     logMsg(">> [SLAUGHTERHOUSE] Bleeding kill: +1 RAM & Draw 1!");
   }
-  // Glutton for War (Tech Rookie)
   if (P.getPerkRank(st, "tech_glutton") && Math.random() < 0.20 && window.BeltItems) {
     window.BeltItems.addToBelt(st, "Frag Grenade", logMsg);
   }
-  // Relic Limiter Removal
   if (P.hasRelic(st, "rel_limiter_rem") && card.weaponClass === "Blunt") {
     st.enemies.filter(o => o !== deadEnemy && o.hp > 0).forEach(o => hitEnemy(o, 6));
     logMsg(">> [RELIC: LIMITER REMOVAL] 6 AoE shockwave!");
   }
-  // Engineer R60 EMP kill blast
   if (P.getSkillRank(st, "engineer") >= 60) {
     st.enemies.filter(o => o !== deadEnemy && o.hp > 0).forEach(o => {
       hitEnemy(o, 8);
@@ -569,18 +590,18 @@ function playCard(idx) {
   st.cardsPlayedThisTurn = (st.cardsPlayedThisTurn || 0) + 1;
 
   const P = window.Progression;
+  const CR = window.CombatRules;
+  const cw = CR ? CR.aggregatePassives(st) : {};
   const pStats = P ? P.getDerivedStats(st) : { bonusCritChance: 0, bonusCritDmg: 0 };
   const pFlags = (st.prog && st.prog.combatFlags) ? st.prog.combatFlags : {};
   const buffs = window.BeltItems ? window.BeltItems.ensureCombatBuffs(st) : (st.combatBuffs || {});
-  const e = st.enemies[st.targetIdx] || st.enemies.find(x => x.hp > 0);
-  const eUid = e ? ("enemy-" + e.id) : null;
+  const primaryEnemy = st.enemies[st.targetIdx] || st.enemies.find(x => x.hp > 0);
   let returnToHand = false;
   let didCrit = false;
 
-  // Reinforced Tendons passive & Tailwind Legend perk
-  if (hasCyberware(st, "reinforced_tendons") && st.cardsPlayedThisTurn % 4 === 0) {
-    st.block += 4;
-    logMsg(">> [REINFORCED TENDONS] 4th card evasion: +4 BLK");
+  if (cw.fourthCardBlock > 0 && st.cardsPlayedThisTurn % 4 === 0) {
+    st.block += cw.fourthCardBlock;
+    logMsg(">> [REINFORCED TENDONS] 4th card evasion: +" + cw.fourthCardBlock + " BLK");
   }
   if (P && P.getPerkRank(st, "ref_tailwind") && st.cardsPlayedThisTurn % 4 === 0 && !pFlags.tailwindUsedTurn) {
     pFlags.tailwindUsedTurn = true;
@@ -591,8 +612,16 @@ function playCard(idx) {
   if (P && P.getSkillRank(st, "shinobi") >= 50 && st.cardsPlayedThisTurn === 3) drawCards(1);
 
   if (card.type === "WEAPON") {
-    let critChance = 0.15 + (buffs.tempCritBonus || 0) + (pStats.bonusCritChance || 0);
-    if (card.weaponClass === "Firearms" && hasCyberware(st, "ballistic_coprocessor")) critChance += 0.10;
+    st.weaponsPlayedThisTurn = (st.weaponsPlayedThisTurn || 0) + 1;
+
+    // Quality-Scaled Sweep Cleave Targeting (ANM-069): Common=1, Uncommon=2, Rare=3, Epic=4, Iconic=All
+    const targets = (card.bulletSweep && CR)
+      ? CR.resolveSweepTargets(st.enemies, st.targetIdx, card.quality || "Common")
+      : (primaryEnemy ? [primaryEnemy] : []);
+
+    let critChance = 0.15 + (buffs.tempCritBonus || 0) + (pStats.bonusCritChance || 0) + (cw.critChance || 0);
+    if (card.weaponClass === "Firearms") critChance += (cw.firearmsCrit || 0);
+    if (card.weaponClass === "Edged") critChance += (cw.edgedCrit || 0);
     if (P) {
       if (P.getSkillRank(st, "headhunter") >= 20 && !pFlags.firstWeaponDoneTurn) critChance += 0.10;
       if (P.getSkillRank(st, "shinobi") >= 20 && pFlags.playedClothingBeforeWpn) critChance += 0.15;
@@ -612,101 +641,171 @@ function playCard(idx) {
 
     const isCrit = Math.random() < critChance;
     didCrit = isCrit;
-    const wasAlive = e && e.hp > 0;
+    if (isCrit) pFlags.critsThisCombat = (pFlags.critsThisCombat || 0) + 1;
 
-    let bonusDmg = buffs.tempBonusDmg || 0;
-    if (card.weaponClass === "Firearms" && hasCyberware(st, "ballistic_coprocessor")) bonusDmg += 2;
-    if ((card.weaponClass === "Edged" || card.weaponClass === "Blunt") && hasCyberware(st, "gorilla_arms_cw")) bonusDmg += 3;
-    if (card.name === "M251s Ajax" && e && GANG_FACTIONS.includes(e.faction)) bonusDmg += 2;
-    if (P && P.hasRelic(st, "rel_jailbreak") && (card.weaponClass === "Edged" || card.weaponClass === "Blunt")) bonusDmg += 3;
-
-    let armorBroken = false;
-    let stripAmt = card.stripArmor || 0;
-    if (P && P.getPerkRank(st, "tech_bolt")) stripAmt += P.getPerkRank(st, "tech_bolt") * 2;
-    if (P && P.hasRelic(st, "rel_vuln_analytic") && !pFlags.vulnUsedTurn) {
-      pFlags.vulnUsedTurn = true;
-      stripAmt += 4;
-    }
-    if (stripAmt > 0 && e) {
-      const had = e.armor > 0;
-      e.armor = Math.max(0, e.armor - stripAmt);
-      if (had && e.armor <= 0) armorBroken = true;
-    }
-
-    let baseHit = (card.dmg || 0) + bonusDmg;
-    let dmgMult = 1.0;
-
-    if (card.name === "Satori" && e && e.status && e.status.BLEED) {
-      baseHit += 6;
-      logMsg("[///] SATORI HEMORRHAGE: +6 bonus DMG on Bleeding target!");
-    }
-    if (card.status === "SHOCK" && e && e.augmented) dmgMult *= 1.5;
-
-    if (P) {
-      if (P.getPerkRank(st, "cool_killer_inst") && st.turnNum === 1 && !pFlags.firstWeaponDoneTurn) dmgMult += 0.25;
-      if (P.getPerkRank(st, "bod_juggernaut") && st.block > 0) dmgMult += 0.15;
-      if (P.getPerkRank(st, "bod_wrecking_ball") && card.weaponClass === "Blunt" && pFlags.playedClothingBeforeWpn) {
-        dmgMult += P.getPerkRank(st, "bod_wrecking_ball") * 0.15;
-      }
-      if (P.getPerkRank(st, "bod_die_die_die") && card.weaponClass === "Firearms" && st.ram <= 1) {
-        dmgMult += P.getPerkRank(st, "bod_die_die_die") * 0.15;
-      }
-      if (P.getPerkRank(st, "int_smart_synergy") && card.weaponClass === "Firearms" && e && Object.keys(e.status || {}).length > 0) {
-        dmgMult += 0.30;
-      }
-      if (P.getSkillRank(st, "solo") >= 20 && card.weaponClass === "Blunt") dmgMult += 0.20;
-      if (P.getSkillRank(st, "shinobi") >= 45 && ((card.cost || 0) <= 1 || (card.hits || 1) > 1)) dmgMult += 0.20;
-      if (P.getPerkRank(st, "ref_ready_reloaded") && card.weaponClass === "Firearms" && !pFlags.firstFirearmDoneTurn && ramBefore >= 2) {
-        drawCards(1);
-        if (P.getPerkRank(st, "ref_ready_reloaded") >= 2) baseHit += 2;
-      }
-      if (P.getPerkRank(st, "ref_lead_steel") && card.weaponClass === "Edged") {
-        st.block += P.getPerkRank(st, "ref_lead_steel") * 2;
-      }
-    }
-
-    let critMult = 2.0 + (pStats.bonusCritDmg || 0);
+    let critMult = 2.0 + (pStats.bonusCritDmg || 0) + (cw.critDmg || 0);
     if (P) {
       if (P.getPerkRank(st, "cool_deadeye") && st.hp >= Math.floor(st.maxHp * 0.75)) critMult += P.getPerkRank(st, "cool_deadeye") * 0.10;
       if (P.hasRelic(st, "rel_spatial_map") && card.weaponClass === "Edged") critMult += 0.25;
       if (P.hasRelic(st, "rel_machine_learn")) critMult += Math.min(5, pFlags.critsThisCombat || 0) * 0.10;
     }
 
-    const scaledHit = Math.max(1, Math.round(baseHit * dmgMult));
-    const hitDmg = isCrit ? Math.round(scaledHit * critMult) : scaledHit;
-    if (isCrit) pFlags.critsThisCombat = (pFlags.critsThisCombat || 0) + 1;
+    let flatBonus = (buffs.tempBonusDmg || 0) + (cw.allWpnDmg || 0) + (cw.wpnFlatDmg || 0) + (st.lastHackBuffsWpn || 0);
+    st.lastHackBuffsWpn = 0;
+    if (st.turnNum === 1 && cw.turn1Dmg > 0) flatBonus += cw.turn1Dmg;
+    if (card.weaponClass === "Firearms") flatBonus += (cw.firearmsDmg || 0);
+    if (card.weaponClass === "Edged" || card.weaponClass === "Blunt") flatBonus += (cw.meleeDmg || 0);
+    if (card.weaponClass === "Edged") flatBonus += (cw.edgedDmg || 0);
+    if ((card.hits || 1) > 1 && card.weaponClass === "Firearms") flatBonus += (cw.multiHitDmg || 0);
+
+    let stripAmt = (card.stripArmor || 0) + (cw.stripArmor || 0);
+    if (P && P.getPerkRank(st, "tech_bolt")) stripAmt += P.getPerkRank(st, "tech_bolt") * 2;
+    if (P && P.hasRelic(st, "rel_vuln_analytic") && !pFlags.vulnUsedTurn) {
+      pFlags.vulnUsedTurn = true;
+      stripAmt += 4;
+    }
+    if (P && P.getPerkRank(st, "ref_ready_reloaded") && card.weaponClass === "Firearms" && !pFlags.firstFirearmDoneTurn && ramBefore >= 2) {
+      drawCards(1);
+      if (P.getPerkRank(st, "ref_ready_reloaded") >= 2) flatBonus += 2;
+    }
+    if (P && P.getPerkRank(st, "ref_lead_steel") && card.weaponClass === "Edged") {
+      st.block += P.getPerkRank(st, "ref_lead_steel") * 2;
+    }
+    if (card.block) st.block += card.block;
 
     if (window.fireVfx) window.fireVfx("enemy-vfx", "enemy-box", isCrit ? "crit" : (card.vfx || "slash"), isCrit);
 
-    for (let h = 0; h < (card.hits || 1); h++) {
-      const res = hitEnemy(e, hitDmg);
-      if (res.armorBroken) armorBroken = true;
-    }
+    let anyArmorBroken = false;
+    let displayHitDmg = 0;
 
-    // Card inline Block (e.g., Reinforced Bat)
-    if (card.block) st.block += card.block;
+    targets.forEach((e, tIdx) => {
+      if (!e || e.hp <= 0) return;
+      const wasAlive = e.hp > 0;
+      const eUid = "enemy-" + e.id;
 
-    // Execution thresholds (Spontaneous Obliteration / Finisher: Bladerunner)
-    if (P && e && e.hp > 0 && e.tier !== "BOSS") {
-      const hpRatio = e.hp / Math.max(1, e.maxHp);
-      const oblit = P.getPerkRank(st, "bod_obliterate");
-      const bladeF = P.getPerkRank(st, "ref_bladerunner");
-      if (oblit > 0 && (card.weaponClass === "Blunt" || card.heavy) && hpRatio <= (0.10 + oblit * 0.04)) {
-        e.hp = 0;
-        logMsg("[*X*] OBLITERATE! Executed " + e.name + "!");
-      } else if (bladeF > 0 && card.weaponClass === "Edged" && hpRatio <= (0.12 + bladeF * 0.03)) {
-        e.hp = 0;
-        const hAmt = Math.round(st.maxHp * 0.10);
-        st.hp = Math.min(st.maxHp, st.hp + hAmt);
-        logMsg("[///] BLADERUNNER FINISHER! Executed " + e.name + " (+" + hAmt + " HP)!");
+      if (stripAmt > 0) {
+        const had = e.armor > 0;
+        e.armor = Math.max(0, e.armor - stripAmt);
+        if (had && e.armor <= 0) anyArmorBroken = true;
       }
-    }
 
-    if (window.GameAudio) window.GameAudio.playWeaponCard(card, isCrit, armorBroken);
+      let baseHit = Math.max(1, (card.dmg || 0) + flatBonus);
+      if (card.name === "M251s Ajax" && GANG_FACTIONS.includes(e.faction)) baseHit += 2;
+      if (card.name === "Satori" && e.status && e.status.BLEED) baseHit += 6;
+
+      let dmgMult = 1.0;
+      if (card.status === "SHOCK" && (e.augmented || (CR && CR.isMechanicalUnit(e)))) dmgMult *= 1.5;
+      if (cw.vsMachineMult > 0 && CR && CR.isMechanicalUnit(e)) dmgMult += cw.vsMachineMult;
+      if (cw.vsContagionMult > 0 && e.status && e.status.CONTAGION) dmgMult += cw.vsContagionMult;
+      if (card.weaponClass === "Edged" || card.weaponClass === "Blunt") dmgMult += (cw.meleeMult || 0);
+      if (card.weaponClass === "Firearms") dmgMult += (cw.firearmsMult || 0);
+      if (st.turnNum === 1 && !pFlags.firstWeaponDoneTurn && cw.turn1WpnMult > 0) dmgMult += cw.turn1WpnMult;
+
+      if (P) {
+        if (P.getPerkRank(st, "cool_killer_inst") && st.turnNum === 1 && !pFlags.firstWeaponDoneTurn) dmgMult += 0.25;
+        if (P.getPerkRank(st, "bod_juggernaut") && st.block > 0) dmgMult += 0.15;
+        if (P.getPerkRank(st, "bod_wrecking_ball") && card.weaponClass === "Blunt" && pFlags.playedClothingBeforeWpn) {
+          dmgMult += P.getPerkRank(st, "bod_wrecking_ball") * 0.15;
+        }
+        if (P.getPerkRank(st, "bod_die_die_die") && card.weaponClass === "Firearms" && st.ram <= 1) {
+          dmgMult += P.getPerkRank(st, "bod_die_die_die") * 0.15;
+        }
+        if (P.getPerkRank(st, "int_smart_synergy") && card.weaponClass === "Firearms" && Object.keys(e.status || {}).length > 0) {
+          dmgMult += 0.30;
+        }
+        if (P.getSkillRank(st, "solo") >= 20 && card.weaponClass === "Blunt") dmgMult += 0.20;
+        if (P.getSkillRank(st, "shinobi") >= 45 && ((card.cost || 0) <= 1 || (card.hits || 1) > 1)) dmgMult += 0.20;
+      }
+
+      const scaledHit = Math.max(1, Math.round(baseHit * Math.max(0.25, dmgMult)));
+      const hitDmg = isCrit ? Math.round(scaledHit * critMult) : scaledHit;
+      if (tIdx === 0) displayHitDmg = hitDmg;
+
+      for (let h = 0; h < (card.hits || 1); h++) {
+        const res = hitEnemy(e, hitDmg);
+        if (res.armorBroken) anyArmorBroken = true;
+      }
+
+      // Microgenerator every 3rd Weapon
+      if (tIdx === 0 && cw.microgen > 0 && st.weaponsPlayedThisTurn % 3 === 0 && e.hp > 0) {
+        hitEnemy(e, cw.microgen);
+        applyStatusToUnit(e, "SHOCK", 1, false);
+        logMsg(">> [MICROGENERATOR] Kinetic EMP: +" + cw.microgen + " Shock DMG!");
+      }
+
+      // Execution perks
+      if (P && e.hp > 0 && e.tier !== "BOSS") {
+        const hpRatio = e.hp / Math.max(1, e.maxHp);
+        const oblit = P.getPerkRank(st, "bod_obliterate");
+        const bladeF = P.getPerkRank(st, "ref_bladerunner");
+        if (oblit > 0 && (card.weaponClass === "Blunt" || card.heavy) && hpRatio <= (0.10 + oblit * 0.04)) {
+          e.hp = 0; logMsg("[*X*] OBLITERATE! Executed " + e.name + "!");
+        } else if (bladeF > 0 && card.weaponClass === "Edged" && hpRatio <= (0.12 + bladeF * 0.03)) {
+          e.hp = 0;
+          const hAmt = Math.round(st.maxHp * 0.10);
+          st.hp = Math.min(st.maxHp, st.hp + hAmt);
+          logMsg("[///] BLADERUNNER FINISHER! Executed " + e.name + " (+" + hAmt + " HP)!");
+        }
+      }
+
+      // Status applications + Cyberware arm riders (auto-checks Machine Immunity)
+      let extraBleed = 0;
+      if (P && P.getPerkRank(st, "ref_slaughterhouse") && card.weaponClass === "Edged") extraBleed += 2;
+      if (P && P.getSkillRank(st, "solo") >= 20 && card.weaponClass === "Blunt") extraBleed += 1;
+      if (cw.edgedBleed > 0 && card.weaponClass === "Edged") extraBleed += cw.edgedBleed;
+
+      if (card.status) {
+        const stCount = (card.stacks || 1) + (card.status === "BLEED" ? extraBleed : 0);
+        applyStatusToUnit(e, card.status, stCount, false);
+        if (card.status === "SHOCK") {
+          tryShockChainArc(e, hitDmg, stCount, card.quality || "Common", false);
+          if (cw.shockHeal > 0) st.hp = Math.min(st.maxHp, st.hp + cw.shockHeal);
+        }
+      } else if (extraBleed > 0 && e.hp > 0) {
+        applyStatusToUnit(e, "BLEED", extraBleed, false);
+      }
+
+      if (e.hp > 0 && (card.weaponClass === "Blunt" || card.weaponClass === "Edged") && cw.meleeStatus) {
+        applyStatusToUnit(e, cw.meleeStatus, 1, false);
+      }
+      if (e.hp > 0 && card.weaponClass === "Edged" && cw.edgedStatus) {
+        applyStatusToUnit(e, cw.edgedStatus, 1, false);
+      }
+      if (P && isCrit && P.getPerkRank(st, "cool_scorpion") && card.weaponClass === "Edged" && e.hp > 0) {
+        applyStatusToUnit(e, "CONTAGION", P.getPerkRank(st, "cool_scorpion"), false);
+      }
+
+      // Action Overlays on every swept target (ANM-069 directional MG/SMG sweeps)
+      if (window.ActionOverlays) {
+        const lethal = wasAlive && e.hp <= 0;
+        if (tIdx === 0 && (isCrit || lethal)) {
+          window.ActionOverlays.trigger(eUid, "special", { variantIndex: 0, duration: 500 });
+        } else if (tIdx === 0 && (card.heavy || card.cost >= 2)) {
+          window.ActionOverlays.trigger(eUid, "special", { variantIndex: 1, duration: 500 });
+        }
+        if (card.actionFx === "bullet" && card.bulletSweep) {
+          window.ActionOverlays.triggerBulletSweep(eUid, card.bulletSweep, { count: Math.max(3, card.hits || 3) });
+        } else if (card.actionFx) {
+          window.ActionOverlays.trigger(eUid, card.actionFx, { duration: 500 });
+        }
+      }
+
+      // Counter-Stance retaliation
+      if (e.hp > 0 && e.counterDmg > 0) {
+        let cd = e.counterDmg;
+        if (st.block > 0) { const a = Math.min(st.block, cd); st.block -= a; cd -= a; }
+        st.hp = Math.max(0, st.hp - cd);
+        logMsg("<< [COUNTER] " + e.name + " retaliates for -" + cd + " HP!");
+      }
+
+      if (wasAlive && e.hp <= 0) handleEnemyKilled(st, card, e, cw);
+    });
+
+    if (window.GameAudio) window.GameAudio.playWeaponCard(card, isCrit, anyArmorBroken);
 
     // Kongou ricochet
-    if (card.ricochetDmg && st.enemies) {
-      const others = st.enemies.filter(o => o && o !== e && o.hp > 0);
+    if (card.ricochetDmg && primaryEnemy && st.enemies) {
+      const others = st.enemies.filter(o => o && o !== primaryEnemy && o.hp > 0);
       if (others.length) {
         const ric = others[Math.floor(Math.random() * others.length)];
         hitEnemy(ric, card.ricochetDmg);
@@ -721,66 +820,14 @@ function playCard(idx) {
       logMsg(">> NEHAN x SATORI SYNERGY: Nehan returns to hand!");
     }
 
-    // Status applications + perk riders
-    let extraBleed = 0;
-    if (P && P.getPerkRank(st, "ref_slaughterhouse") && card.weaponClass === "Edged") extraBleed += 2;
-    if (P && P.getSkillRank(st, "solo") >= 20 && card.weaponClass === "Blunt") extraBleed += 1;
-
-    if (card.status && e) {
-      const stCount = (card.stacks || 1) + (card.status === "BLEED" ? extraBleed : 0);
-      applyStatusToUnit(e, card.status, stCount, false);
-      if (card.status === "SHOCK") tryShockChainArc(e, hitDmg, stCount, card.quality || "Common", false);
-    } else if (extraBleed > 0 && e && e.hp > 0) {
-      applyStatusToUnit(e, "BLEED", extraBleed, false);
-    }
-
-    if (P && isCrit && P.getPerkRank(st, "cool_scorpion") && card.weaponClass === "Edged" && e && e.hp > 0) {
-      applyStatusToUnit(e, "CONTAGION", P.getPerkRank(st, "cool_scorpion"), false);
-    }
-
-    // Relic Data Tunneling: spread status to other hostiles on hit
-    if (P && P.hasRelic(st, "rel_data_tunnel") && e && Object.keys(e.status || {}).length > 0 && Math.random() < 0.40) {
-      const firstSt = Object.keys(e.status)[0];
-      st.enemies.filter(o => o !== e && o.hp > 0).forEach(o => applyStatusToUnit(o, firstSt, 1, false));
-      logMsg(">> [RELIC: DATA TUNNELING] Spread " + firstSt + " to all hostiles!");
-    }
-
-    // Enemy Counter-Stance retaliation
-    if (e && e.hp > 0 && e.counterDmg > 0) {
-      let cd = e.counterDmg;
-      if (st.block > 0) { const a = Math.min(st.block, cd); st.block -= a; cd -= a; }
-      st.hp = Math.max(0, st.hp - cd);
-      logMsg("<< [COUNTER] " + e.name + " retaliates for -" + cd + " HP!");
-      if (window.GameAudio) window.GameAudio.playEvent("player_hit");
-    }
-
-    // Action Overlays (including ANM-069 directional MG/Heavy vertical vs SMG horizontal bullet sweeps)
-    if (window.ActionOverlays && eUid) {
-      const lethal = wasAlive && e.hp <= 0;
-      if (isCrit || lethal) {
-        window.ActionOverlays.trigger(eUid, "special", { variantIndex: 0, duration: 500 });
-      } else if (card.heavy || card.cost >= 2) {
-        window.ActionOverlays.trigger(eUid, "special", { variantIndex: 1, duration: 500 });
-      }
-      if (card.actionFx === "bullet" && card.bulletSweep) {
-        window.ActionOverlays.triggerBulletSweep(eUid, card.bulletSweep, { count: Math.max(3, card.hits || 3) });
-      } else if (card.actionFx) {
-        window.ActionOverlays.trigger(eUid, card.actionFx, { duration: 500 });
-        if ((card.hits || 1) > 1 && card.actionFx !== "shock") {
-          window.ActionOverlays.trigger(eUid, card.status === "BLEED" ? "blood" : card.actionFx, { duration: 500 });
-        }
-      }
-    }
-
-    if (wasAlive && e && e.hp <= 0) handleEnemyKilledPerks(st, card, e);
-
     pFlags.firstWeaponDoneTurn = true;
     if (card.weaponClass === "Firearms") pFlags.firstFirearmDoneTurn = true;
     pFlags.playedClothingBeforeWpn = false;
 
-    const strikeLine = isCrit
-      ? ("[*X*] CRIT!! " + card.name.toUpperCase() + " -> " + (e ? e.name : "") + " -" + hitDmg + " DMG")
-      : ("[===>] " + card.name.toUpperCase() + " -> " + (e ? e.name : "") + " -" + hitDmg + ((card.hits || 1) > 1 ? ("x" + card.hits) : "") + " DMG");
+    const tgtLabel = targets.length > 1
+      ? ("SWEEP x" + targets.length + " FOES")
+      : (primaryEnemy ? primaryEnemy.name.toUpperCase() : "TARGET");
+    const strikeLine = (isCrit ? "[*X*] CRIT!! " : "[===>] ") + card.name.toUpperCase() + " -> " + tgtLabel + " -" + displayHitDmg + ((card.hits || 1) > 1 ? ("x" + card.hits) : "") + " DMG";
     logMsg(strikeLine);
     emitBattleTicker(strikeLine, isCrit ? "yellow" : "cyan");
 
@@ -788,21 +835,27 @@ function playCard(idx) {
     if (window.fireVfx) window.fireVfx("v-vfx", "v-box", card.vfx || "shield", false);
     if (window.GameAudio) window.GameAudio.playEvent("clothing_block");
 
-    let blk = card.block || 0;
+    let blk = (card.block || 0) + (cw.clothingBlock || 0);
     let drawAmt = card.draw || 0;
     if (P) {
       if (P.getSkillRank(st, "shinobi") >= 10) blk += 1;
       if (P.getSkillRank(st, "shinobi") >= 30) blk += 2;
     }
-    if (hasCyberware(st, "kerenzikov") && !st.firstClothingPlayedThisTurn) {
+    if (cw.kerenzikov > 0 && !st.firstClothingPlayedThisTurn) {
       blk += 3;
       drawAmt += 1;
       st.firstClothingPlayedThisTurn = true;
       logMsg(">> [KERENZIKOV] +3 Bonus BLK & Draw 1");
     }
+    if (cw.blockMult > 0) blk = Math.round(blk * (1 + cw.blockMult));
     st.block += blk;
+
+    if (cw.clothingHpCost > 0) {
+      st.hp = Math.max(1, st.hp - cw.clothingHpCost);
+    }
+
     pFlags.playedClothingBeforeWpn = true;
-    if (card.retainBlock) buffs.retainBlock = true;
+    if (card.retainBlock && !cw.noRetainBlock) buffs.retainBlock = true;
     if (card.nextTurnRam) buffs.nextTurnRamBonus = (buffs.nextTurnRamBonus || 0) + card.nextTurnRam;
     if (card.nextHackDiscount) buffs.nextHackDiscount = (buffs.nextHackDiscount || 0) + card.nextHackDiscount;
     if (card.dodgeHalf) buffs.dodgeHalf = true;
@@ -817,8 +870,8 @@ function playCard(idx) {
   } else if (card.type === "HACK") {
     st.firstHackPlayedInCombat = true;
     if (buffs.nextHackDiscount > 0) buffs.nextHackDiscount = 0;
+    if (cw.hackBuffsWpn > 0) st.lastHackBuffsWpn = (st.lastHackBuffsWpn || 0) + cw.hackBuffsWpn;
 
-    // Overclock Phenom perk: first hack each combat refunds +1 RAM
     if (P && P.getPerkRank(st, "int_overclock") && !pFlags.firstHackCombatDone) {
       pFlags.firstHackCombatDone = true;
       st.ram += 1;
@@ -830,40 +883,29 @@ function playCard(idx) {
     if (window.GameAudio) window.GameAudio.playQuickHack(card.name);
     if (window.GameMusic) window.GameMusic.triggerNetHackSweep();
 
-    let hackMult = 1.0;
+    let hackMult = 1.0 + (cw.hackDmgMult || 0);
     if (P) {
       if (P.getPerkRank(st, "int_overclock")) hackMult += P.getPerkRank(st, "int_overclock") * 0.10;
       if (P.getPerkRank(st, "int_hack_queue") && pFlags.hacksThisTurn >= 1) hackMult += P.getPerkRank(st, "int_hack_queue") * 0.15;
       if (P.getPerkRank(st, "int_queue_mastery") && pFlags.hacksThisTurn >= 2) hackMult += 0.20;
       if (P.getSkillRank(st, "netrunner") >= 45) hackMult += 0.15;
     }
+    const hackCrit = (cw.hackCrit > 0) && (Math.random() < cw.hackCrit);
+    if (hackCrit) hackMult *= 1.5;
 
-    if (card.aoe) {
-      st.enemies.forEach(x => {
-        if (x.hp > 0) {
-          if (card.stripArmor) x.armor = Math.max(0, x.armor - card.stripArmor);
-          let d = card.dmg || 0;
-          if (d > 0) {
-            let em = hackMult;
-            if (card.status === "SHOCK" && x.augmented) em *= 1.5;
-            if (P && P.getPerkRank(st, "int_drone_hijack") && x.augmented) em += 0.25;
-            d = Math.round(d * em);
-            hitEnemy(x, d);
-          }
-          if (card.status) applyStatusToUnit(x, card.status, card.stacks || 1, false);
-          else if (hackFx && window.SpriteAnim) window.SpriteAnim.triggerCast("enemy-" + x.id, hackFx.pattern, { duration: 1000 });
-          if (window.ActionOverlays && card.actionFx) window.ActionOverlays.trigger("enemy-" + x.id, card.actionFx, { duration: 500 });
-        }
-      });
-      logDaemonUpload(card.name, "ALL HOSTILES");
-    } else if (e) {
+    const hackTargets = card.aoe
+      ? st.enemies.filter(x => x && x.hp > 0)
+      : (primaryEnemy ? [primaryEnemy] : []);
+
+    hackTargets.forEach(e => {
       const wasAlive = e.hp > 0;
+      const eUid = "enemy-" + e.id;
       if (card.stripArmor) e.armor = Math.max(0, e.armor - card.stripArmor);
-      let d = card.dmg || 0;
+      let d = card.dmg ? (card.dmg + (cw.hackFlatDmg || 0)) : 0;
       if (d > 0) {
         let em = hackMult;
-        if (card.status === "SHOCK" && e.augmented) em *= 1.5;
-        if (P && P.getPerkRank(st, "int_drone_hijack") && e.augmented) em += 0.25;
+        if (card.status === "SHOCK" && (e.augmented || (CR && CR.isMechanicalUnit(e)))) em *= 1.5;
+        if (P && P.getPerkRank(st, "int_drone_hijack") && (e.augmented || (CR && CR.isMechanicalUnit(e)))) em += 0.25;
         if (P && P.getPerkRank(st, "int_embedded") && e.status && (e.status.PING || e.status.BLIND || e.status.MALFUNCTION)) {
           em += P.getPerkRank(st, "int_embedded") * 0.20;
         }
@@ -872,11 +914,18 @@ function playCard(idx) {
         }
         d = Math.round(d * em);
         hitEnemy(e, d);
-      }
 
+        // NetWatch Netdriver / Canto splash
+        if (!card.aoe && (cw.hackSplash > 0 || cw.hackSplashPct > 0)) {
+          const splash = Math.max(cw.hackSplash || 0, Math.round(d * (cw.hackSplashPct || 0)));
+          st.enemies.filter(o => o !== e && o.hp > 0).slice(0, cw.hackSplash > 0 ? 99 : 1).forEach(o => hitEnemy(o, splash));
+        }
+      }
       if (card.status) {
         applyStatusToUnit(e, card.status, card.stacks || 1, false);
         if (card.status === "SHOCK") tryShockChainArc(e, d, card.stacks || 1, card.quality || "Common", false);
+      } else if (hackFx && window.SpriteAnim) {
+        window.SpriteAnim.triggerCast(eUid, hackFx.pattern, { duration: 1000 });
       }
       if (card.cancelIntent && window.EnemyAI) window.EnemyAI.cancelIntent(e, card.name.toUpperCase());
       if (card.cancelBuff && window.EnemyAI) window.EnemyAI.silenceBuffs(e);
@@ -884,17 +933,12 @@ function playCard(idx) {
         st.ram += card.refundOnKill;
         logMsg(">> " + card.name.toUpperCase() + " KILL REFUND: +" + card.refundOnKill + " RAM!");
       }
-      if (hackFx && window.SpriteAnim) window.SpriteAnim.triggerCast(eUid, hackFx.pattern, { duration: 1000 });
-      if (window.ActionOverlays) {
-        if (wasAlive && e.hp <= 0) window.ActionOverlays.trigger(eUid, "special", { variantIndex: 0, duration: 500 });
-        else if (card.heavy || card.cost >= 2) window.ActionOverlays.trigger(eUid, "special", { variantIndex: 1, duration: 500 });
-        if (card.actionFx) window.ActionOverlays.trigger(eUid, card.actionFx, { duration: 500 });
-      }
-      if (wasAlive && e.hp <= 0) handleEnemyKilledPerks(st, card, e);
-      logDaemonUpload(card.name, e.name);
-    }
+      if (window.ActionOverlays && card.actionFx) window.ActionOverlays.trigger(eUid, card.actionFx, { duration: 500 });
+      if (wasAlive && e.hp <= 0) handleEnemyKilled(st, card, e, cw);
+    });
 
-    // Eye in the Sky perk: Ping grants +1 extra Draw & -1 next hack RAM
+    logDaemonUpload(card.name + (hackCrit ? " [CRIT]" : ""), card.aoe ? "ALL HOSTILES" : (primaryEnemy ? primaryEnemy.name : "TARGET"));
+
     if (P && card.name === "Ping" && P.getPerkRank(st, "int_eye_sky")) {
       drawCards(1);
       buffs.nextHackDiscount = (buffs.nextHackDiscount || 0) + 1;
@@ -907,10 +951,9 @@ function playCard(idx) {
   }
 
   if (P) P.onCardPlayedSkillXp(st, card, didCrit, logMsg);
+  if (CR) CR.checkEmergencyRam(st, { logMsg: logMsg });
 
-  if (!returnToHand) {
-    st.discardPile.push(st.hand.splice(idx, 1)[0]);
-  }
+  if (!returnToHand) st.discardPile.push(st.hand.splice(idx, 1)[0]);
   autoTarget();
   checkClear();
   if (window.renderApp) window.renderApp();
@@ -921,13 +964,19 @@ function endTurn() {
   if (!st || st.phase !== "BATTLE") return;
 
   const P = window.Progression;
-  // Slippery perk: 3+ cards played grants +4 Block at turn end
+  const CR = window.CombatRules;
+  const cw = CR ? CR.aggregatePassives(st) : {};
+  const buffs = window.BeltItems ? window.BeltItems.ensureCombatBuffs(st) : (st.combatBuffs || {});
+
   if (P && P.getPerkRank(st, "ref_slippery") && (st.cardsPlayedThisTurn || 0) >= 3) {
     st.block += 4;
     logMsg(">> [SLIPPERY] High tempo evasion: +4 BLK");
   }
+  if (cw.feenX > 0 && st.ram <= 0) {
+    buffs.nextTurnRamBonus = (buffs.nextTurnRamBonus || 0) + 1;
+    logMsg(">> [FEEN-X] Zero-RAM reserve: +1 RAM next turn!");
+  }
 
-  // 1. Player end-of-turn belt tradeoffs
   if (window.BeltItems) {
     window.BeltItems.onTurnEnd(st, { logMsg: logMsg, applyStatusToUnit: applyStatusToUnit });
   }
@@ -946,7 +995,6 @@ function endTurn() {
     if (st.playerStatus.BLEED <= 0) delete st.playerStatus.BLEED;
   }
 
-  // 2. Enemy DoT ticks + Weighted Action Execution
   let incoming = 0;
   let lastActionFx = null;
   let lastAttacker = null;
@@ -956,7 +1004,7 @@ function endTurn() {
     if (e.hp <= 0) continue;
 
     if (e.status.BURN) {
-      const dmg = e.status.BURN * 2;
+      const dmg = e.status.BURN * 2 + (cw.dotBonus || 0);
       hitEnemy(e, dmg);
       logMsg("[^~^] STATUS TICK: " + e.name + " -" + dmg + " BURN");
       if (window.GameAudio) window.GameAudio.playEvent("status_burn", { gainScale: 0.7 });
@@ -964,23 +1012,28 @@ function endTurn() {
       if (e.status.BURN <= 0) delete e.status.BURN;
     }
     if (e.status.OVERHEAT) {
-      hitEnemy(e, 4);
-      logMsg("[!RAM!] STATUS TICK: " + e.name + " -4 OVERHEAT");
+      hitEnemy(e, 4 + (cw.dotBonus || 0));
+      logMsg("[!RAM!] STATUS TICK: " + e.name + " -" + (4 + (cw.dotBonus || 0)) + " OVERHEAT");
       e.status.OVERHEAT--;
       if (e.status.OVERHEAT <= 0) delete e.status.OVERHEAT;
     }
     if (e.status.CONTAGION) {
-      const wasAlive = e.hp > 0;
-      hitEnemy(e, 3);
-      logMsg("[☣☣] STATUS TICK: " + e.name + " -3 CONTAGION");
-      if (window.GameAudio) window.GameAudio.playEvent("status_contagion", { gainScale: 0.7 });
-      e.status.CONTAGION--;
-      if (e.status.CONTAGION <= 0) delete e.status.CONTAGION;
-      if (wasAlive && e.hp <= 0) {
-        st.enemies.filter(o => o !== e && o.hp > 0).forEach(o => {
-          applyStatusToUnit(o, "CONTAGION", 2, false);
-          logMsg("[☣☣] CONTAGION SPREAD -> " + o.name + " (+2)");
-        });
+      if (CR && CR.isStatusImmune(e, "CONTAGION", false)) {
+        delete e.status.CONTAGION;
+      } else {
+        const wasAlive = e.hp > 0;
+        const cdmg = 3 + (cw.dotBonus || 0);
+        hitEnemy(e, cdmg);
+        logMsg("[☣☣] STATUS TICK: " + e.name + " -" + cdmg + " CONTAGION");
+        if (window.GameAudio) window.GameAudio.playEvent("status_contagion", { gainScale: 0.7 });
+        e.status.CONTAGION--;
+        if (e.status.CONTAGION <= 0) delete e.status.CONTAGION;
+        if (wasAlive && e.hp <= 0) {
+          st.enemies.filter(o => o !== e && o.hp > 0).forEach(o => {
+            const res = applyStatusToUnit(o, "CONTAGION", 2, false);
+            if (res && res.applied) logMsg("[☣☣] CONTAGION SPREAD -> " + o.name + " (+2)");
+          });
+        }
       }
     }
 
@@ -988,18 +1041,32 @@ function endTurn() {
 
     const sweepHint = detectEnemyBulletSweep(e);
     if (window.EnemyAI) {
+      const hpBefore = st.hp;
       const res = window.EnemyAI.executeEnemyAction(e, st, {
         logMsg: logMsg,
         hitEnemy: hitEnemy,
         applyStatusToUnit: applyStatusToUnit
       });
-      if (res.hpDamageDealt > 0) {
-        incoming += res.hpDamageDealt;
+
+      // Apply Cyberware incoming HP mitigation (Pain Editor / Painducer / ProxiShield / Peripheral Inverse)
+      let actualLost = Math.max(0, hpBefore - st.hp);
+      if (actualLost > 0 && (cw.flatDmgReduce > 0 || cw.dmgReducePct > 0)) {
+        let reduced = Math.max(1, Math.round(actualLost * (1 - (cw.dmgReducePct || 0))) - (cw.flatDmgReduce || 0));
+        if (reduced < actualLost) {
+          st.hp = Math.min(st.maxHp, st.hp + (actualLost - reduced));
+          actualLost = reduced;
+        }
+      }
+
+      if (actualLost > 0 || res.hpDamageDealt > 0) {
+        const dealt = actualLost > 0 ? actualLost : res.hpDamageDealt;
+        incoming += dealt;
         lastActionFx = res.actionFx || pickEnemyActionForV(e);
         lastAttacker = e;
         if (sweepHint) lastEnemySweep = sweepHint;
 
-        // Option B Juggernaut Entry Turn-1 Thorns
+        if (CR) CR.onEnemyHitPlayer(st, e, dealt, { logMsg: logMsg, hitEnemy: hitEnemy });
+
         if (P && st.turnNum === 1 && P.getPerkRank(st, "bod_juggernaut_ent") && e.hp > 0) {
           hitEnemy(e, 5);
           logMsg(">> [JUGGERNAUT ENTRY] Turn 1 Thorns: " + e.name + " -5 DMG!");
@@ -1008,18 +1075,16 @@ function endTurn() {
     }
   }
 
-  if (incoming > 0 && P) {
-    P.onPlayerDamaged(st, incoming, logMsg);
-  }
+  if (incoming > 0 && P) P.onPlayerDamaged(st, incoming, logMsg);
 
-  if (st.hp > 0 && st.hp < Math.ceil(st.maxHp * 0.30) && hasCyberware(st, "biomonitor") && !st.biomonitorUsedInCombat) {
+  if (st.hp > 0 && st.hp < Math.ceil(st.maxHp * 0.30) && cw.biomonitor > 0 && !st.biomonitorUsedInCombat) {
     st.biomonitorUsedInCombat = true;
-    st.hp = Math.min(st.maxHp, st.hp + 12);
-    logMsg(">> [BIOMONITOR] Emergency adrenaline pump: +12 HP!");
+    st.hp = Math.min(st.maxHp, st.hp + cw.biomonitor);
+    logMsg(">> [BIOMONITOR] Emergency adrenaline pump: +" + cw.biomonitor + " HP!");
     if (window.GameAudio) window.GameAudio.playEvent("item_heal");
   }
 
-  if (st.hp <= 0 && hasCyberware(st, "second_heart") && !st.secondHeartUsedInRun) {
+  if (st.hp <= 0 && cw.secondHeart > 0 && !st.secondHeartUsedInRun) {
     st.secondHeartUsedInRun = true;
     st.hp = Math.max(1, Math.round(st.maxHp * 0.25));
     logMsg(">> [<3+3> SECOND HEART] Defib surge — revived at " + st.hp + " HP!");
@@ -1073,42 +1138,66 @@ function checkClear() {
     const hasBoss = st.enemies.some(e => e && e.tier === "BOSS");
     const hasElite = st.enemies.some(e => e && e.tier === "ELITE");
     const allowIconic = hasBoss || hasElite;
+    const cw = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
 
     let enemyEd = st.enemies.reduce((s, e) => s + (e.eddiesReward || 20), 0);
-    const enemyXp = st.enemies.reduce((s, e) => s + (e.xpReward || 30), 0);
+    const rawEnemyXp = st.enemies.reduce((s, e) => s + (e.xpReward || 30), 0);
 
-    // Solo Passive Skill Eddie bonus
+    // Eddies bonuses (Solo Passive + Cyberware + The High Priestess)
+    let edMult = 1.0 + (cw.eddiesMult || 0);
     if (window.Progression) {
       const sr = window.Progression.getSkillRank(st, "solo");
-      if (sr >= 25) enemyEd = Math.round(enemyEd * 1.25);
-      else if (sr >= 5) enemyEd = Math.round(enemyEd * 1.10);
+      if (sr >= 25) edMult += 0.25;
+      else if (sr >= 5) edMult += 0.10;
     }
 
-    const ed = Math.max(30 + st.battleIdx * 8, enemyEd);
-    const xp = Math.max(25 + st.battleIdx * 5, enemyXp);
+    const ed = Math.round(Math.max(30 + st.battleIdx * 8, enemyEd) * edMult);
+
+    // XP Pacing Tuning: -25% XP gain (0.75x) + optional The Hermit normal penalty
+    let xpBase = Math.max(25 + st.battleIdx * 5, rawEnemyXp) * XP_SCALE_MULTIPLIER;
+    if (!hasBoss && !hasElite && cw.normalXpPenalty > 0) xpBase *= (1 - cw.normalXpPenalty);
+    const xp = Math.max(10, Math.round(xpBase));
     const scXp = Math.round(xp * (hasBoss ? 1.0 : (hasElite ? 0.85 : 0.6)));
+
     st.eddies += ed;
     st.xp += xp;
 
     if (window.Progression) {
-      window.Progression.awardXp(st, xp, logMsg);
+      const gainedLvls = window.Progression.awardXp(st, xp, logMsg);
       window.Progression.awardStreetCred(st, scXp, logMsg);
       if (hasBoss) window.Progression.awardRelicPoints(st, 1, logMsg);
+      if (gainedLvls > 0) {
+        st.levelUpPulseUntil = performance.now() + 10000;
+        emitBattleTicker("[▲▲▲] LEVEL UP! LVL " + st.level + " — CLICK V AVATAR!", "yellow");
+      }
     }
 
-    // Iconic Weapons Drop Restriction: Normal units NEVER drop Iconic cards
+    // Elite & Boss Major Arcana Tarot drop chance (35% Boss / 20% Elite)
+    let droppedTarot = null;
+    if ((hasBoss || hasElite) && window.NCS_TAROT && Math.random() < (hasBoss ? 0.35 : 0.20)) {
+      const unowned = window.NCS_TAROT.LIST.filter(t => !(st.tarots || []).some(o => o.id === t.id));
+      if (unowned.length) {
+        droppedTarot = { ...unowned[Math.floor(Math.random() * unowned.length)] };
+        st.tarots.push(droppedTarot);
+        if (window.CombatRules) window.CombatRules.syncPassiveVitals(st);
+        logMsg(">> TAROT DROP: Acquired Major Arcana [" + droppedTarot.name + "]!");
+      }
+    }
+
+    // Iconic Weapons Drop Restriction + 50% reduced random Iconic chance on Boss/Elite
     const scTier = window.Progression ? window.Progression.getStreetCredTier(st) : null;
     const preferRare = !!(scTier && scTier.blackMarket);
-    const eligible = (window.NCS_CATALOG && window.NCS_CATALOG.getDraftPool)
-      ? window.NCS_CATALOG.getDraftPool(allowIconic, preferRare)
-      : REWARD_POOL.filter(c => allowIconic || c.quality !== "Iconic");
+    const pool = (window.NCS_CATALOG && window.NCS_CATALOG.rollDraftCards)
+      ? window.NCS_CATALOG.rollDraftCards(3, { allowIconic: allowIconic, isBoss: hasBoss, preferRare: preferRare })
+      : shuffle(REWARD_POOL.filter(c => allowIconic || c.quality !== "Iconic")).slice(0, 3);
 
-    const pool = shuffle(eligible).slice(0, 3);
     st.victory = {
       ed: ed,
       xp: xp,
       scXp: scXp,
+      isBoss: hasBoss,
       allowIconic: allowIconic,
+      droppedTarot: droppedTarot,
       cards: pool,
       final: st.battleIdx >= st.battleTotal
     };
@@ -1159,7 +1248,8 @@ function grantQuestCompletionRewards(st, opt) {
     }
   }
   if (window.Progression) {
-    window.Progression.awardStreetCred(st, opt.kind === "MAIN" ? 55 : 40, logMsg);
+    const scGain = Math.round((opt.kind === "MAIN" ? 55 : 40) * XP_SCALE_MULTIPLIER);
+    window.Progression.awardStreetCred(st, scGain, logMsg);
   }
 }
 
@@ -1175,32 +1265,25 @@ function nextAfterVictory() {
   } else {
     const opt = st.active;
     grantQuestCompletionRewards(st, opt);
+    if (opt && opt.kind === "MAIN") st.mainIdx++;
 
-    const scStats = window.Progression ? window.Progression.getDerivedStats(st) : { extraGigHubPicks: 0 };
-    if (opt.kind === "MAIN") {
-      st.mainIdx++;
-      st.postHeistFree = !!(opt.quest.postHeistFree || opt.quest.allHubsAllowed);
-      st.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica"];
-      st.hubPicks = st.postHeistFree ? 3 : (opt.quest.pickCount || 1);
+    if (window.HubServices) {
+      window.HubServices.initPostQuestHubs(st, opt);
     } else {
-      st.postHeistFree = false;
-      st.hubs = ["Viktor's Clinic", "V's Apartment", "Misty's Esoterica"];
-      st.hubPicks = 1 + (scStats.extraGigHubPicks || 0);
+      st.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica"];
+      st.activeHub = st.hubs[0];
+      st.hubPicks = 1;
+      st.hubsUsed = [];
     }
-    st.activeHub = st.hubs[0];
-    st.hubsUsed = [];
     st.phase = "HUB";
   }
   if (window.GameMusic) window.GameMusic.syncToState(st);
   if (window.renderApp) window.renderApp();
 }
 
+// Interactive Hub wrappers delegated cleanly to window.HubServices
 function selectHub(h) {
-  const st = window.state;
-  if (!st) return;
-  st.activeHub = h;
-  if (window.GameAudio) window.GameAudio.playEvent("ui_select");
-  if (window.renderApp) window.renderApp();
+  if (window.HubServices) window.HubServices.selectHub(window.state, h);
 }
 
 function selectHubIdx(i) {
@@ -1213,61 +1296,19 @@ function useActiveHub() {
   const st = window.state;
   if (!st) return;
   const target = st.activeHub || (st.hubs && st.hubs[0]);
-  if (target) useHub(target);
+  if (target && window.HubServices) window.HubServices.enterHub(st, target);
 }
 
 function useHub(h) {
-  const st = window.state;
-  if (!st) return;
-  if (st.hubsUsed.includes(h)) return;
+  if (window.HubServices) window.HubServices.enterHub(window.state, h);
+}
 
-  if (h === "V's Apartment") {
-    st.hp = st.maxHp;
-    if (window.GameAudio) window.GameAudio.playEvent("item_heal");
-    logMsg(">> V'S APARTMENT: Rested to full HP (" + st.hp + "/" + st.maxHp + ").");
-  } else if (h === "Viktor's Clinic") {
-    st.maxHp += 5;
-    st.hp = Math.min(st.maxHp, st.hp + 15);
-    if (window.NCS_CATALOG) {
-      const starterOrder = ["Basic Kiroshi Optics", "Ballistic Coprocessor", "Subdermal Armor"];
-      const nextCwName = starterOrder.find(n => !hasCyberware(st, n));
-      if (nextCwName) {
-        const cw = window.NCS_CATALOG.getCyberware(nextCwName);
-        if (cw) {
-          st.cyberware.push({ ...cw });
-          logMsg(">> VIKTOR'S CLINIC: Installed [" + cw.name + "] +5 Max HP & +15 HP!");
-        }
-      } else {
-        logMsg(">> VIKTOR'S CLINIC: Tune-up (+5 Max HP & +15 HP).");
-      }
-    }
-    if (window.GameAudio) window.GameAudio.playEvent("item_boost");
-  } else {
-    st.eddies += 45;
-    if (window.BeltItems && st.belt.includes(null)) {
-      const bonusItems = ["MaxDoc Mk.1", "Bounce Back Mk.1", "Tyrosine Injector", "RAM Jolt"];
-      const rolled = bonusItems[Math.floor(Math.random() * bonusItems.length)];
-      window.BeltItems.addToBelt(st, rolled, logMsg);
-    }
-    if (window.GameAudio) window.GameAudio.playEvent("victory");
-    logMsg(">> MISTY'S ESOTERICA: Tarot reading (+E$45).");
-  }
+function leaveCurrentHub() {
+  if (window.HubServices) window.HubServices.leaveCurrentHub(window.state, MAIN_QUESTS.length);
+}
 
-  st.hubsUsed.push(h);
-  st.hubPicks--;
-
-  if (st.hubPicks <= 0) {
-    if (st.mainIdx >= MAIN_QUESTS.length) st.phase = "ACT_DONE";
-    else {
-      rollOptions();
-      st.phase = "BOARD";
-    }
-    if (window.GameMusic) window.GameMusic.syncToState(st);
-  } else {
-    const nextAvail = st.hubs.find(x => !st.hubsUsed.includes(x));
-    if (nextAvail) st.activeHub = nextAvail;
-  }
-  if (window.renderApp) window.renderApp();
+function skipRemainingHubs() {
+  if (window.HubServices) window.HubServices.skipRemainingHubs(window.state, MAIN_QUESTS.length);
 }
 
 function toggleGlitch() {

@@ -1,26 +1,39 @@
 // ============================================================================
 // NIGHT CITY SLAY // 8-BIT MULTI-TRACK MUSIC RUNTIME (src/game_music.js)
 // Lightweight, self-contained Web Audio player for exported Audio Studio
-// v1.0 / v1.1 .JSON tracks (including 32-step Song Sequencer slots, 4 synth
-// lanes, 4-channel retro drums, insert & bus FX chains, and CAP8 polyphony).
+// v1.0 / v1.1 .JSON tracks (32-step Song Sequencer slots, 4 synth lanes,
+// 4-channel retro drums, insert & bus FX chains, CAP8 voice stealing).
 //
-// Features:
-// - Phase-aware soundtrack routing via data/manifest.json -> audio.music:
-//     * TITLE / BOARD / HUB -> watson_static_108B_Fm_CAP8.json
-//     * Standard BATTLE     -> zero-breach_136B_Gm_CAP8.json
-//     * Boss / Elite BATTLE -> blackwall-spike_145B_Dm_CAP8.json
-//     * VICTORY_SCREEN      -> fractured_victory_150B_Am_CAP8.json
-//     * FLATLINE            -> static_defeat_88B_Cm_CAP8.json
-// - Reactive gameplay hooks: <35% HP BPM boost (1.08x), explore gain trim,
-//   Relic glitch detune stutter, and NetHack lowpass sweep
-// - Persistent BGM mute & volume controls (independent of SFX)
-// - Auto-unlocks on first user gesture (mobile/browser policy compliant)
-// - Live hot-preview bridge from Audio Studio (localStorage: ncs_audio_live_bridge)
+// 7-Track Soundtrack Routing (assets/audio/music/):
+//   * TITLE / BOARD / HUB               -> watson_static_108B_Fm_CAP8.json
+//   * Standard Combat (Watson/General)  -> zero-breach_136B_Gm_CAP8.json
+//   * Tyger Claws / Japantown Combat    -> tyger-chrome_122B_Dm_CAP8.json
+//   * Boss & Elite Encounters           -> blackwall-spike_145B_Dm_CAP8.json
+//   * Standard Battle Victory           -> fractured_victory_150B_Am_CAP8.json
+//   * Boss / Final Battle Victory       -> neon-victory_136B_Em_CAP8.json
+//   * Flatline / Defeat Screen          -> static_defeat_88B_Cm_CAP8.json
+//
+// Live Topbar Sync: notifies subscribers via onStatusChange() whenever track,
+// volume, mute, or play state updates so the top dev bar displays the active
+// track name and stays synced with the topbar volume slider.
 // ============================================================================
 window.GameMusic = (() => {
   const AUDIO_BRIDGE_KEY = "ncs_audio_live_bridge";
   const PREFS_KEY = "ncs_game_music_prefs_v1";
   const NOTE_SEMITONES = { C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4, F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11 };
+
+  const TRACK_LABELS = {
+    "watson_static_108B_Fm_CAP8.json":     "WATSON STATIC",
+    "zero-breach_136B_Gm_CAP8.json":       "ZERO-BREACH",
+    "tyger-chrome_122B_Dm_CAP8.json":      "TYGER-CHROME",
+    "blackwall-spike_145B_Dm_CAP8.json":   "BLACKWALL SPIKE",
+    "fractured_victory_150B_Am_CAP8.json": "FRACTURED VICTORY",
+    "neon-victory_136B_Em_CAP8.json":      "NEON VICTORY",
+    "static_defeat_88B_Cm_CAP8.json":      "STATIC DEFEAT",
+    "watson-ice_93B_Fm_CAP8.json":         "WATSON ICE"
+  };
+
+  const listeners = [];
 
   const state = {
     ctx: null,
@@ -30,28 +43,30 @@ window.GameMusic = (() => {
     noiseBuffer: null,
     pulseWaveCache: {},
     reverbCache: {},
-    trackCache: {},       // filename -> parsed JSON track
-    loadingMap: {},       // filename -> Promise
+    trackCache: {},
+    loadingMap: {},
     activeVoices: [],
     muted: false,
     volume: 0.56,
     ducked: false,
     unlocked: false,
     desiredFile: null,
-    desiredMode: "explore", // explore | combat | boss | victory | flatline
+    desiredMode: "explore",
     currentFile: null,
     currentTrack: null,
     bpmMultiplier: 1.0,
     glitchUntil: 0,
     musicBaseUrl: "./assets/audio/music/",
     manifestMusic: {
-      title:    "watson_static_108B_Fm_CAP8.json",
-      board:    "watson_static_108B_Fm_CAP8.json",
-      hub:      "watson_static_108B_Fm_CAP8.json",
-      combat:   "zero-breach_136B_Gm_CAP8.json",
-      boss:     "blackwall-spike_145B_Dm_CAP8.json",
-      victory:  "fractured_victory_150B_Am_CAP8.json",
-      flatline: "static_defeat_88B_Cm_CAP8.json"
+      title:        "watson_static_108B_Fm_CAP8.json",
+      board:        "watson_static_108B_Fm_CAP8.json",
+      hub:          "watson_static_108B_Fm_CAP8.json",
+      combat:       "zero-breach_136B_Gm_CAP8.json",
+      combat_tyger: "tyger-chrome_122B_Dm_CAP8.json",
+      boss:         "blackwall-spike_145B_Dm_CAP8.json",
+      victory:      "fractured_victory_150B_Am_CAP8.json",
+      victory_boss: "neon-victory_136B_Em_CAP8.json",
+      flatline:     "static_defeat_88B_Cm_CAP8.json"
     }
   };
 
@@ -68,9 +83,6 @@ window.GameMusic = (() => {
     busNodes: null
   };
 
-  // --------------------------------------------------------------------------
-  // UTILITIES & PITCH MATH (Exact parity with audio-studio/src/audio_schema.js)
-  // --------------------------------------------------------------------------
   function clamp(v, lo, hi) {
     return Math.max(lo, Math.min(hi, v));
   }
@@ -109,9 +121,33 @@ window.GameMusic = (() => {
     return clamp(Math.round(raw), 1, 16);
   }
 
-  // --------------------------------------------------------------------------
-  // PREFS PERSISTENCE
-  // --------------------------------------------------------------------------
+  function formatTrackLabel(filename, trackObj) {
+    if (filename && TRACK_LABELS[filename]) return TRACK_LABELS[filename];
+    if (trackObj && trackObj.header && trackObj.header.title) return String(trackObj.header.title).toUpperCase();
+    if (!filename) return "READY";
+    return String(filename)
+      .replace(/\.json$/i, "")
+      .replace(/_\d+B_[A-Za-z#]+_CAP\d+$/i, "")
+      .replace(/[_-]+/g, " ")
+      .toUpperCase();
+  }
+
+  function getDisplayTrackName() {
+    const fn = state.currentFile || state.desiredFile;
+    return formatTrackLabel(fn, state.currentTrack);
+  }
+
+  function notifyListeners() {
+    const status = getStatus();
+    for (let i = 0; i < listeners.length; i++) {
+      try { listeners[i](status); } catch (_) {}
+    }
+  }
+
+  function onStatusChange(fn) {
+    if (typeof fn === "function") listeners.push(fn);
+  }
+
   function loadPrefs() {
     try {
       const raw = localStorage.getItem(PREFS_KEY);
@@ -131,9 +167,6 @@ window.GameMusic = (() => {
     } catch (_) {}
   }
 
-  // --------------------------------------------------------------------------
-  // WEB AUDIO CONTEXT, MASTER BUS & 8-BIT GENERATORS
-  // --------------------------------------------------------------------------
   function getTargetMasterGain() {
     if (state.muted) return 0;
     const modeScale = (state.desiredMode === "explore")
@@ -220,9 +253,6 @@ window.GameMusic = (() => {
     return wave;
   }
 
-  // --------------------------------------------------------------------------
-  // COMPACT INSERT & BUS FX CHAIN (Parity with audio-studio/src/fx_chain.js)
-  // --------------------------------------------------------------------------
   function makeBitcrushCurve(amt) {
     const steps = Math.max(4, Math.round(36 - amt * 30));
     const n = 2048;
@@ -343,7 +373,7 @@ window.GameMusic = (() => {
       const beatSec = 60 / clamp(bpm || 136, 60, 220);
       const taps = clamp(Math.round(fx.delay.count || 3), 1, 8);
       const d = ctx.createDelay(1.0);
-      d.delayTime.value = clamp(beatSec * 0.375, 0.06, 0.48); // dotted-8th cyberpunk delay
+      d.delayTime.value = clamp(beatSec * 0.375, 0.06, 0.48);
       const fb = ctx.createGain();
       fb.gain.value = clamp(0.16 + taps * 0.055, 0.14, 0.56);
       const wet = ctx.createGain();
@@ -421,9 +451,6 @@ window.GameMusic = (() => {
     };
   }
 
-  // --------------------------------------------------------------------------
-  // HARDWARE VOICE CAP & SYNTH / DRUM VOICE SCHEDULERS
-  // --------------------------------------------------------------------------
   function registerVoice(stopFn, endTime, capConfig) {
     if (!state.ctx) return;
     const now = state.ctx.currentTime;
@@ -646,9 +673,6 @@ window.GameMusic = (() => {
     });
   }
 
-  // --------------------------------------------------------------------------
-  // 32-STEP SONG SEQUENCER LOOKAHEAD SCHEDULER
-  // --------------------------------------------------------------------------
   function scheduleTrackStep(ctx, track, busGraph, stepIdx, timeSec, slotData, effBpm) {
     const stepDurSec = (60 / effBpm) / 4;
     const slotBars = getSlotBars(slotData, track);
@@ -776,6 +800,7 @@ window.GameMusic = (() => {
     const now = state.ctx ? state.ctx.currentTime : 0;
     state.activeVoices.forEach(v => { try { v.stop(now); } catch (_) {} });
     state.activeVoices = [];
+    notifyListeners();
   }
 
   function startTrackObject(track, labelFile) {
@@ -784,7 +809,10 @@ window.GameMusic = (() => {
     state.currentTrack = track;
     state.currentFile = labelFile || track.trackId || "custom_track";
 
-    if (state.muted || !state.unlocked) return false;
+    if (state.muted || !state.unlocked) {
+      notifyListeners();
+      return false;
+    }
     const ctx = ensureContext();
     if (!ctx || !state.reactiveFilter) return false;
 
@@ -804,12 +832,10 @@ window.GameMusic = (() => {
 
     transport.timerId = setInterval(schedulerTick, transport.lookaheadMs);
     schedulerTick();
+    notifyListeners();
     return true;
   }
 
-  // --------------------------------------------------------------------------
-  // TRACK FETCHING & GAME-PHASE ROUTING
-  // --------------------------------------------------------------------------
   async function fetchTrack(filename) {
     if (!filename) return null;
     if (state.trackCache[filename]) return state.trackCache[filename];
@@ -835,6 +861,7 @@ window.GameMusic = (() => {
     if (!filename) return false;
     state.desiredFile = filename;
     if (modeLabel) state.desiredMode = modeLabel;
+    notifyListeners();
 
     if (state.currentFile === filename && transport.playing) {
       applyGainSmooth();
@@ -863,16 +890,27 @@ window.GameMusic = (() => {
     let mode = "explore";
 
     if (gameState.phase === "BATTLE") {
-      const hasBossOrElite = Array.isArray(gameState.enemies) && gameState.enemies.some(e => e && e.hp > 0 && (e.tier === "BOSS" || e.tier === "ELITE"));
-      targetFile = hasBossOrElite ? (m.boss || m.combat) : m.combat;
-      mode = hasBossOrElite ? "boss" : "combat";
+      const living = Array.isArray(gameState.enemies) ? gameState.enemies.filter(e => e && e.hp > 0) : [];
+      const hasBossOrElite = living.some(e => e.tier === "BOSS" || e.tier === "ELITE");
+      const isTygerOrJapantown = (gameState.district === "Japantown") || living.some(e => e.faction === "Tyger Claws");
 
-      // Reactive <35% HP BPM boost (Audio Spec reactiveHooks.intensity)
+      if (hasBossOrElite) {
+        targetFile = m.boss || m.combat;
+        mode = "boss";
+      } else if (isTygerOrJapantown && m.combat_tyger) {
+        targetFile = m.combat_tyger;
+        mode = "combat";
+      } else {
+        targetFile = m.combat;
+        mode = "combat";
+      }
+
       const hpPct = (gameState.hp || 0) / Math.max(1, gameState.maxHp || 1);
       const boost = (state.currentTrack && state.currentTrack.reactiveHooks && state.currentTrack.reactiveHooks.intensity && state.currentTrack.reactiveHooks.intensity.hpCriticalBpmBoost) || 1.08;
       state.bpmMultiplier = hpPct < 0.35 ? boost : 1.0;
     } else if (gameState.phase === "VICTORY_SCREEN") {
-      targetFile = m.victory || m.title;
+      const wasBoss = !!(gameState.victory && (gameState.victory.isBoss || gameState.victory.final));
+      targetFile = (wasBoss && m.victory_boss) ? m.victory_boss : (m.victory || m.title);
       mode = "victory";
       state.bpmMultiplier = 1.0;
     } else if (gameState.phase === "FLATLINE") {
@@ -890,6 +928,7 @@ window.GameMusic = (() => {
       playFile(targetFile, mode);
     } else {
       applyGainSmooth();
+      notifyListeners();
     }
   }
 
@@ -920,6 +959,7 @@ window.GameMusic = (() => {
       ensureContext();
       if (state.currentTrack) startTrackObject(state.currentTrack, state.currentFile);
       else if (state.desiredFile) playFile(state.desiredFile, state.desiredMode);
+      else notifyListeners();
     }
     return state.muted;
   }
@@ -932,6 +972,7 @@ window.GameMusic = (() => {
     state.volume = clamp(Number(v), 0, 1);
     savePrefs();
     applyGainSmooth();
+    notifyListeners();
     return state.volume;
   }
 
@@ -944,7 +985,8 @@ window.GameMusic = (() => {
       muted: state.muted,
       volume: state.volume,
       playing: transport.playing,
-      currentFile: state.currentFile,
+      currentFile: state.currentFile || state.desiredFile,
+      displayName: getDisplayTrackName(),
       desiredMode: state.desiredMode,
       bpmMultiplier: state.bpmMultiplier,
       unlocked: state.unlocked
@@ -1002,7 +1044,9 @@ window.GameMusic = (() => {
     triggerNetHackSweep,
     triggerRelicGlitch,
     listManifestTracks,
+    getDisplayTrackName,
     getStatus,
+    onStatusChange,
     checkLiveBridge
   };
 })();
