@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07080D" />
   <title>NIGHT CITY // 8-Bit Sound &amp; Music Studio</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/NCS%20Audio%20Icon%2032x32.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="../assets/NCS%20Audio%20Icon%20512x512.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="../assets/NCS%20Audio%20Icon%20512x512.png" />
   <link rel="stylesheet" href="css/audio_studio.css" />
 </head>
 <body>
@@ -12,6 +15,7 @@
   <!-- TOP TRANSPORT & GLOBAL TOOLBAR -->
   <header class="studio-topbar">
     <div class="topbar-brand">
+      <img class="brand-icon" src="../assets/NCS%20Audio%20Icon%2032x32.png" alt="NCS Audio Icon" onerror="this.style.display='none'" />
       <div class="brand-chip">NCS//AUDIO</div>
       <div class="brand-titles">
         <h1>NIGHT CITY 8-BIT SOUND &amp; MUSIC STUDIO</h1>
@@ -24,7 +28,7 @@
       <button type="button" id="btnRewind" class="btn-dark" title="Rewind playhead to Bar 1">⏮ BAR 1</button>
       <button type="button" id="btnUndo" class="btn-dark" title="Undo (Ctrl+Z)" disabled>↶ UNDO</button>
       <button type="button" id="btnRedo" class="btn-dark" title="Redo (Ctrl+Y)" disabled>↷ REDO</button>
-      <label class="btn-label btn-neon-cyan" title="Import .WAV, .MID, Pattern Bank, SFX Bank, or Track .JSON">
+      <label class="btn-label btn-neon-cyan" title="Import .WAV, .MID, Pattern Bank, Instrument Preset, SFX Bank, or Track .JSON">
         Import File
         <input id="smartImportInput" type="file" accept=".wav,.mid,.midi,.json,audio/*" class="hidden" />
       </label>
@@ -35,13 +39,13 @@
 
   <!-- 3-PANE WORKSPACE: LEFT (SFX LAB) | CENTER (MULTI-TRACK LANES) | RIGHT (MUSIC LAB) -->
   <div class="audio-shell">
-    <!-- LEFT SIDE: SOUND EFFECTS LAB (Top Waveform Viewer, WAV Converter, Synth, FX, Export) -->
+    <!-- LEFT SIDE: SOUND EFFECTS LAB (Collapsible Waveform, WAV Converter, Synth, FX, Export) -->
     <aside id="sfxPanelRoot" class="studio-pane sfx-pane"></aside>
 
-    <!-- CENTER: MULTI-TRACK LANES (1-Octave View, -8..+8 Shift, Strict 1/16 Snap, 4-Ch Drums) -->
+    <!-- CENTER: MULTI-TRACK LANES (32-Step Song Sequencer, Multi-Octave Piano Roll, 4-Ch Drums) -->
     <main id="lanesRoot" class="center-pane"></main>
 
-    <!-- RIGHT SIDE: MUSIC LAB (MIDI Import, Console Presets, Auto-Discovered Banks, 4-Tier Save, Export) -->
+    <!-- RIGHT SIDE: MUSIC LAB (MIDI Import, Instrument Presets, Split Synth/Drum Banks, 4-Tier Save) -->
     <aside id="musicPanelRoot" class="studio-pane music-pane"></aside>
   </div>
 
