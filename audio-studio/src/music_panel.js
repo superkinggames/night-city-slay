@@ -2,12 +2,19 @@
 // NIGHT CITY SLAY // 8-BIT AUDIO & MUSIC STUDIO — MUSIC LAB & BOOT CONTROLLER
 // File 13: audio-studio/src/music_panel.js
 // Controls the Right Pane (Music Lab) AND boots the entire 3-Pane Studio:
+// - All Music Lab modules collapsible with persisted open/closed state
 // - MIDI (.mid/.midi) drag-and-drop / file-select importer
 // - Global Transport Settings (BPM slider+box, Key, Loop Bars, Hardware Cap)
-// - Active Synth Lane Editor OR 4-Channel Drum Bus Editor (presets, sliders +
-//   numeric textboxes, Random, Mut8, & per-lane/bus FX checkboxes + counts)
-// - Auto-Discoverable Genre Chord & Drum Pattern Inserter at Playhead
-//   (Overwrite OR Insert & Shift + Refresh Banks + JSON Bank Drop)
+// - Active Synth Lane Editor OR 4-Channel Drum Bus Editor:
+//     * Built-in console/faction presets + User Saved patch-only presets
+//       (Save / Load / Delete / Export without wiping lane notes or drum hits)
+//     * Sliders + numeric textboxes, Random, Mut8, & per-lane/bus FX
+// - Split Auto-Discoverable Pattern Banks:
+//     * Synth Pattern Bank (1. Genre -> 2. Instrument -> 3. Pattern) with
+//       color-synced Insert button matching the selected synth track
+//     * Drum Pattern Bank (1. Genre -> 2. Pattern -> 3. Instrument) with its
+//       own Insert dropdown (Overwrite / Insert & Shift / Tile 4B / Tile 8B)
+//       and Red (#FF0055) Insert button matching the Drum Bus
 // - 4-Tier Setup Save/Load (instrument, drum_bus, synth_bus, full_track)
 // - Composable Music Export Bar (Preset Slug OR Cyberpunk fallback, tokens,
 //   Game .JSON, .WAV, & Send to Live Game bridge)
@@ -27,6 +34,40 @@ window.NCS_MUSIC_PANEL = (() => {
 
   const KEYS_LIST = ['Cm', 'Dm', 'Em', 'Fm', 'Gm', 'Am', 'Bm', 'C', 'D', 'E', 'F', 'G', 'A', 'Chrom'];
 
+  const LANE_COLORS = {
+    lead: '#00F0FF',
+    arp:  '#FCEE0A',
+    bass: '#FF0055',
+    pad:  '#00FF9D'
+  };
+
+  const CARDS_STORAGE_KEY = 'ncs_audio_studio_music_cards_v1';
+
+  function loadCardStates() {
+    const defaults = {
+      midi: true,
+      editor: true,
+      synthBank: true,
+      drumBank: true,
+      busFx: false,
+      exportSave: true
+    };
+    try {
+      const raw = localStorage.getItem(CARDS_STORAGE_KEY);
+      if (!raw) return defaults;
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaults, parsed && typeof parsed === 'object' ? parsed : {});
+    } catch (_) {
+      return defaults;
+    }
+  }
+
+  function persistCardStates(map) {
+    try {
+      localStorage.setItem(CARDS_STORAGE_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
   const ui = {
     container: null,
     getTrack: null,
@@ -42,9 +83,11 @@ window.NCS_MUSIC_PANEL = (() => {
     selectedDrumGenre: '',
     selectedDrumPatternId: '',
     selectedDrumInstrument: 'all',
-    insertMode: 'overwrite', // overwrite | shift
-    busFxTab: 'synthBus',    // synthBus | drumBus
-    midiQuantize: '1/16'
+    synthInsertMode: 'overwrite', // overwrite | shift
+    drumInsertMode: 'overwrite',  // overwrite | shift | fill_4 | fill_8
+    busFxTab: 'synthBus',         // synthBus | drumBus
+    midiQuantize: '1/16',
+    openCards: loadCardStates()
   };
 
   function getActiveLane(track) {
@@ -52,6 +95,14 @@ window.NCS_MUSIC_PANEL = (() => {
     const aid = ui.getActiveLaneId ? ui.getActiveLaneId() : track.synthLanes[0].laneId;
     if (aid === '__drums__') return null;
     return track.synthLanes.find(l => l.laneId === aid) || track.synthLanes[0];
+  }
+
+  function escapeAttr(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
   }
 
   function sliderRowHtml(bindKey, label, min, max, step, val, unit) {
@@ -92,6 +143,16 @@ window.NCS_MUSIC_PANEL = (() => {
   }
 
   function renderSynthEditorHtml(lane) {
+    const userPresets = PRESET_IO.listInstrumentPresets('synth');
+    const userGroup = userPresets.length
+      ? `<optgroup label="User Saved (${userPresets.length})">` +
+          userPresets.map(nm => {
+            const val = `user:${nm}`;
+            return `<option value="${escapeAttr(val)}" ${lane.presetId === val ? 'selected' : ''}>★ ${escapeAttr(nm)}</option>`;
+          }).join('') +
+        `</optgroup>`
+      : '';
+
     const presetGroups = SYN_P.listCategories().map(cat => {
       const opts = SYN_P.PRESETS.filter(p => p.category === cat)
         .map(p => `<option value="${p.id}" ${lane.presetId === p.id ? 'selected' : ''}>${p.name}</option>`)
@@ -99,12 +160,21 @@ window.NCS_MUSIC_PANEL = (() => {
       return `<optgroup label="${cat}">${opts}</optgroup>`;
     }).join('');
 
+    const isUserSelected = typeof lane.presetId === 'string' && lane.presetId.startsWith('user:');
+    const currentUserName = isUserSelected ? lane.presetId.slice(5) : '';
+
     return (
       `<div class="stack-xs mt-1">` +
         `<div class="btn-row">` +
-          `<select id="musSynthPresetSel" class="mini-select flex-1"><option value="">-- Classic Console / Synth Preset --</option>${presetGroups}</select>` +
+          `<select id="musSynthPresetSel" class="mini-select flex-1"><option value="">-- Classic Console / User Synth Preset --</option>${userGroup}${presetGroups}</select>` +
           `<button type="button" id="musLaneRndBtn" class="btn-dark tiny" title="Randomize synth patch">RND</button>` +
           `<button type="button" id="musLaneMut8Btn" class="btn-neon-pink tiny" title="Mut8 subtle patch variation">MUT8</button>` +
+        `</div>` +
+        `<div class="btn-row inst-preset-bar">` +
+          `<input id="musSynthPresetNameInp" type="text" class="mini-input flex-1" placeholder="Save synth patch as..." value="${escapeAttr(currentUserName)}" />` +
+          `<button type="button" id="musSaveSynthPresetBtn" class="btn-neon-green tiny" title="Save current synth tone/ADSR/FX as reusable preset (without notes)">Save</button>` +
+          `<button type="button" id="musExpSynthPresetBtn" class="btn-dark tiny" ${!isUserSelected ? 'disabled' : ''} title="Export selected User Saved synth preset (.JSON)">Exp</button>` +
+          `<button type="button" id="musDelSynthPresetBtn" class="btn-dark tiny danger" ${!isUserSelected ? 'disabled' : ''} title="Delete selected User Saved synth preset">✕</button>` +
         `</div>` +
         `<div class="grid-2">` +
           `<label class="mini-field">Wave<select id="musLaneWaveSel" class="mini-select">` +
@@ -132,12 +202,25 @@ window.NCS_MUSIC_PANEL = (() => {
     const ch = ui.selectedDrumCh || 'kick';
     const sc = (db.channelSettings && db.channelSettings[ch]) || {};
 
+    const userKits = PRESET_IO.listInstrumentPresets('drum_kit');
+    const userGroup = userKits.length
+      ? `<optgroup label="User Saved (${userKits.length})">` +
+          userKits.map(nm => {
+            const val = `user:${nm}`;
+            return `<option value="${escapeAttr(val)}" ${db.presetId === val ? 'selected' : ''}>★ ${escapeAttr(nm)}</option>`;
+          }).join('') +
+        `</optgroup>`
+      : '';
+
     const kitGroups = DRM_P.listCategories().map(cat => {
       const opts = DRM_P.KITS.filter(k => k.category === cat)
         .map(k => `<option value="${k.id}" ${db.presetId === k.id ? 'selected' : ''}>${k.name}</option>`)
         .join('');
       return `<optgroup label="${cat}">${opts}</optgroup>`;
     }).join('');
+
+    const isUserKit = typeof db.presetId === 'string' && db.presetId.startsWith('user:');
+    const currentUserKitName = isUserKit ? db.presetId.slice(5) : '';
 
     const chPresets = (DRM_P.CHANNEL_PRESETS[ch] || [])
       .map(p => `<option value="${p.id}">${p.name}</option>`)
@@ -177,9 +260,15 @@ window.NCS_MUSIC_PANEL = (() => {
     return (
       `<div class="stack-xs mt-1">` +
         `<div class="btn-row">` +
-          `<select id="musDrumKitSel" class="mini-select flex-1"><option value="">-- Classic Console / Faction Drum Kit --</option>${kitGroups}</select>` +
+          `<select id="musDrumKitSel" class="mini-select flex-1"><option value="">-- Classic Console / User Drum Kit --</option>${userGroup}${kitGroups}</select>` +
           `<button type="button" id="musDrumBusRndBtn" class="btn-dark tiny" title="Randomize entire Drum Kit">RND</button>` +
           `<button type="button" id="musDrumBusMut8Btn" class="btn-neon-pink tiny" title="Mut8 entire Drum Kit">MUT8</button>` +
+        `</div>` +
+        `<div class="btn-row inst-preset-bar">` +
+          `<input id="musDrumKitNameInp" type="text" class="mini-input flex-1" placeholder="Save drum kit preset as..." value="${escapeAttr(currentUserKitName)}" />` +
+          `<button type="button" id="musSaveDrumPresetBtn" class="btn-neon-green tiny" title="Save current 4-channel drum kit tuning & FX (without drum steps)">Save</button>` +
+          `<button type="button" id="musExpDrumPresetBtn" class="btn-dark tiny" ${!isUserKit ? 'disabled' : ''} title="Export selected User Saved drum kit (.JSON)">Exp</button>` +
+          `<button type="button" id="musDelDrumPresetBtn" class="btn-dark tiny danger" ${!isUserKit ? 'disabled' : ''} title="Delete selected User Saved drum kit">✕</button>` +
         `</div>` +
         sliderRowHtml('drmBusGain', 'Bus Vol', 0.1, 1.2, 0.02, db.gain != null ? db.gain : 0.85, '') +
         `<div class="tab-chip-row">${chTabs}</div>` +
@@ -203,6 +292,8 @@ window.NCS_MUSIC_PANEL = (() => {
 
     const activeLane = getActiveLane(track);
     const activeLaneId = ui.getActiveLaneId ? ui.getActiveLaneId() : track.synthLanes[0].laneId;
+    const targetSynthLane = activeLane || track.synthLanes[0];
+    const synthColor = LANE_COLORS[targetSynthLane.laneId] || '#00F0FF';
 
     // Module 1: Synth Bank (1. Genre -> 2. Instrument -> 3. Pattern)
     const synthGenres = SYN_BANKS.listGenres();
@@ -229,6 +320,13 @@ window.NCS_MUSIC_PANEL = (() => {
       ui.selectedDrumInstrument = 'all';
     }
 
+    const drumModes = Array.isArray(DRM_BANKS.INSERT_MODES) ? DRM_BANKS.INSERT_MODES : [
+      { id: 'overwrite', label: 'Overwrite at Playhead' },
+      { id: 'shift',     label: 'Insert & Shift' },
+      { id: 'fill_4',    label: 'Tile 4 Bars from Playhead' },
+      { id: 'fill_8',    label: 'Tile 8 Bars from Playhead' }
+    ];
+
     const synMeta = SYN_BANKS.getMeta();
     const drmMeta = DRM_BANKS.getMeta();
     const scope = (track.saveScopes && track.saveScopes.scope) ? track.saveScopes.scope : 'full_track';
@@ -252,19 +350,24 @@ window.NCS_MUSIC_PANEL = (() => {
     ).join('') + `<button type="button" class="tab-chip ${activeLaneId === '__drums__' ? 'is-active' : ''}" data-mus-lane-tab="__drums__">DRUMS</button>`;
 
     const busFxObj = ui.busFxTab === 'drumBus' ? track.busFx.drumBus : track.busFx.synthBus;
+    const oc = ui.openCards;
 
     ui.container.innerHTML =
-      // 1. MIDI IMPORT & GLOBAL TRACK SETTINGS
-      `<div class="studio-card">` +
-        `<div class="card-title-row">` +
+      // 1. COLLAPSIBLE: MIDI IMPORT & GLOBAL TRACK SETTINGS
+      `<details class="studio-card" data-mus-card="midi" ${oc.midi ? 'open' : ''}>` +
+        `<summary class="card-title-row">` +
           `<span class="title-cyan">MUSIC LAB &amp; MIDI IMPORT</span>` +
-          `<select id="musMidiQuantSel" class="mini-select" title="MIDI import quantize grid"><option value="1/16" ${ui.midiQuantize === '1/16' ? 'selected' : ''}>1/16 Snap</option><option value="1/32" ${ui.midiQuantize === '1/32' ? 'selected' : ''}>1/32 Snap</option></select>` +
-        `</div>` +
-        `<div id="musMidiDropzone" class="dropzone">` +
-          `<span>${track.midiImport ? `MIDI: ${track.midiImport.origFilename} (${track.midiImport.importedNoteCount}n / ${track.midiImport.importedDrumCount}d)` : 'Drop .MID/.MIDI here or click to import'}</span>` +
-          `<input id="musMidiFileInput" type="file" accept=".mid,.midi" class="hidden" />` +
-        `</div>` +
+          `<span class="card-caret">▾</span>` +
+        `</summary>` +
         `<div class="stack-xs mt-1">` +
+          `<div class="btn-row">` +
+            `<span class="ctrl-lbl">Quant:</span>` +
+            `<select id="musMidiQuantSel" class="mini-select flex-1" title="MIDI import quantize grid"><option value="1/16" ${ui.midiQuantize === '1/16' ? 'selected' : ''}>1/16 Snap</option><option value="1/32" ${ui.midiQuantize === '1/32' ? 'selected' : ''}>1/32 Snap</option></select>` +
+          `</div>` +
+          `<div id="musMidiDropzone" class="dropzone">` +
+            `<span>${track.midiImport ? `MIDI: ${track.midiImport.origFilename} (${track.midiImport.importedNoteCount}n / ${track.midiImport.importedDrumCount}d)` : 'Drop .MID/.MIDI here or click to import'}</span>` +
+            `<input id="musMidiFileInput" type="file" accept=".mid,.midi" class="hidden" />` +
+          `</div>` +
           sliderRowHtml('bpm', 'BPM', 60, 220, 1, track.header.bpm || 136, '') +
           `<div class="grid-3">` +
             `<label class="mini-field">Key<select id="musKeySel" class="mini-select">${KEYS_LIST.map(k => `<option value="${k}" ${track.header.key === k ? 'selected' : ''}>${k}</option>`).join('')}</select></label>` +
@@ -273,54 +376,63 @@ window.NCS_MUSIC_PANEL = (() => {
           `</div>` +
           `<label class="tok-chk"><input type="checkbox" id="musCapEnableChk" ${track.hardwareCap.enabled ? 'checked' : ''} /> Hardware Polyphony Cap (${track.hardwareCap.maxVoices || 8} voices)</label>` +
         `</div>` +
-      `</div>` +
+      `</details>` +
 
-      // 2. ACTIVE SYNTH / DRUM INSTRUMENT EDITOR
-      `<details open class="studio-card">` +
-        `<summary class="card-title-row"><span class="title-yellow">INSTRUMENT EDITOR: ${activeLane ? activeLane.name : 'DRUM BUS'}</span><span>▾</span></summary>` +
+      // 2. COLLAPSIBLE: ACTIVE SYNTH / DRUM INSTRUMENT EDITOR (+ SAVE/LOAD PRESETS)
+      `<details class="studio-card" data-mus-card="editor" ${oc.editor ? 'open' : ''}>` +
+        `<summary class="card-title-row"><span class="title-yellow">INSTRUMENT EDITOR: ${activeLane ? activeLane.name : 'DRUM BUS'}</span><span class="card-caret">▾</span></summary>` +
         `<div class="tab-chip-row mt-1">${laneTabs}</div>` +
         (activeLane ? renderSynthEditorHtml(activeLane) : renderDrumEditorHtml(track)) +
       `</details>` +
 
-      // 3A. SYNTH PATTERN BANK MODULE (1. Genre -> 2. Instrument -> 3. Pattern)
-      `<details open class="studio-card">` +
+      // 3A. COLLAPSIBLE: SYNTH PATTERN BANK MODULE (1. Genre -> 2. Instrument -> 3. Pattern)
+      `<details class="studio-card" data-mus-card="synthBank" ${oc.synthBank ? 'open' : ''}>` +
         `<summary class="card-title-row">` +
           `<span class="title-cyan">SYNTH PATTERN BANK (${synMeta.count} AUTO-FOUND)</span>` +
-          `<button type="button" id="musRefreshSynthBanksBtn" class="btn-dark tiny" title="Rescan audio-studio/banks/music/">↻ Scan</button>` +
+          `<span class="btn-row">` +
+            `<button type="button" id="musRefreshSynthBanksBtn" class="btn-dark tiny" title="Rescan audio-studio/banks/music/">↻ Scan</button>` +
+            `<span class="card-caret">▾</span>` +
+          `</span>` +
         `</summary>` +
         `<div class="stack-xs mt-1">` +
-          `<label class="mini-field">1. Genre<select id="musSynthGenreSel" class="full-select">${synthGenres.map(g => `<option value="${g}" ${g === ui.selectedSynthGenre ? 'selected' : ''}>${g}</option>`).join('')}</select></label>` +
-          `<label class="mini-field">2. Instrument<select id="musSynthInstSel" class="full-select">${synthInstruments.map(inst => `<option value="${inst}" ${inst === ui.selectedSynthInstrument ? 'selected' : ''}>${inst}</option>`).join('')}</select></label>` +
-          `<label class="mini-field">3. Pattern<select id="musSynthPatSel" class="full-select">${synthPatterns.map(p => `<option value="${p.id}" ${p.id === ui.selectedSynthPatternId ? 'selected' : ''}>${p.name}</option>`).join('')}</select></label>` +
+          `<label class="mini-field">1. Genre<select id="musSynthGenreSel" class="full-select">${synthGenres.map(g => `<option value="${escapeAttr(g)}" ${g === ui.selectedSynthGenre ? 'selected' : ''}>${escapeAttr(g)}</option>`).join('')}</select></label>` +
+          `<label class="mini-field">2. Instrument<select id="musSynthInstSel" class="full-select">${synthInstruments.map(inst => `<option value="${escapeAttr(inst)}" ${inst === ui.selectedSynthInstrument ? 'selected' : ''}>${escapeAttr(inst)}</option>`).join('')}</select></label>` +
+          `<label class="mini-field">3. Pattern<select id="musSynthPatSel" class="full-select">${synthPatterns.map(p => `<option value="${escapeAttr(p.id)}" ${p.id === ui.selectedSynthPatternId ? 'selected' : ''}>${escapeAttr(p.name)}</option>`).join('')}</select></label>` +
           `<div class="btn-row">` +
-            `<select id="musInsertModeSel" class="mini-select flex-1">` +
-              `<option value="overwrite" ${ui.insertMode === 'overwrite' ? 'selected' : ''}>Overwrite at Playhead</option>` +
-              `<option value="shift" ${ui.insertMode === 'shift' ? 'selected' : ''}>Insert &amp; Shift</option>` +
+            `<select id="musSynthInsertModeSel" class="mini-select flex-1">` +
+              `<option value="overwrite" ${ui.synthInsertMode === 'overwrite' ? 'selected' : ''}>Overwrite at Playhead</option>` +
+              `<option value="shift" ${ui.synthInsertMode === 'shift' ? 'selected' : ''}>Insert &amp; Shift</option>` +
             `</select>` +
-            `<button type="button" id="musInsertSynthBtn" class="btn-neon-cyan tiny">+ Insert</button>` +
+            `<button type="button" id="musInsertSynthBtn" class="btn-synth-insert lane-accent-${targetSynthLane.laneId} tiny" style="--insert-color:${synthColor};" title="Insert synth pattern into ${targetSynthLane.name} at playhead">+ Insert → ${targetSynthLane.name}</button>` +
           `</div>` +
         `</div>` +
       `</details>` +
 
-      // 3B. DRUM PATTERN BANK MODULE (1. Genre -> 2. Pattern -> 3. Instrument)
-      `<details open class="studio-card">` +
+      // 3B. COLLAPSIBLE: DRUM PATTERN BANK MODULE (1. Genre -> 2. Pattern -> 3. Instrument + Dedicated Dropdown + Red Button)
+      `<details class="studio-card" data-mus-card="drumBank" ${oc.drumBank ? 'open' : ''}>` +
         `<summary class="card-title-row">` +
-          `<span class="title-yellow">DRUM PATTERN BANK (${drmMeta.count} AUTO-FOUND)</span>` +
-          `<button type="button" id="musRefreshDrumBanksBtn" class="btn-dark tiny" title="Rescan audio-studio/banks/drums/">↻ Scan</button>` +
+          `<span class="title-pink">DRUM PATTERN BANK (${drmMeta.count} AUTO-FOUND)</span>` +
+          `<span class="btn-row">` +
+            `<button type="button" id="musRefreshDrumBanksBtn" class="btn-dark tiny" title="Rescan audio-studio/banks/drums/">↻ Scan</button>` +
+            `<span class="card-caret">▾</span>` +
+          `</span>` +
         `</summary>` +
         `<div class="stack-xs mt-1">` +
-          `<label class="mini-field">1. Genre<select id="musDrumGenreSel" class="full-select">${drumGenres.map(g => `<option value="${g}" ${g === ui.selectedDrumGenre ? 'selected' : ''}>${g}</option>`).join('')}</select></label>` +
-          `<label class="mini-field">2. Pattern<select id="musDrumPatSel" class="full-select">${drumPatterns.map(p => `<option value="${p.id}" ${p.id === ui.selectedDrumPatternId ? 'selected' : ''}>${p.name}</option>`).join('')}</select></label>` +
+          `<label class="mini-field">1. Genre<select id="musDrumGenreSel" class="full-select">${drumGenres.map(g => `<option value="${escapeAttr(g)}" ${g === ui.selectedDrumGenre ? 'selected' : ''}>${escapeAttr(g)}</option>`).join('')}</select></label>` +
+          `<label class="mini-field">2. Pattern<select id="musDrumPatSel" class="full-select">${drumPatterns.map(p => `<option value="${escapeAttr(p.id)}" ${p.id === ui.selectedDrumPatternId ? 'selected' : ''}>${escapeAttr(p.name)}</option>`).join('')}</select></label>` +
+          `<label class="mini-field">3. Instrument<select id="musDrumInstSel" class="full-select">${drumInstruments.map(i => `<option value="${escapeAttr(i.id)}" ${i.id === ui.selectedDrumInstrument ? 'selected' : ''}>${escapeAttr(i.label)}</option>`).join('')}</select></label>` +
           `<div class="btn-row">` +
-            `<select id="musDrumInstSel" class="mini-select flex-1">${drumInstruments.map(i => `<option value="${i.id}" ${i.id === ui.selectedDrumInstrument ? 'selected' : ''}>${i.label}</option>`).join('')}</select>` +
-            `<button type="button" id="musInsertDrumBtn" class="btn-neon-yellow tiny">+ Insert</button>` +
+            `<select id="musDrumInsertModeSel" class="mini-select flex-1">` +
+              drumModes.map(m => `<option value="${m.id}" ${ui.drumInsertMode === m.id ? 'selected' : ''}>${m.label}</option>`).join('') +
+            `</select>` +
+            `<button type="button" id="musInsertDrumBtn" class="btn-drum-insert tiny" title="Insert drum pattern into Drum Bus">+ Insert → DRUMS</button>` +
           `</div>` +
         `</div>` +
       `</details>` +
 
-      // 4. MASTER BUS EFFECTS MODULE (SYNTH BUS & DRUM BUS)
-      `<details class="studio-card">` +
-        `<summary class="card-title-row"><span class="title-cyan">BUS EFFECTS (SYNTH / DRUM BUS)</span><span>▾</span></summary>` +
+      // 4. COLLAPSIBLE: MASTER BUS EFFECTS MODULE (SYNTH BUS & DRUM BUS)
+      `<details class="studio-card" data-mus-card="busFx" ${oc.busFx ? 'open' : ''}>` +
+        `<summary class="card-title-row"><span class="title-cyan">BUS EFFECTS (SYNTH / DRUM BUS)</span><span class="card-caret">▾</span></summary>` +
         `<div class="tab-chip-row mt-1">` +
           `<button type="button" class="tab-chip ${ui.busFxTab === 'synthBus' ? 'is-active' : ''}" data-mus-busfx-tab="synthBus">SYNTH BUS FX</button>` +
           `<button type="button" class="tab-chip ${ui.busFxTab === 'drumBus' ? 'is-active' : ''}" data-mus-busfx-tab="drumBus">DRUM BUS FX</button>` +
@@ -328,12 +440,15 @@ window.NCS_MUSIC_PANEL = (() => {
         `<div class="stack-xs mt-1">${renderFxRowsHtml(busFxObj, 'bus')}</div>` +
       `</details>` +
 
-      // 5. 4-TIER SETUP SAVE/LOAD & COMPOSABLE MUSIC EXPORT
-      `<div class="studio-card">` +
-        `<div class="card-title-row">` +
+      // 5. COLLAPSIBLE: 4-TIER SETUP SAVE/LOAD & COMPOSABLE MUSIC EXPORT
+      `<details class="studio-card" data-mus-card="exportSave" ${oc.exportSave ? 'open' : ''}>` +
+        `<summary class="card-title-row">` +
           `<span class="title-yellow">4-TIER SAVE &amp; EXPORT (GAME + .WAV)</span>` +
-          `<button type="button" id="musRollNameBtn" class="btn-dark tiny" title="Roll random Cyberpunk Library name">Roll Name</button>` +
-        `</div>` +
+          `<span class="btn-row">` +
+            `<button type="button" id="musRollNameBtn" class="btn-dark tiny" title="Roll random Cyberpunk Library name">Roll Name</button>` +
+            `<span class="card-caret">▾</span>` +
+          `</span>` +
+        `</summary>` +
         `<div class="stack-xs mt-1">` +
           `<label class="mini-field">Save / Export Scope<select id="musScopeSel" class="full-select">` +
             `<option value="full_track" ${scope === 'full_track' ? 'selected' : ''}>Full Multi-Track (FULL)</option>` +
@@ -341,7 +456,7 @@ window.NCS_MUSIC_PANEL = (() => {
             `<option value="drum_bus" ${scope === 'drum_bus' ? 'selected' : ''}>Drum Tracks as Whole (DRUM)</option>` +
             `<option value="instrument" ${scope === 'instrument' ? 'selected' : ''}>Active Individual Instrument (INST)</option>` +
           `</select></label>` +
-          `<input id="musExportSlugInput" type="text" class="full-input" placeholder="Preset slug (blank = Cyberpunk Name Library)" value="${(track.exportNaming && track.exportNaming.presetSlug) || ''}" />` +
+          `<input id="musExportSlugInput" type="text" class="full-input" placeholder="Preset slug (blank = Cyberpunk Name Library)" value="${escapeAttr((track.exportNaming && track.exportNaming.presetSlug) || '')}" />` +
           `<div class="tok-wrap">${tokenChecksHtml}</div>` +
           `<div class="export-preview-line">File: <strong id="musExportPreview"></strong></div>` +
           `<div class="grid-2">` +
@@ -356,13 +471,13 @@ window.NCS_MUSIC_PANEL = (() => {
           `</div>` +
           `<div class="btn-row">` +
             `<select id="musSavedSetupSel" class="mini-select flex-1"><option value="">-- Saved ${scope} (${savedList.length}) --</option>` +
-              savedList.map(n => `<option value="${n}">${n}</option>`).join('') +
+              savedList.map(n => `<option value="${escapeAttr(n)}">${escapeAttr(n)}</option>`).join('') +
             `</select>` +
             `<button type="button" id="musLoadSetupBtn" class="btn-dark tiny">Load</button>` +
             `<button type="button" id="musDelSetupBtn" class="btn-dark tiny danger">✕</button>` +
           `</div>` +
         `</div>` +
-      `</div>`;
+      `</details>`;
 
     bindEvents();
     updateExportPreview();
@@ -450,6 +565,15 @@ window.NCS_MUSIC_PANEL = (() => {
     const track = ui.getTrack();
     const activeLane = getActiveLane(track);
 
+    // Persist collapsible module open/closed state across all re-renders
+    root.querySelectorAll('details[data-mus-card]').forEach(det => {
+      det.addEventListener('toggle', () => {
+        const key = det.dataset.musCard;
+        ui.openCards[key] = det.open;
+        persistCardStates(ui.openCards);
+      });
+    });
+
     // MIDI Dropzone & Upload
     const dz = root.querySelector('#musMidiDropzone');
     const midInp = root.querySelector('#musMidiFileInput');
@@ -474,6 +598,7 @@ window.NCS_MUSIC_PANEL = (() => {
     root.querySelector('#musBarsSel')?.addEventListener('change', e => {
       if (ui.onBeforeEdit) ui.onBeforeEdit();
       track.header.loopBars = parseInt(e.target.value, 10) || 4;
+      S.syncActiveSlotFromTrack(track);
       if (ui.onTrackChanged) ui.onTrackChanged();
     });
     root.querySelector('#musCapEnableChk')?.addEventListener('change', e => {
@@ -494,15 +619,40 @@ window.NCS_MUSIC_PANEL = (() => {
       });
     });
 
-    // Synth lane controls
+    // Synth lane controls & In-Place User Synth Presets
     if (activeLane) {
       root.querySelector('#musSynthPresetSel')?.addEventListener('change', e => {
-        if (!e.target.value) return;
+        const val = e.target.value;
+        if (!val) return;
         if (ui.onBeforeEdit) ui.onBeforeEdit();
-        SYN_P.applyPresetToLane(activeLane, e.target.value);
+        if (val.startsWith('user:')) {
+          PRESET_IO.applySynthPreset(val, activeLane);
+        } else {
+          SYN_P.applyPresetToLane(activeLane, val);
+        }
         ENG.auditionNote(activeLane, 'C4', 0);
         if (ui.onTrackChanged) ui.onTrackChanged();
         render();
+      });
+      root.querySelector('#musSaveSynthPresetBtn')?.addEventListener('click', () => {
+        const inp = root.querySelector('#musSynthPresetNameInp');
+        const name = (inp && inp.value.trim()) || `${activeLane.name.toLowerCase()}-${S.rollCyberpunkName()}`;
+        if (PRESET_IO.saveSynthPreset(name, activeLane)) {
+          render();
+        }
+      });
+      root.querySelector('#musExpSynthPresetBtn')?.addEventListener('click', () => {
+        if (typeof activeLane.presetId === 'string' && activeLane.presetId.startsWith('user:')) {
+          PRESET_IO.exportInstrumentPresetJson('synth', activeLane.presetId);
+        }
+      });
+      root.querySelector('#musDelSynthPresetBtn')?.addEventListener('click', () => {
+        if (typeof activeLane.presetId === 'string' && activeLane.presetId.startsWith('user:')) {
+          if (PRESET_IO.deleteSynthPreset(activeLane.presetId)) {
+            activeLane.presetId = '';
+            render();
+          }
+        }
       });
       root.querySelector('#musLaneRndBtn')?.addEventListener('click', () => {
         if (ui.onBeforeEdit) ui.onBeforeEdit();
@@ -532,14 +682,39 @@ window.NCS_MUSIC_PANEL = (() => {
       });
       bindFxGroup(root, 'lane', activeLane.fxChain);
     } else {
-      // Drum Bus controls
+      // Drum Bus controls & In-Place User Drum Kit Presets
       root.querySelector('#musDrumKitSel')?.addEventListener('change', e => {
-        if (!e.target.value) return;
+        const val = e.target.value;
+        if (!val) return;
         if (ui.onBeforeEdit) ui.onBeforeEdit();
-        DRM_P.applyKitToDrumBus(track.drumBus, e.target.value);
+        if (val.startsWith('user:')) {
+          PRESET_IO.applyDrumKitPreset(val, track.drumBus);
+        } else {
+          DRM_P.applyKitToDrumBus(track.drumBus, val);
+        }
         ENG.auditionDrum(track.drumBus, ui.selectedDrumCh);
         if (ui.onTrackChanged) ui.onTrackChanged();
         render();
+      });
+      root.querySelector('#musSaveDrumPresetBtn')?.addEventListener('click', () => {
+        const inp = root.querySelector('#musDrumKitNameInp');
+        const name = (inp && inp.value.trim()) || `kit-${S.rollCyberpunkName()}`;
+        if (PRESET_IO.saveDrumKitPreset(name, track.drumBus)) {
+          render();
+        }
+      });
+      root.querySelector('#musExpDrumPresetBtn')?.addEventListener('click', () => {
+        if (typeof track.drumBus.presetId === 'string' && track.drumBus.presetId.startsWith('user:')) {
+          PRESET_IO.exportInstrumentPresetJson('drum_kit', track.drumBus.presetId);
+        }
+      });
+      root.querySelector('#musDelDrumPresetBtn')?.addEventListener('click', () => {
+        if (typeof track.drumBus.presetId === 'string' && track.drumBus.presetId.startsWith('user:')) {
+          if (PRESET_IO.deleteDrumKitPreset(track.drumBus.presetId)) {
+            track.drumBus.presetId = '';
+            render();
+          }
+        }
       });
       root.querySelector('#musDrumBusRndBtn')?.addEventListener('click', () => {
         if (ui.onBeforeEdit) ui.onBeforeEdit();
@@ -603,7 +778,7 @@ window.NCS_MUSIC_PANEL = (() => {
       S.showToast(`Scanned Synth Banks: ${list.length} found`);
       render();
     });
-    root.querySelector('#musInsertModeSel')?.addEventListener('change', e => { ui.insertMode = e.target.value; });
+    root.querySelector('#musSynthInsertModeSel')?.addEventListener('change', e => { ui.synthInsertMode = e.target.value; });
     root.querySelector('#musSynthGenreSel')?.addEventListener('change', e => {
       ui.selectedSynthGenre = e.target.value;
       ui.selectedSynthInstrument = '';
@@ -627,17 +802,17 @@ window.NCS_MUSIC_PANEL = (() => {
       if (ui.onBeforeEdit) ui.onBeforeEdit();
       const playhead = ui.getPlayheadStep ? ui.getPlayheadStep() : 0;
       const loopSteps = Math.max(16, (track.header.loopBars || 4) * 16);
-      const count = SYN_BANKS.insertPatternAtPlayhead(targetLane, pat, playhead, ui.insertMode, loopSteps);
+      const count = SYN_BANKS.insertPatternAtPlayhead(targetLane, pat, playhead, ui.synthInsertMode, loopSteps);
       track.bankRefs.musicBankId = pat.bankId || '';
       track.bankRefs.chordPresetId = pat.id;
       if (pat.key) track.header.key = pat.key;
       S.syncActiveSlotFromTrack(track);
-      S.showToast(`Inserted "${pat.name}" (${count} notes) at step ${playhead}`);
+      S.showToast(`Inserted "${pat.name}" into ${targetLane.name} (${count} notes) at step ${playhead}`);
       if (ui.onTrackChanged) ui.onTrackChanged();
       render();
     });
 
-    // Drum Pattern Bank Controls (1. Genre -> 2. Pattern -> 3. Instrument)
+    // Drum Pattern Bank Controls (1. Genre -> 2. Pattern -> 3. Instrument + Dedicated Dropdown)
     root.querySelector('#musRefreshDrumBanksBtn')?.addEventListener('click', async e => {
       e.preventDefault();
       e.stopPropagation();
@@ -645,6 +820,7 @@ window.NCS_MUSIC_PANEL = (() => {
       S.showToast(`Scanned Drum Banks: ${list.length} found`);
       render();
     });
+    root.querySelector('#musDrumInsertModeSel')?.addEventListener('change', e => { ui.drumInsertMode = e.target.value; });
     root.querySelector('#musDrumGenreSel')?.addEventListener('change', e => {
       ui.selectedDrumGenre = e.target.value;
       ui.selectedDrumPatternId = '';
@@ -664,12 +840,29 @@ window.NCS_MUSIC_PANEL = (() => {
 
       if (ui.onBeforeEdit) ui.onBeforeEdit();
       const playhead = ui.getPlayheadStep ? ui.getPlayheadStep() : 0;
+
+      // Auto-expand track loopBars when tiling 4 or 8 bars so every bar fits cleanly
+      if (ui.drumInsertMode === 'fill_8') {
+        const neededBars = Math.ceil((playhead + 128) / 16);
+        const targetBars = neededBars <= 8 ? 8 : 16;
+        if ((track.header.loopBars || 4) < targetBars) {
+          track.header.loopBars = targetBars;
+        }
+      } else if (ui.drumInsertMode === 'fill_4') {
+        const neededBars = Math.ceil((playhead + 64) / 16);
+        const targetBars = neededBars <= 4 ? 4 : (neededBars <= 8 ? 8 : 16);
+        if ((track.header.loopBars || 4) < targetBars) {
+          track.header.loopBars = targetBars;
+        }
+      }
+
       const loopSteps = Math.max(16, (track.header.loopBars || 4) * 16);
-      const count = DRM_BANKS.insertPatternAtPlayhead(track.drumBus, dPat, ui.selectedDrumInstrument, playhead, ui.insertMode, loopSteps);
+      const count = DRM_BANKS.insertPatternAtPlayhead(track.drumBus, dPat, ui.selectedDrumInstrument, playhead, ui.drumInsertMode, loopSteps);
       track.bankRefs.drumBankId = dPat.bankId || '';
       track.bankRefs.drumPatternId = dPat.id;
       S.syncActiveSlotFromTrack(track);
-      S.showToast(`Inserted "${dPat.name}" [${ui.selectedDrumInstrument.toUpperCase()}] (${count} hits)`);
+      const modeTag = ui.drumInsertMode === 'fill_8' ? ' [8B]' : (ui.drumInsertMode === 'fill_4' ? ' [4B]' : '');
+      S.showToast(`Inserted "${dPat.name}" [${ui.selectedDrumInstrument.toUpperCase()}]${modeTag} (${count} hits)`);
       if (ui.onTrackChanged) ui.onTrackChanged();
       render();
     });
@@ -689,7 +882,9 @@ window.NCS_MUSIC_PANEL = (() => {
       track.exportNaming.presetSlug = e.target.value;
       updateExportPreview();
     });
-    root.querySelector('#musRollNameBtn')?.addEventListener('click', () => {
+    root.querySelector('#musRollNameBtn')?.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
       track.exportNaming.presetSlug = '';
       track.exportNaming.lockedFallbackName = S.rollCyberpunkName();
       const inp = root.querySelector('#musExportSlugInput');
@@ -733,6 +928,7 @@ window.NCS_MUSIC_PANEL = (() => {
       if (loaded) {
         if (ui.onBeforeEdit) ui.onBeforeEdit();
         PRESET_IO.applyScopedMusicPayload(loaded, track, activeLane || track.synthLanes[0]);
+        S.syncActiveSlotFromTrack(track);
         if (ui.onTrackChanged) ui.onTrackChanged();
         render();
         S.showToast(`Loaded ${scope}: ${name}`);
@@ -836,18 +1032,15 @@ window.NCS_AUDIO_APP = (() => {
   }
 
   function seedStarterDemo() {
-    // Seed default SFX cue (Shock 35% Chain Arc) into bank
     SFX_P.applyPresetToCue(appState.activeCue, 'sfx_shock_arc');
     appState.sfxBank.cues[appState.activeCue.cueId] = JSON.parse(JSON.stringify(appState.activeCue));
 
-    // Seed starter console synth patches & Kabuki Synthwave kit so Play works right away
     SYN_P.applyPresetToLane(appState.track.synthLanes[0], 'nes_pulse_25');
     SYN_P.applyPresetToLane(appState.track.synthLanes[1], 'std_tyger_arp');
     SYN_P.applyPresetToLane(appState.track.synthLanes[2], 'nes_tri_bass');
     SYN_P.applyPresetToLane(appState.track.synthLanes[3], 'snes_warm_pad');
     DRM_P.applyKitToDrumBus(appState.track.drumBus, 'kit_kabuki_synthwave');
 
-    // Populate starter Cyberpunk arp, bass, pad & drum groove into Sequence Step 1
     const arpPat = SYN_BANKS.findPatternById('sw_cyber_arp16');
     const bassPat = SYN_BANKS.findPatternById('sw_driving_bass');
     const padPat = SYN_BANKS.findPatternById('sw_kabuki_cm');

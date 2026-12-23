@@ -7,8 +7,9 @@
 //   3. synth_bus   (all synth lanes + synth bus FX + hardware cap)
 //   4. full_track  (complete multi-track project)
 //   5. sfx_cue     (individual SFX cue setup)
-// Also provides JSON file import auto-detection and Undo/Redo snapshot history
-// so Random, Mut8, MIDI imports, and pattern splices are always reversible.
+// PLUS dedicated Patch-Only Instrument Presets (Synth patches & Drum Kits)
+// that save/load tone/ADSR/FX without wiping lane notes or drum steps.
+// Also provides JSON file import auto-detection and Undo/Redo snapshot history.
 // Depends on: audio-studio/src/audio_schema.js, audio-studio/src/exporters_audio.js
 // ============================================================================
 window.NCS_PRESET_IO = (() => {
@@ -16,6 +17,7 @@ window.NCS_PRESET_IO = (() => {
   const EXP = window.NCS_AUDIO_EXPORT;
 
   const STORAGE_KEY = 'ncs_audio_studio_saved_setups_v1';
+  const INST_PRESET_KEY = 'ncs_audio_studio_user_inst_presets_v1';
   const MAX_HISTORY = 30;
 
   const history = {
@@ -95,6 +97,179 @@ window.NCS_PRESET_IO = (() => {
     return true;
   }
 
+  // --------------------------------------------------------------------------
+  // PATCH-ONLY USER INSTRUMENT PRESETS (SYNTH PATCHES & DRUM KITS)
+  // Preserves lane notes & drum hits when loading tone/envelope/FX presets!
+  // --------------------------------------------------------------------------
+  function readInstPresets() {
+    const empty = { synth: {}, drum_kit: {} };
+    try {
+      const raw = localStorage.getItem(INST_PRESET_KEY);
+      if (!raw) return empty;
+      const parsed = JSON.parse(raw);
+      return Object.assign(empty, parsed && typeof parsed === 'object' ? parsed : {});
+    } catch (_) {
+      return empty;
+    }
+  }
+
+  function writeInstPresets(store) {
+    try {
+      localStorage.setItem(INST_PRESET_KEY, JSON.stringify(store));
+      return true;
+    } catch (err) {
+      console.error('NCS_PRESET_IO writeInstPresets error:', err);
+      S.showToast('LocalStorage full or blocked');
+      return false;
+    }
+  }
+
+  function listInstrumentPresets(kind) {
+    const store = readInstPresets();
+    const bucket = store[kind] || {};
+    return Object.keys(bucket).sort((a, b) => a.localeCompare(b));
+  }
+
+  function saveSynthPreset(name, lane) {
+    const cleanName = String(name || '').trim();
+    if (!cleanName || !lane) {
+      S.showToast('Enter a synth preset name');
+      return false;
+    }
+    const store = readInstPresets();
+    store.synth[cleanName] = {
+      presetKind: 'synth',
+      name: cleanName,
+      savedAt: new Date().toISOString(),
+      patch: {
+        wave: lane.wave || 'square',
+        duty: lane.duty != null ? lane.duty : 0.5,
+        octaveOffset: S.clamp(lane.octaveOffset || 0, S.OCTAVE_MIN, S.OCTAVE_MAX),
+        adsr: Object.assign({ attackMs: 8, decayMs: 140, sustain: 0.55, releaseMs: 120 }, lane.adsr || {}),
+        gain: lane.gain != null ? lane.gain : 0.72,
+        pan: lane.pan != null ? lane.pan : 0,
+        fxChain: lane.fxChain ? JSON.parse(JSON.stringify(lane.fxChain)) : S.createDefaultFxChain()
+      }
+    };
+    if (writeInstPresets(store)) {
+      lane.presetId = `user:${cleanName}`;
+      S.showToast(`Saved synth preset: ${cleanName}`);
+      return true;
+    }
+    return false;
+  }
+
+  function applySynthPreset(name, lane) {
+    if (!lane) return false;
+    const cleanName = String(name || '').replace(/^user:/, '').trim();
+    const store = readInstPresets();
+    const entry = store.synth && store.synth[cleanName];
+    if (!entry || !entry.patch) {
+      S.showToast(`Synth preset not found: ${cleanName}`);
+      return false;
+    }
+    const p = entry.patch;
+    lane.presetId = `user:${cleanName}`;
+    lane.wave = p.wave || lane.wave;
+    lane.duty = p.duty != null ? p.duty : 0.5;
+    lane.octaveOffset = S.clamp(p.octaveOffset || 0, S.OCTAVE_MIN, S.OCTAVE_MAX);
+    if (p.adsr) lane.adsr = Object.assign({}, p.adsr);
+    lane.gain = p.gain != null ? p.gain : 0.72;
+    lane.pan = p.pan != null ? p.pan : 0;
+    if (p.fxChain) lane.fxChain = JSON.parse(JSON.stringify(p.fxChain));
+    return true;
+  }
+
+  function deleteSynthPreset(name) {
+    const cleanName = String(name || '').replace(/^user:/, '').trim();
+    const store = readInstPresets();
+    if (!store.synth || !store.synth[cleanName]) return false;
+    delete store.synth[cleanName];
+    writeInstPresets(store);
+    S.showToast(`Deleted synth preset: ${cleanName}`);
+    return true;
+  }
+
+  function saveDrumKitPreset(name, drumBus) {
+    const cleanName = String(name || '').trim();
+    if (!cleanName || !drumBus) {
+      S.showToast('Enter a drum kit preset name');
+      return false;
+    }
+    const store = readInstPresets();
+    store.drum_kit[cleanName] = {
+      presetKind: 'drum_kit',
+      name: cleanName,
+      savedAt: new Date().toISOString(),
+      patch: {
+        gain: drumBus.gain != null ? drumBus.gain : 0.85,
+        channelSettings: drumBus.channelSettings
+          ? JSON.parse(JSON.stringify(drumBus.channelSettings))
+          : S.createDefaultDrumBus().channelSettings,
+        fxChain: drumBus.fxChain
+          ? JSON.parse(JSON.stringify(drumBus.fxChain))
+          : S.createDefaultFxChain()
+      }
+    };
+    if (writeInstPresets(store)) {
+      drumBus.presetId = `user:${cleanName}`;
+      S.showToast(`Saved drum kit preset: ${cleanName}`);
+      return true;
+    }
+    return false;
+  }
+
+  function applyDrumKitPreset(name, drumBus) {
+    if (!drumBus) return false;
+    const cleanName = String(name || '').replace(/^user:/, '').trim();
+    const store = readInstPresets();
+    const entry = store.drum_kit && store.drum_kit[cleanName];
+    if (!entry || !entry.patch) {
+      S.showToast(`Drum kit preset not found: ${cleanName}`);
+      return false;
+    }
+    const p = entry.patch;
+    drumBus.presetId = `user:${cleanName}`;
+    drumBus.gain = p.gain != null ? p.gain : 0.85;
+    if (p.channelSettings) {
+      const next = JSON.parse(JSON.stringify(p.channelSettings));
+      // Preserve current channel mute states when auditioning kits
+      S.DRUM_CHANNELS.forEach(ch => {
+        if (next[ch] && drumBus.channelSettings && drumBus.channelSettings[ch]) {
+          next[ch].mute = !!drumBus.channelSettings[ch].mute;
+        }
+      });
+      drumBus.channelSettings = next;
+    }
+    if (p.fxChain) drumBus.fxChain = JSON.parse(JSON.stringify(p.fxChain));
+    return true;
+  }
+
+  function deleteDrumKitPreset(name) {
+    const cleanName = String(name || '').replace(/^user:/, '').trim();
+    const store = readInstPresets();
+    if (!store.drum_kit || !store.drum_kit[cleanName]) return false;
+    delete store.drum_kit[cleanName];
+    writeInstPresets(store);
+    S.showToast(`Deleted drum kit preset: ${cleanName}`);
+    return true;
+  }
+
+  function exportInstrumentPresetJson(kind, name) {
+    const cleanName = String(name || '').replace(/^user:/, '').trim();
+    const store = readInstPresets();
+    const entry = store[kind] && store[kind][cleanName];
+    if (!entry) {
+      S.showToast('Select a saved user preset to export');
+      return false;
+    }
+    const slug = S.sanitizeSlug(cleanName) || 'preset';
+    const filename = `ncs_${kind}_${slug}.json`;
+    S.downloadFile(JSON.stringify(entry, null, 2), filename, 'application/json;charset=utf-8');
+    S.showToast(`Exported ${filename}`);
+    return true;
+  }
+
   // Convenience scoped save helpers matching the 4 user-requested Music tiers
   function saveScopedMusicSetup(scope, name, track, activeLane) {
     const payload = EXP.buildScopedMusicPayload(track, scope, activeLane);
@@ -152,8 +327,8 @@ window.NCS_PRESET_IO = (() => {
   }
 
   /**
-   * Smart JSON File Importer: auto-detects Music setup (any of the 4 scopes),
-   * SFX Bank / Cue, or Pattern Bank JSON when uploaded or dropped onto the studio.
+   * Smart JSON File Importer: auto-detects Instrument Preset, Pattern Bank,
+   * SFX Bank / Cue, or Music setup (any of the 4 scopes).
    */
   async function importJsonFile(file, studioRefs) {
     if (!file) return null;
@@ -167,6 +342,21 @@ window.NCS_PRESET_IO = (() => {
     }
 
     const refs = studioRefs || {};
+
+    // Case 0: Patch-Only User Instrument Preset JSON (synth or drum_kit)
+    if ((parsed.presetKind === 'synth' || parsed.presetKind === 'drum_kit') && parsed.patch && parsed.name) {
+      const store = readInstPresets();
+      const kind = parsed.presetKind;
+      store[kind][parsed.name] = parsed;
+      writeInstPresets(store);
+      if (kind === 'synth' && refs.activeLane) {
+        applySynthPreset(parsed.name, refs.activeLane);
+      } else if (kind === 'drum_kit' && refs.track && refs.track.drumBus) {
+        applyDrumKitPreset(parsed.name, refs.track.drumBus);
+      }
+      S.showToast(`Imported ${kind.replace('_', ' ')} preset: ${parsed.name}`);
+      return { type: 'instrument_preset', kind, name: parsed.name };
+    }
 
     // Case A: Auto-discoverable Synth or Drum Pattern Bank JSON
     if (parsed.bankId && parsed.genre) {
@@ -215,7 +405,7 @@ window.NCS_PRESET_IO = (() => {
   }
 
   // --------------------------------------------------------------------------
-  // UNDO / REDO SNAPSHOT STACK (GUARDS RANDOM, MUT8, MIDI, & GRID EDITS)
+  // UNDO / REDO SNAPSHOT STACK (GUARDS RANDOM, MUT8, RUSH, MIDI, & GRID EDITS)
   // --------------------------------------------------------------------------
   function pushSnapshot(snapshotObj) {
     if (!snapshotObj) return;
@@ -261,6 +451,14 @@ window.NCS_PRESET_IO = (() => {
     saveSetup,
     loadSetup,
     deleteSetup,
+    listInstrumentPresets,
+    saveSynthPreset,
+    applySynthPreset,
+    deleteSynthPreset,
+    saveDrumKitPreset,
+    applyDrumKitPreset,
+    deleteDrumKitPreset,
+    exportInstrumentPresetJson,
     saveScopedMusicSetup,
     applyScopedMusicPayload,
     importJsonFile,

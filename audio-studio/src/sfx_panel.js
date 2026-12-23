@@ -2,6 +2,8 @@
 // NIGHT CITY SLAY // 8-BIT AUDIO & MUSIC STUDIO — LEFT SFX LAB PANEL
 // File 12: audio-studio/src/sfx_panel.js
 // Renders & controls the entire Left Pane (Sound FX Lab):
+// - All 7 SFX Lab modules collapsible with persisted open/closed state
+//   (localStorage) so edits & re-renders never pop closed sections back open
 // - Top Waveform Viewer (<canvas>) showing both live oscilloscope & offline
 //   static waveform preview with WAV trim start/end overlays
 // - Drag-and-drop / File Select .WAV -> 8-bit/16-bit Game Format converter
@@ -23,6 +25,42 @@ window.NCS_SFX_PANEL = (() => {
   const SFX_P = window.NCS_SFX_PRESETS;
   const PRESET_IO = window.NCS_PRESET_IO;
 
+  const CARDS_STORAGE_KEY = 'ncs_audio_studio_sfx_cards_v1';
+
+  function loadCardStates() {
+    const defaults = {
+      waveform: true,
+      wavConvert: true,
+      presetBank: true,
+      synth: true,
+      mut8Shock: false,
+      fx: true,
+      exportSave: true
+    };
+    try {
+      const raw = localStorage.getItem(CARDS_STORAGE_KEY);
+      if (!raw) return defaults;
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaults, parsed && typeof parsed === 'object' ? parsed : {});
+    } catch (_) {
+      return defaults;
+    }
+  }
+
+  function persistCardStates(map) {
+    try {
+      localStorage.setItem(CARDS_STORAGE_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
+  function escapeAttr(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
   const ui = {
     container: null,
     getBank: null,
@@ -34,7 +72,8 @@ window.NCS_SFX_PANEL = (() => {
     staticPreviewSamples: null,
     staticDurationMs: 0,
     liveScopeUntil: 0,
-    rafId: null
+    rafId: null,
+    openCards: loadCardStates()
   };
 
   // --------------------------------------------------------------------------
@@ -227,6 +266,9 @@ window.NCS_SFX_PANEL = (() => {
         cue.cueId = cleanSlug;
       }
 
+      ui.openCards.wavConvert = true;
+      persistCardStates(ui.openCards);
+
       reprocessUploadedWav();
       render();
       ENG.playSfxCue(cue);
@@ -273,6 +315,7 @@ window.NCS_SFX_PANEL = (() => {
     const mut = cue.mut8Variants;
     const shock = cue.reactiveHooks.shockChain;
     const wf = cue.waveformImport;
+    const oc = ui.openCards;
     const maxWavMs = ui.rawUploadedAudioBuffer
       ? Math.round((ui.rawUploadedAudioBuffer.length / ui.rawUploadedAudioBuffer.sampleRate) * 1000)
       : (wf && wf.trimEndMs ? wf.trimEndMs : 1000);
@@ -280,9 +323,9 @@ window.NCS_SFX_PANEL = (() => {
     // Preset selector grouped by category
     const presetGroups = SFX_P.listCategories().map(cat => {
       const opts = SFX_P.PRESETS.filter(p => p.category === cat)
-        .map(p => `<option value="${p.id}" ${cue.cueId === p.id ? 'selected' : ''}>${p.name}</option>`)
+        .map(p => `<option value="${escapeAttr(p.id)}" ${cue.cueId === p.id ? 'selected' : ''}>${escapeAttr(p.name)}</option>`)
         .join('');
-      return `<optgroup label="${cat.toUpperCase()}">${opts}</optgroup>`;
+      return `<optgroup label="${escapeAttr(cat.toUpperCase())}">${opts}</optgroup>`;
     }).join('');
 
     // FX chain rows (checkbox + mix slider/box + integer count box)
@@ -291,7 +334,7 @@ window.NCS_SFX_PANEL = (() => {
       const pct = Math.round((slot.amt || 0) * 100);
       return (
         `<div class="fx-slot-row ${slot.on ? 'is-on' : ''}">` +
-          `<label class="fx-chk-lbl" title="${meta.desc}"><input type="checkbox" data-sfx-fx-on="${meta.id}" ${slot.on ? 'checked' : ''} /> ${meta.label}</label>` +
+          `<label class="fx-chk-lbl" title="${escapeAttr(meta.desc)}"><input type="checkbox" data-sfx-fx-on="${meta.id}" ${slot.on ? 'checked' : ''} /> ${meta.label}</label>` +
           `<input type="range" class="ctrl-range" data-sfx-fx-amt="${meta.id}" min="0" max="100" step="1" value="${pct}" />` +
           `<input type="number" class="ctrl-num" data-sfx-fx-amt="${meta.id}" min="0" max="100" step="1" value="${pct}" />` +
           `<span class="ctrl-unit">%</span>` +
@@ -316,12 +359,15 @@ window.NCS_SFX_PANEL = (() => {
     const savedSfxList = PRESET_IO.listSetups('sfx_cue');
 
     ui.container.innerHTML =
-      // 1. TOP WAVEFORM VIEWER + PLAYBACK BAR
-      `<div class="studio-card">` +
-        `<div class="card-title-row">` +
+      // 1. COLLAPSIBLE: TOP WAVEFORM VIEWER + PLAYBACK BAR
+      `<details class="studio-card" data-sfx-card="waveform" ${oc.waveform ? 'open' : ''}>` +
+        `<summary class="card-title-row">` +
           `<span class="title-cyan">WAVEFORM VIEWER</span>` +
-          `<span id="sfxWaveMeta" class="mini-badge">READY</span>` +
-        `</div>` +
+          `<span class="btn-row">` +
+            `<span id="sfxWaveMeta" class="mini-badge">READY</span>` +
+            `<span class="card-caret">▾</span>` +
+          `</span>` +
+        `</summary>` +
         `<canvas id="sfxWaveformCanvas" class="waveform-canvas" width="320" height="84"></canvas>` +
         `<div class="btn-row mt-1">` +
           `<button type="button" id="sfxPlayBtn" class="btn-neon-yellow flex-1">▶ PLAY SFX</button>` +
@@ -329,59 +375,65 @@ window.NCS_SFX_PANEL = (() => {
           `<button type="button" id="sfxRandomBtn" class="btn-dark" title="Randomize SFX parameters">RND</button>` +
           `<button type="button" id="sfxMut8Btn" class="btn-neon-pink" title="Mut8 subtle cyberpunk variation">MUT8</button>` +
         `</div>` +
-      `</div>` +
+      `</details>` +
 
-      // 2. WAV DROPZONE & 8-BIT GAME FORMAT CONVERTER
-      `<div class="studio-card">` +
-        `<div class="card-title-row">` +
+      // 2. COLLAPSIBLE: WAV DROPZONE & 8-BIT GAME FORMAT CONVERTER
+      `<details class="studio-card" data-sfx-card="wavConvert" ${oc.wavConvert ? 'open' : ''}>` +
+        `<summary class="card-title-row">` +
           `<span class="title-yellow">WAV → 8-BIT CONVERTER</span>` +
-          `<select id="sfxSourceModeSel" class="mini-select">` +
-            `<option value="synth" ${cue.sourceMode === 'synth' ? 'selected' : ''}>Synth Only</option>` +
-            `<option value="wav_import" ${cue.sourceMode === 'wav_import' ? 'selected' : ''}>WAV Only</option>` +
-            `<option value="hybrid" ${cue.sourceMode === 'hybrid' ? 'selected' : ''}>Hybrid (WAV+Synth)</option>` +
-          `</select>` +
-        `</div>` +
-        `<div id="sfxWavDropzone" class="dropzone">` +
-          `<span>${wf ? `WAV: ${wf.origFilename} (${wf.durationMs || 0}ms)` : 'Drop .WAV here or click to convert for game'}</span>` +
-          `<input id="sfxWavFileInput" type="file" accept=".wav,audio/*" class="hidden" />` +
-        `</div>` +
-        (wf ? (
-          `<div class="grid-2 mt-1">` +
-            `<label class="mini-field">Bits<select id="sfxWavBits" class="mini-select"><option value="8" ${wf.bitDepth === 8 ? 'selected' : ''}>8-Bit</option><option value="16" ${wf.bitDepth === 16 ? 'selected' : ''}>16-Bit</option></select></label>` +
-            `<label class="mini-field">Rate<select id="sfxWavRate" class="mini-select"><option value="11025" ${wf.targetRate === 11025 ? 'selected' : ''}>11 kHz</option><option value="22050" ${wf.targetRate === 22050 ? 'selected' : ''}>22 kHz</option><option value="44100" ${wf.targetRate === 44100 ? 'selected' : ''}>44 kHz</option></select></label>` +
+          `<span class="card-caret">▾</span>` +
+        `</summary>` +
+        `<div class="stack-xs mt-1">` +
+          `<div class="btn-row">` +
+            `<span class="ctrl-lbl">Source:</span>` +
+            `<select id="sfxSourceModeSel" class="mini-select flex-1">` +
+              `<option value="synth" ${cue.sourceMode === 'synth' ? 'selected' : ''}>Synth Only</option>` +
+              `<option value="wav_import" ${cue.sourceMode === 'wav_import' ? 'selected' : ''}>WAV Only</option>` +
+              `<option value="hybrid" ${cue.sourceMode === 'hybrid' ? 'selected' : ''}>Hybrid (WAV+Synth)</option>` +
+            `</select>` +
           `</div>` +
-          sliderRowHtml('wfTrimStart', 'Trim In', 0, Math.max(50, maxWavMs - 20), 5, wf.trimStartMs || 0, 'ms') +
-          sliderRowHtml('wfTrimEnd', 'Trim Out', 20, Math.max(50, maxWavMs), 5, wf.trimEndMs || maxWavMs, 'ms') +
-          `<div class="btn-row mt-1">` +
-            `<label class="tok-chk"><input type="checkbox" id="sfxWavNormChk" ${wf.normalize !== false ? 'checked' : ''} /> Normalize</label>` +
-            `<button type="button" id="sfxClearWavBtn" class="btn-dark tiny">Clear WAV</button>` +
-          `</div>`
-        ) : '') +
-      `</div>` +
+          `<div id="sfxWavDropzone" class="dropzone">` +
+            `<span>${wf ? `WAV: ${escapeAttr(wf.origFilename)} (${wf.durationMs || 0}ms)` : 'Drop .WAV here or click to convert for game'}</span>` +
+            `<input id="sfxWavFileInput" type="file" accept=".wav,audio/*" class="hidden" />` +
+          `</div>` +
+          (wf ? (
+            `<div class="grid-2 mt-1">` +
+              `<label class="mini-field">Bits<select id="sfxWavBits" class="mini-select"><option value="8" ${wf.bitDepth === 8 ? 'selected' : ''}>8-Bit</option><option value="16" ${wf.bitDepth === 16 ? 'selected' : ''}>16-Bit</option></select></label>` +
+              `<label class="mini-field">Rate<select id="sfxWavRate" class="mini-select"><option value="11025" ${wf.targetRate === 11025 ? 'selected' : ''}>11 kHz</option><option value="22050" ${wf.targetRate === 22050 ? 'selected' : ''}>22 kHz</option><option value="44100" ${wf.targetRate === 44100 ? 'selected' : ''}>44 kHz</option></select></label>` +
+            `</div>` +
+            sliderRowHtml('wfTrimStart', 'Trim In', 0, Math.max(50, maxWavMs - 20), 5, wf.trimStartMs || 0, 'ms') +
+            sliderRowHtml('wfTrimEnd', 'Trim Out', 20, Math.max(50, maxWavMs), 5, wf.trimEndMs || maxWavMs, 'ms') +
+            `<div class="btn-row mt-1">` +
+              `<label class="tok-chk"><input type="checkbox" id="sfxWavNormChk" ${wf.normalize !== false ? 'checked' : ''} /> Normalize</label>` +
+              `<button type="button" id="sfxClearWavBtn" class="btn-dark tiny">Clear WAV</button>` +
+            `</div>`
+          ) : '') +
+        `</div>` +
+      `</details>` +
 
-      // 3. SFX PRESETS & BANK CUES
-      `<details open class="studio-card">` +
-        `<summary class="card-title-row"><span class="title-cyan">PRESET &amp; CUE BANK (${bankCueIds.length})</span><span>▾</span></summary>` +
+      // 3. COLLAPSIBLE: SFX PRESETS & BANK CUES
+      `<details class="studio-card" data-sfx-card="presetBank" ${oc.presetBank ? 'open' : ''}>` +
+        `<summary class="card-title-row"><span class="title-cyan">PRESET &amp; CUE BANK (${bankCueIds.length})</span><span class="card-caret">▾</span></summary>` +
         `<div class="stack-sm mt-1">` +
           `<select id="sfxPresetSelect" class="full-select"><option value="">-- Load Night City SFX Preset --</option>${presetGroups}</select>` +
           `<div class="grid-2">` +
-            `<label class="mini-field">Cue ID<input id="sfxCueIdInput" type="text" class="mini-input" value="${cue.cueId || ''}" /></label>` +
+            `<label class="mini-field">Cue ID<input id="sfxCueIdInput" type="text" class="mini-input" value="${escapeAttr(cue.cueId || '')}" /></label>` +
             `<label class="mini-field">Category<select id="sfxCatSelect" class="mini-select">` +
-              SFX_P.listCategories().map(c => `<option value="${c}" ${cue.category === c ? 'selected' : ''}>${c.toUpperCase()}</option>`).join('') +
+              SFX_P.listCategories().map(c => `<option value="${escapeAttr(c)}" ${cue.category === c ? 'selected' : ''}>${escapeAttr(c.toUpperCase())}</option>`).join('') +
             `</select></label>` +
           `</div>` +
           `<div class="btn-row">` +
             `<button type="button" id="sfxAddToBankBtn" class="btn-neon-green flex-1">+ Save Cue to Bank</button>` +
             `<select id="sfxBankCueSelect" class="mini-select flex-1"><option value="">Bank Cues (${bankCueIds.length})</option>` +
-              bankCueIds.map(id => `<option value="${id}" ${id === cue.cueId ? 'selected' : ''}>${id}</option>`).join('') +
+              bankCueIds.map(id => `<option value="${escapeAttr(id)}" ${id === cue.cueId ? 'selected' : ''}>${escapeAttr(id)}</option>`).join('') +
             `</select>` +
           `</div>` +
         `</div>` +
       `</details>` +
 
-      // 4. SYNTH TRANSIENT & ENVELOPE CONTROLS (Sliders + Textboxes)
-      `<details open class="studio-card">` +
-        `<summary class="card-title-row"><span class="title-yellow">8-BIT TRANSIENT SYNTH</span><span>▾</span></summary>` +
+      // 4. COLLAPSIBLE: SYNTH TRANSIENT & ENVELOPE CONTROLS (Sliders + Textboxes)
+      `<details class="studio-card" data-sfx-card="synth" ${oc.synth ? 'open' : ''}>` +
+        `<summary class="card-title-row"><span class="title-yellow">8-BIT TRANSIENT SYNTH</span><span class="card-caret">▾</span></summary>` +
         `<div class="stack-xs mt-1">` +
           `<div class="grid-2">` +
             `<label class="mini-field">Wave<select id="sfxWaveSel" class="mini-select">` +
@@ -405,9 +457,9 @@ window.NCS_SFX_PANEL = (() => {
         `</div>` +
       `</details>` +
 
-      // 5. MUT8 VARIATIONS & SHOCK 35% CHAIN ARC HOOK
-      `<details class="studio-card">` +
-        `<summary class="card-title-row"><span class="title-pink">MUT8 POOLS &amp; SHOCK ARC HOOK</span><span>▾</span></summary>` +
+      // 5. COLLAPSIBLE: MUT8 VARIATIONS & SHOCK 35% CHAIN ARC HOOK
+      `<details class="studio-card" data-sfx-card="mut8Shock" ${oc.mut8Shock ? 'open' : ''}>` +
+        `<summary class="card-title-row"><span class="title-pink">MUT8 POOLS &amp; SHOCK ARC HOOK</span><span class="card-caret">▾</span></summary>` +
         `<div class="stack-xs mt-1">` +
           `<div class="btn-row">` +
             `<label class="tok-chk"><input type="checkbox" id="sfxMut8EnableChk" ${mut.enabled ? 'checked' : ''} /> Enable Mut8 Variations</label>` +
@@ -423,20 +475,23 @@ window.NCS_SFX_PANEL = (() => {
         `</div>` +
       `</details>` +
 
-      // 6. SFX EFFECTS MODULE (Checkboxes + Mix + Integer Count)
-      `<details open class="studio-card">` +
-        `<summary class="card-title-row"><span class="title-cyan">SFX EFFECTS (MIX % &amp; COUNT)</span><span>▾</span></summary>` +
+      // 6. COLLAPSIBLE: SFX EFFECTS MODULE (Checkboxes + Mix + Integer Count)
+      `<details class="studio-card" data-sfx-card="fx" ${oc.fx ? 'open' : ''}>` +
+        `<summary class="card-title-row"><span class="title-cyan">SFX EFFECTS (MIX % &amp; COUNT)</span><span class="card-caret">▾</span></summary>` +
         `<div class="stack-xs mt-1">${fxRowsHtml}</div>` +
       `</details>` +
 
-      // 7. LOCAL SFX SETUPS & EXPORT BAR (Game JSON + WAV + Send to Game)
-      `<div class="studio-card">` +
-        `<div class="card-title-row">` +
+      // 7. COLLAPSIBLE: LOCAL SFX SETUPS & EXPORT BAR (Game JSON + WAV + Send to Game)
+      `<details class="studio-card" data-sfx-card="exportSave" ${oc.exportSave ? 'open' : ''}>` +
+        `<summary class="card-title-row">` +
           `<span class="title-yellow">SFX EXPORT (GAME + .WAV)</span>` +
-          `<button type="button" id="sfxRollNameBtn" class="btn-dark tiny" title="Roll random Cyberpunk Library name">Roll Name</button>` +
-        `</div>` +
+          `<span class="btn-row">` +
+            `<button type="button" id="sfxRollNameBtn" class="btn-dark tiny" title="Roll random Cyberpunk Library name">Roll Name</button>` +
+            `<span class="card-caret">▾</span>` +
+          `</span>` +
+        `</summary>` +
         `<div class="stack-xs mt-1">` +
-          `<input id="sfxExportSlugInput" type="text" class="full-input" placeholder="Preset slug (blank = Cyberpunk Name Library)" value="${(cue.exportMeta && cue.exportMeta.presetSlug) || ''}" />` +
+          `<input id="sfxExportSlugInput" type="text" class="full-input" placeholder="Preset slug (blank = Cyberpunk Name Library)" value="${escapeAttr((cue.exportMeta && cue.exportMeta.presetSlug) || '')}" />` +
           `<div class="tok-wrap">${tokenChecksHtml}</div>` +
           `<div class="export-preview-line">File: <strong id="sfxExportPreview"></strong></div>` +
           `<div class="grid-2">` +
@@ -450,13 +505,14 @@ window.NCS_SFX_PANEL = (() => {
           `<div class="divider"></div>` +
           `<div class="btn-row">` +
             `<select id="sfxSavedSetupSel" class="mini-select flex-1"><option value="">-- Saved SFX Setups (${savedSfxList.length}) --</option>` +
-              savedSfxList.map(n => `<option value="${n}">${n}</option>`).join('') +
+              savedSfxList.map(n => `<option value="${escapeAttr(n)}">${escapeAttr(n)}</option>`).join('') +
             `</select>` +
-            `<button type="button" id="sfxSaveLocalBtn" class="btn-dark tiny">Save</button>` +
+            `<button type="button" id="sfxSaveLocalBtn" class="btn-neon-green tiny">Save</button>` +
             `<button type="button" id="sfxLoadLocalBtn" class="btn-dark tiny">Load</button>` +
+            `<button type="button" id="sfxDelLocalBtn" class="btn-dark tiny danger">✕</button>` +
           `</div>` +
         `</div>` +
-      `</div>`;
+      `</details>`;
 
     bindEvents();
     updateExportPreview();
@@ -491,6 +547,18 @@ window.NCS_SFX_PANEL = (() => {
     if (!root) return;
     const bank = ui.getBank();
     const cue = ui.getCue();
+
+    // Persist collapsible module open/closed state across all re-renders
+    root.querySelectorAll('details[data-sfx-card]').forEach(det => {
+      det.addEventListener('toggle', () => {
+        const key = det.dataset.sfxCard;
+        ui.openCards[key] = det.open;
+        persistCardStates(ui.openCards);
+        if (key === 'waveform' && det.open) {
+          drawWaveformCanvas();
+        }
+      });
+    });
 
     // Play / Arc / Random / Mut8
     root.querySelector('#sfxPlayBtn')?.addEventListener('click', () => {
@@ -659,7 +727,9 @@ window.NCS_SFX_PANEL = (() => {
       cue.exportMeta.presetSlug = e.target.value;
       updateExportPreview();
     });
-    root.querySelector('#sfxRollNameBtn')?.addEventListener('click', () => {
+    root.querySelector('#sfxRollNameBtn')?.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
       cue.exportMeta.presetSlug = '';
       cue.exportMeta.lockedFallbackName = S.rollCyberpunkName();
       const inp = root.querySelector('#sfxExportSlugInput');
@@ -703,6 +773,11 @@ window.NCS_SFX_PANEL = (() => {
         ENG.playSfxCue(ui.getCue());
         startScopeAnimation(700);
       }
+    });
+    root.querySelector('#sfxDelLocalBtn')?.addEventListener('click', () => {
+      const sel = root.querySelector('#sfxSavedSetupSel');
+      const name = sel && sel.value;
+      if (name && PRESET_IO.deleteSetup('sfx_cue', name)) render();
     });
   }
 

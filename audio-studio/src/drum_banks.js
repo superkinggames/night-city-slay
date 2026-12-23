@@ -447,8 +447,15 @@ window.NCS_DRUM_BANKS = (() => {
     return null;
   }
 
+  const INSERT_MODES = [
+    { id: 'overwrite', label: 'Overwrite at Playhead' },
+    { id: 'shift',     label: 'Insert & Shift' },
+    { id: 'fill_4',    label: 'Tile 4 Bars from Playhead' },
+    { id: 'fill_8',    label: 'Tile 8 Bars from Playhead' }
+  ];
+
   // --------------------------------------------------------------------------
-  // PLAYHEAD INSERTION (SUPPORTS FULL KIT OR SINGLE DRUM INSTRUMENT!)
+  // PLAYHEAD INSERTION (FULL KIT OR SINGLE DRUM VOICE + 4/8-BAR TILING)
   // --------------------------------------------------------------------------
   function insertPatternAtPlayhead(drumBus, pattern, instrumentScope, playheadStep, insertMode, loopSteps) {
     if (!drumBus || !pattern) return 0;
@@ -459,35 +466,47 @@ window.NCS_DRUM_BANKS = (() => {
       ? [instrumentScope]
       : S.DRUM_CHANNELS.slice();
 
+    // Determine total span to fill (1 pattern, 4 bars = 64 steps, or 8 bars = 128 steps)
+    let spanSteps = patLen;
+    if (insertMode === 'fill_4') spanSteps = 64;
+    else if (insertMode === 'fill_8') spanSteps = 128;
+
     if (insertMode === 'shift') {
       drumBus.steps = (drumBus.steps || [])
         .map(s => (targetChannels.includes(s.ch) && s.step >= startStep)
-          ? Object.assign({}, s, { step: s.step + patLen })
+          ? Object.assign({}, s, { step: s.step + spanSteps })
           : s)
         .filter(s => s.step < maxStep);
     } else {
-      const endStep = startStep + patLen;
+      const endStep = startStep + spanSteps;
       drumBus.steps = (drumBus.steps || []).filter(s =>
         !targetChannels.includes(s.ch) || s.step < startStep || s.step >= endStep
       );
     }
 
     const accents = pattern.accents || {};
+    const reps = Math.max(1, Math.ceil(spanSteps / patLen));
     let inserted = 0;
-    for (const ch of targetChannels) {
-      const hitSteps = Array.isArray(pattern[ch]) ? pattern[ch] : [];
-      const chAccents = Array.isArray(accents[ch]) ? accents[ch] : [];
-      for (const localStep of hitSteps) {
-        const targetStep = startStep + Math.round(localStep);
-        if (targetStep < 0 || targetStep >= maxStep) continue;
-        const isAcc = chAccents.includes(localStep);
-        drumBus.steps.push({
-          ch,
-          step: targetStep,
-          vel: isAcc ? 122 : 104,
-          accent: isAcc
-        });
-        inserted++;
+
+    for (let r = 0; r < reps; r++) {
+      const tileOffset = r * patLen;
+      for (const ch of targetChannels) {
+        const hitSteps = Array.isArray(pattern[ch]) ? pattern[ch] : [];
+        const chAccents = Array.isArray(accents[ch]) ? accents[ch] : [];
+        for (const localStep of hitSteps) {
+          const offsetInSpan = tileOffset + Math.round(localStep);
+          if (offsetInSpan >= spanSteps) continue;
+          const targetStep = startStep + offsetInSpan;
+          if (targetStep < 0 || targetStep >= maxStep) continue;
+          const isAcc = chAccents.includes(localStep);
+          drumBus.steps.push({
+            ch,
+            step: targetStep,
+            vel: isAcc ? 122 : 104,
+            accent: isAcc
+          });
+          inserted++;
+        }
       }
     }
     drumBus.patternRef = pattern.id || pattern.name || '';
@@ -498,6 +517,7 @@ window.NCS_DRUM_BANKS = (() => {
   function getMeta() { return { count: state.banks.length, source: state.lastScanSource }; }
 
   return {
+    INSERT_MODES,
     scan,
     registerDroppedBank,
     listGenres,
