@@ -1,6 +1,8 @@
 // ============================================================================
 // NIGHT CITY SLAY // ENEMY SPAWNER & WEIGHTED ACTION AI (src/enemy_ai.js)
-// Implements CP - MDS Enemies!L2 ([DONE]) & Animations ANM-068:
+// Implements CP - MDS Enemies!L2, Combat Difficulty & Squad Size Scaling:
+// - +25% Enemy Max HP (1.25x) & +10% Enemy DMG (1.10x)
+// - Regular battles spawn 2-3 regular enemies; Boss battles ALWAYS spawn 1 Boss + 3 Regulars
 // - Per-encounter HP & Armor roll variance around base stats
 // - Weighted roguelike action roll pools (Attack, Defend, Heal, Buff, Daemon)
 // - Enemy Defense/Heal/Buff/Status-Cast execution with ANM-068 & Audio Spec §5
@@ -9,6 +11,8 @@
 // ============================================================================
 window.EnemyAI = (() => {
   const DAMAGE_WEATHER_STYLES = ["grunge", "wear", "rust"];
+  const ENEMY_HP_MULT = 1.25;  // +25% Enemy Max HP
+  const ENEMY_DMG_MULT = 1.10; // +10% Enemy Damage
 
   function randInt(lo, hi) {
     const a = Math.min(lo, hi);
@@ -60,7 +64,8 @@ window.EnemyAI = (() => {
 
   function instantiateEnemy(template, slotIdx, battleIdx, portraitIdx) {
     const tpl = template || buildFallbackTemplate("Hostile #" + (slotIdx + 1), "Scavengers", "NORM");
-    const hp = randInt(tpl.hpMin != null ? tpl.hpMin : tpl.hpBase, tpl.hpMax != null ? tpl.hpMax : tpl.hpBase);
+    const rawHp = randInt(tpl.hpMin != null ? tpl.hpMin : tpl.hpBase, tpl.hpMax != null ? tpl.hpMax : tpl.hpBase);
+    const hp = Math.max(1, Math.round(rawHp * ENEMY_HP_MULT));
     const armor = randInt(tpl.armorMin != null ? tpl.armorMin : tpl.armorBase, tpl.armorMax != null ? tpl.armorMax : tpl.armorBase);
     const ew = rollWeather();
     const id = "b" + battleIdx + "_" + slotIdx;
@@ -83,7 +88,7 @@ window.EnemyAI = (() => {
       xpReward: tpl.xp || 35,
       eddiesReward: tpl.eddies || 20,
       bonusDmg: 0,
-      dmgMult: 1.0,
+      dmgMult: ENEMY_DMG_MULT,
       counterDmg: 0,
       buffSilenced: false,
       actions: Array.isArray(tpl.actions) && tpl.actions.length ? tpl.actions : buildFallbackTemplate(tpl.name, tpl.faction, tpl.tier).actions,
@@ -132,25 +137,39 @@ window.EnemyAI = (() => {
       templates.push(pick0);
     }
 
-    // Slot 1: Tactical support / second combatant (ensures Shock Chain Arc & AoE have targets)
+    // Squad Size Scaling:
+    // - Boss encounters ALWAYS spawn with 3 regular escorts (1 Boss + 3 Regulars = 4 total)
+    // - Regular battles can spawn 2 or 3 regular enemies (up to 3)
+    // - Elite encounters spawn Elite + 1-2 regular escorts
     const supportPool = normPoolSecondary.length ? normPoolSecondary : normPoolPrimary;
-    let pick1 = supportPool.length
-      ? supportPool[Math.floor(Math.random() * supportPool.length)]
-      : buildFallbackTemplate(q.faction + " #2", q.faction, "NORM");
+    const extraCount = isBoss
+      ? 3
+      : (isElite ? (Math.random() < 0.5 ? 2 : 1) : (Math.random() < 0.55 ? 2 : 1));
 
-    // Vary normal pairs when pool has >1 unit type
-    if (!isBoss && !isElite && supportPool.length > 1 && pick1.id === templates[0].id) {
-      const alt = supportPool.filter(u => u.id !== templates[0].id);
-      if (alt.length) pick1 = alt[Math.floor(Math.random() * alt.length)];
+    for (let s = 0; s < extraCount; s++) {
+      let pick = supportPool.length
+        ? supportPool[Math.floor(Math.random() * supportPool.length)]
+        : buildFallbackTemplate(q.faction + " #" + (s + 2), q.faction, "NORM");
+
+      if (s === 0 && !isBoss && !isElite && supportPool.length > 1 && pick.id === templates[0].id) {
+        const alt = supportPool.filter(u => u.id !== templates[0].id);
+        if (alt.length) pick = alt[Math.floor(Math.random() * alt.length)];
+      }
+      templates.push(pick);
     }
-    templates.push(pick1);
 
-    // Ensure duplicate normal units get distinct "#1" / "#2" labels
     const enemies = templates.map((tpl, idx) => instantiateEnemy(tpl, idx, battleIdx, pOrder[idx % pOrder.length]));
-    if (enemies.length >= 2 && enemies[0].name === enemies[1].name) {
-      enemies[0].name += " #1";
-      enemies[1].name += " #2";
-    }
+
+    // Ensure duplicate unit names get distinct "#1", "#2", "#3" labels
+    const nameCounts = {};
+    enemies.forEach(e => { nameCounts[e.name] = (nameCounts[e.name] || 0) + 1; });
+    const seen = {};
+    enemies.forEach(e => {
+      if (nameCounts[e.name] > 1) {
+        seen[e.name] = (seen[e.name] || 0) + 1;
+        e.name = e.name + " #" + seen[e.name];
+      }
+    });
     return enemies;
   }
 

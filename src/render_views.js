@@ -22,6 +22,52 @@ window.RenderViews = (function () {
       .replace(/"/g, "&quot;");
   }
 
+  function eddiesSpan(amount, pulse) {
+    return '<span class="eddies-text' + (pulse ? " eddies-hub-pulse" : "") + '">E$' + amount + "</span>";
+  }
+
+  function isIntentRevealed(st, enemy) {
+    if (window.revealIntentsOverride === true) return true;
+    if (window.revealIntentsOverride === false) return false;
+    if (!enemy) return false;
+    if (enemy.status && enemy.status.PING) return true;
+    if (st && Array.isArray(st.cyberware)) {
+      const hasOptics = st.cyberware.some(cw =>
+        cw && (
+          cw.id === "basic_kiroshi_optics" ||
+          cw.id === "kiroshi_clairvoyant_optics" ||
+          cw.id === "kiroshi_the_oracle_optics" ||
+          cw.id === "kiroshi_stalker_optics" ||
+          cw.id === "kiroshi_cockatrice_optics"
+        )
+      );
+      if (hasOptics) return true;
+    }
+    return false;
+  }
+
+  function formatObscuredIntent(kind, tickVal, seed) {
+    const k = String(kind || "ATTACK").toUpperCase();
+    const labelMap = {
+      ATTACK: "ATTACK",
+      DEFEND: "DEFEND",
+      HEAL:   "HEAL",
+      BUFF:   "BUFF",
+      DAEMON: "DAEMON",
+      CANCELLED: "DISRUPTED"
+    };
+    const cat = labelMap[k] || "ACTION";
+    if (k === "CANCELLED") return "[DISRUPTED] ACTION CANCELLED";
+    const glyphs = window.NCS_CRYPTIC || ["░", "▒", "▓", "§", "Ø", "҂", "╳", "╬", "⌘", "¿"];
+    const t = Math.floor(tickVal || 0);
+    const s = seed || 0;
+    let stream = "";
+    for (let i = 0; i < 12; i++) {
+      stream += glyphs[(i + t + s) % glyphs.length];
+    }
+    return "[" + cat + "] " + stream;
+  }
+
   function incomingThreatTotal(st) {
     if (!st || st.phase !== "BATTLE") return 0;
     if (window.EnemyAI && typeof window.EnemyAI.getIncomingThreat === "function") {
@@ -221,7 +267,7 @@ window.RenderViews = (function () {
       '<div id="v-box" class="ascii-box cyan">' +
         '<div class="ascii-box-hdr">' +
           "<span>╟─V [" + escHtml(st.lifepath.toUpperCase()) + "]─╢</span>" +
-          '<span class="pill">GLITCH:T' + st.glitchTier + " | E$:" + st.eddies + " | L" + st.level + " • SC" + sc + "</span>" +
+          '<span class="pill">GLITCH:T' + st.glitchTier + " | " + eddiesSpan(st.eddies, st.phase === "HUB") + " | L" + st.level + " • SC" + sc + "</span>" +
         "</div>" +
         '<div class="v-grid">' +
           "<div>" +
@@ -337,10 +383,13 @@ window.RenderViews = (function () {
               ? window.SpriteFX.scrollingGlitchName(e.name, now, "dead-" + e.id)
               : e.name;
             const isDisabled = !dead && ((e.status && (e.status.BLIND || e.status.MALFUNCTION)) || e.intentKind === "CANCELLED");
+            const revealed = dead || e.intentKind === "CANCELLED" || isIntentRevealed(st, e);
             const intentCls = "intent-" + (dead ? "DEAD" : (e.intentKind || "ATTACK"));
             const intentText = dead
               ? "// SIGNAL LOST //"
-              : (isDisabled && e.intentKind !== "CANCELLED" ? "[DISABLED] " + e.intentDetail : "INTENT: " + e.intentDetail);
+              : (!revealed
+                  ? ("INTENT: " + formatObscuredIntent(e.intentKind, tick, i * 3 + 1))
+                  : (isDisabled && e.intentKind !== "CANCELLED" ? "[DISABLED] " + e.intentDetail : "INTENT: " + e.intentDetail));
             const isMech = !dead && window.CombatRules && window.CombatRules.isMechanicalUnit(e);
             const mods = [];
             if (isMech) mods.push("MECH•IMM:BLD/CTG");
@@ -354,7 +403,7 @@ window.RenderViews = (function () {
                 '<div><strong class="enemy-name-text">' + (sel ? "[X] " : "") + escHtml(displayName) + "</strong> [" + escHtml(e.tier) + "] HP:" + e.hp + "/" + e.maxHp + " ARM:" + e.armor + modStr + "</div>" +
                 '<div class="meter-line hp-low">[' + bar + "]</div>" +
                 renderStatusPills(e.status, e.statusAt, "enemy-" + e.id, now) +
-                '<div class="enemy-intent-line ' + intentCls + " " + (isDisabled ? "disabled-intent" : "") + '">' + escHtml(intentText) + "</div>" +
+                '<div class="enemy-intent-line ' + intentCls + " " + (isDisabled ? "disabled-intent" : "") + (!revealed ? " obscured-intent" : "") + '"' + (!revealed ? (' data-obscured-intent="1" data-intent-kind="' + escHtml(e.intentKind || "ATTACK") + '" data-intent-seed="' + (i * 3 + 1) + '"') : "") + '>' + escHtml(intentText) + "</div>" +
               "</div>"
             );
           }).join("") +
@@ -407,7 +456,7 @@ window.RenderViews = (function () {
       '<div class="ascii-box green">' +
         '<div class="ascii-box-hdr"><span>╔═BATTLE VICTORY═╗</span><button onclick="skipCard()">SKIP</button></div>' +
         '<div class="canvas-slot banner-slot"><canvas id="canvas-victory" class="sprite-canvas"></canvas></div>' +
-        '<div class="victory-ascii-box">PAYOUT: +E$' + w.ed + "  //  XP: +" + w.xp + scLine + "  //  SELECT 1 CARD</div>" +
+        '<div class="victory-ascii-box">PAYOUT: +' + eddiesSpan(w.ed, false) + "  //  XP: +" + w.xp + scLine + "  //  SELECT 1 CARD</div>" +
         tarotBlock +
         '<div class="card-grid">' +
           w.cards.map((c, i) =>
@@ -449,7 +498,7 @@ window.RenderViews = (function () {
       '<div class="ascii-box green">' +
         '<div class="ascii-box-hdr"><span>╔═ACT 1 COMPLETE // WATSON CLEARED═╗</span><button class="primary" onclick="rebootToTitle()">NEW RUN</button></div>' +
         '<div style="padding:8px;font-size:10px;color:var(--text);">' +
-          "LIFEPATH: <strong>" + escHtml(st.lifepath.toUpperCase()) + "</strong> // LEVEL: <strong>" + st.level + "</strong> // SC: <strong>" + sc + "</strong> // EDDIES: <strong>E$" + st.eddies + "</strong> // DECK: <strong>" + st.deck.length + "</strong>" +
+          "LIFEPATH: <strong>" + escHtml(st.lifepath.toUpperCase()) + "</strong> // LEVEL: <strong>" + st.level + "</strong> // SC: <strong>" + sc + "</strong> // EDDIES: <strong>" + eddiesSpan(st.eddies, false) + "</strong> // DECK: <strong>" + st.deck.length + "</strong>" +
         "</div>" +
       "</div>"
     );
@@ -475,6 +524,8 @@ window.RenderViews = (function () {
     renderVictoryHtml,
     renderHubHtml,
     renderFlatlineHtml,
-    renderActDoneHtml
+    renderActDoneHtml,
+    isIntentRevealed,
+    formatObscuredIntent
   };
 })();

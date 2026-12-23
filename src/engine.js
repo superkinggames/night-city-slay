@@ -32,7 +32,7 @@ window.ECG_FRAMES = [
 
 const DAMAGE_WEATHER_STYLES = ["grunge", "wear", "rust"];
 const GANG_FACTIONS = ["Scavengers", "Maelstrom", "Tyger Claws", "Animals"];
-const XP_SCALE_MULTIPLIER = 0.75; // -25% XP gain playtest pacing adjustment
+const XP_SCALE_MULTIPLIER = 0.5625; // Cumulative -25% + -25% XP gain pacing (~0.56x base)
 
 const CAT = window.NCS_CATALOG || {};
 const LIFEPATHS   = CAT.LIFEPATHS   || {};
@@ -128,6 +128,7 @@ function makeState(lpKey) {
     battleTickerTone: "cyan",
     enemies: [],
     targetIdx: 0,
+    relicUnlocked: false,
     glitchTier: 0,
     lethalOverrideUsed: false,
     victory: null,
@@ -1165,7 +1166,7 @@ function checkClear() {
     if (window.Progression) {
       const gainedLvls = window.Progression.awardXp(st, xp, logMsg);
       window.Progression.awardStreetCred(st, scXp, logMsg);
-      if (hasBoss) window.Progression.awardRelicPoints(st, 1, logMsg);
+      if (hasBoss && st.relicUnlocked) window.Progression.awardRelicPoints(st, 1, logMsg);
       if (gainedLvls > 0) {
         st.levelUpPulseUntil = performance.now() + 10000;
         emitBattleTicker("[▲▲▲] LEVEL UP! LVL " + st.level + " — CLICK V AVATAR!", "yellow");
@@ -1246,6 +1247,16 @@ function grantQuestCompletionRewards(st, opt) {
       st.deck.push({ ...lpCard, uid: "heist_" + Date.now() });
       logMsg(">> HEIST ICONIC REWARD (" + st.lifepath.toUpperCase() + "): [" + lpCard.name + "] added to Deck!");
     }
+  }
+  if (q.id === "q4" && !st.relicUnlocked) {
+    st.relicUnlocked = true;
+    const relicCw = window.NCS_CYBERWARE && window.NCS_CYBERWARE.get("relic_biochip");
+    if (relicCw && !st.cyberware.some(x => x.id === "relic_biochip")) {
+      st.cyberware.push({ ...relicCw });
+      if (window.CombatRules) window.CombatRules.syncPassiveVitals(st);
+    }
+    if (window.Progression) window.Progression.awardRelicPoints(st, 1, logMsg);
+    logMsg(">> [THE HEIST COMPLETE] RELIC BIOCHIP (JOHNNY) INSTALLED! Relic Tree & Misty's Relic services unlocked.");
   }
   if (window.Progression) {
     const scGain = Math.round((opt.kind === "MAIN" ? 55 : 40) * XP_SCALE_MULTIPLIER);

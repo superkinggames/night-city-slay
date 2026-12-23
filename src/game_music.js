@@ -4,10 +4,13 @@
 // v1.0 / v1.1 .JSON tracks (32-step Song Sequencer slots, 4 synth lanes,
 // 4-channel retro drums, insert & bus FX chains, CAP8 voice stealing).
 //
-// 7-Track Soundtrack Routing (assets/audio/music/):
-//   * TITLE / BOARD / HUB               -> watson_static_108B_Fm_CAP8.json
+// 10-Track Soundtrack Routing (assets/audio/music/):
+//   * TITLE / BOARD                     -> watson_static_108B_Fm_CAP8.json
+//   * HUB / Ripperdoc / Tension         -> sandevistan-burn_99B_Cm_CAP8.json
 //   * Standard Combat (Watson/General)  -> zero-breach_136B_Gm_CAP8.json
-//   * Tyger Claws / Japantown Combat    -> tyger-chrome_122B_Dm_CAP8.json
+//   * Tyger Claws Combat                -> tyger-chrome_122B_Dm_CAP8.json
+//   * Japantown Raid / Assaults         -> japantown-raid_155B_Em_CAP8.json
+//   * Arasaka / Konpeki Plaza (Heist)   -> arasaka-echo_88B_Bm_CAP8.json
 //   * Boss & Elite Encounters           -> blackwall-spike_145B_Dm_CAP8.json
 //   * Standard Battle Victory           -> fractured_victory_150B_Am_CAP8.json
 //   * Boss / Final Battle Victory       -> neon-victory_136B_Em_CAP8.json
@@ -24,8 +27,11 @@ window.GameMusic = (() => {
 
   const TRACK_LABELS = {
     "watson_static_108B_Fm_CAP8.json":     "WATSON STATIC",
+    "sandevistan-burn_99B_Cm_CAP8.json":   "SANDEVISTAN BURN",
     "zero-breach_136B_Gm_CAP8.json":       "ZERO-BREACH",
     "tyger-chrome_122B_Dm_CAP8.json":      "TYGER-CHROME",
+    "japantown-raid_155B_Em_CAP8.json":    "JAPANTOWN RAID",
+    "arasaka-echo_88B_Bm_CAP8.json":       "ARASAKA ECHO",
     "blackwall-spike_145B_Dm_CAP8.json":   "BLACKWALL SPIKE",
     "fractured_victory_150B_Am_CAP8.json": "FRACTURED VICTORY",
     "neon-victory_136B_Em_CAP8.json":      "NEON VICTORY",
@@ -58,15 +64,17 @@ window.GameMusic = (() => {
     glitchUntil: 0,
     musicBaseUrl: "./assets/audio/music/",
     manifestMusic: {
-      title:        "watson_static_108B_Fm_CAP8.json",
-      board:        "watson_static_108B_Fm_CAP8.json",
-      hub:          "watson_static_108B_Fm_CAP8.json",
-      combat:       "zero-breach_136B_Gm_CAP8.json",
-      combat_tyger: "tyger-chrome_122B_Dm_CAP8.json",
-      boss:         "blackwall-spike_145B_Dm_CAP8.json",
-      victory:      "fractured_victory_150B_Am_CAP8.json",
-      victory_boss: "neon-victory_136B_Em_CAP8.json",
-      flatline:     "static_defeat_88B_Cm_CAP8.json"
+      title:            "watson_static_108B_Fm_CAP8.json",
+      board:            "watson_static_108B_Fm_CAP8.json",
+      hub:              "sandevistan-burn_99B_Cm_CAP8.json",
+      combat:           "zero-breach_136B_Gm_CAP8.json",
+      combat_tyger:     "tyger-chrome_122B_Dm_CAP8.json",
+      combat_japantown: "japantown-raid_155B_Em_CAP8.json",
+      combat_arasaka:   "arasaka-echo_88B_Bm_CAP8.json",
+      boss:             "blackwall-spike_145B_Dm_CAP8.json",
+      victory:          "fractured_victory_150B_Am_CAP8.json",
+      victory_boss:     "neon-victory_136B_Em_CAP8.json",
+      flatline:         "static_defeat_88B_Cm_CAP8.json"
     }
   };
 
@@ -892,12 +900,24 @@ window.GameMusic = (() => {
     if (gameState.phase === "BATTLE") {
       const living = Array.isArray(gameState.enemies) ? gameState.enemies.filter(e => e && e.hp > 0) : [];
       const hasBossOrElite = living.some(e => e.tier === "BOSS" || e.tier === "ELITE");
-      const isTygerOrJapantown = (gameState.district === "Japantown") || living.some(e => e.faction === "Tyger Claws");
+      const isCyberpsycho = living.some(e => e.faction === "Cyberpsycho");
+      const isArasaka = living.some(e => e.faction === "Arasaka") || (gameState.active && gameState.active.quest && gameState.active.quest.id === "q4");
+      const isJapantown = gameState.district === "Japantown";
+      const isTyger = living.some(e => e.faction === "Tyger Claws");
 
       if (hasBossOrElite) {
         targetFile = m.boss || m.combat;
         mode = "boss";
-      } else if (isTygerOrJapantown && m.combat_tyger) {
+      } else if (isCyberpsycho && m.hub) {
+        targetFile = m.hub;
+        mode = "combat";
+      } else if (isArasaka && m.combat_arasaka) {
+        targetFile = m.combat_arasaka;
+        mode = "combat";
+      } else if (isJapantown && m.combat_japantown) {
+        targetFile = m.combat_japantown;
+        mode = "combat";
+      } else if (isTyger && m.combat_tyger) {
         targetFile = m.combat_tyger;
         mode = "combat";
       } else {

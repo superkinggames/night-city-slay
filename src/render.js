@@ -418,21 +418,25 @@ function drawAllCanvases(now) {
   const isTitle = st.phase === "TITLE";
   const bootP = (isTitle && window.TitleScreen) ? window.TitleScreen.getBootProgress(ts) : 1;
 
-  // 1. Top Header
-  const hdrFile = manifest && manifest.ui ? manifest.ui.header : null;
-  const hdrGrid = getGridOrStudio("header", hdrFile, "NIGHT CITY SLAY");
-  window.SpriteCanvas.draw("canvas-header", hdrGrid, {
-    now: ts, unitId: "header", flatlineTint: isFlatline, headerGlitchTear: true, bootDissolve: bootP
-  });
+  // 1. Top Header Routing:
+  //    - TITLE (Lifepath Selection): displays CHOOSE UR PATH
+  //    - Active Run (post-Lifepath): displays NIGHT CITY SLAY
+  const distSlot = document.querySelector(".district-slot");
+  if (distSlot) distSlot.classList.toggle("hidden", isTitle);
 
-  // 2. Sub-Header Slot
   if (isTitle) {
     const lpFile = manifest && manifest.ui ? manifest.ui.lifepath_header : null;
-    const lpGrid = getGridOrStudio("district", lpFile, "CHOOSE YOUR PATH");
-    window.SpriteCanvas.draw("canvas-district", lpGrid, {
-      now: ts, unitId: "district", headerGlitchTear: true, bootDissolve: bootP
+    const lpGrid = window.SpriteCanvas.getGrid(lpFile || "title_choose_path", lpFile ? assetCache[lpFile] : null, "CHOOSE UR PATH");
+    window.SpriteCanvas.draw("canvas-header", lpGrid, {
+      now: ts, unitId: "header", headerGlitchTear: true, bootDissolve: bootP
     });
   } else {
+    const hdrFile = manifest && manifest.ui ? manifest.ui.header : null;
+    const hdrGrid = getGridOrStudio("header", hdrFile, "NIGHT CITY SLAY");
+    window.SpriteCanvas.draw("canvas-header", hdrGrid, {
+      now: ts, unitId: "header", flatlineTint: isFlatline, headerGlitchTear: true
+    });
+
     const distName = st.district || "Watson";
     const distFile = manifest && manifest.districts ? (manifest.districts[distName] || manifest.districts.Watson) : null;
     const distGrid = getGridOrStudio("district", distFile, distName.toUpperCase());
@@ -610,6 +614,15 @@ setInterval(() => {
   drawAllCanvases(now);
   updateLiveStatusBadges(now);
   updateHandCardTitleGlitches(now);
+
+  if (st.phase === "BATTLE" && window.RenderViews && window.RenderViews.formatObscuredIntent) {
+    document.querySelectorAll(".enemy-intent-line[data-obscured-intent='1']").forEach(el => {
+      const kind = el.getAttribute("data-intent-kind") || "ATTACK";
+      const seed = parseInt(el.getAttribute("data-intent-seed"), 10) || 1;
+      const nextText = "INTENT: " + window.RenderViews.formatObscuredIntent(kind, tick, seed);
+      if (el.textContent !== nextText) el.textContent = nextText;
+    });
+  }
 
   if (st.phase === "BATTLE" && window.SpriteFX) {
     document.querySelectorAll(".enemy-row.defeated").forEach(row => {

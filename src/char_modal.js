@@ -29,11 +29,18 @@ window.CharModal = (function () {
     return "rarity-" + escHtml(r || "Common");
   }
 
-  function buildBar(cur, max, len) {
-    const n = len || 14;
+  function buildAnimatedBar(cur, max, colorVar, labelRight) {
     const m = Math.max(1, max || 1);
-    const fill = Math.min(n, Math.max(0, Math.round((cur / m) * n)));
-    return "[" + "█".repeat(fill) + "░".repeat(Math.max(0, n - fill)) + "]";
+    const pct = Math.min(100, Math.max(0, Math.round((cur / m) * 100)));
+    const col = colorVar || "var(--green)";
+    return (
+      '<div class="cyber-prog-wrap">' +
+        '<div class="cyber-prog-track">' +
+          '<div class="cyber-prog-fill" style="width:' + pct + '%;--bar-col:' + col + ';"></div>' +
+        "</div>" +
+        '<span class="cyber-prog-val" style="color:' + col + ';">' + escHtml(labelRight || (cur + "/" + m)) + "</span>" +
+      "</div>"
+    );
   }
 
   function ensureDrawerDom() {
@@ -43,7 +50,7 @@ window.CharModal = (function () {
     drawer.id = "drawer-char";
     drawer.className = "drawer";
     drawer.innerHTML =
-      '<div class="drawer-box">' +
+      '<div class="drawer-box char-cyber-modal">' +
         '<div class="ascii-box-hdr">' +
           '<span id="drawer-char-title">V // CHARACTER &amp; PROGRESSION</span>' +
           '<button type="button" id="btnCloseCharModal">X</button>' +
@@ -99,17 +106,17 @@ window.CharModal = (function () {
       '<div class="prog-grid-2">' +
         '<div class="prog-card">' +
           '<div class="prog-card-hdr"><span>CHARACTER LEVEL</span><strong>LVL ' + p.level + "/" + caps.maxLevel + "</strong></div>" +
-          '<div class="meter-line hp-ok">' + buildBar(p.xp, p.xpNext, 16) + " " + p.xp + "/" + p.xpNext + " XP</div>" +
-          '<div class="prog-sub">Each level grants +1 Attribute Pt &amp; +1 Perk Pt (-25% XP pacing active).</div>' +
+          buildAnimatedBar(p.xp, p.xpNext, "var(--green)", p.xp + "/" + p.xpNext + " XP") +
+          '<div class="prog-sub">Each level grants +1 Attribute Pt &amp; +1 Perk Pt.</div>' +
           '<div class="prog-pts-row">' +
             '<span class="pill">ATTR PTS: ' + p.attrPoints + "</span>" +
             '<span class="pill">PERK PTS: ' + p.perkPoints + "</span>" +
-            '<span class="pill">RELIC PTS: ' + p.relicPoints + "/" + caps.maxRelicPoints + "</span>" +
+            (st.relicUnlocked ? ('<span class="pill" style="color:var(--yellow);">RELIC PTS: ' + p.relicPoints + "/" + caps.maxRelicPoints + "</span>") : "") +
           "</div>" +
         "</div>" +
         '<div class="prog-card">' +
           '<div class="prog-card-hdr"><span>STREET CRED (OPTION B)</span><strong>SC ' + p.streetCred + "/" + caps.maxStreetCred + "</strong></div>" +
-          '<div class="meter-line" style="color:var(--cyan);">' + buildBar(p.streetCredXp, p.streetCredNext, 16) + " " + p.streetCredXp + "/" + p.streetCredNext + "</div>" +
+          buildAnimatedBar(p.streetCredXp, p.streetCredNext, "var(--cyan)", p.streetCredXp + "/" + p.streetCredNext + " SC") +
           '<div class="prog-sub">Rank: <strong style="color:var(--yellow);">' + escHtml(scTier ? scTier.title : "Street Nobody") + "</strong> • Discount: <strong>" + Math.round((stats.vendorDiscount || 0) * 100) + "%</strong></div>" +
         "</div>" +
       "</div>" +
@@ -210,7 +217,7 @@ window.CharModal = (function () {
       return (
         '<div class="prog-card" style="margin-bottom:5px;">' +
           '<div class="prog-card-hdr"><span style="color:' + sk.color + ';">' + escHtml(sk.name.toUpperCase()) + "</span><strong>RANK " + s.rank + "/60</strong></div>" +
-          '<div class="meter-line" style="color:' + sk.color + ';">' + buildBar(s.xp, s.next, 14) + " " + s.xp + "/" + s.next + " XP • " + unlockedCount + "/12 Milestones</div>" +
+          buildAnimatedBar(s.xp, s.next, sk.color, s.xp + "/" + s.next + " XP • " + unlockedCount + "/12 MS") +
           '<div class="prog-sub">Earned from: ' + escHtml(sk.xpHint) + "</div>" +
           '<div class="prog-sub">Next: <strong style="color:var(--text);">' + (nextMs ? ("R" + nextMs.rank + " — " + escHtml(nextMs.desc)) : "MAXED OUT!") + "</strong></div>" +
           '<div class="ms-row">' + msChips + "</div>" +
@@ -270,16 +277,25 @@ window.CharModal = (function () {
       titleEl.textContent = "V [" + st.lifepath.toUpperCase() + "] // LVL " + p.level + " • SC " + p.streetCred;
     }
 
+    if (ui.tab === "relic" && !st.relicUnlocked) ui.tab = "overview";
+
     const tabs = [
-      { id: "overview", label: "OVERVIEW" },
-      { id: "attrs",    label: "ATTRS & PERKS" + ((p.attrPoints + p.perkPoints) > 0 ? (" (" + (p.attrPoints + p.perkPoints) + ")") : "") },
-      { id: "skills",   label: "PASSIVE SKILLS" },
-      { id: "relic",    label: "RELIC TREE" + (p.relicPoints > 0 ? (" (" + p.relicPoints + ")") : "") }
+      { id: "overview",  label: "OVERVIEW" },
+      { id: "cyberware", label: "CYBERWARE (" + (st.cyberware ? st.cyberware.length : 0) + ")" },
+      { id: "attrs",     label: "ATTRS & PERKS" + ((p.attrPoints + p.perkPoints) > 0 ? (" (" + (p.attrPoints + p.perkPoints) + ")") : "") },
+      { id: "skills",    label: "PASSIVE SKILLS" }
     ];
+    if (st.relicUnlocked) {
+      tabs.push({ id: "relic", label: "RELIC TREE" + (p.relicPoints > 0 ? (" (" + p.relicPoints + ")") : "") });
+    }
 
     let tabBody = "";
     if (ui.tab === "overview") tabBody = renderOverviewTab(st, p, D);
-    else if (ui.tab === "attrs") tabBody = renderAttrsPerksTab(st, p, D);
+    else if (ui.tab === "cyberware") {
+      tabBody = (window.CyberwareScreen && window.CyberwareScreen.renderHtml)
+        ? window.CyberwareScreen.renderHtml(st, { mode: "field" })
+        : renderOverviewTab(st, p, D);
+    } else if (ui.tab === "attrs") tabBody = renderAttrsPerksTab(st, p, D);
     else if (ui.tab === "skills") tabBody = renderSkillsTab(st, p, D);
     else tabBody = renderRelicTab(st, p, D);
 

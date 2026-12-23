@@ -191,7 +191,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 
 .v-avatar-box {
   border: 2px solid var(--yellow); background: #090A0F; padding: 2px;
-  position: relative; overflow: hidden; width: 102px; height: 82px;
+  position: relative; overflow: hidden; width: 76px; height: 108px;
   display: flex; align-items: center; justify-content: center;
 }
 .v-avatar-box.clickable {
@@ -375,7 +375,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 
 /* Belt Item Inspection Modal (22x16 V-Avatar-Sized Sprite Box) */
 .item-modal-top { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; margin-bottom: 8px; }
-.item-sprite-box { width: 102px; height: 82px; border-color: var(--cyan); flex-shrink: 0; }
+.item-sprite-box { width: 78px; height: 112px; border-color: var(--cyan); flex-shrink: 0; }
 .item-modal-meta { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .item-modal-name { font-size: 14px; font-weight: 900; letter-spacing: 0.04em; }
 .item-modal-sub { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
@@ -423,7 +423,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   padding: 4px 6px; border: 1px solid var(--border); background: #080d18;
 }
 .char-gear-sprite {
-  width: 48px; height: 38px; border: 1px solid rgba(0, 240, 255, 0.4);
+  width: 44px; height: 62px; border: 1px solid rgba(0, 240, 255, 0.4);
   background: #090A0F; display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
 .char-gear-sprite-wide {
@@ -504,7 +504,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   padding: 5px 6px; border: 1px solid rgba(0, 240, 255, 0.3); background: #070c17;
 }
 .hub-shop-sprite-22 {
-  width: 78px; height: 62px; border: 1px solid var(--cyan); background: #090A0F;
+  width: 56px; height: 80px; border: 1px solid var(--cyan); background: #090A0F;
   display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
 }
 .hub-shop-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -569,3 +569,376 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .q-Rare     { color: #00f0ff; }
 .q-Epic     { color: #b829ff; }
 .q-Iconic   { color: #fcee0a; }
+
+
+/* ============================================================================
+   PATCH PASS: GREEN EDDIES (ANM-073), HUB CTA (ANM-074), OBSCURED INTENTS
+   (ANM-075), CHARACTER MODAL GLITCH & ANIMATED BARS (ANM-072), 2.0+ CYBERWARE
+   ============================================================================ */
+
+/* ANM-073: Global Neon-Green Eddies (#00FF9D) & Hub Spending Pulse */
+.eddies-text {
+  color: #00ff9d !important;
+  font-weight: 900;
+  text-shadow: 0 0 6px rgba(0, 255, 157, 0.42);
+}
+.eddies-hub-pulse {
+  display: inline-block;
+  animation: eddiesHubPulse 1.35s ease-in-out infinite;
+}
+@keyframes eddiesHubPulse {
+  0%, 100% {
+    color: #00ff9d;
+    text-shadow: 0 0 6px rgba(0, 255, 157, 0.55);
+    filter: brightness(1);
+  }
+  50% {
+    color: #7dffcb;
+    text-shadow: 0 0 14px rgba(0, 255, 157, 0.95), 0 0 4px rgba(252, 238, 10, 0.5);
+    filter: brightness(1.22);
+  }
+}
+.eddies-pill {
+  padding: 2px 7px;
+  border: 1px solid rgba(0, 255, 157, 0.65);
+  background: rgba(0, 255, 157, 0.10);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+/* ANM-074: Animated Hub "ENTER [HUB]" CTA Button */
+.hub-enter-btn {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--yellow);
+  background: linear-gradient(90deg, rgba(252,238,10,0.14), rgba(0,240,255,0.14));
+}
+.hub-enter-btn:not(:disabled) .hub-enter-txt {
+  display: inline-block;
+  animation: hubEnterSweep 1.6s ease-in-out infinite;
+}
+@keyframes hubEnterSweep {
+  0%, 100% {
+    color: var(--yellow);
+    text-shadow: 0 0 6px rgba(252, 238, 10, 0.55);
+    letter-spacing: 0.04em;
+  }
+  50% {
+    color: var(--cyan);
+    text-shadow: -1px 0 var(--pink), 1px 0 var(--cyan), 0 0 10px rgba(0, 240, 255, 0.8);
+    letter-spacing: 0.09em;
+  }
+}
+
+/* ANM-075: Obscured Enemy Intent Cryptic Glitch Line */
+.enemy-intent-line.obscured-intent {
+  color: var(--pink);
+  text-shadow: -1px 0 rgba(0, 240, 255, 0.65), 1px 0 rgba(255, 0, 85, 0.75);
+  letter-spacing: 0.05em;
+  animation: obscuredIntentFlicker 0.85s steps(3) infinite;
+}
+@keyframes obscuredIntentFlicker {
+  0%, 100% { opacity: 0.95; }
+  45% { opacity: 0.78; transform: translateX(0.5px); }
+  55% { opacity: 1; transform: translateX(-0.5px); }
+}
+
+/* ANM-072: Character Modal Cyberpunk Glitch & Animated Progress Bars */
+.char-cyber-modal {
+  position: relative;
+  border-color: var(--cyan);
+  box-shadow: 0 0 22px rgba(0, 240, 255, 0.22), inset 0 0 18px rgba(184, 41, 255, 0.08);
+  background: linear-gradient(180deg, #080d18 0%, #060912 100%);
+}
+.char-cyber-modal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 240, 255, 0.03) 0px,
+    rgba(0, 240, 255, 0.03) 1px,
+    transparent 2px,
+    transparent 4px
+  );
+  z-index: 1;
+}
+.char-cyber-modal > * { position: relative; z-index: 2; }
+.char-cyber-modal .ascii-box-hdr > span:first-child {
+  text-shadow: -1px 0 var(--pink), 1px 0 var(--cyan);
+  animation: charHdrGlitch 4.2s infinite;
+}
+@keyframes charHdrGlitch {
+  0%, 92%, 100% { transform: translate(0, 0); opacity: 1; }
+  94% { transform: translate(-1px, 0); opacity: 0.88; }
+  96% { transform: translate(1px, 0); opacity: 0.95; }
+  98% { transform: translate(0, 0); opacity: 0.9; }
+}
+.cyber-prog-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+.cyber-prog-track {
+  flex: 1;
+  height: 10px;
+  background: #04070e;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  overflow: hidden;
+  position: relative;
+}
+.cyber-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--bar-col, var(--green)), rgba(255, 255, 255, 0.85), var(--bar-col, var(--green)));
+  background-size: 200% 100%;
+  box-shadow: 0 0 8px var(--bar-col, var(--green));
+  transition: width 0.35s ease;
+  animation: cyberBarShimmer 2.4s linear infinite;
+}
+@keyframes cyberBarShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.cyber-prog-val {
+  font-size: 9px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+/* Portrait 22x16 Helper */
+.portrait-22x16 {
+  aspect-ratio: 22 / 32;
+}
+
+/* ============================================================================
+   2.0+ INTERACTIVE CYBERWARE SCREEN (src/cyberware_screen.js)
+   ============================================================================ */
+.cw-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cw-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  background: #050912;
+}
+.cw-top-left { display: flex; gap: 4px; align-items: center; }
+.cw-top-title {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.55);
+}
+.cw-cap-bar-wrap {
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  background: #050811;
+}
+.cw-cap-hdr {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  font-weight: 900;
+  color: var(--cyan);
+  margin-bottom: 3px;
+}
+.cw-cap-track {
+  height: 9px;
+  background: #03050b;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  overflow: hidden;
+}
+.cw-cap-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00f0ff, #00ff9d, #fcee0a);
+  background-size: 200% 100%;
+  animation: cyberBarShimmer 3.2s linear infinite;
+  transition: width 0.3s ease;
+}
+
+/* Animated Gradient + Rotating Cyber Circles Stage behind Cutout Body */
+.cw-stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  padding: 6px 4px;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(0, 240, 255, 0.14) 0%, rgba(184, 41, 255, 0.08) 38%, rgba(5, 7, 14, 0.96) 76%),
+    linear-gradient(135deg, #050814 0%, #090c1a 50%, #0c0614 100%);
+  background-size: 140% 140%;
+  animation: cwBgDrift 9s ease-in-out infinite alternate;
+}
+@keyframes cwBgDrift {
+  0%   { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+.cw-bg-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 0;
+}
+.cw-ring {
+  position: absolute;
+  border-radius: 50%;
+  border-style: dashed;
+}
+.cw-ring-outer {
+  width: 240px;
+  height: 240px;
+  border-width: 1px;
+  border-color: rgba(0, 240, 255, 0.24);
+  animation: cwSpinCW 26s linear infinite;
+}
+.cw-ring-mid {
+  width: 174px;
+  height: 174px;
+  border-width: 2px;
+  border-style: dotted;
+  border-color: rgba(255, 0, 85, 0.28);
+  animation: cwSpinCCW 18s linear infinite;
+}
+.cw-ring-inner {
+  width: 116px;
+  height: 116px;
+  border-width: 1px;
+  border-color: rgba(252, 238, 10, 0.28);
+  animation: cwSpinCW 12s linear infinite;
+}
+@keyframes cwSpinCW  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes cwSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+.cw-body-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr);
+  gap: 5px;
+  align-items: center;
+}
+.cw-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.cw-col-center {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.cw-body-canvas-wrap {
+  width: 126px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cw-group {
+  border: 1px solid rgba(29, 50, 77, 0.85);
+  background: rgba(5, 8, 16, 0.80);
+  padding: 3px 4px;
+}
+.cw-group.active {
+  border-color: var(--cyan);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.25);
+}
+.cw-group-hdr {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7px;
+  font-weight: 900;
+  color: var(--muted);
+  margin-bottom: 3px;
+  letter-spacing: 0.03em;
+}
+.cw-group.active .cw-group-hdr { color: var(--yellow); }
+.cw-group-cnt { color: var(--cyan); }
+.cw-tile-row {
+  display: flex;
+  gap: 3px;
+  flex-wrap: nowrap;
+}
+.cw-tile {
+  position: relative;
+  width: 38px;
+  height: 54px;
+  padding: 1px;
+  border: 1px solid var(--border);
+  background: rgba(9, 10, 15, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.cw-tile.selected {
+  border-color: var(--yellow) !important;
+  box-shadow: 0 0 8px rgba(252, 238, 10, 0.55);
+}
+.cw-tile.empty { border-style: dashed; color: var(--cyan); }
+.cw-tile.locked { border-style: dotted; opacity: 0.42; color: var(--pink); }
+.cw-tile.equipped { border-color: currentColor; }
+.cw-tile-plus { font-size: 13px; font-weight: 900; }
+.cw-tile-lck  { font-size: 7px; font-weight: 900; color: var(--pink); }
+.cw-tile-cap {
+  position: absolute;
+  bottom: 1px;
+  right: 2px;
+  font-size: 7px;
+  font-weight: 900;
+  color: var(--yellow);
+  background: rgba(5, 6, 11, 0.85);
+  padding: 0 2px;
+}
+.cw-relic-pill {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 5px;
+  border: 1px solid var(--pink);
+  background: rgba(255, 0, 85, 0.12);
+  font-size: 8px;
+}
+.cw-relic-tag {
+  font-size: 7px;
+  font-weight: 900;
+  color: var(--yellow);
+  border: 1px solid var(--yellow);
+  padding: 0 3px;
+}
+.cw-inspector {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 7px;
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  background: #060a14;
+}
+.cw-inspector.empty-insp { grid-template-columns: 1fr; }
+.cw-insp-sprite {
+  width: 58px;
+  height: 82px;
+  border: 1px solid var(--cyan);
+  background: #090A0F;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.cw-insp-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cw-insp-title { display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 10px; }
+.cw-insp-actions { margin-top: 3px; display: flex; gap: 5px; }

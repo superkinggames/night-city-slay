@@ -22,8 +22,10 @@ window.HubServices = (() => {
         didRest: false,
         didUpgrade: false,
         didTuneUp: false,
+        didRemoveCyberware: false,
         didReading: false,
-        didStabilize: false
+        didStabilize: false,
+        didSellCard: false
       };
     }
     return st.hubSession;
@@ -67,8 +69,10 @@ window.HubServices = (() => {
       didRest: false,
       didUpgrade: false,
       didTuneUp: false,
+      didRemoveCyberware: false,
       didReading: false,
-      didStabilize: false
+      didStabilize: false,
+      didSellCard: false
     };
   }
 
@@ -164,15 +168,26 @@ window.HubServices = (() => {
       return false;
     }
 
-    // Respect Body Slot cap — if full, swap out oldest implant in that slot
+    // Respect Body Slot cap — if full, allow selling/swapping 1 piece per clinic visit
     const limit = window.NCS_CYBERWARE.getSlotLimit(cw.slot, st);
     const inSlot = st.cyberware.filter(x => x.slot === cw.slot);
     if (inSlot.length >= limit) {
+      if (sess.didRemoveCyberware) {
+        if (typeof window.logMsg === "function") {
+          window.logMsg(">> VIKTOR: " + cw.slot + " slot full — already removed/swapped 1 implant this visit.");
+        }
+        return false;
+      }
       const oldest = inSlot[0];
       const idx = st.cyberware.indexOf(oldest);
       if (idx !== -1) {
+        const refund = Math.max(0, Math.round((oldest.cost || 0) * 0.5));
         st.cyberware.splice(idx, 1);
-        if (typeof window.logMsg === "function") window.logMsg(">> VIKTOR: Swapped out [" + oldest.name + "] from " + cw.slot + " slot.");
+        st.eddies += refund;
+        sess.didRemoveCyberware = true;
+        if (typeof window.logMsg === "function") {
+          window.logMsg(">> VIKTOR: Removed & sold [" + oldest.name + "] (+E$" + refund + ") to free " + cw.slot + " slot (1/1 removal used).");
+        }
       }
     }
 
@@ -184,6 +199,29 @@ window.HubServices = (() => {
 
     if (window.GameAudio) window.GameAudio.playEvent("item_boost");
     if (typeof window.logMsg === "function") window.logMsg(">> VIKTOR'S CLINIC: Installed [" + cw.name + "] (-E$" + price + ")!");
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  function viktorRemoveCyberware(st, cwId) {
+    const sess = ensureHubSession(st);
+    if (!st || !Array.isArray(st.cyberware) || sess.didRemoveCyberware) return false;
+    const idx = st.cyberware.findIndex(x => x.id === cwId);
+    if (idx === -1) return false;
+    const cw = st.cyberware[idx];
+    if (cw.id === "relic_biochip" || cw.rarity === "Boss") {
+      if (typeof window.logMsg === "function") window.logMsg(">> VIKTOR: Can't remove [" + cw.name + "] — neural-locked!");
+      return false;
+    }
+    st.cyberware.splice(idx, 1);
+    const refund = Math.max(15, Math.round((cw.cost || 0) * 0.5));
+    st.eddies += refund;
+    sess.didRemoveCyberware = true;
+    if (window.CombatRules) window.CombatRules.syncPassiveVitals(st);
+    if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> VIKTOR'S CLINIC: Sold & removed [" + cw.name + "] for +E$" + refund + " (1/1 removal used).");
+    }
     if (window.renderApp) window.renderApp();
     return true;
   }
@@ -220,9 +258,34 @@ window.HubServices = (() => {
     if (window.renderApp) window.renderApp();
   }
 
+  function getCardSellValue(card) {
+    if (!card) return 25;
+    const map = { Common: 25, Starter: 25, Uncommon: 40, Rare: 60, Epic: 85, Iconic: 120 };
+    return map[card.quality] || 30;
+  }
+
+  function mistySellCard(st, deckIdx) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didSellCard || !Array.isArray(st.deck) || !st.deck[deckIdx]) return false;
+    if (st.deck.length <= 5) {
+      if (typeof window.logMsg === "function") window.logMsg(">> MISTY: Cannot sell — minimum deck size is 5 cards.");
+      return false;
+    }
+    const card = st.deck.splice(deckIdx, 1)[0];
+    const payout = getCardSellValue(card);
+    st.eddies += payout;
+    sess.didSellCard = true;
+    if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> MISTY'S ESOTERICA: Sold action card [" + card.name + "] for +E$" + payout + " (1/1 sale used).");
+    }
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
   function mistyStabilizeRelic(st) {
     const sess = ensureHubSession(st);
-    if (!st || sess.didStabilize || (st.glitchTier || 0) <= 0) return;
+    if (!st || !st.relicUnlocked || sess.didStabilize || (st.glitchTier || 0) <= 0) return;
     sess.didStabilize = true;
     st.glitchTier = Math.max(0, (st.glitchTier || 0) - 1);
     if (st.playerStatus && st.playerStatus.GLITCH) {
@@ -326,7 +389,10 @@ window.HubServices = (() => {
     apartmentUpgradeCard,
     viktorTuneUp,
     viktorBuyCyberware,
+    viktorRemoveCyberware,
     viktorBuyMed,
+    getCardSellValue,
+    mistySellCard,
     mistyReading,
     mistyStabilizeRelic,
     mistyBuyTarot,

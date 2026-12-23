@@ -49,8 +49,11 @@ window.FxLab = (function () {
 
     const trackButtons = [
       { label: "WATSON STATIC (108B)",     file: "watson_static_108B_Fm_CAP8.json",     mode: "explore" },
+      { label: "SANDEVISTAN BURN (99B)",   file: "sandevistan-burn_99B_Cm_CAP8.json",   mode: "explore" },
       { label: "ZERO-BREACH (136B)",       file: "zero-breach_136B_Gm_CAP8.json",       mode: "combat" },
       { label: "TYGER-CHROME (122B)",      file: "tyger-chrome_122B_Dm_CAP8.json",      mode: "combat" },
+      { label: "JAPANTOWN RAID (155B)",    file: "japantown-raid_155B_Em_CAP8.json",    mode: "combat" },
+      { label: "ARASAKA ECHO (88B)",       file: "arasaka-echo_88B_Bm_CAP8.json",       mode: "combat" },
       { label: "BLACKWALL SPIKE (145B)",   file: "blackwall-spike_145B_Dm_CAP8.json",   mode: "boss" },
       { label: "FRACTURED VICTORY (150B)", file: "fractured_victory_150B_Am_CAP8.json", mode: "victory" },
       { label: "NEON VICTORY (136B)",      file: "neon-victory_136B_Em_CAP8.json",      mode: "victory" },
@@ -63,7 +66,7 @@ window.FxLab = (function () {
       "</div>" +
 
       // SECTION 1: 7-TRACK 8-BIT SOUNDTRACK DECK
-      '<div class="fx-section-title">1. 7-TRACK 8-BIT SOUNDTRACK DECK (VOL: <span id="fxBgmVolLbl">' + Math.round(musStatus.volume * 100) + '%</span>)</div>' +
+      '<div class="fx-section-title">1. 10-TRACK 8-BIT SOUNDTRACK DECK (VOL: <span id="fxBgmVolLbl">' + Math.round(musStatus.volume * 100) + '%</span>)</div>' +
       '<div class="fx-audio-bar">' +
         '<button id="btnFxBgmMute" class="' + (musStatus.muted ? "danger" : "cyan-btn") + '">' + (musStatus.muted ? "BGM: MUTED" : "BGM: ON") + "</button>" +
         '<input id="rngFxBgmVol" type="range" min="0" max="100" step="2" value="' + Math.round(musStatus.volume * 100) + '" />' +
@@ -82,6 +85,9 @@ window.FxLab = (function () {
       '<div class="fx-section-title">2. PLAYTEST FIXES, PROGRESSION &amp; MODALS</div>' +
       '<div class="fx-btn-grid">' +
         '<button id="btnFxOpenChar" class="primary">OPEN V CHAR MODAL</button>' +
+        '<button id="btnFxOpenCw" class="primary">OPEN 2.0+ CYBERWARE SCREEN</button>' +
+        '<button id="btnFxToggleRelic" class="cyan-btn">TOGGLE POST-HEIST RELIC</button>' +
+        '<button id="btnFxToggleIntents" class="danger">TOGGLE OBSCURED INTENTS</button>' +
         '<button id="btnFxGrantXp" class="cyan-btn">+120 XP (LVL UP + PULSE)</button>' +
         '<button id="btnFxGrantSc" class="cyan-btn">+120 STREET CRED</button>' +
         '<button id="btnFxGrantRelic" class="primary">+3 RELIC PTS</button>' +
@@ -247,6 +253,40 @@ window.FxLab = (function () {
       btnOpenChar.onclick = () => {
         closeDrawer();
         if (window.CharModal) window.CharModal.open("overview");
+      };
+    }
+
+    const btnOpenCw = document.getElementById("btnFxOpenCw");
+    if (btnOpenCw) {
+      btnOpenCw.onclick = () => {
+        closeDrawer();
+        if (window.CharModal) window.CharModal.open("cyberware");
+      };
+    }
+
+    const btnToggleRelic = document.getElementById("btnFxToggleRelic");
+    if (btnToggleRelic) {
+      btnToggleRelic.onclick = () => {
+        if (window.state) {
+          window.state.relicUnlocked = !window.state.relicUnlocked;
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Post-Heist Relic Unlocked = " + window.state.relicUnlocked);
+          if (window.renderApp) window.renderApp();
+        }
+      };
+    }
+
+    const btnToggleIntents = document.getElementById("btnFxToggleIntents");
+    if (btnToggleIntents) {
+      btnToggleIntents.onclick = () => {
+        if (window.revealIntentsOverride === true) window.revealIntentsOverride = false;
+        else if (window.revealIntentsOverride === false) window.revealIntentsOverride = undefined;
+        else window.revealIntentsOverride = true;
+        if (typeof logMsg === "function") {
+          const modeTxt = window.revealIntentsOverride === true ? "FORCE REVEALED" : (window.revealIntentsOverride === false ? "FORCE OBSCURED" : "AUTO (PING/OPTICS)");
+          logMsg(">> FX LAB: Enemy Intents -> " + modeTxt);
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
       };
     }
 
