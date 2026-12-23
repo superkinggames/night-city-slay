@@ -1,13 +1,10 @@
 // ============================================================================
 // NIGHT CITY SLAY // GAME CATALOG DATA MODULE (data/game_catalog.js)
-// Pure data module — lifepaths, decks, reward pool, belt consumables,
-// cyberware implants, Act 1 sequential quests, and rollable side gigs.
-// Synced to CP - MDS (Weapons, Clothing, Quick Hacks, Cyberware, Items, Quests):
-//   - Request Backup buffed to skip target action + +2 RAM next turn
-//   - Iconic Weapons strictly gated to Boss / sheet-noted Elite drafts & quests
-//   - Directional bulletSweep tags (smg = side-to-side, heavy = up-and-down)
-//   - Battle count ranges (battlesMin..battlesMax) for Gig Board display
-//   - 22x16 spriteAsset paths on all Belt Items for Inspection Modal preview
+// Pure data module — lifepaths, decks, reward pool, quality-scaled Sweep
+// cleave & Shock Chain Arc tables, all 11 Belt Consumables (mapped to exact
+// assets/items/ 22x16 JSONs), Act 1 sequential quests, and rollable side gigs.
+// Cyberware (118 implants) -> data/cyberware_catalog.js (window.NCS_CYBERWARE)
+// Tarot (10 Major Arcana)  -> data/tarot_catalog.js     (window.NCS_TAROT)
 // ============================================================================
 window.NCS_CATALOG = (() => {
   // Quality-based Shock 35% Chain Arc scaling (Status Effects & Attacks!D4)
@@ -17,6 +14,17 @@ window.NCS_CATALOG = (() => {
     Rare:     { dmgMult: 0.65, stackMode: "half" }, // 65% dmg + ceil(stacks/2)
     Epic:     { dmgMult: 0.85, stackMode: "full" }, // 85% dmg + full stacks
     Iconic:   { dmgMult: 1.00, stackMode: "full" }  // 100% full dmg + full stacks
+  };
+
+  // Quality-based Sweep Weapon Multi-Target Scaling (Core Mechanics!A74 / ANM-069)
+  // Common (lowest) = 1 enemy (primary only); Iconic = all living enemies
+  const SWEEP_TARGETS_BY_QUALITY = {
+    Common:   1,
+    Starter:  1,
+    Uncommon: 2,
+    Rare:     3,
+    Epic:     4,
+    Iconic:   99
   };
 
   // Starter Lifepath origins (Core Mechanics & Weapons)
@@ -36,7 +44,7 @@ window.NCS_CATALOG = (() => {
           name: "Militech Saratoga", type: "WEAPON", weaponClass: "Firearms", quality: "Uncommon",
           cost: 1, dmg: 5, hits: 2, status: "BLEED", stacks: 2, vfx: "burst", actionFx: "bullet",
           bulletSweep: "smg",
-          desc: "5x2 DMG, +2 BLEED. SMG strafe."
+          desc: "5x2 SMG sweep (hits 2 foes), +2 BLEED."
         }
       ]
     },
@@ -108,19 +116,20 @@ window.NCS_CATALOG = (() => {
       name: "M251s Ajax", type: "WEAPON", weaponClass: "Firearms", quality: "Uncommon",
       cost: 2, dmg: 5, hits: 2, stripArmor: 3, vfx: "burst", actionFx: "bullet",
       bulletSweep: "heavy", heavy: true,
-      desc: "5x2 DMG, Strip 3 ARM (+2 DMG vs Gangs)."
+      desc: "5x2 AR sweep (hits 2 foes), Strip 3 ARM (+2 vs Gangs)."
     }
   };
 
   // Draftable battle & gig card reward pool (Weapons, Quick Hacks, Clothing)
-  // NOTE: Iconic Weapons are filtered out for Normal encounters via getDraftPool().
+  // Iconic drops are strictly gated to Boss & noted Elite encounters at 0.5x chance
   const REWARD_POOL = [
     // --- Standard / Non-Iconic Weapons (Normal, Elite & Boss drafts) ---
     QUEST_REWARD_CARDS["M251s Ajax"],
-    { name: "Pulsar SMG",            type: "WEAPON",   weaponClass: "Firearms", quality: "Common",   cost: 1, dmg: 3,  hits: 3, vfx: "burst", actionFx: "bullet", bulletSweep: "smg", desc: "3x3 SMG burst (side-to-side sweep)." },
-    { name: "Saratoga Mk.2",         type: "WEAPON",   weaponClass: "Firearms", quality: "Rare",     cost: 1, dmg: 3,  hits: 4, status: "BLEED", stacks: 1, vfx: "burst", actionFx: "bullet", bulletSweep: "smg", desc: "3x4 SMG burst, +1 BLEED." },
-    { name: "Masamune Rifle",        type: "WEAPON",   weaponClass: "Firearms", quality: "Uncommon", cost: 2, dmg: 5,  hits: 3, vfx: "burst", actionFx: "bullet", bulletSweep: "heavy", heavy: true, desc: "5x3 AR volley (vertical sweep)." },
-    { name: "Defender LMG",          type: "WEAPON",   weaponClass: "Firearms", quality: "Rare",     cost: 2, dmg: 4,  hits: 4, stripArmor: 4, vfx: "burst", actionFx: "bullet", bulletSweep: "heavy", heavy: true, desc: "4x4 Heavy MG suppression, Strip 4 ARM." },
+    { name: "Pulsar SMG",            type: "WEAPON",   weaponClass: "Firearms", quality: "Common",   cost: 1, dmg: 3,  hits: 3, vfx: "burst", actionFx: "bullet", bulletSweep: "smg", desc: "3x3 SMG sweep (1 target)." },
+    { name: "Saratoga Mk.2",         type: "WEAPON",   weaponClass: "Firearms", quality: "Rare",     cost: 1, dmg: 3,  hits: 4, status: "BLEED", stacks: 1, vfx: "burst", actionFx: "bullet", bulletSweep: "smg", desc: "3x4 SMG sweep (hits 3 foes), +1 BLEED." },
+    { name: "Masamune Rifle",        type: "WEAPON",   weaponClass: "Firearms", quality: "Uncommon", cost: 2, dmg: 5,  hits: 3, vfx: "burst", actionFx: "bullet", bulletSweep: "heavy", heavy: true, desc: "5x3 AR vertical sweep (hits 2 foes)." },
+    { name: "Defender LMG",          type: "WEAPON",   weaponClass: "Firearms", quality: "Rare",     cost: 2, dmg: 4,  hits: 4, stripArmor: 4, vfx: "burst", actionFx: "bullet", bulletSweep: "heavy", heavy: true, desc: "4x4 Heavy MG sweep (hits 3 foes), Strip 4 ARM." },
+    { name: "G-58 Dian Mk.4",        type: "WEAPON",   weaponClass: "Firearms", quality: "Epic",     cost: 2, dmg: 4,  hits: 3, vfx: "burst", actionFx: "bullet", bulletSweep: "smg", desc: "4x3 Smart SMG sweep (hits 4 foes)." },
     { name: "Combat Knife",          type: "WEAPON",   weaponClass: "Edged",    quality: "Rare",     cost: 1, dmg: 7,  hits: 1, status: "BLEED", stacks: 3, vfx: "slash", actionFx: "blood", desc: "7 DMG, +3 BLEED." },
     { name: "Katana Mk.3",           type: "WEAPON",   weaponClass: "Edged",    quality: "Rare",     cost: 1, dmg: 10, hits: 1, status: "BLEED", stacks: 3, vfx: "slash", actionFx: "blood", desc: "10 DMG, +3 BLEED." },
     { name: "Crowbar",               type: "WEAPON",   weaponClass: "Blunt",    quality: "Common",   cost: 1, dmg: 6,  hits: 1, stripArmor: 5, vfx: "burst", actionFx: "impact", desc: "Strip 5 ARM, 6 DMG." },
@@ -128,16 +137,17 @@ window.NCS_CATALOG = (() => {
     { name: "Gorilla Arms",          type: "WEAPON",   weaponClass: "Blunt",    quality: "Rare",     cost: 1, dmg: 7,  hits: 2, status: "BURN", stacks: 2, vfx: "burn", actionFx: "explode", desc: "7x2 DMG, +2 BURN." },
     { name: "Reinforced Bat",        type: "WEAPON",   weaponClass: "Blunt",    quality: "Rare",     cost: 2, dmg: 11, hits: 1, block: 4, vfx: "burst", actionFx: "impact", heavy: true, desc: "11 DMG, +4 BLK." },
 
-    // --- Iconic Weapons (BOSS & SHEET-NOTED ELITE DROPS ONLY) ---
+    // --- Iconic Weapons (BOSS & SHEET-NOTED ELITE DROPS ONLY • 0.5x RANDOM WEIGHT) ---
     QUEST_REWARD_CARDS["Satori"],
     QUEST_REWARD_CARDS["Kongou"],
     QUEST_REWARD_CARDS["Nehan"],
+    { name: "Fenrir",                type: "WEAPON",   weaponClass: "Firearms", quality: "Iconic",   cost: 2, dmg: 4,  hits: 3, status: "BURN", stacks: 2, vfx: "burn", actionFx: "bullet", bulletSweep: "smg", desc: "4x3 SMG sweep (ALL foes), +2 BURN." },
     { name: "Tinker Bell",           type: "WEAPON",   weaponClass: "Blunt",    quality: "Iconic",   cost: 1, dmg: 10, hits: 1, status: "SHOCK", stacks: 3, vfx: "shock", actionFx: "shock", desc: "10 DMG, +3 SHOCK (Iconic Full Arc)." },
     { name: "Electric Baton Gamma",  type: "WEAPON",   weaponClass: "Blunt",    quality: "Iconic",   cost: 1, dmg: 7,  hits: 1, status: "SHOCK", stacks: 3, vfx: "shock", actionFx: "shock", desc: "7 DMG, +3 SHOCK (Iconic Full Arc)." },
 
     // --- Quick Hacks ---
     { name: "Short Circuit Mk.4",    type: "HACK",     quality: "Epic",     cost: 1, dmg: 12, status: "SHOCK", stacks: 3, vfx: "shock", actionFx: "shock", desc: "12 DMG, +3 SHOCK (Epic Arc)." },
-    { name: "Contagion",             type: "HACK",     quality: "Rare",     cost: 2, dmg: 7,  aoe: true, status: "CONTAGION", stacks: 2, vfx: "hack", actionFx: "explode", heavy: true, desc: "7 AoE, +2 CONTAGION." },
+    { name: "Contagion",             type: "HACK",     quality: "Rare",     cost: 2, dmg: 7,  aoe: true, status: "CONTAGION", stacks: 2, vfx: "hack", actionFx: "explode", heavy: true, desc: "7 AoE, +2 CONTAGION (organic)." },
     { name: "Synapse Burnout",       type: "HACK",     quality: "Epic",     cost: 2, dmg: 15, refundOnKill: 2, vfx: "hack", actionFx: "shock", heavy: true, desc: "15 Neural DMG (+2 RAM on kill)." },
     { name: "Reboot Optics",         type: "HACK",     quality: "Uncommon", cost: 1, status: "BLIND", stacks: 1, vfx: "hack", actionFx: "shock", desc: "Apply BLIND 1T (-50% enemy DMG)." },
     { name: "Cyberware Malfunction", type: "HACK",     quality: "Rare",     cost: 1, stripArmor: 10, status: "MALFUNCTION", stacks: 2, vfx: "hack", actionFx: "shock", desc: "Strip 10 ARM, MALFUNCTION 2T." },
@@ -156,12 +166,12 @@ window.NCS_CATALOG = (() => {
     { name: "Optical Camo Cloak",    type: "CLOTHING", quality: "Rare",     cost: 2, block: 10, dodgeHalf: true, vfx: "shield", desc: "+10 BLK, -50% enemy DMG this turn." }
   ];
 
-  // All 11 Belt Consumables (CP - MDS Items tab + 22x16 spriteAsset paths)
+  // All 11 Belt Consumables mapped to exact assets/items/*_runner_v_emblem_22x16.json files
   const BELT_ITEMS = {
     "Black Lace": {
       id: "black_lace", name: "Black Lace", category: "Combat Stim", rarity: "Rare",
       cost: 65, ramCost: 0, icon: "[!BL!]", inCombatOnly: true,
-      spriteAsset: "item_black_lace_22x16.json",
+      spriteAsset: "items/black_lace_runner_v_emblem_22x16.json",
       desc: "Heal 8 HP & +2 Attack DMG this turn.",
       tradeoff: "+2 self-BLEED at turn end.",
       sfxEvent: "item_boost", vfxType: "itemBoost",
@@ -170,7 +180,7 @@ window.NCS_CATALOG = (() => {
     "MaxDoc Mk.1": {
       id: "maxdoc_mk1", name: "MaxDoc Mk.1", category: "Medical Inhaler", rarity: "Common",
       cost: 40, ramCost: 1, icon: "[+HP+]", inCombatOnly: false,
-      spriteAsset: "item_maxdoc_mk1_22x16.json",
+      spriteAsset: "items/maxdoc_mk-1_runner_v_emblem_22x16.json",
       desc: "Restore 20 HP (costs 1 RAM in combat).",
       tradeoff: "1 RAM cost mid-combat.",
       sfxEvent: "item_heal", vfxType: "itemHeal",
@@ -179,7 +189,7 @@ window.NCS_CATALOG = (() => {
     "Bounce Back Mk.1": {
       id: "bounce_back_mk1", name: "Bounce Back Mk.1", category: "Medical Inhaler", rarity: "Common",
       cost: 45, ramCost: 0, icon: "[~HP~]", inCombatOnly: true,
-      spriteAsset: "item_bounce_back_mk1_22x16.json",
+      spriteAsset: "items/bounce_back_mk-1_runner_v_emblem_22x16.json",
       desc: "Regenerate 6 HP at turn start for 3 turns.",
       tradeoff: "No instant burst heal.",
       sfxEvent: "item_heal", vfxType: "itemHeal",
@@ -188,7 +198,7 @@ window.NCS_CATALOG = (() => {
     "Frag Grenade": {
       id: "frag_grenade", name: "Frag Grenade", category: "Throwable", rarity: "Common",
       cost: 35, ramCost: 0, icon: "(*o*)", inCombatOnly: true,
-      spriteAsset: "item_frag_grenade_22x16.json",
+      spriteAsset: "items/frag_grenade_runner_v_emblem_22x16.json",
       desc: "Deal 14 physical DMG to all enemies.",
       tradeoff: "Ignores single-target buffs.",
       sfxEvent: "item_frag", vfxType: "burn", actionFx: "explode",
@@ -197,7 +207,7 @@ window.NCS_CATALOG = (() => {
     "EMP Grenade": {
       id: "emp_grenade", name: "EMP Grenade", category: "Throwable", rarity: "Uncommon",
       cost: 55, ramCost: 0, icon: "[⚡*⚡]", inCombatOnly: true,
-      spriteAsset: "item_emp_grenade_22x16.json",
+      spriteAsset: "items/emp_grenade_runner_v_emblem_22x16.json",
       desc: "10 AoE DMG + 2 SHOCK (Uncommon 35% Arc).",
       tradeoff: "Strips 4 of your current Block.",
       sfxEvent: "item_emp", vfxType: "shock", actionFx: "shock",
@@ -206,7 +216,7 @@ window.NCS_CATALOG = (() => {
     "Capacity Booster": {
       id: "capacity_booster", name: "Capacity Booster", category: "Combat Booster", rarity: "Uncommon",
       cost: 80, ramCost: 0, icon: "[+RAM]", inCombatOnly: true,
-      spriteAsset: "item_capacity_booster_22x16.json",
+      spriteAsset: "items/capacity_booster_runner_v_emblem_22x16.json",
       desc: "+1 Max RAM for this combat (+1 RAM now).",
       tradeoff: "-1 Card Draw next turn.",
       sfxEvent: "item_ram_jolt", vfxType: "itemRam",
@@ -215,7 +225,7 @@ window.NCS_CATALOG = (() => {
     "Militech Credchip": {
       id: "militech_credchip", name: "Militech Credchip", category: "Quest / Currency", rarity: "Rare",
       cost: 0, ramCost: 0, icon: "[$CHIP$]", inCombatOnly: false,
-      spriteAsset: "item_militech_credchip_22x16.json",
+      spriteAsset: "items/militech_credchip_runner_v_emblem_22x16.json",
       desc: "Redeem for +150 E$ & add Synapse Burnout to deck.",
       tradeoff: "Single use.",
       sfxEvent: "victory", vfxType: "itemRam",
@@ -224,7 +234,7 @@ window.NCS_CATALOG = (() => {
     "Breach Shard": {
       id: "breach_shard", name: "Breach Shard", category: "Data Shard", rarity: "Uncommon",
       cost: 50, ramCost: 0, icon: "[0x1F]", inCombatOnly: true,
-      spriteAsset: "item_breach_shard_22x16.json",
+      spriteAsset: "items/breach_shard_runner_v_emblem_22x16.json",
       desc: "All Quick Hacks cost -1 RAM this turn.",
       tradeoff: "Single use.",
       sfxEvent: "item_ram_jolt", vfxType: "hack",
@@ -233,7 +243,7 @@ window.NCS_CATALOG = (() => {
     "Tyrosine Injector": {
       id: "tyrosine_injector", name: "Tyrosine Injector", category: "Combat Booster", rarity: "Uncommon",
       cost: 50, ramCost: 0, icon: "[+INJ]", inCombatOnly: true,
-      spriteAsset: "item_tyrosine_injector_22x16.json",
+      spriteAsset: "items/tyrosine_injector_runner_v_emblem_22x16.json",
       desc: "+20% Crit Chance & +2 Attack DMG this turn.",
       tradeoff: "Single use per combat.",
       sfxEvent: "item_boost", vfxType: "itemBoost",
@@ -242,7 +252,7 @@ window.NCS_CATALOG = (() => {
     "Health Booster": {
       id: "health_booster", name: "Health Booster", category: "Combat Booster", rarity: "Common",
       cost: 45, ramCost: 0, icon: "[+MHP]", inCombatOnly: true,
-      spriteAsset: "item_health_booster_22x16.json",
+      spriteAsset: "items/health_booster_runner_v_emblem_22x16.json",
       desc: "+10 Max HP for combat & heal 10 HP.",
       tradeoff: "Bonus Max HP expires after combat.",
       sfxEvent: "item_heal", vfxType: "itemHeal",
@@ -251,28 +261,13 @@ window.NCS_CATALOG = (() => {
     "RAM Jolt": {
       id: "ram_jolt", name: "RAM Jolt", category: "Combat Booster", rarity: "Uncommon",
       cost: 55, ramCost: 0, icon: "[⚡RAM]", inCombatOnly: true,
-      spriteAsset: "item_ram_jolt_22x16.json",
+      spriteAsset: "items/ram_jolt_runner_v_emblem_22x16.json",
       desc: "Immediately gain +2 RAM this turn.",
       tradeoff: "Take 2 Burn DMG at turn end.",
       sfxEvent: "item_ram_jolt", vfxType: "itemRam",
       effect: { gainRam: 2, selfBurnDmgEndTurn: 2 }
     }
   };
-
-  // Starter & Core Cyberware Implants (subset wired to Viktor's Clinic & passives)
-  const CYBERWARE_CATALOG = [
-    { id: "basic_kiroshi_optics", name: "Basic Kiroshi Optics", slot: "Face / Eyes", rarity: "Starter", unlockLevel: 1, cost: 60, icon: "(O-O)", desc: "Reveals exact enemy intent values and status thresholds." },
-    { id: "ballistic_coprocessor", name: "Ballistic Coprocessor", slot: "Hands", rarity: "Common", unlockLevel: 1, cost: 75, icon: "[>|*|<]", desc: "Firearms deal +2 bonus DMG and gain +10% Crit chance." },
-    { id: "subdermal_armor", name: "Subdermal Armor", slot: "Integumentary", rarity: "Common", unlockLevel: 1, cost: 80, icon: "[####]", desc: "Start every combat with 6 Block automatically." },
-    { id: "biomonitor", name: "Biomonitor", slot: "Circulatory", rarity: "Common", unlockLevel: 1, cost: 90, icon: "[<3]", desc: "Once/combat: when HP falls below 30%, heal 12 HP." },
-    { id: "tetratronic_rippler", name: "Tetratronic Rippler", slot: "Operating System", rarity: "Rare", unlockLevel: 2, cost: 140, icon: "[||||]", desc: "First Quick Hack played each combat costs 0 RAM." },
-    { id: "gorilla_arms_cw", name: "Gorilla Arms", slot: "Arms", rarity: "Uncommon", unlockLevel: 2, cost: 110, icon: "[===o)", desc: "All Edged & Blunt Melee Weapons deal +3 bonus DMG." },
-    { id: "sandevistan", name: "Sandevistan", slot: "Operating System", rarity: "Iconic", unlockLevel: 3, cost: 200, icon: ">>>⚡<<<", desc: "Every 3rd turn: +2 RAM and Draw 2 extra cards." },
-    { id: "kerenzikov", name: "Kerenzikov", slot: "Nervous System", rarity: "Rare", unlockLevel: 3, cost: 135, icon: "(>>*<<)", desc: "First Clothing card each turn grants +3 Block & Draw 1." },
-    { id: "reinforced_tendons", name: "Reinforced Tendons", slot: "Legs", rarity: "Rare", unlockLevel: 4, cost: 130, icon: "|/ \\ |", desc: "Every 4th card played grants +4 Block." },
-    { id: "relic_biochip", name: "Relic Biochip (Johnny)", slot: "Neural / Unique", rarity: "Boss", unlockLevel: 5, cost: 0, icon: "[~<J>~]", desc: "Start combat with 0-cost Silverhand Malorian; -1 Max HP/floor." },
-    { id: "second_heart", name: "Second Heart", slot: "Circulatory", rarity: "Iconic", unlockLevel: 7, cost: 240, icon: "<3+3>", desc: "Once/run: survive fatal damage and revive at 25% Max HP." }
-  ];
 
   // Act 1 Sequential Main Quests (battlesMin..battlesMax rolled secretly on start)
   const MAIN_QUESTS = [
@@ -305,7 +300,6 @@ window.NCS_CATALOG = (() => {
   ];
 
   // All 9 Act 1 Rollable Unnumbered Quests (Gigs & NCPD Assaults)
-  // NOTE: Leading "Gig: " is stripped on the Gig Board so [GIG] is never duplicated.
   const SIDE_GIGS = [
     {
       id: "g1", name: "Assault: Pinewood St.", location: "Pinewood Street", district: "Watson",
@@ -363,18 +357,65 @@ window.NCS_CATALOG = (() => {
     }
   ];
 
-  // Draft pool filter enforcing Iconic Weapons Drop Restriction:
-  // Normal units NEVER drop Iconic weapons; only Bosses & noted Elites may roll them.
+  function getSweepTargetCount(quality) {
+    return SWEEP_TARGETS_BY_QUALITY[quality] || 1;
+  }
+
+  // Raw eligible pool (Normal units strictly exclude Iconic cards)
   function getDraftPool(allowIconic, preferRare) {
-    let pool = REWARD_POOL.filter(c => {
-      if (!allowIconic && c.quality === "Iconic") return false;
-      return true;
-    });
+    const pool = REWARD_POOL.filter(c => allowIconic || c.quality !== "Iconic");
     if (preferRare) {
       const highTier = pool.filter(c => c.quality === "Rare" || c.quality === "Epic" || (allowIconic && c.quality === "Iconic"));
       if (highTier.length >= 3) return highTier;
     }
     return pool;
+  }
+
+  // Weighted random draft roller enforcing:
+  // 1) Normal units NEVER drop Iconic cards
+  // 2) Eligible Boss / noted Elite drops have Iconic random drop weight cut by 50% (0.5x)
+  //    and capped to at most 1 Iconic per 3-card draft so Iconics stay genuinely rare
+  function rollDraftCards(count, opts) {
+    const o = opts || {};
+    const n = count || 3;
+    const allowIconic = !!o.allowIconic;
+    const preferRare = !!o.preferRare;
+    const nonIconicPool = REWARD_POOL.filter(c => {
+      if (c.quality === "Iconic") return false;
+      if (preferRare) return c.quality === "Rare" || c.quality === "Epic" || c.quality === "Uncommon";
+      return true;
+    });
+    const iconicPool = allowIconic ? REWARD_POOL.filter(c => c.quality === "Iconic") : [];
+
+    const picked = [];
+    const usedNames = new Set();
+    let iconicRolled = false;
+
+    // 50% reduced Iconic probability per Boss/Elite battle (base ~30% -> 15% for Elite, ~50% -> 25% for Boss)
+    const iconicSlotChance = o.isBoss ? 0.25 : 0.15;
+
+    for (let i = 0; i < n; i++) {
+      let chosen = null;
+      if (allowIconic && !iconicRolled && iconicPool.length && Math.random() < iconicSlotChance) {
+        const availIconics = iconicPool.filter(c => !usedNames.has(c.name));
+        if (availIconics.length) {
+          chosen = availIconics[Math.floor(Math.random() * availIconics.length)];
+          iconicRolled = true;
+        }
+      }
+      if (!chosen) {
+        const availStd = nonIconicPool.filter(c => !usedNames.has(c.name));
+        const fallbackPool = availStd.length ? availStd : REWARD_POOL.filter(c => c.quality !== "Iconic" && !usedNames.has(c.name));
+        if (fallbackPool.length) {
+          chosen = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+        }
+      }
+      if (chosen) {
+        usedNames.add(chosen.name);
+        picked.push({ ...chosen });
+      }
+    }
+    return picked;
   }
 
   function formatQuestBoardTitle(quest) {
@@ -397,9 +438,10 @@ window.NCS_CATALOG = (() => {
   }
 
   function getCyberware(nameOrId) {
-    if (!nameOrId) return null;
-    const low = String(nameOrId).toLowerCase();
-    return CYBERWARE_CATALOG.find(c => c.id === low || c.name.toLowerCase() === low) || null;
+    if (window.NCS_CYBERWARE && typeof window.NCS_CYBERWARE.get === "function") {
+      return window.NCS_CYBERWARE.get(nameOrId);
+    }
+    return null;
   }
 
   function getQuestRewardCard(name) {
@@ -415,15 +457,18 @@ window.NCS_CATALOG = (() => {
 
   return {
     SHOCK_ARC_SCALING,
+    SWEEP_TARGETS_BY_QUALITY,
     LIFEPATHS,
     BASE_DECK,
     QUEST_REWARD_CARDS,
     REWARD_POOL,
     BELT_ITEMS,
-    CYBERWARE_CATALOG,
+    get CYBERWARE_CATALOG() { return window.NCS_CYBERWARE ? window.NCS_CYBERWARE.LIST : []; },
     MAIN_QUESTS,
     SIDE_GIGS,
+    getSweepTargetCount,
     getDraftPool,
+    rollDraftCards,
     formatQuestBoardTitle,
     formatBattleRange,
     getBeltItem,
