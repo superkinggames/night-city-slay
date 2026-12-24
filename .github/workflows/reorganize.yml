@@ -1,0 +1,34 @@
+name: Reorganize Assets
+on:
+  workflow_dispatch:
+    inputs:
+      delete_txt:
+        description: "Delete legacy .txt files instead of archiving them?"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  reorganize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run asset reorganizer
+        run: |
+          if [ "${{ inputs.delete_txt }}" = "true" ]; then
+            python reorganize_assets.py --apply --delete-txt
+          else
+            python reorganize_assets.py --apply
+          fi
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Reorganize assets/ into semantic subfolders"
+          git push
