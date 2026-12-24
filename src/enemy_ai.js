@@ -11,8 +11,8 @@
 // ============================================================================
 window.EnemyAI = (() => {
   const DAMAGE_WEATHER_STYLES = ["grunge", "wear", "rust"];
-  const ENEMY_HP_MULT = 1.0;   // Roster (enemies_roster.js) holds exact CP - MDS 1.5x stats
-  const ENEMY_DMG_MULT = 1.0;  // Roster (enemies_roster.js) holds exact CP - MDS 1.5x intents
+  const ENEMY_HP_MULT = 1.25;  // +25% Enemy Max HP on top of 1.5x roster for tighter difficulty
+  const ENEMY_DMG_MULT = 1.35; // +35% Enemy Damage on top of 1.5x roster for tighter difficulty
 
   function randInt(lo, hi) {
     const a = Math.min(lo, hi);

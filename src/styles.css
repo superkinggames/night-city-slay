@@ -612,6 +612,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .hub-enter-btn {
   position: relative;
   overflow: hidden;
+  white-space: nowrap;
   border-color: var(--yellow);
   background: linear-gradient(90deg, rgba(252,238,10,0.14), rgba(0,240,255,0.14));
 }
@@ -623,12 +624,10 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   0%, 100% {
     color: var(--yellow);
     text-shadow: 0 0 6px rgba(252, 238, 10, 0.55);
-    letter-spacing: 0.04em;
   }
   50% {
     color: var(--cyan);
     text-shadow: -1px 0 var(--pink), 1px 0 var(--cyan), 0 0 10px rgba(0, 240, 255, 0.8);
-    letter-spacing: 0.09em;
   }
 }
 

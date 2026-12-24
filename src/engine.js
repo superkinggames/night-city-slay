@@ -32,7 +32,7 @@ window.ECG_FRAMES = [
 
 const DAMAGE_WEATHER_STYLES = ["grunge", "wear", "rust"];
 const GANG_FACTIONS = ["Scavengers", "Maelstrom", "Tyger Claws", "Animals"];
-const XP_SCALE_MULTIPLIER = 0.5625; // Cumulative -25% + -25% XP gain pacing (~0.56x base)
+const XP_SCALE_MULTIPLIER = 0.25; // Tighter roguelike XP pacing (0.25x)
 
 const CAT = window.NCS_CATALOG || {};
 const LIFEPATHS   = CAT.LIFEPATHS   || {};
@@ -80,7 +80,7 @@ function makeState(lpKey) {
     block: 0,
     ram: 3,
     maxRam: 3,
-    eddies: 100,
+    eddies: 40,
     xp: 0,
     level: 1,
     levelUpPulseUntil: 0,
@@ -248,18 +248,9 @@ function setupBattle() {
 
   st.enemies = window.EnemyAI ? window.EnemyAI.spawnEncounter(q, st.battleIdx, st.battleTotal) : [];
 
-  // First Battle Opening Grace Scaling (-25% HP & -25% DMG on first battle of first quest/gig ONLY)
-  st.isFirstBattleGrace = !st.firstBattleGraceUsed;
-  if (st.isFirstBattleGrace) {
-    st.firstBattleGraceUsed = true;
-    st.enemies.forEach(e => {
-      e.maxHp = Math.max(1, Math.round(e.maxHp * 0.75));
-      e.hp = e.maxHp;
-      e.dmgMult = Number(((e.dmgMult || 1.0) * 0.75).toFixed(2));
-      if (window.EnemyAI) window.EnemyAI.rollNextIntent(e);
-    });
-    logMsg(">> OPENING ENGAGEMENT: Hostiles off-guard (-25% HP, -25% DMG this battle).");
-  }
+  // First Battle Grace removed for tighter roguelike difficulty
+  st.isFirstBattleGrace = false;
+  st.firstBattleGraceUsed = true;
 
   st.targetIdx = 0;
   st.turnNum = 0;
@@ -620,7 +611,7 @@ function playCard(idx) {
       ? CR.resolveSweepTargets(st.enemies, st.targetIdx, card.quality || "Common")
       : (primaryEnemy ? [primaryEnemy] : []);
 
-    let critChance = 0.15 + (buffs.tempCritBonus || 0) + (pStats.bonusCritChance || 0) + (cw.critChance || 0);
+    let critChance = 0.08 + (buffs.tempCritBonus || 0) + (pStats.bonusCritChance || 0) + (cw.critChance || 0);
     if (card.weaponClass === "Firearms") critChance += (cw.firearmsCrit || 0);
     if (card.weaponClass === "Edged") critChance += (cw.edgedCrit || 0);
     if (P) {
@@ -644,7 +635,7 @@ function playCard(idx) {
     didCrit = isCrit;
     if (isCrit) pFlags.critsThisCombat = (pFlags.critsThisCombat || 0) + 1;
 
-    let critMult = 2.0 + (pStats.bonusCritDmg || 0) + (cw.critDmg || 0);
+    let critMult = 1.5 + (pStats.bonusCritDmg || 0) + (cw.critDmg || 0);
     if (P) {
       if (P.getPerkRank(st, "cool_deadeye") && st.hp >= Math.floor(st.maxHp * 0.75)) critMult += P.getPerkRank(st, "cool_deadeye") * 0.10;
       if (P.hasRelic(st, "rel_spatial_map") && card.weaponClass === "Edged") critMult += 0.25;
@@ -1152,13 +1143,13 @@ function checkClear() {
       else if (sr >= 5) edMult += 0.10;
     }
 
-    // Eddies Economy (-50% E$): enemies_roster.js is already 0.5x; halve floor to match
-    const ed = Math.max(5, Math.round(Math.max(15 + st.battleIdx * 4, enemyEd) * edMult));
+    // Eddies Economy (0.40x battle cash, floor E$4)
+    const ed = Math.max(4, Math.round(Math.max(10 + st.battleIdx * 2, enemyEd) * 0.40 * edMult));
 
-    // XP Pacing Tuning (-50% XP): enemies_roster.js is already 0.5x; halve floor to match
-    let xpBase = Math.max(12 + st.battleIdx * 2, rawEnemyXp) * XP_SCALE_MULTIPLIER;
+    // XP Pacing Tuning (0.25x XP, floor 3 XP)
+    let xpBase = Math.max(10 + st.battleIdx * 2, rawEnemyXp) * XP_SCALE_MULTIPLIER;
     if (!hasBoss && !hasElite && cw.normalXpPenalty > 0) xpBase *= (1 - cw.normalXpPenalty);
-    const xp = Math.max(5, Math.round(xpBase));
+    const xp = Math.max(3, Math.round(xpBase));
     const scXp = Math.round(xp * (hasBoss ? 1.0 : (hasElite ? 0.85 : 0.6)));
 
     st.eddies += ed;
@@ -1228,7 +1219,7 @@ function grantQuestCompletionRewards(st, opt) {
   const q = opt.quest;
 
   if (q.rewardEddies) {
-    const scaledBounty = Math.max(10, Math.round(q.rewardEddies * 0.5));
+    const scaledBounty = Math.max(8, Math.round(q.rewardEddies * 0.40));
     st.eddies += scaledBounty;
     logMsg(">> QUEST BOUNTY: +E$" + scaledBounty);
   }

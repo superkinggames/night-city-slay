@@ -122,9 +122,11 @@ window.HubServices = (() => {
       st.maxHp += 5;
       if (typeof window.logMsg === "function") window.logMsg(">> [THE HERMIT] Safehouse bonus: +5 Max HP!");
     }
-    st.hp = st.maxHp;
+    const healAmt = Math.max(10, Math.round(st.maxHp * 0.30));
+    const beforeHp = st.hp;
+    st.hp = Math.min(st.maxHp, st.hp + healAmt);
     if (window.GameAudio) window.GameAudio.playEvent("item_heal");
-    if (typeof window.logMsg === "function") window.logMsg(">> V'S APARTMENT: Rested to full HP (" + st.hp + "/" + st.maxHp + ").");
+    if (typeof window.logMsg === "function") window.logMsg(">> V'S APARTMENT: Rested +" + (st.hp - beforeHp) + " HP (" + st.hp + "/" + st.maxHp + ").");
     if (window.renderApp) window.renderApp();
   }
 
@@ -150,10 +152,9 @@ window.HubServices = (() => {
     const sess = ensureHubSession(st);
     if (!st || sess.didTuneUp) return;
     sess.didTuneUp = true;
-    st.maxHp += 5;
-    st.hp = Math.min(st.maxHp, st.hp + 15);
+    st.hp = Math.min(st.maxHp, st.hp + 10);
     if (window.GameAudio) window.GameAudio.playEvent("item_heal");
-    if (typeof window.logMsg === "function") window.logMsg(">> VIKTOR'S CLINIC: Cyberware Tune-Up (+5 Max HP, +15 HP).");
+    if (typeof window.logMsg === "function") window.logMsg(">> VIKTOR'S CLINIC: Cyberware Tune-Up (+10 HP).");
     if (window.renderApp) window.renderApp();
   }
 
@@ -266,20 +267,20 @@ window.HubServices = (() => {
     const sess = ensureHubSession(st);
     if (!st || sess.didReading) return;
     sess.didReading = true;
-    st.eddies += 45;
+    st.eddies += 15;
     if (window.BeltItems && Array.isArray(st.belt) && st.belt.includes(null)) {
       const pool = ["MaxDoc Mk.1", "Bounce Back Mk.1", "Tyrosine Injector", "RAM Jolt"];
       window.BeltItems.addToBelt(st, pool[Math.floor(Math.random() * pool.length)], window.logMsg);
     }
     if (window.GameAudio) window.GameAudio.playEvent("victory");
-    if (typeof window.logMsg === "function") window.logMsg(">> MISTY'S ESOTERICA: Tarot Reading (+E$45).");
+    if (typeof window.logMsg === "function") window.logMsg(">> MISTY'S ESOTERICA: Tarot Reading (+E$15).");
     if (window.renderApp) window.renderApp();
   }
 
   function getCardSellValue(card) {
-    if (!card) return 25;
-    const map = { Common: 25, Starter: 25, Uncommon: 40, Rare: 60, Epic: 85, Iconic: 120 };
-    return map[card.quality] || 30;
+    if (!card) return 12;
+    const map = { Common: 12, Starter: 12, Uncommon: 20, Rare: 30, Epic: 42, Iconic: 60 };
+    return map[card.quality] || 15;
   }
 
   function mistySellCard(st, deckIdx) {
