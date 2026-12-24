@@ -18,6 +18,7 @@ window.HubServices = (() => {
       st.hubSession = {
         inside: null, // null (Hub Selector) | "V's Apartment" | "Viktor's Clinic" | "Misty's Esoterica"
         viktorStock: [],
+        viktorStockRolled: false,
         mistyStock: [],
         didRest: false,
         didUpgrade: false,
@@ -64,7 +65,8 @@ window.HubServices = (() => {
     st.hubsUsed = [];
     st.hubSession = {
       inside: null,
-      viktorStock: window.NCS_CYBERWARE ? window.NCS_CYBERWARE.getRipperdocStock(st, 6) : [],
+      viktorStock: window.NCS_CYBERWARE ? window.NCS_CYBERWARE.getRipperdocStock(st, 3) : [],
+      viktorStockRolled: true,
       mistyStock: window.NCS_TAROT ? window.NCS_TAROT.getMistyStock(st, 3) : [],
       didRest: false,
       didUpgrade: false,
@@ -95,8 +97,9 @@ window.HubServices = (() => {
     sess.inside = target;
     st.activeHub = target;
 
-    if (target === "Viktor's Clinic" && (!sess.viktorStock || !sess.viktorStock.length) && window.NCS_CYBERWARE) {
-      sess.viktorStock = window.NCS_CYBERWARE.getRipperdocStock(st, 6);
+    if (target === "Viktor's Clinic" && !sess.viktorStockRolled && window.NCS_CYBERWARE) {
+      sess.viktorStock = window.NCS_CYBERWARE.getRipperdocStock(st, 3);
+      sess.viktorStockRolled = true;
     }
     if (target === "Misty's Esoterica" && (!sess.mistyStock || !sess.mistyStock.length) && window.NCS_TAROT) {
       sess.mistyStock = window.NCS_TAROT.getMistyStock(st, 3);
@@ -166,6 +169,21 @@ window.HubServices = (() => {
     if (st.eddies < price) {
       if (typeof window.logMsg === "function") window.logMsg(">> VIKTOR: Need E$" + price + " for " + cw.name + " (have E$" + st.eddies + ").");
       return false;
+    }
+
+    // Enforce Cyberware Capacity limit (accounting for freed capacity if swapping a full slot)
+    if (window.CyberwareScreen && typeof window.CyberwareScreen.getCapacityStats === "function") {
+      const capStats = window.CyberwareScreen.getCapacityStats(st);
+      const slotLim = window.NCS_CYBERWARE.getSlotLimit(cw.slot, st);
+      const inSlotNow = st.cyberware.filter(x => x.slot === cw.slot);
+      const freedCap = (inSlotNow.length >= slotLim && inSlotNow[0]) ? (Number(inSlotNow[0].capacity) || 0) : 0;
+      const projectedUsed = capStats.used - freedCap + (Number(cw.capacity) || 0);
+      if (projectedUsed > capStats.maxCap) {
+        if (typeof window.logMsg === "function") {
+          window.logMsg(">> VIKTOR: Insufficient Cyberware Capacity (" + projectedUsed + "/" + capStats.maxCap + ") for " + cw.name + ".");
+        }
+        return false;
+      }
     }
 
     // Respect Body Slot cap — if full, allow selling/swapping 1 piece per clinic visit

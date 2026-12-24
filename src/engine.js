@@ -1152,12 +1152,13 @@ function checkClear() {
       else if (sr >= 5) edMult += 0.10;
     }
 
-    const ed = Math.round(Math.max(30 + st.battleIdx * 8, enemyEd) * edMult);
+    // Eddies Economy (-50% E$): enemies_roster.js is already 0.5x; halve floor to match
+    const ed = Math.max(5, Math.round(Math.max(15 + st.battleIdx * 4, enemyEd) * edMult));
 
-    // XP Pacing Tuning: -25% XP gain (0.75x) + optional The Hermit normal penalty
-    let xpBase = Math.max(25 + st.battleIdx * 5, rawEnemyXp) * XP_SCALE_MULTIPLIER;
+    // XP Pacing Tuning (-50% XP): enemies_roster.js is already 0.5x; halve floor to match
+    let xpBase = Math.max(12 + st.battleIdx * 2, rawEnemyXp) * XP_SCALE_MULTIPLIER;
     if (!hasBoss && !hasElite && cw.normalXpPenalty > 0) xpBase *= (1 - cw.normalXpPenalty);
-    const xp = Math.max(10, Math.round(xpBase));
+    const xp = Math.max(5, Math.round(xpBase));
     const scXp = Math.round(xp * (hasBoss ? 1.0 : (hasElite ? 0.85 : 0.6)));
 
     st.eddies += ed;
@@ -1227,8 +1228,9 @@ function grantQuestCompletionRewards(st, opt) {
   const q = opt.quest;
 
   if (q.rewardEddies) {
-    st.eddies += q.rewardEddies;
-    logMsg(">> QUEST BOUNTY: +E$" + q.rewardEddies);
+    const scaledBounty = Math.max(10, Math.round(q.rewardEddies * 0.5));
+    st.eddies += scaledBounty;
+    logMsg(">> QUEST BOUNTY: +E$" + scaledBounty);
   }
   if (q.rewardItem && window.BeltItems) {
     window.BeltItems.addToBelt(st, q.rewardItem, logMsg);
@@ -1259,7 +1261,7 @@ function grantQuestCompletionRewards(st, opt) {
     logMsg(">> [THE HEIST COMPLETE] RELIC BIOCHIP (JOHNNY) INSTALLED! Relic Tree & Misty's Relic services unlocked.");
   }
   if (window.Progression) {
-    const scGain = Math.round((opt.kind === "MAIN" ? 55 : 40) * XP_SCALE_MULTIPLIER);
+    const scGain = Math.max(5, Math.round((opt.kind === "MAIN" ? 28 : 20) * XP_SCALE_MULTIPLIER));
     window.Progression.awardStreetCred(st, scGain, logMsg);
   }
 }

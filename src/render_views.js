@@ -69,14 +69,21 @@ window.RenderViews = (function () {
   }
 
   function incomingThreatTotal(st) {
-    if (!st || st.phase !== "BATTLE") return 0;
-    if (window.EnemyAI && typeof window.EnemyAI.getIncomingThreat === "function") {
-      return window.EnemyAI.getIncomingThreat(st);
-    }
-    const sum = (st.enemies || [])
-      .filter(e => e.hp > 0)
-      .reduce((a, b) => a + ((b.status && b.status.BLIND) ? Math.floor((b.intentDmg || 0) * 0.5) : (b.intentDmg || 0)), 0);
-    return Math.max(0, sum - (st.block || 0));
+    if (!st || st.phase !== "BATTLE" || !Array.isArray(st.enemies)) return 0;
+    let blockable = 0;
+    let piercing = 0;
+    st.enemies.forEach(e => {
+      if (!e || e.hp <= 0 || !e.intent || e.intent.kind === "CANCELLED") return;
+      // ANM-036 / ANM-075: Never leak incoming HP loss in V's HUD while enemy intent is obscured
+      if (!isIntentRevealed(st, e)) return;
+      const d = (window.EnemyAI && typeof window.EnemyAI.getEffectiveEnemyDmg === "function")
+        ? window.EnemyAI.getEffectiveEnemyDmg(e, st)
+        : ((e.status && e.status.BLIND) ? Math.floor((e.intentDmg || 0) * 0.5) : (e.intentDmg || 0));
+      if (d <= 0) return;
+      if (e.intent && e.intent.piercing) piercing += d;
+      else blockable += d;
+    });
+    return Math.max(0, blockable - (st.block || 0)) + piercing;
   }
 
   function buildHpBar(st) {
@@ -235,7 +242,8 @@ window.RenderViews = (function () {
       if (b.retainBlock) chips.push('<span class="buff-chip buff-def">RETAIN BLK</span>');
       if (b.dodgeHalf) chips.push('<span class="buff-chip buff-def">CAMO 50%</span>');
     }
-    if (st && Array.isArray(st.cyberware) && st.cyberware.length) {
+    // Battle HUD Visibility: hide installed Cyberware chips on the Battle screen HUD
+    if (st && st.phase !== "BATTLE" && Array.isArray(st.cyberware) && st.cyberware.length) {
       st.cyberware.forEach(cw => {
         chips.push('<span class="buff-chip buff-cw" title="' + escHtml(cw.name + ": " + cw.desc) + '">' + escHtml((cw.icon || "[CW]") + " " + cw.name) + "</span>");
       });

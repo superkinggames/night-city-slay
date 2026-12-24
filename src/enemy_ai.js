@@ -1,7 +1,7 @@
 // ============================================================================
 // NIGHT CITY SLAY // ENEMY SPAWNER & WEIGHTED ACTION AI (src/enemy_ai.js)
 // Implements CP - MDS Enemies!L2, Combat Difficulty & Squad Size Scaling:
-// - +25% Enemy Max HP (1.25x) & +10% Enemy DMG (1.10x)
+// - Uses exact 1.5x Enemy HP/Armor/Intent stats from data/enemies_roster.js (1.0x runtime mult)
 // - Regular battles spawn 2-3 regular enemies; Boss battles ALWAYS spawn 1 Boss + 3 Regulars
 // - Per-encounter HP & Armor roll variance around base stats
 // - Weighted roguelike action roll pools (Attack, Defend, Heal, Buff, Daemon)
@@ -11,8 +11,8 @@
 // ============================================================================
 window.EnemyAI = (() => {
   const DAMAGE_WEATHER_STYLES = ["grunge", "wear", "rust"];
-  const ENEMY_HP_MULT = 1.25;  // +25% Enemy Max HP
-  const ENEMY_DMG_MULT = 1.10; // +10% Enemy Damage
+  const ENEMY_HP_MULT = 1.0;   // Roster (enemies_roster.js) holds exact CP - MDS 1.5x stats
+  const ENEMY_DMG_MULT = 1.0;  // Roster (enemies_roster.js) holds exact CP - MDS 1.5x intents
 
   function randInt(lo, hi) {
     const a = Math.min(lo, hi);

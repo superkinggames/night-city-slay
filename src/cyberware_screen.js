@@ -99,7 +99,8 @@ window.CyberwareScreen = (function () {
     const passives = (window.CombatRules && window.CombatRules.aggregatePassives)
       ? window.CombatRules.aggregatePassives(st)
       : {};
-    const maxCap = Math.max(30, 35 + lvl * 4 + tech * 2 + (passives.extraCapacity || 0));
+    const baseCap = Math.round((35 + lvl * 4 + tech * 2) * 0.5); // -50% available Cyberware Capacity
+    const maxCap = Math.max(15, baseCap + (passives.extraCapacity || 0));
     const pct = Math.min(100, Math.round((used / Math.max(1, maxCap)) * 100));
     return { used, maxCap, pct };
   }
@@ -518,11 +519,17 @@ window.CyberwareScreen = (function () {
           const cwLimit = getSlotLimit(cw.slot, st);
           const usedInSlot = (st.cyberware || []).filter(x => x.slot === cw.slot).length;
           const slotFull = usedInSlot >= cwLimit;
+          const capStats = getCapacityStats(st);
+          const inSlotArr = (st.cyberware || []).filter(x => x.slot === cw.slot);
+          const freedCap = (slotFull && inSlotArr[0]) ? (Number(inSlotArr[0].capacity) || 0) : 0;
+          const overCap = (capStats.used - freedCap + (Number(cw.capacity) || 0)) > capStats.maxCap;
           const blockedSwap = slotFull && !!sess.didRemoveCyberware;
-          const canBuy = afford && !blockedSwap;
+          const canBuy = afford && !blockedSwap && !overCap;
           const btnLabel = blockedSwap
             ? "SLOT FULL (1/1 SWAP USED)"
-            : ((slotFull ? "SWAP " : "INSTALL ") + '<span class="eddies-text">E$' + cost + "</span>");
+            : (overCap
+                ? "OVER CAPACITY"
+                : ((slotFull ? "SWAP " : "INSTALL ") + '<span class="eddies-text">E$' + cost + "</span>"));
 
           return (
             '<div class="hub-shop-item">' +
