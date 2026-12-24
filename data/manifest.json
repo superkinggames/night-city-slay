@@ -35,33 +35,33 @@
   },
   "portraits": {
     "Tyger Claws": [
-      "enemies/portraits/tyger_portrait_f_01_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/tyger_portrait_m_01_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/tyger_portrait_m_02_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/tyger_portrait_f_02_enemy_sprite_full-width_stacked_80x22.json"
+      "enemies/tyger_claws/portraits/tyger_portrait_f_01_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/tyger_claws/portraits/tyger_portrait_m_01_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/tyger_claws/portraits/tyger_portrait_m_02_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/tyger_claws/portraits/tyger_portrait_f_02_enemy_sprite_full-width_stacked_80x22.json"
     ],
     "Arasaka": [
-      "enemies/portraits/arasaka_unit_01_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/arasaka_unit_02_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/arasaka_unit_03_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/arasaka_f_unit_03_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/arasaka_guard_01_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/arasaka_guard_02_enemy_sprite_full-width_stacked_80x22.json"
+      "enemies/arasaka/portraits/arasaka_unit_01_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/arasaka/portraits/arasaka_unit_02_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/arasaka/portraits/arasaka_unit_03_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/arasaka/portraits/arasaka_f_unit_03_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/arasaka/portraits/arasaka_guard_01_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/arasaka/portraits/arasaka_guard_02_enemy_sprite_full-width_stacked_80x22.json"
     ],
     "Maelstrom": [
-      "enemies/portraits/maelstrom_01_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/maelstrom_02_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/maelstrom_03_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/maelstrom_04_enemy_sprite_full-width_stacked_80x22.json"
+      "enemies/maelstrom/portraits/maelstrom_01_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/maelstrom/portraits/maelstrom_02_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/maelstrom/portraits/maelstrom_03_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/maelstrom/portraits/maelstrom_04_enemy_sprite_full-width_stacked_80x22.json"
     ],
     "Scavengers": [
-      "enemies/portraits/scav_f_unit_01_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/scav_m_unit_02_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/scav_m_unit_03_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/scav_m_unit_04_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/scav_m_unit_05_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/scav_f_unit_06_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/portraits/scav_m_unit_07_enemy_sprite_full-width_stacked_80x22.json"
+      "enemies/scavengers/portraits/scav_f_unit_01_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/scavengers/portraits/scav_m_unit_02_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/scavengers/portraits/scav_m_unit_03_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/scavengers/portraits/scav_m_unit_04_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/scavengers/portraits/scav_m_unit_05_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/scavengers/portraits/scav_f_unit_06_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/scavengers/portraits/scav_m_unit_07_enemy_sprite_full-width_stacked_80x22.json"
     ]
   },
   "actions": {
@@ -97,49 +97,49 @@
   "enemies": {
     "Scavengers": {
       "NORM": [
-        "enemies/logos/scav_die_01_enemy_sprite_full_width_stacked_80x22.html",
-        "enemies/logos/scav_f_01_enemy_sprite_full_width_stacked_80x22.html",
-        "enemies/logos/scav_fing_01_enemy_sprite_full_width_stacked_80x22.html"
+        "enemies/scavengers/logos/scav_die_01_enemy_sprite_full_width_stacked_80x22.html",
+        "enemies/scavengers/logos/scav_f_01_enemy_sprite_full_width_stacked_80x22.html",
+        "enemies/scavengers/logos/scav_fing_01_enemy_sprite_full_width_stacked_80x22.html"
       ],
-      "ELITE": "enemies/logos/scav_foff_01_enemy_sprite_full_width_stacked_80x22.html",
-      "BOSS": "enemies/logos/scav_x_01_enemy_sprite_full_width_stacked_80x22.html"
+      "ELITE": "enemies/scavengers/logos/scav_foff_01_enemy_sprite_full_width_stacked_80x22.html",
+      "BOSS": "enemies/scavengers/logos/scav_x_01_enemy_sprite_full_width_stacked_80x22.html"
     },
     "Tyger Claws": {
       "NORM": [
-        "enemies/logos/Tyger_Claws01_enemy_sprite___full-width_stacked_80x22.html",
-        "enemies/logos/tyger_claws06B_enemy_sprite_full_width_stacked_80x22.html",
-        "enemies/logos/tyger_claws06_enemy_sprite_full_width_stacked_80x22.html"
+        "enemies/tyger_claws/logos/Tyger_Claws01_enemy_sprite___full-width_stacked_80x22.html",
+        "enemies/tyger_claws/logos/tyger_claws06B_enemy_sprite_full_width_stacked_80x22.html",
+        "enemies/tyger_claws/logos/tyger_claws06_enemy_sprite_full_width_stacked_80x22.html"
       ],
-      "ELITE": "enemies/logos/tyger_claws07_enemy_sprite_full_width_stacked_80x22.html",
-      "BOSS": "enemies/logos/tyger_claws04_enemy_sprite_full_width_stacked_80x22.html"
+      "ELITE": "enemies/tyger_claws/logos/tyger_claws07_enemy_sprite_full_width_stacked_80x22.html",
+      "BOSS": "enemies/tyger_claws/logos/tyger_claws04_enemy_sprite_full_width_stacked_80x22.html"
     },
     "Maelstrom": {
       "NORM": [
-        "enemies/logos/maelstrom_logo_d_enemy_sprite_full_width_stacked_80x22.html",
-        "enemies/logos/t2_001_mb_jacket_royce_decal_d01_ezgif_com_crop_enemy_sprite_full_width_stacked_80x22.html",
-        "enemies/logos/maelstrom_mural_b_enemy_sprite___full-width_stacked_80x22.html"
+        "enemies/maelstrom/logos/maelstrom_logo_d_enemy_sprite_full_width_stacked_80x22.html",
+        "enemies/maelstrom/logos/t2_001_mb_jacket_royce_decal_d01_ezgif_com_crop_enemy_sprite_full_width_stacked_80x22.html",
+        "enemies/maelstrom/logos/maelstrom_mural_b_enemy_sprite___full-width_stacked_80x22.html"
       ],
-      "ELITE": "enemies/logos/maelstrom_logo_c_ezgif_com_crop_enemy_sprite_full_width_stacked_80x22.html",
-      "BOSS": "enemies/logos/maelstrom_logo_b_ezgif_com_crop_enemy_sprite_full_width_stacked_80x22.html"
+      "ELITE": "enemies/maelstrom/logos/maelstrom_logo_c_ezgif_com_crop_enemy_sprite_full_width_stacked_80x22.html",
+      "BOSS": "enemies/maelstrom/logos/maelstrom_logo_b_ezgif_com_crop_enemy_sprite_full_width_stacked_80x22.html"
     },
     "Militech": {
       "NORM": [
-        "enemies/logos/militechblock01_enemy_sprite_full_width_stacked_80x22.html",
-        "enemies/logos/militechm01_enemy_sprite_full_width_stacked_80x22.html",
-        "enemies/logos/militech_65_enemy_sprite_full_width_stacked_80x22.html"
+        "enemies/militech/logos/militechblock01_enemy_sprite_full_width_stacked_80x22.html",
+        "enemies/militech/logos/militechm01_enemy_sprite_full_width_stacked_80x22.html",
+        "enemies/militech/logos/militech_65_enemy_sprite_full_width_stacked_80x22.html"
       ],
-      "ELITE": "enemies/logos/militech_4_enemy_sprite_full_width_stacked_80x22.html",
-      "BOSS": "enemies/logos/militechblock01_enemy_sprite_full_width_stacked_80x22.html"
+      "ELITE": "enemies/militech/logos/militech_4_enemy_sprite_full_width_stacked_80x22.html",
+      "BOSS": "enemies/militech/logos/militechblock01_enemy_sprite_full_width_stacked_80x22.html"
     },
     "Arasaka": {
       "NORM": [
-        "enemies/logos/thumbnails_11_enemy_sprite_full_width_stacked_80x22.html",
-        "enemies/logos/arasaka_26_8_01_enemy_sprite_full_width_stacked_80x22.html",
-        "enemies/logos/arasaka_type_7_01_enemy_sprite_full_width_stacked_80x22.html",
-        "enemies/logos/arasaka_gen2_01_enemy_sprite_full_width_stacked_80x22.html"
+        "enemies/arasaka/logos/thumbnails_11_enemy_sprite_full_width_stacked_80x22.html",
+        "enemies/arasaka/logos/arasaka_26_8_01_enemy_sprite_full_width_stacked_80x22.html",
+        "enemies/arasaka/logos/arasaka_type_7_01_enemy_sprite_full_width_stacked_80x22.html",
+        "enemies/arasaka/logos/arasaka_gen2_01_enemy_sprite_full_width_stacked_80x22.html"
       ],
-      "ELITE": "enemies/logos/arasaka_tri_01_enemy_sprite_full_width_stacked_80x22.html",
-      "BOSS": "enemies/logos/arasaka_x9_01_enemy_sprite_full_width_stacked_80x22.html"
+      "ELITE": "enemies/arasaka/logos/arasaka_tri_01_enemy_sprite_full_width_stacked_80x22.html",
+      "BOSS": "enemies/arasaka/logos/arasaka_x9_01_enemy_sprite_full_width_stacked_80x22.html"
     }
   },
   "audio": {

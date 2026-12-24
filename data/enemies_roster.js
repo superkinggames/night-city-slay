@@ -62,7 +62,7 @@ window.NCS_ENEMIES = (() => {
       id: "peter_upmann", name: "Peter Upmann (Scav Ripper)", aliases: ["Peter Upmann"], faction: "Scavengers", tier: "ELITE", act: 1, augmented: true,
       hpBase: 105, hpMin: 90, hpMax: 120, armorBase: 16, armorMin: 12, armorMax: 20,
       xp: 125, eddies: 90, ascii: "<[X_X]> [Upm]",
-      portraitAsset: "enemies/portraits/peter_upmann_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/scavengers/portraits/peter_upmann_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 40, name: "Cyber-Cleaver Frenzy", kind: "ATTACK", dmgMin: 6, dmgMax: 10, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
         { weight: 30, name: "Painkiller Heal",      kind: "HEAL",   healMin: 10, healMax: 15, armorMin: 6, armorMax: 6, sfxEvent: "enemy_heal" },
@@ -73,7 +73,7 @@ window.NCS_ENEMIES = (() => {
       id: "cyber_butcher", name: "Cyber-Butcher", faction: "Scavengers", tier: "BOSS", act: 1, augmented: true,
       hpBase: 128, hpMin: 112, hpMax: 144, armorBase: 18, armorMin: 14, armorMax: 22,
       xp: 170, eddies: 130, ascii: "[[X_X]] [Btch]",
-      portraitAsset: "enemies/portraits/cyber_butcher_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/scavengers/portraits/cyber_butcher_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 40, name: "HMG Ripper Burst",   kind: "ATTACK", dmgMin: 6, dmgMax: 9, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
         { weight: 30, name: "Butcher's Cleave",   kind: "ATTACK", dmgMin: 11, dmgMax: 16, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
@@ -88,7 +88,7 @@ window.NCS_ENEMIES = (() => {
       id: "maelstrom_grunt", name: "Maelstrom Grunt", faction: "Maelstrom", tier: "NORM", act: 1, augmented: true,
       hpBase: 42, hpMin: 35, hpMax: 49, armorBase: 8, armorMin: 6, armorMax: 10,
       xp: 40, eddies: 22, ascii: "(o_O) [Mael]",
-      portraitAsset: "enemies/portraits/maelstrom_goon_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/maelstrom/portraits/maelstrom_goon_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 45, name: "Submachine Burst", kind: "ATTACK", dmgMin: 2, dmgMax: 4, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
         { weight: 30, name: "Chrome Plating",   kind: "DEFEND", armorMin: 5, armorMax: 9, sfxEvent: "enemy_armor_up" },
@@ -129,7 +129,7 @@ window.NCS_ENEMIES = (() => {
       id: "dum_dum", name: "Dum Dum", faction: "Maelstrom", tier: "ELITE", act: 1, augmented: true,
       hpBase: 110, hpMin: 95, hpMax: 125, armorBase: 22, armorMin: 18, armorMax: 26,
       xp: 140, eddies: 110, ascii: "[o_O_o] [Dum]",
-      portraitAsset: "enemies/portraits/dum_dum_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/maelstrom/portraits/dum_dum_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 40, name: "Doom Doom Revolver", kind: "ATTACK", dmgMin: 7, dmgMax: 11, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
         { weight: 30, name: "Black Lace Boost",   kind: "BUFF",   buffDmgMin: 3, buffDmgMax: 5, armorMin: 8, armorMax: 8, sfxEvent: "enemy_buff" },
@@ -140,7 +140,7 @@ window.NCS_ENEMIES = (() => {
       id: "hans_otto", name: "Hans Otto", faction: "Maelstrom", tier: "ELITE", act: 1, augmented: true,
       hpBase: 98, hpMin: 85, hpMax: 112, armorBase: 16, armorMin: 12, armorMax: 20,
       xp: 120, eddies: 85, ascii: "[o_X] [Hans]",
-      portraitAsset: "enemies/portraits/hans_otto_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/maelstrom/portraits/hans_otto_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 45, name: "Clinic Saw Strike", kind: "ATTACK", dmgMin: 9, dmgMax: 14, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
         { weight: 30, name: "Stim Patch",        kind: "HEAL",   healMin: 9, healMax: 14, armorMin: 6, armorMax: 10, sfxEvent: "enemy_heal" },
@@ -151,7 +151,7 @@ window.NCS_ENEMIES = (() => {
       id: "othmar_brasi", name: "Othmar Brasi", faction: "Maelstrom", tier: "ELITE", act: 1, augmented: true,
       hpBase: 102, hpMin: 88, hpMax: 116, armorBase: 18, armorMin: 14, armorMax: 22,
       xp: 125, eddies: 92, ascii: "[o_O] [Brasi]",
-      portraitAsset: "enemies/portraits/othmar_brasi_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/maelstrom/portraits/othmar_brasi_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 45, name: "Maelstrom Shotgun", kind: "ATTACK", dmgMin: 10, dmgMax: 15, hits: 1, actionFx: "bullet", sfxEvent: "enemy_attack" },
         { weight: 30, name: "Black Lace Surge",  kind: "BUFF",   buffDmgMin: 2, buffDmgMax: 4, armorMin: 8, armorMax: 12, sfxEvent: "enemy_buff" },
@@ -162,7 +162,7 @@ window.NCS_ENEMIES = (() => {
       id: "brandon_frost", name: "Brandon Frost", faction: "Maelstrom", tier: "BOSS", act: 1, augmented: true,
       hpBase: 145, hpMin: 128, hpMax: 162, armorBase: 26, armorMin: 20, armorMax: 32,
       xp: 190, eddies: 155, ascii: "<[O_O]> [Frost]",
-      portraitAsset: "enemies/portraits/brandon_frost_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/maelstrom/portraits/brandon_frost_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 40, name: "Pulse Carbine Salvo", kind: "ATTACK", dmgMin: 6, dmgMax: 9, hits: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
         { weight: 30, name: "Thermal Overdrive",   kind: "DAEMON", dmgMin: 8, dmgMax: 12, hits: 1, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
@@ -173,7 +173,7 @@ window.NCS_ENEMIES = (() => {
       id: "royce", name: "Royce", faction: "Maelstrom", tier: "BOSS", act: 1, augmented: true,
       hpBase: 190, hpMin: 170, hpMax: 210, armorBase: 42, armorMin: 36, armorMax: 48,
       xp: 250, eddies: 210, ascii: "|[O_O]| [Boss]",
-      portraitAsset: "enemies/portraits/royce_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/maelstrom/portraits/royce_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 35, name: "Heavy Cannon",  kind: "ATTACK", dmgMin: 15, dmgMax: 21, hits: 1, actionFx: "explode", sfxEvent: "enemy_attack" },
         { weight: 30, name: "Thermal Laser", kind: "DAEMON", dmgMin: 10, dmgMax: 15, hits: 1, status: "BURN", statusStacks: 3, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
@@ -238,7 +238,7 @@ window.NCS_ENEMIES = (() => {
       id: "hiroto_saiki", name: "Hiroto Saiki", faction: "Tyger Claws", tier: "BOSS", act: 1, augmented: true,
       hpBase: 135, hpMin: 118, hpMax: 152, armorBase: 22, armorMin: 18, armorMax: 26,
       xp: 180, eddies: 145, ascii: "{o_O} [Saiki]",
-      portraitAsset: "enemies/portraits/hiroto_saiki_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/tyger_claws/portraits/hiroto_saiki_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 40, name: "Pinewood Katana Flurry", kind: "ATTACK", dmgMin: 6, dmgMax: 9, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
         { weight: 30, name: "Smart Pistol Lock",      kind: "ATTACK", dmgMin: 11, dmgMax: 15, hits: 1, actionFx: "bullet", sfxEvent: "enemy_attack" },
@@ -249,7 +249,7 @@ window.NCS_ENEMIES = (() => {
       id: "keisuke_kagawa", name: "Keisuke Kagawa", faction: "Tyger Claws", tier: "BOSS", act: 1, augmented: true,
       hpBase: 142, hpMin: 125, hpMax: 160, armorBase: 24, armorMin: 19, armorMax: 29,
       xp: 185, eddies: 150, ascii: "{O_o} [Kagawa]",
-      portraitAsset: "enemies/portraits/keisuke_kagawa_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/tyger_claws/portraits/keisuke_kagawa_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 40, name: "Backroom SMG Sweep", kind: "ATTACK", dmgMin: 5, dmgMax: 7, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
         { weight: 30, name: "Yakuza Blade Draw",  kind: "ATTACK", dmgMin: 12, dmgMax: 17, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
@@ -260,7 +260,7 @@ window.NCS_ENEMIES = (() => {
       id: "jotaro_shobo", name: "Jotaro Shobo", faction: "Tyger Claws", tier: "BOSS", act: 1, augmented: true,
       hpBase: 165, hpMin: 148, hpMax: 182, armorBase: 30, armorMin: 25, armorMax: 35,
       xp: 220, eddies: 190, ascii: "{O_O} [Shobo]",
-      portraitAsset: "enemies/portraits/jotaro_shobo_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/tyger_claws/portraits/jotaro_shobo_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 35, name: "BD Torture Shock", kind: "DAEMON", dmgMin: 11, dmgMax: 17, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
         { weight: 35, name: "Guard Summon",     kind: "DEFEND", armorMin: 16, armorMax: 24, sfxEvent: "enemy_armor_up" },
@@ -285,7 +285,7 @@ window.NCS_ENEMIES = (() => {
       id: "militech_drone", name: "Militech Combat Drone", faction: "Militech", tier: "NORM", act: 1, augmented: true,
       hpBase: 32, hpMin: 27, hpMax: 37, armorBase: 15, armorMin: 12, armorMax: 18,
       xp: 40, eddies: 22, ascii: "[=o=] [Drone]",
-      portraitAsset: "enemies/portraits/security_turret_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/militech/portraits/security_turret_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 45, name: "Gatling Burst", kind: "ATTACK", dmgMin: 3, dmgMax: 5, hits: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
         { weight: 35, name: "Self-Repair",   kind: "HEAL",   healMin: 6, healMax: 10, armorMin: 5, armorMax: 8, sfxEvent: "enemy_heal" },
@@ -340,7 +340,7 @@ window.NCS_ENEMIES = (() => {
       id: "arasaka_guard", name: "Arasaka Guard", faction: "Arasaka", tier: "NORM", act: 1, augmented: false,
       hpBase: 52, hpMin: 44, hpMax: 60, armorBase: 16, armorMin: 13, armorMax: 19,
       xp: 55, eddies: 35, ascii: "[o_o] [Aras]",
-      portraitAsset: "enemies/portraits/arasaka_guard_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/arasaka/portraits/arasaka_guard_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 45, name: "Masamune Burst", kind: "ATTACK", dmgMin: 3, dmgMax: 5, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
         { weight: 35, name: "Ballistic Vest", kind: "DEFEND", armorMin: 10, armorMax: 15, sfxEvent: "enemy_armor_up" },
@@ -351,7 +351,7 @@ window.NCS_ENEMIES = (() => {
       id: "arasaka_enforcer", name: "Arasaka Armored Enforcer", aliases: ["Arasaka Enforcer"], faction: "Arasaka", tier: "ELITE", act: 1, augmented: true,
       hpBase: 118, hpMin: 100, hpMax: 135, armorBase: 26, armorMin: 20, armorMax: 32,
       xp: 145, eddies: 115, ascii: "[[o_o]] [Enf]",
-      portraitAsset: "enemies/portraits/arasaka_guard_02_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/arasaka/portraits/arasaka_guard_02_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 40, name: "Shingen Smart Burst", kind: "ATTACK", dmgMin: 5, dmgMax: 8, hits: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
         { weight: 35, name: "Arasaka Riot Wall",   kind: "DEFEND", armorMin: 14, armorMax: 22, sfxEvent: "enemy_armor_up" },
@@ -362,7 +362,7 @@ window.NCS_ENEMIES = (() => {
       id: "arasaka_heavy_mech", name: "Arasaka Heavy Mech", faction: "Arasaka", tier: "BOSS", act: 1, augmented: true,
       hpBase: 215, hpMin: 190, hpMax: 240, armorBase: 46, armorMin: 38, armorMax: 54,
       xp: 280, eddies: 240, ascii: "[|A_M|] [MECH]",
-      portraitAsset: "enemies/portraits/arasaka_heavy_mech_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/arasaka/portraits/arasaka_heavy_mech_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 35, name: "Lobby Autocannon",    kind: "ATTACK", dmgMin: 8, dmgMax: 11, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
         { weight: 30, name: "EMP Shockwave",       kind: "DAEMON", dmgMin: 11, dmgMax: 16, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
