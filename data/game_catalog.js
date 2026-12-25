@@ -311,15 +311,97 @@ window.NCS_CATALOG = (() => {
   ];
 
   // --------------------------------------------------------------------------
-  // 6. ACT 2 SAMPLE VEHICLE & STORY QUEST POOL (Ready for Act 2 Unlock)
+  // 6. FULL ACT 2 CAMPAIGN — 10 SEQUENTIAL MAIN QUESTS & 26 SIDE GIGS / VEHICLE QUESTS
+  //    Synced 1:1 with CP - MDS Quests tab & wired to v14 portraits/logos.
   // --------------------------------------------------------------------------
-  const ACT2_VEHICLE_QUESTS = [
-    { id: "a2_delamain", name: "Don't Lose Your Mind", location: "Delamain Corp HQ", district: "Heywood", faction: "Unaffiliated", secondaryFaction: "Militech", battlesMin: 3, battlesMax: 5, elite: null, boss: "Rogue Delamain Core", rewardVehicle: "delamain_no_21" },
-    { id: "a2_chippin", name: "Chippin' In", location: "Ebunike Docks", district: "Watson", faction: "Maelstrom", battlesMin: 4, battlesMax: 6, elite: "Dum Dum", boss: "Jeremiah Grayson", rewardCard: "Malorian Arms 3516", rewardVehicle: "porsche_911_turbo" },
-    { id: "a2_glen", name: "Beat on the Brat: The Glen", location: "The Glen Rooftop", district: "Heywood", faction: "Valentinos", battlesMin: 1, battlesMax: 1, elite: null, boss: "Cesar Diego Ruiz", rewardVehicle: "villefort_vato" },
-    { id: "a2_beast", name: "The Beast in Me", location: "Night City Circuit", district: "City Center", faction: "Militech", battlesMin: 3, battlesMax: 4, elite: "Militech Griffin", boss: "Peter Sampson", rewardVehicle: "mackinaw_beast" },
-    { id: "a2_ghost", name: "2. Ghost Town", location: "Nash's Cave", district: "Badlands", faction: "Wraiths", battlesMin: 4, battlesMax: 6, elite: null, boss: "Nash", rewardCard: "Widow Maker", rewardVehicle: "archer_bandit" }
+  const ACT2_MAIN_QUESTS = [
+    {
+      id: "a2_m1", act: 2, name: "1. Playing For Time", location: "Municipal Landfill", district: "Badlands",
+      faction: "Arasaka", battlesMin: 3, battlesMax: 4, elite: "Mantis Blade Assassin", boss: null,
+      rewardEddies: 150, pickCount: 1
+    },
+    {
+      id: "a2_m2", act: 2, name: "2. Ghost Town", location: "Raffen Shiv Hideout", district: "Badlands",
+      faction: "Wraiths", battlesMin: 4, battlesMax: 6, elite: "Wraiths Goliath", boss: "Nash",
+      rewardEddies: 190, rewardCard: "Widow Maker", rewardVehicle: "archer_bandit",
+      sunsetMotelOnly: true, pickCount: 1
+    },
+    {
+      id: "a2_m3", act: 2, name: "3. Lightning Breaks", location: "Satwave Power Plant", district: "Badlands",
+      faction: "Kang Tao", battlesMin: 3, battlesMax: 4, elite: "Wyvern Drone", boss: null,
+      rewardEddies: 170, pickCount: 1
+    },
+    {
+      id: "a2_m4", act: 2, name: "4. Life During Wartime", location: "Regional Airport", district: "Badlands",
+      faction: "Kang Tao", battlesMin: 4, battlesMax: 6, elite: "Wyvern Drone", boss: "Kang Tao AV Officer",
+      rewardEddies: 220, rewardVehicle: "scorpions_apollo", pickCount: 2
+    },
+    {
+      id: "a2_m5", act: 2, name: "5. Automatic Love", location: "Clouds", district: "Watson",
+      faction: "Tyger Claws", battlesMin: 4, battlesMax: 5, elite: "Tyger Claws Blitzer", boss: "Woodman",
+      rewardEddies: 200,
+      lifepathRewardCard: { Corpo: "Lizzie", "Street Kid": "Cocktail Stick", Nomad: "Cocktail Stick" },
+      pickCount: 1
+    },
+    {
+      id: "a2_m6", act: 2, name: "6. Disasterpiece", location: "Electric Corp Powerplant", district: "Westbrook",
+      faction: "Scavengers", battlesMin: 4, battlesMax: 6, elite: "Peter Upmann", boss: "Scav Powerplant Boss",
+      rewardEddies: 220, rewardCard: "Errata", pickCount: 1
+    },
+    {
+      id: "a2_m7", act: 2, name: "7. I Walk The Line", location: "Grand Imperial Mall", district: "Pacifica",
+      faction: "Animals", secondaryFaction: "Voodoo Boys", battlesMin: 4, battlesMax: 6, elite: "Animals Ogre", boss: "Sasquatch",
+      rewardEddies: 260, rewardCard: "Sasquatch's Hammer", pickCount: 2
+    },
+    {
+      id: "a2_m8", act: 2, name: "8. Gimme Danger", location: "Arasaka Industrial Park", district: "Westbrook",
+      faction: "Arasaka", battlesMin: 5, battlesMax: 7, elite: "Arasaka Juggernaut", boss: "Arasaka Strike Commander",
+      rewardEddies: 280, rewardCard: "Prototype: Shingen Mark V", pickCount: 2
+    },
+    {
+      id: "a2_m9", act: 2, name: "9. Play It Safe", location: "Japantown Parade", district: "Westbrook",
+      faction: "Arasaka", battlesMin: 5, battlesMax: 7, elite: "Arasaka Netrunner", boss: "Sandayu Oda",
+      rewardEddies: 320,
+      lifepathRewardCard: { Corpo: "Genjiroh", "Street Kid": "Jinchu-maru", Nomad: "Jinchu-maru" },
+      pickCount: 2
+    },
+    {
+      id: "a2_m10", act: 2, name: "10. Search and Destroy", location: "Abandoned Apartment Building", district: "Heywood",
+      faction: "Arasaka", battlesMin: 5, battlesMax: 7, elite: "Arasaka Juggernaut", boss: "Arasaka Strike Commander",
+      rewardEddies: 380, allHubsAllowed: true, pickCount: 4
+    }
   ];
+
+  const ACT2_SIDE_GIGS = [
+    { id: "a2_space", act: 2, name: "Space Oddity", location: "Jackson Plains", district: "Santo Domingo", faction: "Militech", battlesMin: 3, battlesMax: 4, elite: "Militech Heavy Gunner", boss: null, rewardItem: "Untitled 18 - Brancesi, 2021" },
+    { id: "a2_smallman", act: 2, name: "Small Man, Big Mouth", location: "El Coyote Cojo", district: "Heywood", faction: "Valentinos", battlesMin: 2, battlesMax: 4, elite: "Valentinos Sanguinario", boss: null, rewardCard: "SEMURAI crystaljock bomber" },
+    { id: "a2_prophet", act: 2, name: "The Prophet's Song", location: "Old Factory", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 4, elite: "Maelstrom Ironstormer", boss: "Jane & John Doe", rewardEddies: 180 },
+    { id: "a2_bigjapan", act: 2, name: "Big In Japan", location: "Kabuki Favela", district: "Watson", faction: "Tyger Claws", battlesMin: 3, battlesMax: 4, elite: "Tyger Claws Blitzer", boss: null, rewardCard: "Scalpel" },
+    { id: "a2_warmer", act: 2, name: "Gig: Getting Warmer", location: "8ug8ear Apartment", district: "Westbrook", faction: "Tyger Claws", battlesMin: 3, battlesMax: 4, elite: "Tyger Claws Blitzer", boss: null, rewardEddies: 170 },
+    { id: "a2_chippin", act: 2, name: "Chippin' In", location: "Ebunike Docks", district: "Watson", faction: "Maelstrom", battlesMin: 4, battlesMax: 6, elite: "Maelstrom Ironstormer", boss: "Jeremiah Grayson", rewardCards: ["Malorian Arms 3516", "Replica of Johnny's Samurai jacket"], rewardVehicle: "porsche_911_turbo" },
+    { id: "a2_delamain", act: 2, name: "Don't Lose Your Mind", location: "Delamain Corp HQ", district: "Heywood", faction: "Unaffiliated", secondaryFaction: "Militech", battlesMin: 3, battlesMax: 5, elite: "Arasaka Robot (R-12)", boss: "Rogue Delamain Core", rewardVehicle: "delamain_no_21" },
+    { id: "a2_hacker", act: 2, name: "Gig: Hacking The Hacker", location: "6th Street Hideout", district: "Santo Domingo", faction: "6th Street", battlesMin: 3, battlesMax: 5, elite: "Lucius Thoran", boss: null, rewardEddies: 175 },
+    { id: "a2_riders", act: 2, name: "Riders on the Storm", location: "Corp-Bud Cement Factory", district: "Badlands", faction: "Wraiths", battlesMin: 4, battlesMax: 6, elite: "Wraiths Goliath", boss: "Wraith Camp Commander", rewardCards: ["Overwatch", "Problem Solver"] },
+    { id: "a2_friends", act: 2, name: "With A Little Help From My Friends", location: "Corp-Bud Railroad Station", district: "Badlands", faction: "Militech", battlesMin: 4, battlesMax: 6, elite: "Militech Griffin", boss: "Militech Convoy Commander", rewardVehicle: "militech_basilisk" },
+    { id: "a2_queen", act: 2, name: "Queen of the Highway", location: "Nomad Camp", district: "Badlands", faction: "Wraiths", battlesMin: 4, battlesMax: 6, elite: "Wraiths Goliath", boss: "Raffen Shiv Warlord", rewardEddies: 240 },
+    { id: "a2_fortunate", act: 2, name: "Fortunate Son", location: "NC Medical Center", district: "Watson", faction: "NCPD", battlesMin: 2, battlesMax: 4, elite: "NCPD Tactical Officer", boss: null, rewardEddies: 175 },
+    { id: "a2_pisces", act: 2, name: "Pisces", location: "Hiromi's Penthouse", district: "Westbrook", faction: "Tyger Claws", battlesMin: 3, battlesMax: 5, elite: "Maiko Maeda", boss: "Hiromi Sato", rewardCard: "Tsumetogi" },
+    { id: "a2_clowns", act: 2, name: "Send In The Clowns", location: "Cherry Blossom Market", district: "Westbrook", faction: "Tyger Claws", battlesMin: 2, battlesMax: 4, elite: "Tyger Claws Blitzer", boss: null, rewardItem: "Ozob's Nose" },
+    { id: "a2_stadium", act: 2, name: "Stadium Love", location: "Rancho Coronado", district: "Santo Domingo", faction: "6th Street", battlesMin: 3, battlesMax: 5, elite: "Lucius Thoran", boss: "Captain Sherman", rewardCard: "Divided We Stand" },
+    { id: "a2_twowrongs", act: 2, name: "Gig: Two Wrongs Makes Us Right", location: "Pacifica Chapel", district: "Pacifica", faction: "Animals", battlesMin: 3, battlesMax: 5, elite: "Animals Ogre", boss: null, rewardEddies: 185 },
+    { id: "a2_clampdown", act: 2, name: "Clampdown", location: "NC Prison", district: "Santo Domingo", faction: "NCPD", battlesMin: 4, battlesMax: 6, elite: "NCPD Tactical Officer", boss: "MaxTac Officer", rewardCard: "Coronation" },
+    { id: "a2_vdb_net", act: 2, name: "Transmission: Pacifica Net", location: "Batty's Hotel Crypt", district: "Pacifica", faction: "Voodoo Boys", battlesMin: 3, battlesMax: 5, elite: "Voodoo Boys Netrunner", boss: "Placide", rewardEddies: 220, rewardCard: "Yinglong" },
+    { id: "a2_hoon", act: 2, name: "I'm in Love with My Car", location: "Northside Warehouse", district: "Watson", faction: "Maelstrom", battlesMin: 2, battlesMax: 4, elite: "Maelstrom Ironstormer", boss: null, rewardVehicle: "quadra_hoon" },
+    { id: "a2_boots", act: 2, name: "These Boots Are Made for Walkin'", location: "Badlands Landfill", district: "Badlands", faction: "Wraiths", battlesMin: 2, battlesMax: 3, elite: "Wraiths Goliath", boss: null, rewardVehicle: "thorton_rattler" },
+    { id: "a2_sexwheels", act: 2, name: "Gig: Life's Work / Sex on Wheels", location: "Arroyo Garage", district: "Santo Domingo", faction: "6th Street", battlesMin: 3, battlesMax: 4, elite: "Lucius Thoran", boss: null, rewardVehicle: "quadra_vtech" },
+    { id: "a2_highwayman", act: 2, name: "The Highwayman", location: "Rancho Coronado Garage", district: "Santo Domingo", faction: "Tyger Claws", battlesMin: 2, battlesMax: 4, elite: "Tyger Claws Blitzer", boss: null, rewardVehicle: "arch_itsumade" },
+    { id: "a2_murkman", act: 2, name: "Murk Man Returns Again Once More Forever", location: "Raffen Tunnel Cave", district: "Badlands", faction: "Wraiths", battlesMin: 2, battlesMax: 4, elite: "Wraiths Goliath", boss: null, rewardVehicle: "caliburn_murkmobile" },
+    { id: "a2_glen", act: 2, name: "Beat on the Brat: The Glen", location: "The Glen Rooftop", district: "Heywood", faction: "Valentinos", battlesMin: 1, battlesMax: 1, elite: null, boss: "Cesar Diego Ruiz", rewardVehicle: "villefort_vato" },
+    { id: "a2_beast", act: 2, name: "The Beast in Me", location: "Night City Circuit", district: "City Center", faction: "Militech", battlesMin: 3, battlesMax: 4, elite: "Militech Griffin", boss: "Peter Sampson", rewardVehicles: ["mackinaw_beast", "quadra_cthulhu"] },
+    { id: "a2_dogtown", act: 2, name: "Baby Let Me Take You Home", location: "Santo Domingo Docks", district: "Santo Domingo", faction: "BARGHEST", secondaryFaction: "6th Street", battlesMin: 3, battlesMax: 5, elite: "BARGHEST Enforcer", boss: null, rewardVehicle: "herrera_weiler" }
+  ];
+
+  const ACT2_VEHICLE_QUESTS = ACT2_SIDE_GIGS.filter(q => q.rewardVehicle || q.rewardVehicles);
 
   // --------------------------------------------------------------------------
   // 7. LOOKUP & DRAFT ROLL HELPERS
@@ -348,6 +430,8 @@ window.NCS_CATALOG = (() => {
     const allowIconic = !!o.allowIconic;
     const isBoss = !!o.isBoss;
     const preferRare = !!o.preferRare;
+    const heatRareBonus = Math.max(0, Number(o.heatRareBonus) || 0);
+    const rareChance = Math.min(0.85, (preferRare ? 0.45 : 0.0) + heatRareBonus);
     const n = count || 3;
 
     // Iconic Weapons Drop Restriction: 0% on Normal fights; halved weight & max 1 on Boss/Elite
@@ -371,7 +455,7 @@ window.NCS_CATALOG = (() => {
           continue;
         }
       }
-      if (preferRare && Math.random() < 0.45) {
+      if (rareChance > 0 && Math.random() < rareChance) {
         const rares = pool.filter(c => c.quality === "Rare" || c.quality === "Epic");
         if (rares.length) pool = rares;
       }
@@ -382,6 +466,27 @@ window.NCS_CATALOG = (() => {
       usedNames.add(pick.name);
     }
     return picked;
+  }
+
+  function getMainQuests(act) {
+    return (act === 2) ? ACT2_MAIN_QUESTS : MAIN_QUESTS;
+  }
+
+  function getSideGigs(act) {
+    return (act === 2) ? ACT2_SIDE_GIGS : SIDE_GIGS;
+  }
+
+  function rollWeaponStock(count, act) {
+    const n = count || 3;
+    const allowIconic = (act || 1) >= 2;
+    const pool = REWARD_POOL.filter(c => c.type === "WEAPON" && (allowIconic || c.quality !== "Iconic"));
+    const copy = pool.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+    }
+    const priceByQual = { Common: 55, Uncommon: 90, Rare: 145, Epic: 210, Iconic: 320 };
+    return copy.slice(0, n).map(w => ({ ...w, shopPrice: priceByQual[w.quality] || 95 }));
   }
 
   function formatQuestBoardTitle(q) {
@@ -423,7 +528,12 @@ window.NCS_CATALOG = (() => {
     REWARD_POOL,
     MAIN_QUESTS,
     SIDE_GIGS,
+    ACT2_MAIN_QUESTS,
+    ACT2_SIDE_GIGS,
     ACT2_VEHICLE_QUESTS,
+    getMainQuests,
+    getSideGigs,
+    rollWeaponStock,
     listBeltItemNames,
     getBeltItem,
     getQuestRewardCard,
