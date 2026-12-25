@@ -1,147 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>NIGHT CITY SLAY // ACT 1: WATSON</title>
-<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon.png" />
-<link rel="apple-touch-icon" sizes="512x512" href="assets/icons/NCS%20Icon%20512x512.png" />
-<link rel="stylesheet" href="src/styles.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NIGHT CITY SLAY // 2077 ASCII Roguelike</title>
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/icons/NCS%20Icon%20512x512.png" />
+  <link rel="stylesheet" href="src/styles.css" />
 </head>
 <body class="crt">
-  <div class="topbar">
+  <!-- Sticky Topbar -->
+  <header class="topbar">
     <div class="topbar-group">
-      <span class="brand">┌─NCS─┐</span>
-      <button id="btnView" class="primary">PIXEL 11 XL</button>
-      <button id="btnCrt">CRT:ON</button>
-      <button id="btnBgm" class="cyan-btn">BGM:ON</button>
-      <div class="topbar-audio" title="Current 8-Bit Music Track & Volume Control">
-        <span id="topbar-track" class="topbar-track">♪ WATSON STATIC</span>
-        <input id="rngTopBgmVol" class="topbar-vol-slider" type="range" min="0" max="100" step="2" value="56" aria-label="Music Volume" />
-        <span id="topbar-vol-lbl" class="topbar-vol-lbl">56%</span>
+      <span class="brand">NIGHT CITY SLAY</span>
+      <div class="topbar-audio" title="8-Bit Hybrid Soundtrack & Master Volume">
+        <span id="topbar-track" class="topbar-track">♪ STANDBY</span>
+        <button id="topbar-mute-btn" type="button" onclick="if(window.GameMusic){window.GameMusic.toggleMute();}" title="Mute / Unmute">♪</button>
+        <input id="topbar-vol" class="topbar-vol-slider" type="range" min="0" max="100" value="65" oninput="if(window.GameAudio){window.GameAudio.setVolume(this.value/100);}if(window.GameMusic){window.GameMusic.setVolume(this.value/100);}var l=document.getElementById('topbar-vol-lbl');if(l)l.textContent=this.value+'%';" />
+        <span id="topbar-vol-lbl" class="topbar-vol-lbl">65%</span>
       </div>
-      <button id="btnSfx" class="cyan-btn">SFX:ON</button>
-      <button id="btnDeck">DECK</button>
-      <button id="btnFxLab" class="primary">FX LAB</button>
     </div>
     <div class="topbar-group">
-      <span id="studio-live-pill" class="pill studio-pill hidden">STUDIO:LIVE</span>
-      <button id="btnGlitch" class="danger">GLITCH</button>
-      <button id="btnReset">RESET</button>
+      <button type="button" onclick="if(window.Modals && window.Modals.openDeck) window.Modals.openDeck();">DECK</button>
+      <button type="button" class="cyan-btn" onclick="if(window.CharModal) window.CharModal.open();">CHAR</button>
+      <button type="button" class="primary" onclick="if(window.FXLab && window.FXLab.open) window.FXLab.open();">FX LAB</button>
+      <button type="button" onclick="document.getElementById('app-shell').classList.toggle('pixel11xl');">PIXEL 11</button>
+      <button type="button" onclick="document.body.classList.toggle('crt');">CRT</button>
+      <button type="button" class="danger" onclick="rebootToTitle()">REBOOT</button>
     </div>
-  </div>
+  </header>
 
-  <div id="shell" class="shell pixel11xl">
-    <div class="ascii-box cyan hdr-box">
-      <div class="ascii-box-hdr">
-        <span id="hdr-ticker">╔═[SYS.OS]═╗</span>
-        <span id="hdr-pill" class="pill">ASSETS:LOADING</span>
-      </div>
-      <div class="canvas-slot header-slot">
+  <!-- Main Pixel 11 Pro XL Responsive Shell -->
+  <main id="app-shell" class="shell pixel11xl">
+    <!-- Dynamic Colored ASCII District & Mission Location Banners (ANM-077) -->
+    <section id="hdr-box" class="ascii-box hdr-box hidden">
+      <div class="canvas-slot dyn-banner-slot">
         <canvas id="canvas-header" class="sprite-canvas"></canvas>
       </div>
-      <div class="canvas-slot district-slot">
+      <div class="canvas-slot dyn-subbanner-slot">
         <canvas id="canvas-district" class="sprite-canvas"></canvas>
       </div>
       <div id="run-strip" class="run-ascii-strip"></div>
-    </div>
+    </section>
 
-    <div id="view"></div>
+    <!-- Active Phase View Root (SPLASH / TITLE / BOARD / BATTLE / VICTORY / HUB / FLATLINE) -->
+    <section id="screen-root"></section>
 
-    <div id="belt-box" class="ascii-box">
+    <!-- Tactical Belt Consumables -->
+    <section id="belt-box" class="ascii-box hidden">
       <div class="ascii-box-hdr">
-        <span>╟─BELT [NON-DECK • TAP TO INSPECT]─╢</span>
-        <span id="belt-spin" class="pill">[|]</span>
+        <span>BELT CONSUMABLES (TAP TO INSPECT)</span>
+        <span class="pill">1 RAM IN COMBAT</span>
       </div>
-      <div id="belt" class="belt-grid"></div>
-    </div>
+      <div id="belt-grid" class="belt-grid"></div>
+    </section>
 
-    <div class="ascii-box">
+    <!-- Static Action History Telemetry Log -->
+    <section id="log-box" class="ascii-box hidden">
       <div class="ascii-box-hdr">
-        <span>╚═TELEMETRY═╝</span>
-        <span class="pill">LOG</span>
+        <span>TELEMETRY // COMBAT FEED</span>
+        <span class="pill">LIVE</span>
       </div>
-      <div id="log" class="log"></div>
+      <div id="log-out" class="log"></div>
+    </section>
+  </main>
+
+  <!-- Deck Drawer -->
+  <div id="drawer-deck" class="drawer" onclick="if(event.target===this)this.classList.remove('open');">
+    <div class="drawer-box">
+      <div class="ascii-box-hdr">
+        <span>╔═ACTIVE RUN DECK═╗</span>
+        <button type="button" onclick="document.getElementById('drawer-deck').classList.remove('open');">CLOSE</button>
+      </div>
+      <div id="deck-list" class="card-grid"></div>
     </div>
   </div>
 
-  <div id="drawer-deck" class="drawer">
-    <div class="drawer-box">
+  <!-- V Character, Leveling, Cyberware & Vehicle Inspection Drawer -->
+  <div id="drawer-char" class="drawer" onclick="if(event.target===this && window.CharModal)window.CharModal.close();">
+    <div class="drawer-box char-cyber-modal">
       <div class="ascii-box-hdr">
-        <span>DECK (<span id="deck-cnt">0</span>)</span>
-        <button id="btnCloseDeck">X</button>
-      </div>
-      <div id="deck-grid" class="card-grid"></div>
-    </div>
-  </div>
-
-  <div id="drawer-fx" class="drawer">
-    <div class="drawer-box">
-      <div class="ascii-box-hdr">
-        <span>FX, 10-TRACK MUSIC &amp; PLAYTEST LAB</span>
-        <button id="btnCloseFx">X</button>
-      </div>
-      <div id="fx-lab-body"></div>
-    </div>
-  </div>
-
-  <div id="drawer-item" class="drawer">
-    <div class="drawer-box">
-      <div class="ascii-box-hdr">
-        <span id="drawer-item-title">BELT ITEM INSPECTION</span>
-        <button id="btnCloseItemModal">X</button>
-      </div>
-      <div id="item-modal-body"></div>
-    </div>
-  </div>
-
-  <div id="drawer-char" class="drawer">
-    <div class="drawer-box">
-      <div class="ascii-box-hdr">
-        <span id="drawer-char-title">V // CHARACTER &amp; PROGRESSION</span>
-        <button id="btnCloseCharModal">X</button>
+        <span>╔═V // RUNNER DOSSIER &amp; CYBERWARE═╗</span>
+        <button type="button" onclick="if(window.CharModal)window.CharModal.close();">CLOSE</button>
       </div>
       <div id="char-modal-body"></div>
     </div>
   </div>
 
-  <!-- 1. Pure Data Catalogs (Zero Logic Drift) -->
-  <script src="data/sfx_catalog.js"></script>
-  <script src="data/cyberware_catalog.js"></script>
-  <script src="data/tarot_catalog.js"></script>
-  <script src="data/game_catalog.js"></script>
-  <script src="data/enemies_roster.js"></script>
-  <script src="data/progression_data.js"></script>
+  <!-- Belt Item Inspection Drawer -->
+  <div id="drawer-item" class="drawer" onclick="if(event.target===this && window.ItemModal)window.ItemModal.close();">
+    <div class="drawer-box">
+      <div class="ascii-box-hdr">
+        <span>╔═BELT ITEM INSPECTOR═╗</span>
+        <button type="button" onclick="if(window.ItemModal)window.ItemModal.close();">CLOSE</button>
+      </div>
+      <div id="item-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- FX Lab & 10-Track / Procedural Audio Control Drawer -->
+  <div id="drawer-fx" class="drawer" onclick="if(event.target===this && window.FXLab && window.FXLab.close)window.FXLab.close();">
+    <div class="drawer-box">
+      <div class="ascii-box-hdr">
+        <span>╔═FX LAB // 10-TRACK + PROCEDURAL AUDIO═╗</span>
+        <button type="button" onclick="document.getElementById('drawer-fx').classList.remove('open');">CLOSE</button>
+      </div>
+      <div id="fx-lab-body"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODULAR SCRIPT BOOT ORDER (STRICT DEPENDENCY ORDER — ZERO DRIFT)
+       ===================================================================== -->
+  <!-- 1. Pure Data Catalogs -->
+  <script src="data/presets.js"></script>
   <script src="data/status_effects.js"></script>
   <script src="data/vfx_registry.js"></script>
+  <script src="data/sfx_catalog.js"></script>
+  <script src="data/progression_data.js"></script>
+  <script src="data/cyberware_catalog.js"></script>
+  <script src="data/tarot_catalog.js"></script>
+  <script src="data/vehicles_catalog.js"></script>
+  <script src="data/game_catalog.js"></script>
+  <script src="data/enemies_roster.js"></script>
 
-  <!-- 2. Audio, Procedural + 10-Track Music, Progression, Combat Rules, Hub Services, Belt, AI & Engine -->
+  <!-- 2. Audio & Procedural Soundtrack Layer -->
   <script src="src/game_audio.js"></script>
   <script src="src/music_proc.js"></script>
   <script src="src/game_music.js"></script>
-  <script src="src/progression.js"></script>
-  <script src="src/combat_rules.js"></script>
-  <script src="src/hub_services.js"></script>
-  <script src="src/belt_items.js"></script>
-  <script src="src/enemy_ai.js"></script>
-  <script src="src/engine.js"></script>
+  <script src="src/music_panel.js"></script>
 
-  <!-- 3. Sprite Shaders, Action Overlays, Animation Choreography & Canvas -->
-  <script src="src/sprite_fx.js"></script>
+  <!-- 3. Canvas, Shaders, Overlays & Dynamic ASCII Banner Engine -->
   <script src="src/cell_shaders.js"></script>
   <script src="src/action_overlays.js"></script>
+  <script src="src/sprite_fx.js"></script>
   <script src="src/anim_patterns.js"></script>
-  <script src="src/title_screen.js"></script>
   <script src="src/sprite_canvas.js"></script>
+  <script src="src/banner_renderer.js"></script>
 
-  <!-- 4. Modular Cyberware Screen, Hub/Battle Views, Split Modals, Renderer Boot & Topbar / FX Lab Controls -->
+  <!-- 4. Core Game Rules, Progression, Belt, AI & Hub Services -->
+  <script src="src/progression.js"></script>
+  <script src="src/belt_items.js"></script>
+  <script src="src/combat_rules.js"></script>
+  <script src="src/enemy_ai.js"></script>
   <script src="src/cyberware_screen.js"></script>
+  <script src="src/hub_services.js"></script>
+  <script src="src/engine.js"></script>
+
+  <!-- 5. Views, Modals, FX Lab & Runtime Renderer -->
+  <script src="src/title_screen.js"></script>
   <script src="src/hub_views.js"></script>
   <script src="src/render_views.js"></script>
-  <script src="src/item_modal.js"></script>
   <script src="src/char_modal.js"></script>
-  <script src="src/render.js"></script>
+  <script src="src/item_modal.js"></script>
+  <script src="src/modals.js"></script>
   <script src="src/fx_lab.js"></script>
   <script src="src/ui_controls.js"></script>
+  <script src="src/render.js"></script>
 </body>
 </html>
