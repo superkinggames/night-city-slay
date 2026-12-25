@@ -1,8 +1,10 @@
 // ============================================================================
 // NIGHT CITY SLAY // ENEMY SPAWNER & WEIGHTED ACTION AI (src/enemy_ai.js)
 // Implements CP - MDS Enemies!L2, Combat Difficulty & Squad Size Scaling:
-// - Uses exact 1.5x Enemy HP/Armor/Intent stats from data/enemies_roster.js (1.0x runtime mult)
-// - Regular battles spawn 2-3 regular enemies; Boss battles ALWAYS spawn 1 Boss + 3 Regulars
+// - Uses exact stats from data/enemies_roster.js (ENEMY_HP_MULT=1.0, ENEMY_DMG_MULT=1.0 — single source of truth)
+// - Act 1 Squad Ramp: Stages 1-2 spawn 1-2 enemies; Stage 3+ spawn 2-3 enemies;
+//   Act 1 Elites spawn Elite + 1 escort; Act 1 Bosses spawn Boss + 1-2 escorts
+// - Act 2-3 Squad Scaling: Regular battles spawn 2-3 enemies; Bosses spawn 1 Boss + 3 Regulars
 // - Per-encounter HP & Armor roll variance around base stats
 // - Weighted roguelike action roll pools (Attack, Defend, Heal, Buff, Daemon)
 // - Enemy Defense/Heal/Buff/Status-Cast execution with ANM-068 & Audio Spec §5
@@ -11,8 +13,8 @@
 // ============================================================================
 window.EnemyAI = (() => {
   const DAMAGE_WEATHER_STYLES = ["grunge", "wear", "rust"];
-  const ENEMY_HP_MULT = 1.25;  // +25% Enemy Max HP on top of 1.5x roster for tighter difficulty
-  const ENEMY_DMG_MULT = 1.35; // +35% Enemy Damage on top of 1.5x roster for tighter difficulty
+  const ENEMY_HP_MULT = 1.0;  // Single source of truth: data/enemies_roster.js (no double-stacking)
+  const ENEMY_DMG_MULT = 1.0; // Single source of truth: data/enemies_roster.js (no hidden x1.35ATK)
 
   function randInt(lo, hi) {
     const a = Math.min(lo, hi);
@@ -116,9 +118,10 @@ window.EnemyAI = (() => {
     const isBoss = isFinal && !!q.boss;
     const pOrder = shuffleArr([0, 1, 2, 3]);
 
-    const normPoolPrimary = roster ? roster.getPoolByFactionAndTier(q.faction, "NORM", 1) : [];
+    const poolAct = (q && q.act) ? q.act : ((window.state && window.state.act) ? window.state.act : 1);
+    const normPoolPrimary = roster ? roster.getPoolByFactionAndTier(q.faction, "NORM", poolAct) : [];
     const normPoolSecondary = (roster && q.secondaryFaction)
-      ? roster.getPoolByFactionAndTier(q.secondaryFaction, "NORM", 1)
+      ? roster.getPoolByFactionAndTier(q.secondaryFaction, "NORM", poolAct)
       : normPoolPrimary;
 
     const templates = [];
@@ -137,14 +140,28 @@ window.EnemyAI = (() => {
       templates.push(pick0);
     }
 
-    // Squad Size Scaling:
-    // - Boss encounters ALWAYS spawn with 3 regular escorts (1 Boss + 3 Regulars = 4 total)
-    // - Regular battles can spawn 2 or 3 regular enemies (up to 3)
-    // - Elite encounters spawn Elite + 1-2 regular escorts
+    // Squad Size Scaling (Act 1 smooth ramp vs. Act 2-3 full intensity):
+    // - Act 1: Stages 1-2 spawn 1-2 regulars; Stage 3+ spawn 2-3 regulars;
+    //          Elites spawn Elite + 1 escort; Bosses spawn Boss + 1-2 escorts
+    // - Act 2-3: Regulars spawn 2-3; Elites spawn Elite + 1-2; Bosses ALWAYS spawn 1 Boss + 3 Regulars
+    const actNum = (q && q.act) ? q.act : ((window.state && window.state.act) ? window.state.act : 1);
     const supportPool = normPoolSecondary.length ? normPoolSecondary : normPoolPrimary;
-    const extraCount = isBoss
-      ? 3
-      : (isElite ? (Math.random() < 0.5 ? 2 : 1) : (Math.random() < 0.55 ? 2 : 1));
+    let extraCount;
+    if (actNum <= 1) {
+      if (isBoss) {
+        extraCount = Math.random() < 0.5 ? 2 : 1; // Boss + 1-2 escorts (2-3 total)
+      } else if (isElite) {
+        extraCount = 1; // Elite + 1 escort (2 total)
+      } else if (battleIdx <= 2) {
+        extraCount = Math.random() < 0.55 ? 1 : 0; // Stages 1-2: 1-2 regular enemies
+      } else {
+        extraCount = Math.random() < 0.45 ? 2 : 1; // Stage 3+: 2-3 regular enemies
+      }
+    } else {
+      extraCount = isBoss
+        ? 3
+        : (isElite ? (Math.random() < 0.5 ? 2 : 1) : (Math.random() < 0.55 ? 2 : 1));
+    }
 
     for (let s = 0; s < extraCount; s++) {
       let pick = supportPool.length
