@@ -109,28 +109,45 @@ window.RenderAssets = (function () {
     }
   }
 
+  function wrapRowMatrix(rowsArr) {
+    if (!Array.isArray(rowsArr) || !rowsArr.length) return null;
+    const cols = Math.max.apply(null, rowsArr.map(r => (Array.isArray(r) ? r.length : 0)).concat([1]));
+    const cells = rowsArr.map(r => {
+      const out = [];
+      for (let c = 0; c < cols; c++) {
+        const cell = (r && r[c]) || {};
+        out.push({ ch: cell.ch || " ", fg: cell.fg || "#e6f4ff", bg: cell.bg || null });
+      }
+      return out;
+    });
+    return { cols: cols, rows: cells.length, cells: cells };
+  }
+
   function parseGrid(raw, relPath) {
     if (!raw) return null;
-    if (window.SpriteCanvas && typeof window.SpriteCanvas.parse === "function") {
+    // Primary path: use shared SpriteCanvas.parseHtmlToGrid so { cols, rows, cells } matches 1:1
+    if (window.SpriteCanvas && typeof window.SpriteCanvas.parseHtmlToGrid === "function") {
       try {
-        const g = window.SpriteCanvas.parse(raw);
-        if (g && g.length) return g;
+        const g = window.SpriteCanvas.parseHtmlToGrid(raw, relPath || "SPRITE");
+        if (g && Array.isArray(g.cells) && g.cells.length && g.cols > 0) return g;
       } catch (_) {}
     }
     const trimmed = String(raw).trim();
     if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
       try {
         const obj = JSON.parse(trimmed);
-        if (Array.isArray(obj)) return obj;
-        if (obj && Array.isArray(obj.grid)) return obj.grid;
-        if (obj && Array.isArray(obj.cells)) return obj.cells;
+        if (Array.isArray(obj)) return wrapRowMatrix(obj);
+        if (obj && Array.isArray(obj.grid)) return wrapRowMatrix(obj.grid);
+        if (obj && Array.isArray(obj.cells)) return wrapRowMatrix(obj.cells);
       } catch (_) {}
     }
     if (trimmed.indexOf("<") !== -1) {
-      return parseHtmlToGrid(trimmed);
+      return wrapRowMatrix(parseHtmlToGrid(trimmed));
     }
-    return trimmed.split(/\r?\n/).map(line =>
-      line.split("").map(ch => ({ ch: ch, fg: "#00f0ff", bg: null }))
+    return wrapRowMatrix(
+      trimmed.split(/\r?\n/).map(line =>
+        line.split("").map(ch => ({ ch: ch, fg: "#00f0ff", bg: null }))
+      )
     );
   }
 
@@ -189,13 +206,16 @@ window.RenderAssets = (function () {
 
   function drawGridToCanvas(canvas, grid, opts) {
     if (!canvas || !grid) return;
+    const normalized = Array.isArray(grid) ? wrapRowMatrix(grid) : grid;
+    if (!normalized || !Array.isArray(normalized.cells) || !normalized.cells.length) return;
     if (window.SpriteCanvas && typeof window.SpriteCanvas.draw === "function") {
-      window.SpriteCanvas.draw(canvas, grid, opts || {});
+      window.SpriteCanvas.draw(canvas, normalized, opts || {});
       return;
     }
     // Lightweight fallback half-block renderer if SpriteCanvas is absent
-    const rows = grid.length;
-    const cols = Array.isArray(grid[0]) ? grid[0].length : 1;
+    const rowMatrix = normalized.cells;
+    const rows = rowMatrix.length;
+    const cols = normalized.cols || (Array.isArray(rowMatrix[0]) ? rowMatrix[0].length : 1);
     const sub = 4;
     if (canvas.width !== cols * sub || canvas.height !== rows * sub * 2) {
       canvas.width = cols * sub;
@@ -206,7 +226,7 @@ window.RenderAssets = (function () {
     ctx.fillStyle = "#090A0F";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     for (let r = 0; r < rows; r++) {
-      const rowArr = grid[r];
+      const rowArr = rowMatrix[r];
       if (!Array.isArray(rowArr)) continue;
       for (let c = 0; c < rowArr.length; c++) {
         const cell = rowArr[c];
@@ -278,8 +298,27 @@ window.RenderAssets = (function () {
   let animTick = 0;
   let loopHandle = null;
   let tickerTimer = null;
-  let splashChecked = false;
+  let splashPathActive = null;
   let splashGrid = null;
+
+  function rollSplashAsset() {
+    const manifest = window.RenderAssets.getManifest();
+    const pool = (manifest && manifest.ui && Array.isArray(manifest.ui.splashPool) && manifest.ui.splashPool.length)
+      ? manifest.ui.splashPool
+      : ((manifest && manifest.ui && manifest.ui.splash) ? [manifest.ui.splash] : []);
+    if (!pool.length) return;
+    const filtered = pool.length > 1 && splashPathActive ? pool.filter(p => p !== splashPathActive) : pool;
+    splashPathActive = filtered[Math.floor(Math.random() * filtered.length)];
+    splashGrid = window.RenderAssets.getCachedGrid(splashPathActive);
+    if (!splashGrid) {
+      const target = splashPathActive;
+      window.RenderAssets.fetchAsset(target).then(() => {
+        if (splashPathActive === target) {
+          splashGrid = window.RenderAssets.getCachedGrid(target);
+        }
+      });
+    }
+  }
 
   function pickEnemySpritePath(enemy, manifest) {
     if (!enemy) return null;
@@ -352,13 +391,9 @@ window.RenderAssets = (function () {
   function renderSplashCanvas(now) {
     const cv = document.getElementById("canvas-splash");
     if (!cv || !window.BannerRenderer) return;
-    const manifest = window.RenderAssets.getManifest();
-    const splashPath = manifest && manifest.ui && manifest.ui.splash;
-    if (splashPath && !splashChecked) {
-      splashChecked = true;
-      window.RenderAssets.fetchAsset(splashPath).then(() => {
-        splashGrid = window.RenderAssets.getCachedGrid(splashPath);
-      });
+    if (!splashPathActive) rollSplashAsset();
+    if (!splashGrid && splashPathActive) {
+      splashGrid = window.RenderAssets.getCachedGrid(splashPathActive);
     }
     window.BannerRenderer.drawSplash(cv, now, splashGrid);
   }
@@ -384,6 +419,8 @@ window.RenderAssets = (function () {
         status: st.playerStatus,
         weatheringStyle: st.weatheringStyle,
         weatheringSeed: st.weatheringSeed,
+        maskDark: true,
+        minLuma: 30,
         now: now
       });
     }
@@ -409,9 +446,12 @@ window.RenderAssets = (function () {
         unitId: "enemy-" + target.id,
         hp: target.hp,
         maxHp: target.maxHp,
+        isDead: target.hp <= 0,
         status: target.status,
         weatheringStyle: target.weatheringStyle,
         weatheringSeed: target.weatheringSeed,
+        maskDark: true,
+        minLuma: 30,
         fallback: (target && target.name) || "[HOSTILE]",
         now: now
       });
@@ -511,6 +551,7 @@ window.RenderAssets = (function () {
   };
 
   window.rebootToTitle = function () {
+    rollSplashAsset();
     if (window.BgEngine) window.BgEngine.rerollForReboot();
     if (typeof makeState === "function") {
       window.state = makeState("Corpo", { skipSplash: true });
@@ -535,7 +576,10 @@ window.RenderAssets = (function () {
     const runStrip = document.getElementById("run-strip");
 
     const isSplash = st.phase === "SPLASH";
-    if (shell) shell.classList.toggle("flatline-mode", st.phase === "FLATLINE");
+    if (shell) {
+      shell.classList.toggle("flatline-mode", st.phase === "FLATLINE");
+      shell.classList.toggle("phase-battle", st.phase === "BATTLE");
+    }
     if (hdrBox) hdrBox.classList.toggle("hidden", isSplash);
     if (beltBox) beltBox.classList.toggle("hidden", isSplash || st.phase === "TITLE");
     if (logBox) logBox.classList.toggle("hidden", isSplash || st.phase === "TITLE");

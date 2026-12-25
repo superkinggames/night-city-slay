@@ -400,8 +400,13 @@ window.BannerRenderer = (function () {
     const canvas = (typeof canvasId === "string") ? document.getElementById(canvasId) : canvasId;
     if (!canvas) return;
     if (customGrid && window.SpriteCanvas) {
-      window.SpriteCanvas.draw(canvas, customGrid, { unitId: "splash-art", now: now || performance.now() });
-      return;
+      const norm = Array.isArray(customGrid)
+        ? { cols: (customGrid[0] && customGrid[0].length) || 80, rows: customGrid.length, cells: customGrid }
+        : customGrid;
+      if (norm && Array.isArray(norm.cells) && norm.cells.length) {
+        window.SpriteCanvas.draw(canvas, norm, { unitId: "splash-art", now: now || performance.now() });
+        return;
+      }
     }
 
     const t = (now || performance.now()) * 0.001;

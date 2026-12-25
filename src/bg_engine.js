@@ -59,10 +59,19 @@ window.BgEngine = (function () {
     return "standard";
   }
 
+  function unwrapRows(gridObj) {
+    if (!gridObj) return null;
+    if (Array.isArray(gridObj)) return gridObj;
+    if (Array.isArray(gridObj.cells)) return gridObj.cells;
+    if (Array.isArray(gridObj.grid)) return gridObj.grid;
+    return null;
+  }
+
   function requestAsset(relPath) {
     if (!relPath || !window.RenderAssets) return null;
     const g = window.RenderAssets.getCachedGrid(relPath);
-    if (g) return g;
+    const rows = unwrapRows(g);
+    if (rows && rows.length) return rows;
     window.RenderAssets.fetchAsset(relPath);
     return null;
   }

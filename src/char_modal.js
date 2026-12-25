@@ -1,10 +1,12 @@
 // ============================================================================
 // NIGHT CITY SLAY // V CHARACTER & INSPECTION MODAL (src/char_modal.js)
-// Implements:
-//   - OVERVIEW Tab: Level XP & Street Cred animated bars (ANM-072), Night City
-//     Logistics tiers, derived stats, and owned Major Arcana Tarots (18x36)
-//   - ATTR & PERKS Tab: 5 Core Attributes, free perk respec, tier-gated perks
-//   - SKILLS Tab: 5 auto-leveling Passive Skill tracks (1-60) & milestones
+// Synced 1:1 with data/progression_data.js, src/progression.js & data/vehicles_catalog.js:
+//   - OVERVIEW Tab: Level XP & Street Cred animated bars (ANM-072), Street Cred
+//     Night City Logistics tiers (minSc/maxSc/title/logistics), derived combat
+//     bonuses, Active Ride quick summary, and owned Major Arcana Tarots (18x36)
+//   - PERKS Tab: 5 Core Attributes (statRule/affinities), free perk respec,
+//     tier-gated Option B perks (pk.req)
+//   - SKILLS Tab: All 5 PASSIVE_SKILLS tracks (1-60) & 12 milestones each
 //   - CYBERWARE Tab: Embedded 2.0+ Interactive Cyberware Screen (field view)
 //   - VEHICLE Tab: Active Vehicle 80x22 portrait (same size as enemy portrait),
 //     active perk details, and owned fleet inspection
@@ -49,7 +51,10 @@ window.CharModal = (function () {
 
   function open(tabName) {
     if (tabName) ui.tab = tabName;
-    if (window.state && !window.state.relicUnlocked && ui.tab === "RELIC") ui.tab = "OVERVIEW";
+    if (window.state) {
+      window.state.levelUpPulseUntil = 0; // Acknowledge Level-Up pulse
+      if (!window.state.relicUnlocked && ui.tab === "RELIC") ui.tab = "OVERVIEW";
+    }
     const d = getDrawer();
     if (d) d.classList.add("open");
     if (window.BgEngine) window.BgEngine.onCharModalOpen();
@@ -85,19 +90,31 @@ window.CharModal = (function () {
   function renderOverviewPane(st) {
     const P = window.Progression;
     const PD = window.NCS_PROGRESSION_DATA || {};
-    const p = st.prog || { xp: 0, xpToNext: 100, streetCred: 1, scXp: 0, scXpToNext: 80, attrPoints: 0, perkPoints: 0, relicPoints: 0 };
-    const stats = P ? P.getDerivedStats(st) : { bonusHp: 0, bonusRam: 0, startBlock: 0, bonusCritChance: 0, bonusCritDmg: 0, vendorDiscount: 0 };
-    const lvlPct = Math.min(100, Math.round(((p.xp || 0) / Math.max(1, p.xpToNext || 100)) * 100));
-    const scPct = Math.min(100, Math.round(((p.scXp || 0) / Math.max(1, p.scXpToNext || 80)) * 100));
+    const p = (P && P.ensure) ? P.ensure(st) : (st.prog || {});
+    const stats = (P && P.getDerivedStats)
+      ? P.getDerivedStats(st)
+      : { bonusMaxHp: 0, bonusMaxRam: 0, bonusStartBlock: 0, bonusCritChance: 0, bonusCritDmg: 0, vendorDiscount: 0 };
+
+    const xpCur = p.xp || 0;
+    const xpMax = p.xpNext || 70;
+    const scCur = p.streetCredXp || 0;
+    const scMax = p.streetCredNext || 60;
+    const scLvl = p.streetCred || 1;
+    const curTier = (P && P.getStreetCredTier) ? P.getStreetCredTier(st) : null;
+
+    const lvlPct = Math.min(100, Math.round((xpCur / Math.max(1, xpMax)) * 100));
+    const scPct = Math.min(100, Math.round((scCur / Math.max(1, scMax)) * 100));
     const tiers = Array.isArray(PD.STREET_CRED_TIERS) ? PD.STREET_CRED_TIERS : [];
     const tarots = Array.isArray(st.tarots) ? st.tarots : [];
+    const activeVeh = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActive(st) : null;
+    const cwCount = Array.isArray(st.cyberware) ? st.cyberware.length : 0;
 
     return (
       '<div class="char-tab-pane">' +
         '<div class="prog-grid-2">' +
           '<div class="prog-card">' +
-            '<div class="prog-card-hdr"><span>RUNNER LEVEL ' + st.level + '</span><span class="pill">' + escHtml(st.lifepath.toUpperCase()) + "</span></div>" +
-            cyberBar(lvlPct, (p.xp || 0) + "/" + (p.xpToNext || 100) + " XP", "var(--cyan)") +
+            '<div class="prog-card-hdr"><span>RUNNER LEVEL ' + st.level + ' / 60</span><span class="pill">' + escHtml(st.lifepath.toUpperCase()) + "</span></div>" +
+            cyberBar(lvlPct, xpCur + "/" + xpMax + " XP", "var(--cyan)") +
             '<div class="prog-pts-row">' +
               '<span class="pill">ATTR PTS: ' + (p.attrPoints || 0) + "</span>" +
               '<span class="pill" style="color:var(--yellow);">PERK PTS: ' + (p.perkPoints || 0) + "</span>" +
@@ -106,21 +123,35 @@ window.CharModal = (function () {
             '<div class="prog-stat-pills">' +
               '<span class="ms-chip hit">HP ' + st.hp + "/" + st.maxHp + "</span>" +
               '<span class="ms-chip hit">RAM ' + st.maxRam + "</span>" +
-              '<span class="ms-chip">CRIT +' + Math.round((stats.bonusCritChance || 0) * 100) + "%</span>" +
+              '<span class="ms-chip">START BLK +' + (stats.bonusStartBlock || 0) + "</span>" +
+              '<span class="ms-chip">CRIT +' + (Math.round((stats.bonusCritChance || 0) * 1000) / 10) + "%</span>" +
+              '<span class="ms-chip">CRIT DMG +' + Math.round((stats.bonusCritDmg || 0) * 100) + "%</span>" +
               '<span class="ms-chip">SHOP -' + Math.round((stats.vendorDiscount || 0) * 100) + "%</span>" +
+              '<span class="ms-chip">IMPLANTED: ' + cwCount + "</span>" +
             "</div>" +
+            (activeVeh
+              ? ('<div class="prog-sub" style="margin-top:6px;padding-top:4px;border-top:1px dotted var(--border);">' +
+                  'ACTIVE RIDE: <strong class="' + rarityCls(activeVeh.rarity) + '">' + escHtml(activeVeh.name) + '</strong><br/>' +
+                  '<span style="color:var(--cyan);">' + escHtml(activeVeh.perk) + "</span>" +
+                "</div>")
+              : "") +
           "</div>" +
           '<div class="prog-card">' +
-            '<div class="prog-card-hdr"><span>STREET CRED ' + (p.streetCred || 1) + '</span><span class="eddies-text">E$' + st.eddies + "</span></div>" +
-            cyberBar(scPct, (p.scXp || 0) + "/" + (p.scXpToNext || 80) + " SC", "var(--yellow)") +
+            '<div class="prog-card-hdr">' +
+              "<span>STREET CRED " + scLvl + " // " + escHtml((curTier && curTier.title ? curTier.title : "STREET NOBODY").toUpperCase()) + "</span>" +
+              '<span class="eddies-text">E$' + st.eddies + "</span>" +
+            "</div>" +
+            cyberBar(scPct, scCur + "/" + scMax + " SC", "var(--yellow)") +
             '<div class="prog-tier-list">' +
               tiers.map(t => {
-                const cur = (p.streetCred || 1) >= t.min && (p.streetCred || 1) <= (t.max || 99);
-                const unl = (p.streetCred || 1) >= t.min;
+                const minV = t.minSc != null ? t.minSc : 1;
+                const maxV = t.maxSc != null ? t.maxSc : 50;
+                const cur = scLvl >= minV && scLvl <= maxV;
+                const unl = scLvl >= minV;
                 return (
                   '<div class="prog-tier-row ' + (cur ? "is-current" : (unl ? "is-unlocked" : "is-locked")) + '">' +
-                    "<strong>SC " + t.min + "+ — " + escHtml(t.label || t.name) + "</strong>" +
-                    '<span style="color:var(--muted);">' + escHtml(t.perk || t.desc || "") + "</span>" +
+                    "<strong>SC " + minV + "–" + maxV + " • " + escHtml(t.title || "") + "</strong>" +
+                    '<span style="color:var(--muted);">' + escHtml(t.logistics || "") + "</span>" +
                   "</div>"
                 );
               }).join("") +
@@ -128,12 +159,12 @@ window.CharModal = (function () {
           "</div>" +
         "</div>" +
         '<div class="prog-card" style="margin-top:4px;">' +
-          '<div class="prog-card-hdr"><span>MAJOR ARCANA TAROT RELICS (' + tarots.length + ")</span><span class=\"pill\">18×36</span></div>" +
+          '<div class="prog-card-hdr"><span>MAJOR ARCANA TAROT RELICS (' + tarots.length + ')</span><span class="pill">18×36</span></div>' +
           (tarots.length
             ? ('<div class="char-gear-list">' + tarots.map((tc, i) => (
                 '<div class="char-gear-chip">' +
                   '<div class="char-gear-sprite-wide">' +
-                    '<canvas id="canvas-char-tarot-' + i + '" class="sprite-canvas" data-shop-sprite="' + escHtml(tc.spriteAsset || "") + '" data-shop-fallback="' + escHtml(tc.symbol || "[T]") + '" data-shop-w="44"></canvas>' +
+                    '<canvas id="canvas-char-tarot-' + i + '" class="sprite-canvas" data-shop-sprite="' + escHtml(tc.spriteAsset || "") + '" data-shop-fallback="' + escHtml(tc.symbol || "[T]") + '"></canvas>' +
                   "</div>" +
                   '<div class="char-gear-txt">' +
                     '<strong class="rarity-Iconic">' + escHtml(tc.name) + "</strong>" +
@@ -151,12 +182,10 @@ window.CharModal = (function () {
   function renderAttrPerksPane(st) {
     const P = window.Progression;
     const PD = window.NCS_PROGRESSION_DATA || {};
-    const p = st.prog || { attrs: {}, perks: {}, attrPoints: 0, perkPoints: 0 };
-    const attrsDef = PD.ATTRIBUTES || [];
-    const attrKeys = Array.isArray(attrsDef)
-      ? attrsDef
-      : Object.keys(attrsDef).map(k => ({ key: k, ...(attrsDef[k] || {}) }));
-    const selKey = ui.attr || (attrKeys[0] && attrKeys[0].key) || "body";
+    const p = (P && P.ensure) ? P.ensure(st) : (st.prog || { attrs: {}, perks: {}, attrPoints: 0, perkPoints: 0 });
+    const attrKeys = Array.isArray(PD.ATTRIBUTES) ? PD.ATTRIBUTES : [];
+    const selKey = ui.attr || (attrKeys[0] && attrKeys[0].id) || "body";
+    const selDef = attrKeys.find(a => a.id === selKey) || { name: selKey.toUpperCase(), statRule: "", affinities: "" };
     const selVal = (p.attrs && p.attrs[selKey]) || 3;
     const perksAll = Array.isArray(PD.PERKS) ? PD.PERKS : [];
     const treePerks = perksAll.filter(pk => pk.attr === selKey);
@@ -165,27 +194,31 @@ window.CharModal = (function () {
       '<div class="char-tab-pane">' +
         '<div class="prog-bar-row">' +
           '<span class="pill">ATTR PTS: ' + (p.attrPoints || 0) + ' | PERK PTS: ' + (p.perkPoints || 0) + "</span>" +
-          '<button type="button" class="cyan-btn" onclick="if(window.Progression){window.Progression.respecAllPerks(window.state,window.logMsg);window.CharModal.render();if(window.renderApp)window.renderApp();}">FREE PERK RESPEC</button>' +
+          '<button type="button" class="cyan-btn" onclick="if(window.Progression){window.Progression.respecAllPerks(window.state);window.CharModal.render();if(window.renderApp)window.renderApp();}">FREE PERK RESPEC</button>' +
         "</div>" +
         '<div class="attr-strip">' +
           attrKeys.map(a => {
-            const k = a.key || a.id;
+            const k = a.id;
             const val = (p.attrs && p.attrs[k]) || 3;
             const isSel = k === selKey;
             const canAdd = (p.attrPoints || 0) > 0 && val < 20;
             return (
-              '<div class="attr-chip' + (isSel ? " is-selected" : "") + '" onclick="window.CharModal.selectAttr(\'' + escHtml(k) + '\')">' +
-                '<div class="attr-chip-top"><strong>' + escHtml((a.short || a.name || k).toUpperCase().slice(0, 5)) + '</strong><span style="color:var(--yellow);font-size:12px;">' + val + "</span></div>" +
-                '<button type="button" class="attr-plus-btn" ' + (canAdd ? "" : "disabled") + ' onclick="event.stopPropagation();if(window.Progression){window.Progression.investAttribute(window.state,\'' + escHtml(k) + '\',window.logMsg);window.CharModal.render();if(window.renderApp)window.renderApp();}">+1</button>' +
+              '<div class="attr-chip' + (isSel ? " is-selected" : "") + '" style="border-color:' + (isSel ? (a.color || "var(--cyan)") : "var(--border)") + ';" onclick="window.CharModal.selectAttr(\'' + escHtml(k) + '\')">' +
+                '<div class="attr-chip-top"><strong style="color:' + (a.color || "var(--text)") + ';">' + escHtml(a.short || k.toUpperCase()) + '</strong><span style="color:var(--yellow);font-size:12px;">' + val + "</span></div>" +
+                '<button type="button" class="attr-plus-btn" ' + (canAdd ? "" : "disabled") + ' onclick="event.stopPropagation();if(window.Progression){window.Progression.investAttribute(window.state,\'' + escHtml(k) + '\');window.CharModal.render();if(window.renderApp)window.renderApp();}">+1</button>' +
               "</div>"
             );
           }).join("") +
+        "</div>" +
+        '<div class="prog-card" style="margin-top:4px;">' +
+          '<div class="prog-card-hdr"><span style="color:' + (selDef.color || "var(--yellow)") + ';">' + escHtml(selDef.name) + " (" + selVal + '/20)</span><span class="hub-meta-txt">' + escHtml(selDef.statRule || "") + "</span></div>" +
+          '<div class="prog-sub">AFFINITIES: ' + escHtml(selDef.affinities || "") + "</div>" +
         "</div>" +
         '<div class="perk-list">' +
           treePerks.map(pk => {
             const rank = (P && P.getPerkRank) ? P.getPerkRank(st, pk.id) : ((p.perks && p.perks[pk.id]) || 0);
             const maxR = pk.maxRank || 1;
-            const reqAttr = pk.reqAttr || 4;
+            const reqAttr = pk.req != null ? pk.req : 4;
             const unlocked = selVal >= reqAttr;
             const canBuy = unlocked && (p.perkPoints || 0) > 0 && rank < maxR;
             const canRefund = rank > 0;
@@ -194,15 +227,16 @@ window.CharModal = (function () {
               '<div class="perk-row ' + cls + '">' +
                 "<div>" +
                   '<div class="perk-row-hdr">' +
-                    '<span class="perk-tier-tag">' + escHtml(pk.tier || ("REQ " + reqAttr)) + "</span>" +
+                    '<span class="perk-tier-tag">' + escHtml((pk.tier || "TIER") + " • " + reqAttr) + "</span>" +
+                    (pk.optionB ? '<span class="optb-tag">OPT-B</span>' : "") +
                     "<strong>" + escHtml(pk.name) + "</strong>" +
                     '<span class="perk-rank-pill">' + rank + "/" + maxR + "</span>" +
                   "</div>" +
-                  '<div class="perk-desc">' + escHtml(pk.desc) + " (Req " + escHtml(selKey.toUpperCase()) + " " + reqAttr + ")</div>" +
+                  '<div class="perk-desc">' + escHtml(pk.desc) + "</div>" +
                 "</div>" +
                 '<div class="perk-row-btns">' +
-                  '<button type="button" class="primary" ' + (canBuy ? "" : "disabled") + ' onclick="if(window.Progression){window.Progression.investPerk(window.state,\'' + escHtml(pk.id) + '\',window.logMsg);window.CharModal.render();if(window.renderApp)window.renderApp();}">+</button>' +
-                  '<button type="button" ' + (canRefund ? "" : "disabled") + ' onclick="if(window.Progression){window.Progression.refundPerk(window.state,\'' + escHtml(pk.id) + '\',window.logMsg);window.CharModal.render();if(window.renderApp)window.renderApp();}">-</button>' +
+                  '<button type="button" class="primary" ' + (canBuy ? "" : "disabled") + ' onclick="if(window.Progression){window.Progression.investPerk(window.state,\'' + escHtml(pk.id) + '\');window.CharModal.render();if(window.renderApp)window.renderApp();}">+</button>' +
+                  '<button type="button" ' + (canRefund ? "" : "disabled") + ' onclick="if(window.Progression){window.Progression.refundPerk(window.state,\'' + escHtml(pk.id) + '\');window.CharModal.render();if(window.renderApp)window.renderApp();}">-</button>' +
                 "</div>" +
               "</div>"
             );
@@ -213,26 +247,29 @@ window.CharModal = (function () {
   }
 
   function renderSkillsPane(st) {
+    const P = window.Progression;
     const PD = window.NCS_PROGRESSION_DATA || {};
-    const p = st.prog || { skills: {} };
-    const skillsDef = Array.isArray(PD.SKILLS) ? PD.SKILLS : Object.keys(PD.SKILLS || {}).map(k => ({ key: k, ...(PD.SKILLS[k] || {}) }));
+    const p = (P && P.ensure) ? P.ensure(st) : (st.prog || { skills: {} });
+    const skillsDef = Array.isArray(PD.PASSIVE_SKILLS) ? PD.PASSIVE_SKILLS : [];
 
     return (
       '<div class="char-tab-pane">' +
         skillsDef.map(sk => {
-          const k = sk.key || sk.id;
-          const cur = (p.skills && p.skills[k]) || { rank: 1, xp: 0, xpToNext: 100 };
-          const pct = Math.min(100, Math.round(((cur.xp || 0) / Math.max(1, cur.xpToNext || 100)) * 100));
+          const k = sk.id;
+          const cur = (p.skills && p.skills[k]) || { rank: 1, xp: 0, next: 25 };
+          const nextXp = cur.next || 25;
+          const pct = Math.min(100, Math.round(((cur.xp || 0) / Math.max(1, nextXp)) * 100));
           const ms = Array.isArray(sk.milestones) ? sk.milestones : [];
           return (
             '<div class="prog-card">' +
-              '<div class="prog-card-hdr"><span>' + escHtml((sk.name || k).toUpperCase()) + '</span><span class="pill">RANK ' + (cur.rank || 1) + "/60</span></div>" +
-              cyberBar(pct, (cur.xp || 0) + "/" + (cur.xpToNext || 100) + " XP", "var(--green)") +
+              '<div class="prog-card-hdr"><span style="color:' + (sk.color || "var(--yellow)") + ';">' + escHtml((sk.name || k).toUpperCase()) + '</span><span class="pill">RANK ' + (cur.rank || 1) + "/60</span></div>" +
+              '<div class="prog-sub">XP SOURCE: ' + escHtml(sk.xpHint || "") + "</div>" +
+              cyberBar(pct, (cur.xp || 0) + "/" + nextXp + " XP", sk.color || "var(--green)") +
               '<div class="ms-row">' +
                 ms.map(m => {
                   const hit = (cur.rank || 1) >= m.rank;
-                  const isPerk = /perk/i.test(m.desc || "");
-                  return '<span class="ms-chip' + (hit ? " hit" : "") + (isPerk ? " perk-ms" : "") + '" title="' + escHtml(m.desc || "") + '">R' + m.rank + ": " + escHtml((m.desc || "").slice(0, 26)) + "</span>";
+                  const isPerk = !!m.perkPt;
+                  return '<span class="ms-chip' + (hit ? " hit" : "") + (isPerk ? " perk-ms" : "") + '" title="' + escHtml(m.desc || "") + '">R' + m.rank + ": " + escHtml((m.desc || "").slice(0, 28)) + "</span>";
                 }).join("") +
               "</div>" +
             "</div>"
@@ -276,7 +313,7 @@ window.CharModal = (function () {
           '<div class="prog-sub" style="color:var(--yellow);margin-top:4px;">Visit <strong>THE GARAGE</strong> Hub between quests to swap your active ride or purchase Autofixer vehicles.</div>' +
         "</div>" +
         '<div class="prog-card" style="margin-top:4px;">' +
-          '<div class="prog-card-hdr"><span>OWNED VEHICLES (' + ownedList.length + " / " + (V ? V.LIST.length : 22) + ")</span><span class=\"pill\">TAP TO INSPECT</span></div>" +
+          '<div class="prog-card-hdr"><span>OWNED VEHICLES (' + ownedList.length + " / " + (V ? V.LIST.length : 22) + ')</span><span class="pill">TAP TO INSPECT</span></div>' +
           '<div class="hub-list">' +
             ownedList.map(v => {
               const isAct = activeVeh && activeVeh.id === v.id;
@@ -300,24 +337,25 @@ window.CharModal = (function () {
   function renderRelicPane(st) {
     const P = window.Progression;
     const PD = window.NCS_PROGRESSION_DATA || {};
-    const p = st.prog || { relicPoints: 0, relics: {} };
+    const p = (P && P.ensure) ? P.ensure(st) : (st.prog || { relicPoints: 0, relicPerks: {} });
     const relics = Array.isArray(PD.RELIC_PERKS) ? PD.RELIC_PERKS : [];
     return (
       '<div class="char-tab-pane">' +
         '<div class="prog-bar-row"><span class="pill" style="color:var(--pink);">RELIC POINTS: ' + (p.relicPoints || 0) + '</span><span class="hub-meta-txt">POST-HEIST BIOCHIP UNLOCKED</span></div>' +
         '<div class="perk-list">' +
           relics.map(rp => {
-            const owned = (P && P.hasRelic) ? P.hasRelic(st, rp.id) : !!(p.relics && p.relics[rp.id]);
+            const owned = (P && P.hasRelic) ? P.hasRelic(st, rp.id) : !!(p.relicPerks && p.relicPerks[rp.id]);
+            const check = (P && P.canInvestRelic) ? P.canInvestRelic(st, rp.id) : { ok: false };
             const cost = rp.cost || 1;
-            const canBuy = !owned && (p.relicPoints || 0) >= cost;
+            const cls = owned ? "is-owned" : (check.ok ? "is-open" : "is-locked");
             return (
-              '<div class="perk-row ' + (owned ? "is-owned" : "is-open") + '">' +
+              '<div class="perk-row ' + cls + '">' +
                 "<div>" +
                   '<div class="perk-row-hdr"><span class="perk-tier-tag">' + escHtml(rp.tier || "RELIC") + "</span><strong>" + escHtml(rp.name) + '</strong><span class="perk-rank-pill">' + (owned ? "ACTIVE" : (cost + " PT")) + "</span></div>" +
                   '<div class="perk-desc">' + escHtml(rp.desc) + "</div>" +
                 "</div>" +
                 '<div class="perk-row-btns">' +
-                  '<button type="button" class="primary" ' + (canBuy ? "" : "disabled") + ' onclick="if(window.Progression){window.Progression.investRelic(window.state,\'' + escHtml(rp.id) + '\',window.logMsg);window.CharModal.render();if(window.renderApp)window.renderApp();}">' + (owned ? "✓" : "INSTALL") + "</button>" +
+                  '<button type="button" class="primary" ' + (check.ok ? "" : "disabled") + ' onclick="if(window.Progression){window.Progression.investRelic(window.state,\'' + escHtml(rp.id) + '\');window.CharModal.render();if(window.renderApp)window.renderApp();}">' + (owned ? "✓" : "INSTALL") + "</button>" +
                 "</div>" +
               "</div>"
             );
