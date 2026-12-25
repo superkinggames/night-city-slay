@@ -266,5 +266,37 @@
       "vfx/comics_yellow_dynamic01_enemy_sprite_full-width_stacked_80x22.json",
       "vfx/comics_yellow_dynamic02_enemy_sprite_full-width_stacked_80x22.json"
     ]
+  },
+  "backgrounds": {
+    "standard": [
+      "backgrounds/14_industry_small_stage_01_80x86.json",
+      "backgrounds/4_3_screen_2b_horizontal_80x86.json",
+      "backgrounds/civ_16x9_entro_2_80x86.json",
+      "backgrounds/mikoshi_cs_prison_pattern_00_80x86.json",
+      "backgrounds/mikoshi_cs_prison_pattern_01_80x86.json",
+      "backgrounds/q110_maglev_wide_01_80x86.json",
+      "backgrounds/warn_14_industry_small_stage_02_80x86.json"
+    ],
+    "hacker": [
+      "backgrounds/02_4_3_hack_screen_80x86.json",
+      "backgrounds/16_9_hacker_a_08_80x86.json",
+      "backgrounds/16_9_hacker_a_09_80x86.json",
+      "backgrounds/4_3_hacker_a_03_80x86.json"
+    ],
+    "glitch": [
+      "backgrounds/glitch/glitch_cyberstatic_80x86.json",
+      "backgrounds/glitch/glitch_snipers_80x86.json",
+      "backgrounds/glitch/glitch_snipers02_80x86.json"
+    ],
+    "headers": [
+      "backgrounds/headers/4_3_screen_2b_horizontal_grid_hub_location_header_80x14.json",
+      "backgrounds/headers/4_3_screen_2b_horizontal_txt_hub_location_header_80x14.json",
+      "backgrounds/headers/bar_code_hub_location_header_80x14.json",
+      "backgrounds/headers/door_scanner_3x4_hub_location_header_80x14.json",
+      "backgrounds/headers/fx_fluff_pattern_d_hub_location_header_80x14.json",
+      "backgrounds/headers/no sign door_keypad_broken_3x4_hub_location_header_80x14.json",
+      "backgrounds/headers/oldtv_frame_hub_location_header_80x14.json",
+      "backgrounds/headers/router_texture_hub_location_header_80x14.json"
+    ]
   }
 }
