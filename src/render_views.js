@@ -43,6 +43,10 @@ window.RenderViews = (function () {
       );
       if (hasOptics) return true;
     }
+    if (st && st.turnNum === 1 && window.NCS_VEHICLES) {
+      const vm = window.NCS_VEHICLES.getActiveMods(st);
+      if (vm && vm.turn1RevealIntents) return true;
+    }
     return false;
   }
 
@@ -191,6 +195,9 @@ window.RenderViews = (function () {
 
   function renderRunStripText(st) {
     if (!st) return "";
+    if (st.phase === "SPLASH") {
+      return "╔═ NIGHT CITY SLAY // BOOTING NEURAL LINK ═╗";
+    }
     if (st.phase === "TITLE") {
       const sel = (st.selectedLifepath || "Corpo").toUpperCase();
       return "╔═ NCS.OS // LIFEPATH DOSSIER: " + sel + " // 3 RAM • 0 ITEMS ═╗";
@@ -299,6 +306,17 @@ window.RenderViews = (function () {
     );
   }
 
+  function renderSplashHtml() {
+    return (
+      '<div class="ascii-box cyan splash-box">' +
+        '<div class="canvas-slot splash-canvas-slot" role="button" tabindex="0" title="Click to enter Night City Slay" onclick="dismissSplash()">' +
+          '<canvas id="canvas-splash" class="sprite-canvas splash-canvas"></canvas>' +
+        "</div>" +
+        '<button type="button" class="jack-in-btn splash-cta-btn" onclick="dismissSplash()">[ PRESS TO JACK IN ]</button>' +
+      "</div>"
+    );
+  }
+
   function renderTitleDossierHtml(st) {
     const lps = (window.NCS_CATALOG && window.NCS_CATALOG.LIFEPATHS) || (typeof LIFEPATHS !== "undefined" ? LIFEPATHS : {});
     const sel = st.selectedLifepath || "Corpo";
@@ -344,10 +362,23 @@ window.RenderViews = (function () {
       ? window.NCS_CATALOG.formatBattleRange
       : (q => (q && q.battles ? (Math.max(1, q.battles - 1) + "-" + (q.battles + 1)) : "3-5") + " BATTLES");
 
+    const activeVeh = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActive(st) : null;
+    const vMods = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActiveMods(st) : {};
+    const canRerollGigs = !!(vMods.gigReroll && !st.gigRerollUsed && st.gigPool && st.gigPool.length > 2);
+
     return (
       renderVHudHtml(st, now) +
       '<div class="ascii-box">' +
-        '<div class="ascii-box-hdr"><span>WATSON BOARD [GIGS:' + st.gigPool.length + ']</span><span class="pill">ACT 1</span></div>' +
+        '<div class="ascii-box-hdr">' +
+          "<span>" + escHtml((st.district || "WATSON").toUpperCase()) + " BOARD [GIGS:" + st.gigPool.length + "]</span>" +
+          '<span style="display:inline-flex;gap:4px;align-items:center;">' +
+            (canRerollGigs ? '<button type="button" class="cyan-btn" onclick="rerollGigBoard()">↻ REROLL</button>' : "") +
+            '<span class="pill">ACT 1</span>' +
+          "</span>" +
+        "</div>" +
+        (activeVeh
+          ? ('<div class="board-ride-strip"><span>RIDE: <strong class="' + getRarityClass(activeVeh.rarity) + '">' + escHtml(activeVeh.name) + '</strong></span><span style="color:var(--muted);">' + escHtml(activeVeh.perk) + "</span></div>")
+          : "") +
         '<div class="choice-stack">' +
           st.options.map((o, i) => {
             const q = o.quest;
@@ -460,9 +491,18 @@ window.RenderViews = (function () {
         )
       : "";
 
+    const vMods = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActiveMods(st) : {};
+    const canRerollDraft = !!(vMods.draftReroll && !st.draftRerollUsed);
+
     return (
       '<div class="ascii-box green">' +
-        '<div class="ascii-box-hdr"><span>╔═BATTLE VICTORY═╗</span><button onclick="skipCard()">SKIP</button></div>' +
+        '<div class="ascii-box-hdr">' +
+          "<span>╔═BATTLE VICTORY═╗</span>" +
+          '<span style="display:inline-flex;gap:4px;">' +
+            (canRerollDraft ? '<button type="button" class="cyan-btn" onclick="rerollVictoryDraft()">↻ REROLL</button>' : "") +
+            '<button onclick="skipCard()">SKIP</button>' +
+          "</span>" +
+        "</div>" +
         '<div class="canvas-slot banner-slot"><canvas id="canvas-victory" class="sprite-canvas"></canvas></div>' +
         '<div class="victory-ascii-box">PAYOUT: +' + eddiesSpan(w.ed, false) + "  //  XP: +" + w.xp + scLine + "  //  SELECT 1 CARD</div>" +
         tarotBlock +
@@ -526,6 +566,7 @@ window.RenderViews = (function () {
     renderRunStripText,
     renderBeltHtml,
     renderVHudHtml,
+    renderSplashHtml,
     renderTitleDossierHtml,
     renderBoardHtml,
     renderBattleHtml,

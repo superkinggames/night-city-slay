@@ -394,7 +394,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .modal-btn-row { display: flex; gap: 6px; justify-content: flex-end; }
 
 /* V Avatar Character & Leveling Modal */
-.char-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
+.char-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
 .char-tab-btn { padding: 6px 4px; font-size: 9px; text-align: center; border: 1px solid var(--border); background: #0a101d; color: var(--muted); }
 .char-tab-btn.active { border-color: var(--yellow); color: var(--yellow); background: rgba(252, 238, 10, 0.14); }
 .char-tab-pane { display: flex; flex-direction: column; gap: 4px; }
@@ -472,7 +472,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   padding-bottom: 2px;
 }
 .hub-sprite-slot { min-height: 120px; }
-.hub-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+.hub-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
 .hub-tab-btn { padding: 5px 4px; font-size: 9px; text-align: center; border: 1px solid var(--border); }
 .hub-tab-btn.active { border-color: var(--green); color: var(--green); background: rgba(0, 255, 157, 0.12); }
 .hub-action-bar {
@@ -999,4 +999,118 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 @media (max-width: 390px) {
   .cw-tile { width: 32px; height: 46px; }
   .cw-body-canvas { width: 176px; }
+}
+
+
+/* ============================================================================
+   OPENING SPLASH SCREEN, DYNAMIC ASCII BANNERS (ANM-077), THE GARAGE & VEHICLES
+   ============================================================================ */
+.splash-box {
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #04050a;
+}
+.splash-canvas-slot {
+  width: 100%;
+  min-height: 520px;
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  background: #05060d;
+  cursor: pointer;
+}
+.splash-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.splash-cta-btn {
+  margin-top: 0;
+  padding: 12px 8px;
+  font-size: 13px;
+  animation: splashCtaPulse 1.6s ease-in-out infinite;
+}
+@keyframes splashCtaPulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(252, 238, 10, 0.45); }
+  50% { box-shadow: 0 0 18px rgba(0, 240, 255, 0.85), inset 0 0 10px rgba(252, 238, 10, 0.25); }
+}
+
+/* Dynamic Colored ASCII District + Mission Location Banner Slots */
+.dyn-banner-slot {
+  min-height: 50px;
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  background: #050912;
+}
+.dyn-subbanner-slot {
+  min-height: 34px;
+  margin-top: 3px;
+  border: 1px solid rgba(252, 238, 10, 0.24);
+  background: #050912;
+}
+
+/* Gig Board Active Ride Indicator */
+.board-ride-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 4px 6px;
+  margin-bottom: 5px;
+  font-size: 9px;
+  background: #050912;
+  border: 1px dashed rgba(0, 255, 157, 0.4);
+  color: var(--green);
+}
+
+/* The Garage Hub & V Inspection Window VEHICLE Tab (80x22 Portrait = Enemy Size) */
+.vehicle-portrait-box {
+  width: 100%;
+  min-height: 120px;
+  border: 1px solid var(--cyan);
+  background: #090A0F;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.garage-vehicle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.garage-vehicle-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  border: 1px solid rgba(0, 240, 255, 0.32);
+  background: #070c17;
+}
+.garage-vehicle-card.is-equipped {
+  border-color: var(--green);
+  background: rgba(0, 255, 157, 0.08);
+  box-shadow: inset 0 0 10px rgba(0, 255, 157, 0.14);
+}
+.garage-vehicle-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 10px;
+}
+.garage-vehicle-perk {
+  font-size: 9px;
+  color: var(--cyan);
+  font-weight: 800;
+  line-height: 1.3;
+}
+.garage-vehicle-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }

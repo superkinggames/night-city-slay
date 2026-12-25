@@ -59,7 +59,13 @@ function shuffle(a) {
   return arr;
 }
 
-function makeState(lpKey) {
+function getVehicleMods(st) {
+  if (!st || !window.NCS_VEHICLES || typeof window.NCS_VEHICLES.getActiveMods !== "function") return {};
+  return window.NCS_VEHICLES.getActiveMods(st) || {};
+}
+
+function makeState(lpKey, opts) {
+  const o = opts || {};
   const key = (lpKey && LIFEPATHS[lpKey]) ? lpKey : (Object.keys(LIFEPATHS)[0] || "Corpo");
   const lp = LIFEPATHS[key] || { hpBonus: 0, weapons: [] };
   const deck = [
@@ -71,10 +77,15 @@ function makeState(lpKey) {
   const prog = window.Progression ? window.Progression.createInitialState(key) : null;
 
   const st = {
-    phase: "TITLE",
+    phase: o.skipSplash ? "TITLE" : "SPLASH",
     lifepath: key,
     selectedLifepath: key,
     district: "Watson",
+    location: "Night City",
+    ownedVehicles: ["archer_hella"],
+    activeVehicleId: "archer_hella",
+    gigRerollUsed: false,
+    draftRerollUsed: false,
     hp: 75 + (lp.hpBonus || 0),
     maxHp: 75 + (lp.hpBonus || 0),
     block: 0,
@@ -178,6 +189,13 @@ function logDaemonUpload(hackName, targetName) {
 }
 
 function applyStatusToUnit(unit, statusKey, stacks, isPlayer) {
+  if (isPlayer && window.state && window.state.turnNum === 1) {
+    const vm = getVehicleMods(window.state);
+    if (vm.turn1ImmuneDebuff) {
+      logMsg(">> [DEMIURGE] Turn 1 Chassis Shield blocked " + statusKey + "!");
+      return { applied: false, immune: true };
+    }
+  }
   if (window.CombatRules) {
     return window.CombatRules.applyStatus(unit, statusKey, stacks, isPlayer, {
       logMsg: logMsg,
@@ -198,7 +216,16 @@ function tryShockChainArc(primaryEnemy, baseDmg, baseStacks, quality, forceArc) 
   );
 }
 
-function rollOptions() {
+function dismissSplash() {
+  if (!window.state) window.state = makeState("Corpo", { skipSplash: true });
+  else window.state.phase = "TITLE";
+  window.state.location = "Lifepath Selection";
+  if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+  if (window.GameMusic) window.GameMusic.syncToState(window.state);
+  if (window.renderApp) window.renderApp();
+}
+
+function rollOptions(keepRerollFlag) {
   const st = window.state;
   const main = MAIN_QUESTS[st.mainIdx] || null;
   const copy = [...st.gigPool];
@@ -207,10 +234,25 @@ function rollOptions() {
     picks.push({ kind: "GIG", quest: copy.splice(Math.floor(Math.random() * copy.length), 1)[0] });
   }
   st.options = [...(main ? [{ kind: "MAIN", quest: main }] : []), ...picks];
+  if (!keepRerollFlag) st.gigRerollUsed = false;
+  st.location = "Gig Board";
+}
+
+function rerollGigBoard() {
+  const st = window.state;
+  if (!st || st.phase !== "BOARD" || st.gigRerollUsed) return;
+  const vm = getVehicleMods(st);
+  if (!vm.gigReroll) return;
+  st.gigRerollUsed = true;
+  rollOptions(true);
+  const v = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActive(st) : null;
+  logMsg(">> [" + (v ? v.name.toUpperCase() : "VEHICLE") + "] Rerolled Gig Board contracts!");
+  if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+  if (window.renderApp) window.renderApp();
 }
 
 function startRun(lpKey) {
-  window.state = makeState(lpKey);
+  window.state = makeState(lpKey, { skipSplash: true });
   rollOptions();
   window.state.phase = "BOARD";
   if (window.GameAudio) window.GameAudio.playEvent("ui_select");
@@ -225,6 +267,14 @@ function startQuest(idx) {
   if (!opt) return;
   st.active = opt;
   st.district = opt.quest.district || "Watson";
+  st.location = opt.quest.location || opt.quest.name || st.district;
+
+  // Vehicle quest-start supply perk (e.g. Colby "Gran Butte" free MaxDoc Mk.1)
+  const vm = getVehicleMods(st);
+  if (vm.questStartMed && window.BeltItems && Array.isArray(st.belt) && st.belt.includes(null)) {
+    window.BeltItems.addToBelt(st, vm.questStartMed, logMsg);
+    logMsg(">> [VEHICLE SUPPLY] Stashed free " + vm.questStartMed + " from trunk!");
+  }
 
   const maxCap = opt.kind === "MAIN" ? 20 : 10;
   const lo = opt.quest.battlesMin != null ? opt.quest.battlesMin : (opt.quest.battles || 3);
@@ -267,7 +317,8 @@ function setupBattle() {
 
   if (window.CombatRules) window.CombatRules.syncPassiveVitals(st);
   const cw = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
-  st.block = Math.max(0, cw.startBlock || 0);
+  const vm = getVehicleMods(st);
+  st.block = Math.max(0, (cw.startBlock || 0) + (vm.startBlock || 0));
 
   if (cw.battleStartHeal > 0) {
     st.hp = Math.min(st.maxHp, st.hp + cw.battleStartHeal);
@@ -285,9 +336,9 @@ function setupBattle() {
   st.discardPile = [];
   st.hand = [];
 
-  if (cw.turn1PingAll > 0) {
+  if (cw.turn1PingAll > 0 || vm.turn1RevealIntents > 0) {
     st.enemies.forEach(e => { if (e && e.hp > 0) applyStatusToUnit(e, "PING", 1, false); });
-    logMsg(">> [KIROSHI OPTICS] Turn 1 PING applied to all hostiles!");
+    logMsg(vm.turn1RevealIntents > 0 ? ">> [MURKMOBILE SCANNER] Turn 1 enemy intents revealed!" : ">> [KIROSHI OPTICS] Turn 1 PING applied to all hostiles!");
   }
   if (cw.turn1AoeDmg > 0) {
     st.enemies.forEach(e => {
@@ -298,6 +349,28 @@ function setupBattle() {
       }
     });
     logMsg(">> [PROJECTILE LAUNCH SYSTEM] Opening wrist salvo: " + cw.turn1AoeDmg + " AoE DMG!");
+  }
+  if (vm.turn1AoeDmg > 0) {
+    st.enemies.forEach(e => {
+      if (e && e.hp > 0) {
+        hitEnemy(e, vm.turn1AoeDmg);
+        if (window.ActionOverlays) window.ActionOverlays.trigger("enemy-" + e.id, "explode", { duration: 480 });
+      }
+    });
+    logMsg(">> [MILITECH BASILISK] Opening hover-tank barrage: " + vm.turn1AoeDmg + " AoE DMG!");
+  }
+  if (vm.turn1DmgRandom > 0) {
+    const alive = st.enemies.filter(e => e && e.hp > 0);
+    if (alive.length) {
+      const pick = alive[Math.floor(Math.random() * alive.length)];
+      hitEnemy(pick, vm.turn1DmgRandom);
+      if (window.ActionOverlays) window.ActionOverlays.trigger("enemy-" + pick.id, "bullet", { duration: 450 });
+      logMsg(">> [QUADRA HOON] Opening salvo: " + pick.name + " -" + vm.turn1DmgRandom + " DMG!");
+    }
+  }
+  if (vm.turn1BurnAll > 0) {
+    st.enemies.forEach(e => { if (e && e.hp > 0) applyStatusToUnit(e, "BURN", vm.turn1BurnAll, false); });
+    logMsg(">> [QUADRA CHARON] Thermal exhaust applied +" + vm.turn1BurnAll + " BURN to all hostiles!");
   }
 
   if (st.block > 0) logMsg(">> STARTING DEFENSE: +" + st.block + " BLK");
@@ -372,8 +445,9 @@ function startTurn() {
   let extraDraw = (progMods.extraDraw || 0);
 
   if (st.turnNum === 1) {
-    extraRam += (cw.startRam || 0);
-    extraDraw += (cw.turn1Draw || 0);
+    const vm = getVehicleMods(st);
+    extraRam += (cw.startRam || 0) + (vm.turn1Ram || 0);
+    extraDraw += (cw.turn1Draw || 0) + (vm.turn1Draw || 0);
     const hasBoss = Array.isArray(st.enemies) && st.enemies.some(e => e && e.hp > 0 && e.tier === "BOSS");
     if (hasBoss && cw.bossTurn1Ram > 0) extraRam += cw.bossTurn1Ram;
   }
@@ -453,6 +527,8 @@ function cardEffectiveCost(c) {
     if (cw.covertDiscount > 0 && (c.name === "Ping" || c.name === "Bait" || c.name === "Sonic Shock" || c.name === "Memory Wipe" || c.name === "Request Backup")) {
       disc += cw.covertDiscount;
     }
+    const vm = getVehicleMods(st);
+    if (vm.firstHackDiscount > 0 && !st.firstHackPlayedInCombat) disc += vm.firstHackDiscount;
     base = Math.max(0, base - disc);
   } else if (c.type === "WEAPON") {
     let disc = 0;
@@ -611,7 +687,8 @@ function playCard(idx) {
       ? CR.resolveSweepTargets(st.enemies, st.targetIdx, card.quality || "Common")
       : (primaryEnemy ? [primaryEnemy] : []);
 
-    let critChance = 0.08 + (buffs.tempCritBonus || 0) + (pStats.bonusCritChance || 0) + (cw.critChance || 0);
+    const vm = getVehicleMods(st);
+    let critChance = 0.08 + (buffs.tempCritBonus || 0) + (pStats.bonusCritChance || 0) + (cw.critChance || 0) + (st.turnNum === 1 ? (vm.turn1Crit || 0) : 0);
     if (card.weaponClass === "Firearms") critChance += (cw.firearmsCrit || 0);
     if (card.weaponClass === "Edged") critChance += (cw.edgedCrit || 0);
     if (P) {
@@ -644,7 +721,7 @@ function playCard(idx) {
 
     let flatBonus = (buffs.tempBonusDmg || 0) + (cw.allWpnDmg || 0) + (cw.wpnFlatDmg || 0) + (st.lastHackBuffsWpn || 0);
     st.lastHackBuffsWpn = 0;
-    if (st.turnNum === 1 && cw.turn1Dmg > 0) flatBonus += cw.turn1Dmg;
+    if (st.turnNum === 1) flatBonus += (cw.turn1Dmg || 0) + (vm.turn1WpnDmg || 0);
     if (card.weaponClass === "Firearms") flatBonus += (cw.firearmsDmg || 0);
     if (card.weaponClass === "Edged" || card.weaponClass === "Blunt") flatBonus += (cw.meleeDmg || 0);
     if (card.weaponClass === "Edged") flatBonus += (cw.edgedDmg || 0);
@@ -1135,8 +1212,9 @@ function checkClear() {
     let enemyEd = st.enemies.reduce((s, e) => s + (e.eddiesReward || 20), 0);
     const rawEnemyXp = st.enemies.reduce((s, e) => s + (e.xpReward || 30), 0);
 
-    // Eddies bonuses (Solo Passive + Cyberware + The High Priestess)
-    let edMult = 1.0 + (cw.eddiesMult || 0);
+    // Eddies bonuses (Solo Passive + Cyberware + The High Priestess + Active Vehicle)
+    const vm = getVehicleMods(st);
+    let edMult = 1.0 + (cw.eddiesMult || 0) + (vm.eddiesMult || 0);
     if (window.Progression) {
       const sr = window.Progression.getSkillRank(st, "solo");
       if (sr >= 25) edMult += 0.25;
@@ -1150,7 +1228,7 @@ function checkClear() {
     let xpBase = Math.max(10 + st.battleIdx * 2, rawEnemyXp) * XP_SCALE_MULTIPLIER;
     if (!hasBoss && !hasElite && cw.normalXpPenalty > 0) xpBase *= (1 - cw.normalXpPenalty);
     const xp = Math.max(3, Math.round(xpBase));
-    const scXp = Math.round(xp * (hasBoss ? 1.0 : (hasElite ? 0.85 : 0.6)));
+    const scXp = Math.round(xp * (hasBoss ? 1.0 : (hasElite ? 0.85 : 0.6)) * (1 + (vm.streetCredMult || 0)));
 
     st.eddies += ed;
     st.xp += xp;
@@ -1184,12 +1262,14 @@ function checkClear() {
       ? window.NCS_CATALOG.rollDraftCards(3, { allowIconic: allowIconic, isBoss: hasBoss, preferRare: preferRare })
       : shuffle(REWARD_POOL.filter(c => allowIconic || c.quality !== "Iconic")).slice(0, 3);
 
+    st.draftRerollUsed = false;
     st.victory = {
       ed: ed,
       xp: xp,
       scXp: scXp,
       isBoss: hasBoss,
       allowIconic: allowIconic,
+      preferRare: preferRare,
       droppedTarot: droppedTarot,
       cards: pool,
       final: st.battleIdx >= st.battleTotal
@@ -1212,6 +1292,21 @@ function claimCard(i) {
 function skipCard() {
   if (window.GameAudio) window.GameAudio.playEvent("ui_select");
   nextAfterVictory();
+}
+
+function rerollVictoryDraft() {
+  const st = window.state;
+  if (!st || st.phase !== "VICTORY_SCREEN" || !st.victory || st.draftRerollUsed) return;
+  const vm = getVehicleMods(st);
+  if (!vm.draftReroll) return;
+  st.draftRerollUsed = true;
+  const w = st.victory;
+  w.cards = (window.NCS_CATALOG && window.NCS_CATALOG.rollDraftCards)
+    ? window.NCS_CATALOG.rollDraftCards(3, { allowIconic: w.allowIconic, isBoss: w.isBoss, preferRare: w.preferRare })
+    : shuffle(REWARD_POOL.filter(c => w.allowIconic || c.quality !== "Iconic")).slice(0, 3);
+  logMsg(">> [QUADRA BULITT] Rerolled Victory Card Draft!");
+  if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+  if (window.renderApp) window.renderApp();
 }
 
 function grantQuestCompletionRewards(st, opt) {
@@ -1251,8 +1346,19 @@ function grantQuestCompletionRewards(st, opt) {
     if (window.Progression) window.Progression.awardRelicPoints(st, 1, logMsg);
     logMsg(">> [THE HEIST COMPLETE] RELIC BIOCHIP (JOHNNY) INSTALLED! Relic Tree & Misty's Relic services unlocked.");
   }
+  if (q.rewardVehicle && window.NCS_VEHICLES) {
+    const veh = window.NCS_VEHICLES.get(q.rewardVehicle);
+    if (veh) {
+      if (!Array.isArray(st.ownedVehicles)) st.ownedVehicles = ["archer_hella"];
+      if (!st.ownedVehicles.includes(veh.id)) {
+        st.ownedVehicles.push(veh.id);
+        logMsg(">> VEHICLE UNLOCKED: [" + veh.name + "] added to The Garage!");
+      }
+    }
+  }
   if (window.Progression) {
-    const scGain = Math.max(5, Math.round((opt.kind === "MAIN" ? 28 : 20) * XP_SCALE_MULTIPLIER));
+    const vm = getVehicleMods(st);
+    const scGain = Math.max(5, Math.round((opt.kind === "MAIN" ? 28 : 20) * XP_SCALE_MULTIPLIER * (1 + (vm.streetCredMult || 0))));
     window.Progression.awardStreetCred(st, scGain, logMsg);
   }
 }
@@ -1270,6 +1376,18 @@ function nextAfterVictory() {
     const opt = st.active;
     grantQuestCompletionRewards(st, opt);
     if (opt && opt.kind === "MAIN") st.mainIdx++;
+
+    // Between-Quest Vehicle Travel Recovery (Archer Hella, Delamain No. 21, Scorpion's Apollo)
+    const vm = getVehicleMods(st);
+    const flatHeal = vm.travelHeal || 0;
+    const pctHeal = vm.travelHealPct ? Math.round(st.maxHp * vm.travelHealPct) : 0;
+    const totalTravelHeal = flatHeal + pctHeal;
+    if (totalTravelHeal > 0 && st.hp > 0 && st.hp < st.maxHp) {
+      const before = st.hp;
+      st.hp = Math.min(st.maxHp, st.hp + totalTravelHeal);
+      const av = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActive(st) : null;
+      logMsg(">> [" + (av ? av.name.toUpperCase() : "VEHICLE") + "] Transit recovery: +" + (st.hp - before) + " HP.");
+    }
 
     if (window.HubServices) {
       window.HubServices.initPostQuestHubs(st, opt);

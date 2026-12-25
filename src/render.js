@@ -1,661 +1,598 @@
 // ============================================================================
-// NIGHT CITY SLAY // CANVAS ORCHESTRATOR, ASSET LOADER & LIVE LOOP (src/render.js)
-// Delegating HTML templates to window.RenderViews (src/render_views.js) &
-// window.HubViews (src/hub_views.js).
-//
-// Build Updates Included:
-//   - Segment-safe subfolder fetchAsset() supporting assets/items/,
-//     assets/cyberware/, and assets/tarot/ without %2F encoding errors
-//   - ANM-057 Strictly Static Portrait Damage Weathering (animated: false at
-//     ALL HP thresholds & Malfunction; scales only in static intensity as HP drops)
-//   - Automatic ItemModal.renderShopCanvases() hydration for Viktor's Clinic
-//     (22x16 Cyberware), Misty's Esoterica (36x18 Tarot) & Victory Tarot drops
-//   - ANM-070 Staggered 8-12s Hand Card Title Glitch Sweep
-//   - ANM-071 Level-Up V Avatar Pulse live expiry check
-//   - Animated Dynamic Battle Telemetry Ticker beside TURN X + plain static log
-//   - 7-Track 8-Bit Music sync + topbar track/volume readout bridge
+// NIGHT CITY SLAY // RUNTIME RENDERER & ASSET ORCHESTRATOR (src/render.js)
+// Coordinates:
+//   - window.RenderAssets (manifest fetch, asset cache, JSON/HTML grid parser,
+//     shop/vehicle/tarot/cyberware canvas hydration)
+//   - Opening Splash Screen (80x68 Half-Block placeholder -> auto-upgrades to
+//     assets/ui/splash_screen_80x68.json once uploaded)
+//   - Dynamic Colored ASCII District & Mission Location Banners (ANM-077)
+//   - Live 90ms animation loop (Sprites, CellShaders, ActionOverlays,
+//     CyberwareScreen, Obscured Enemy Intents ANM-075, Flatline ECG)
 // ============================================================================
-let manifest = null;
-const assetCache = {};
-let tick = 0;
+window.revealIntentsOverride = null;
 
-// Dynamic Battle Telemetry Ticker state (Hostiles header left slot)
-let tickerTimer = null;
-let tickerFullText = "";
-let tickerCurrentText = "";
-let tickerTone = "cyan";
+window.RenderAssets = (function () {
+  let manifest = null;
+  const rawCache = new Map();
+  const gridCache = new Map();
+  const pendingFetches = new Map();
+  const missingAssets = new Set();
 
-// ANM-070: Per-card staggered 8-12s Hand Card title glitch schedule
-const cardGlitchSched = {};
-
-const STUDIO_BRIDGE_KEY = "ncs_studio_live_bridge";
-window.studioOverrides = {};
-window.weatheringOverride = { mode: "auto", animated: false };
-
-function escLog(str) {
-  return String(str == null ? "" : str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function encodeAssetPath(relPath) {
-  return String(relPath || "")
-    .split("/")
-    .filter(Boolean)
-    .map(encodeURIComponent)
-    .join("/");
-}
-
-function loadStudioBridge() {
-  try {
-    const raw = localStorage.getItem(STUDIO_BRIDGE_KEY);
-    if (!raw) {
-      window.studioOverrides = {};
-    } else {
-      const parsed = JSON.parse(raw);
-      window.studioOverrides = (parsed && typeof parsed === "object") ? parsed : {};
-    }
-  } catch (_) {
-    window.studioOverrides = {};
-  }
-  const pill = document.getElementById("studio-live-pill");
-  const count = Object.keys(window.studioOverrides).length;
-  if (pill) {
-    pill.classList.toggle("hidden", count === 0);
-    pill.textContent = count > 0 ? ("STUDIO:LIVE(" + count + ")") : "STUDIO:LIVE";
-  }
-}
-
-window.clearStudioBridge = function () {
-  try { localStorage.removeItem(STUDIO_BRIDGE_KEY); } catch (_) {}
-  window.studioOverrides = {};
-  loadStudioBridge();
-  if (window.renderApp) window.renderApp();
-};
-
-window.addEventListener("storage", function (e) {
-  if (e.key === STUDIO_BRIDGE_KEY) {
-    loadStudioBridge();
-    if (window.SpriteCanvas && typeof window.SpriteCanvas.invalidateKey === "function") {
-      ["studio:header", "studio:district", "studio:enemy", "studio:v_avatar", "studio:victory", "studio:defeat"].forEach(k => {
-        window.SpriteCanvas.invalidateKey(k);
-      });
-    }
-    if (typeof logMsg === "function") logMsg(">> STUDIO BRIDGE: Live sprite updated!");
-    if (window.renderApp) window.renderApp();
-  }
-});
-
-async function fetchAsset(filename) {
-  if (!filename) return null;
-  if (assetCache[filename]) return assetCache[filename];
-  const base = (manifest && manifest.assetsBaseUrl) ? manifest.assetsBaseUrl : "./assets/";
-  try {
-    const res = await fetch(base + encodeAssetPath(filename));
-    if (!res.ok) return null;
-    const text = await res.text();
-    assetCache[filename] = text;
-    return text;
-  } catch (_) {
-    return null;
-  }
-}
-
-// Shared asset helper for ItemModal, CharModal, Hub shops & FX Lab
-window.RenderAssets = {
-  fetchAsset: fetchAsset,
-  getCachedAsset: function (filename) { return filename ? (assetCache[filename] || null) : null; },
-  getManifest: function () { return manifest; }
-};
-
-async function loadManifestAndUi() {
-  const pill = document.getElementById("hdr-pill");
-  try {
-    const res = await fetch("./data/manifest.json");
-    if (!res.ok) throw new Error("manifest HTTP " + res.status);
-    manifest = await res.json();
-
-    if (window.ActionOverlays && manifest.actions) {
-      window.ActionOverlays.setCategories(manifest.actions);
-    }
-    if (window.GameMusic) {
-      window.GameMusic.configureFromManifest(manifest);
-      if (window.state) window.GameMusic.syncToState(window.state, manifest);
-    }
-
-    const corePreload = [
-      manifest.ui && manifest.ui.header,
-      manifest.ui && manifest.ui.lifepath_header,
-      manifest.ui && manifest.ui.v_avatar,
-      manifest.ui && manifest.ui.victory,
-      manifest.ui && manifest.ui.defeat,
-      manifest.ui && manifest.ui.cyberware_body,
-      manifest.districts && manifest.districts.Watson,
-      manifest.districts && manifest.districts.Japantown
-    ].filter(Boolean);
-    await Promise.all(corePreload.map(fetchAsset));
-    if (pill) pill.textContent = "ASSETS:OK";
-    window.renderApp();
-
-    preloadSecondaryAssets();
-  } catch (err) {
-    if (pill) pill.textContent = "ASSETS:LOCAL";
-    if (typeof logMsg === "function") logMsg("Manifest fetch note: " + err.message);
-  }
-}
-
-async function preloadSecondaryAssets() {
-  if (!manifest) return;
-  const secondaryFiles = [];
-  if (manifest.hubs) {
-    Object.keys(manifest.hubs).forEach(k => {
-      const h = manifest.hubs[k];
-      if (h.header) secondaryFiles.push(h.header);
-      if (h.sprite) secondaryFiles.push(h.sprite);
-    });
-  }
-  if (manifest.portraits) {
-    Object.keys(manifest.portraits).forEach(fac => {
-      const list = manifest.portraits[fac];
-      if (Array.isArray(list)) list.forEach(f => secondaryFiles.push(f));
-    });
-  }
-  const actionFiles = [];
-  if (manifest.actions) {
-    Object.keys(manifest.actions).forEach(cat => {
-      const list = manifest.actions[cat];
-      if (Array.isArray(list)) list.forEach(f => actionFiles.push(f));
-      else if (list) actionFiles.push(list);
-    });
+  function encodeAssetPath(relPath) {
+    return String(relPath || "")
+      .split("/")
+      .filter(Boolean)
+      .map(seg => encodeURIComponent(seg))
+      .join("/");
   }
 
-  await Promise.all(actionFiles.map(async fn => {
-    const raw = await fetchAsset(fn);
-    if (raw && window.SpriteCanvas && window.ActionOverlays) {
-      const parsed = window.SpriteCanvas.parseHtmlToGrid(raw, "FX");
-      window.ActionOverlays.registerGrid(fn, parsed);
-    }
-  }));
-
-  await Promise.all(secondaryFiles.map(fetchAsset));
-  drawAllCanvases();
-}
-
-function getEnemyLogoAssetName(enemy) {
-  if (!manifest || !manifest.enemies || !enemy) return null;
-  const fac = manifest.enemies[enemy.faction] || manifest.enemies["Tyger Claws"];
-  const slot = fac ? (fac[enemy.tier] || fac["NORM"]) : null;
-  if (Array.isArray(slot)) return slot[(enemy.spriteVariant || 0) % slot.length];
-  return slot;
-}
-
-function getEnemyPortraitAssetName(enemy) {
-  if (!enemy) return null;
-  if (enemy.portraitAsset) return enemy.portraitAsset;
-  if (!manifest || !manifest.portraits) return null;
-  const list = manifest.portraits[enemy.faction];
-  if (!Array.isArray(list) || !list.length) return null;
-  const idx = (typeof enemy.portraitVariant === "number" ? enemy.portraitVariant : (enemy.spriteVariant || 0)) % list.length;
-  return list[idx];
-}
-
-function getActiveEnemyVisualFile(enemy, now) {
-  const st = window.state;
-  const logoFile = getEnemyLogoAssetName(enemy);
-  if (st && st.battleIntroUntil && now < st.battleIntroUntil) {
-    return logoFile;
+  async function loadManifest() {
+    if (manifest) return manifest;
+    try {
+      const res = await fetch("./data/manifest.json?v=" + Date.now());
+      if (res.ok) manifest = await res.json();
+    } catch (_) {}
+    manifest = manifest || { assetsBaseUrl: "./assets/", ui: {}, districts: {}, hubs: {}, enemies: {}, portraits: {}, actions: {} };
+    window.NCS_MANIFEST = manifest;
+    return manifest;
   }
-  const portraitFile = getEnemyPortraitAssetName(enemy);
-  if (portraitFile) {
-    if (!assetCache[portraitFile]) {
-      fetchAsset(portraitFile).then(raw => { if (raw) drawAllCanvases(); });
-      return logoFile;
-    }
-    return portraitFile;
+
+  function getManifest() {
+    return manifest;
   }
-  return logoFile;
-}
 
-function getGridOrStudio(slotKey, fileKey, fallbackText) {
-  const ov = window.studioOverrides && window.studioOverrides[slotKey];
-  if (ov && Array.isArray(ov.grid) && window.SpriteCanvas && typeof window.SpriteCanvas.normalizeGridObject === "function") {
-    return window.SpriteCanvas.normalizeGridObject(ov, fallbackText);
+  function getCachedAsset(relPath) {
+    return rawCache.has(relPath) ? rawCache.get(relPath) : null;
   }
-  return window.SpriteCanvas.getGrid(fileKey || slotKey, fileKey ? assetCache[fileKey] : null, fallbackText);
-}
 
-// ANM-057: Strictly Static Progressive HP Damage Weathering on Portraits
-// Grunge, Scratched Wear, and Rust & Corrosion NEVER animate on portraits —
-// they only increase in static intensity/coverage as HP drops, masked to non-dark colors.
-function resolveUnitDamageShaders(unit, isPlayer) {
-  const ov = window.weatheringOverride || { mode: "auto", animated: false };
-  if (ov.mode === "off") return [];
-  if (ov.mode && ov.mode !== "auto") {
-    const isDamageWear = (ov.mode === "grunge" || ov.mode === "wear" || ov.mode === "rust");
-    return [{
-      mode: ov.mode,
-      intensity: 0.68,
-      animated: isDamageWear ? false : !!ov.animated,
-      seed: unit ? unit.weatheringSeed : 42,
-      maskDark: true,
-      minLuma: 30
-    }];
+  function getCachedGrid(relPath) {
+    return gridCache.has(relPath) ? gridCache.get(relPath) : null;
   }
-  if (!unit) return [];
-  if (!isPlayer && unit.hp <= 0) return [];
 
-  const hpPct = unit.hp / Math.max(1, unit.maxHp);
-  const rolled = unit.weatheringStyle || "wear";
-  const seed = unit.weatheringSeed || 42;
-  const out = [];
+  function parseHtmlToGrid(htmlStr) {
+    try {
+      const doc = new DOMParser().parseFromString(htmlStr, "text/html");
+      const pre = doc.querySelector("pre") || doc.body;
+      if (!pre) return null;
+      const lines = [];
+      let row = [];
 
-  if (hpPct < 0.75) {
-    // Progressive static intensity: 0.35 (<75%) -> 0.58 (<50%) -> 0.84 (<25%)
-    const intensity = hpPct < 0.25 ? 0.84 : (hpPct < 0.50 ? 0.58 : 0.35);
-    out.push({ mode: rolled, intensity: intensity, animated: false, seed: seed, maskDark: true, minLuma: 30 });
-  }
-  if (!isPlayer && unit.status && unit.status.MALFUNCTION && rolled !== "rust") {
-    out.push({ mode: "rust", intensity: 0.50, animated: false, seed: seed + 19, maskDark: true, minLuma: 30 });
-  }
-  return out.slice(0, 2);
-}
-
-window.fitArt = function () {
-  drawAllCanvases();
-};
-
-// ----------------------------------------------------------------------------
-// ANIMATED DYNAMIC BATTLE TELEMETRY TICKER (Replaces "HOSTILES [TAP TO TARGET]")
-// ----------------------------------------------------------------------------
-function paintBattleTickerDom(isTyping) {
-  const el = document.getElementById("battle-ticker");
-  if (!el) return;
-  el.textContent = tickerCurrentText || tickerFullText || "SYS.NET // HOSTILES LOCKED";
-  el.className = "battle-ticker ticker-" + (tickerTone || "cyan") + (isTyping ? " is-typing" : "");
-}
-
-window.startBattleTicker = function (fullText, tone) {
-  if (tickerTimer) {
-    clearInterval(tickerTimer);
-    tickerTimer = null;
-  }
-  tickerFullText = String(fullText || "SYS.NET // READY");
-  tickerTone = tone || "cyan";
-  let i = 0;
-  tickerCurrentText = "";
-  paintBattleTickerDom(true);
-
-  tickerTimer = setInterval(() => {
-    i += 2;
-    if (i >= tickerFullText.length) {
-      tickerCurrentText = tickerFullText;
-      paintBattleTickerDom(false);
-      clearInterval(tickerTimer);
-      tickerTimer = null;
-      return;
-    }
-    const glyphs = window.NCS_CRYPTIC || ["░", "▒", "▓"];
-    const cursorGlyph = glyphs[i % glyphs.length];
-    tickerCurrentText = tickerFullText.slice(0, i) + cursorGlyph;
-    paintBattleTickerDom(true);
-    if (i % 6 === 2 && window.GameAudio) {
-      window.GameAudio.playEvent("ui_tick", { gainScale: 0.28 });
-    }
-  }, 24);
-};
-
-window.startDaemonTyping = function (fullText) {
-  window.startBattleTicker(fullText, "cyan");
-};
-
-window.fireVfx = function (targetId, frameId, type, isCrit) {
-  const reg = window.VFX_REGISTRY || {};
-  const fx = reg[type] || { color: "#fcee0a", lines: ["[===>] >> HIT!"] };
-  const targetEl = document.getElementById(targetId);
-  const frameEl = document.getElementById(frameId);
-  if (targetEl) {
-    targetEl.style.color = fx.color;
-    targetEl.style.textShadow = "0 0 10px " + fx.color + ", 0 0 2px #000";
-    targetEl.textContent = fx.lines.join("\n");
-    targetEl.classList.remove("go");
-    void targetEl.offsetWidth;
-    targetEl.classList.add("go");
-  }
-  if (frameEl) {
-    frameEl.classList.remove("shake-now", "crit-flash");
-    void frameEl.offsetWidth;
-    frameEl.classList.add("shake-now");
-    if (isCrit) frameEl.classList.add("crit-flash");
-  }
-};
-
-// Bottom TELEMETRY log is strictly plain static action history (no animations)
-function renderLog() {
-  const st = window.state;
-  const el = document.getElementById("log");
-  if (!st || !el) return;
-  el.innerHTML = st.logs.map(l => "<div>" + escLog(l) + "</div>").join("");
-}
-window.renderLogOnly = renderLog;
-
-function updateLiveStatusBadges(now) {
-  const st = window.state;
-  const RV = window.RenderViews;
-  if (!st || !RV) return;
-  const ts = now || performance.now();
-  document.querySelectorAll(".st-badge[data-status]").forEach(el => {
-    const uKey = el.getAttribute("data-unit");
-    const sKey = el.getAttribute("data-status");
-    let map = null, atMap = null;
-    if (uKey === "player-v") {
-      map = st.playerStatus; atMap = st.playerStatusAt;
-    } else if (uKey && uKey.indexOf("enemy-") === 0) {
-      const eId = uKey.slice(6);
-      const found = st.enemies.find(e => e.id === eId);
-      if (found) { map = found.status; atMap = found.statusAt; }
-    }
-    if (!map || !map[sKey]) return;
-    const badge = RV.formatBadgeLabel(sKey, map[sKey], atMap && atMap[sKey], ts);
-    if (el.textContent !== badge.text) el.textContent = badge.text;
-    el.classList.toggle("intro-active", badge.intro);
-  });
-}
-
-// ANM-070: Hand Card Title Periodic Glitch Sweep (staggered every 8-12s per card)
-function updateHandCardTitleGlitches(now) {
-  const st = window.state;
-  if (!st || st.phase !== "BATTLE") return;
-  const glyphs = window.NCS_CRYPTIC || ["░", "▒", "▓", "§", "Ø", "҂", "╳", "╬", "⌘", "¿"];
-  const frame = Math.floor(now / 90);
-
-  document.querySelectorAll(".card-title-text[data-card-uid]").forEach(el => {
-    if (el.getAttribute("data-relic-scramble") === "1") return;
-    const uid = el.getAttribute("data-card-uid");
-    const orig = el.getAttribute("data-orig-title") || "";
-    if (!uid || !orig) return;
-
-    let slot = cardGlitchSched[uid];
-    if (!slot) {
-      const firstDelay = 3200 + Math.floor(Math.random() * 8800);
-      const dur = 440 + Math.floor(Math.random() * 240);
-      slot = { nextStart: now + firstDelay, endAt: now + firstDelay + dur, seed: Math.floor(Math.random() * 999) };
-      cardGlitchSched[uid] = slot;
-    }
-
-    if (now > slot.endAt) {
-      const wait = 8000 + Math.floor(Math.random() * 4000);
-      const dur = 440 + Math.floor(Math.random() * 240);
-      slot.nextStart = now + wait;
-      slot.endAt = slot.nextStart + dur;
-      slot.seed = (slot.seed + 73) % 999;
-    }
-
-    if (now >= slot.nextStart && now <= slot.endAt) {
-      const p = (now - slot.nextStart) / Math.max(1, slot.endAt - slot.nextStart);
-      const chars = orig.split("");
-      const sweepIdx = Math.floor(p * chars.length);
-      for (let d = -1; d <= 1; d++) {
-        const idx = sweepIdx + d;
-        if (idx >= 0 && idx < chars.length && chars[idx] !== " ") {
-          chars[idx] = glyphs[(idx + frame + slot.seed) % glyphs.length];
+      function pushText(txt, fg, bg) {
+        for (let i = 0; i < txt.length; i++) {
+          const ch = txt[i];
+          if (ch === "\r") continue;
+          if (ch === "\n") {
+            lines.push(row);
+            row = [];
+          } else {
+            row.push({ ch: ch, fg: fg || "#e6f4ff", bg: bg || null });
+          }
         }
       }
-      const nextStr = chars.join("");
-      if (el.textContent !== nextStr) el.textContent = nextStr;
-      el.classList.add("title-glitching");
-    } else {
-      if (el.textContent !== orig) el.textContent = orig;
-      el.classList.remove("title-glitching");
-    }
-  });
-}
 
-function drawAllCanvases(now) {
-  const st = window.state;
-  if (!st || !window.SpriteCanvas) return;
-  const ts = now || performance.now();
-  const isFlatline = st.phase === "FLATLINE";
-  const isTitle = st.phase === "TITLE";
-  const bootP = (isTitle && window.TitleScreen) ? window.TitleScreen.getBootProgress(ts) : 1;
-
-  // 1. Top Header Routing:
-  //    - TITLE (Lifepath Selection): displays CHOOSE UR PATH
-  //    - Active Run (post-Lifepath): displays NIGHT CITY SLAY
-  const distSlot = document.querySelector(".district-slot");
-  if (distSlot) distSlot.classList.toggle("hidden", isTitle);
-
-  if (isTitle) {
-    const lpFile = manifest && manifest.ui ? manifest.ui.lifepath_header : null;
-    const lpGrid = window.SpriteCanvas.getGrid(lpFile || "title_choose_path", lpFile ? assetCache[lpFile] : null, "CHOOSE UR PATH");
-    window.SpriteCanvas.draw("canvas-header", lpGrid, {
-      now: ts, unitId: "header", headerGlitchTear: true, bootDissolve: bootP
-    });
-  } else {
-    const hdrFile = manifest && manifest.ui ? manifest.ui.header : null;
-    const hdrGrid = getGridOrStudio("header", hdrFile, "NIGHT CITY SLAY");
-    window.SpriteCanvas.draw("canvas-header", hdrGrid, {
-      now: ts, unitId: "header", flatlineTint: isFlatline, headerGlitchTear: true
-    });
-
-    const distName = st.district || "Watson";
-    const distFile = manifest && manifest.districts ? (manifest.districts[distName] || manifest.districts.Watson) : null;
-    const distGrid = getGridOrStudio("district", distFile, distName.toUpperCase());
-    window.SpriteCanvas.draw("canvas-district", distGrid, {
-      now: ts, unitId: "district", flatlineTint: isFlatline, headerGlitchTear: true
-    });
-  }
-
-  // 3. Title Screen Interactive Lifepath Dossier + Reactive V Emblem
-  if (isTitle && window.TitleScreen) {
-    const selLp = st.selectedLifepath || "Corpo";
-    const dossier = window.TitleScreen.getDossier(selLp);
-    if (document.getElementById("canvas-lifepath-dossier")) {
-      const dGrid = window.TitleScreen.buildDossierBannerGrid(selLp);
-      window.SpriteCanvas.draw("canvas-lifepath-dossier", dGrid, {
-        now: ts, unitId: "title-dossier", shaders: dossier.shaders, bootDissolve: bootP
-      });
-    }
-    if (document.getElementById("canvas-title-v")) {
-      const vFile = manifest && manifest.ui ? manifest.ui.v_avatar : null;
-      const vGrid = getGridOrStudio("v_avatar", vFile, "V");
-      window.SpriteCanvas.draw("canvas-title-v", vGrid, {
-        now: ts, unitId: "title-v", shaders: dossier.vShaders, bootDissolve: bootP
-      });
-    }
-  }
-
-  // 4. V Avatar (HUD)
-  if (document.getElementById("canvas-v")) {
-    const vFile = manifest && manifest.ui ? manifest.ui.v_avatar : null;
-    const vGrid = getGridOrStudio("v_avatar", vFile, "V");
-    window.SpriteCanvas.draw("canvas-v", vGrid, {
-      now: ts, unitId: "player-v", status: st.playerStatus, shaders: resolveUnitDamageShaders(st, true)
-    });
-  }
-
-  // 5. Enemy Sprite (Battle-Start 0.5-0.8s Faction Logo Flash -> Named/Faction Unit Portrait)
-  if (document.getElementById("canvas-enemy") && st.phase === "BATTLE") {
-    const target = st.enemies[st.targetIdx] || st.enemies[0];
-    const visualFile = getActiveEnemyVisualFile(target, ts);
-    if (visualFile && !assetCache[visualFile]) fetchAsset(visualFile).then(r => { if (r) drawAllCanvases(); });
-    const eGrid = getGridOrStudio("enemy", visualFile, target ? target.name : "HOSTILE");
-    window.SpriteCanvas.draw("canvas-enemy", eGrid, {
-      now: ts,
-      unitId: target ? ("enemy-" + target.id) : "enemy-0",
-      status: target ? target.status : {},
-      isDead: target ? target.hp <= 0 : false,
-      shaders: resolveUnitDamageShaders(target, false)
-    });
-  }
-
-  // 6. Hubs (80x14 Header + optional 80x22 Exterior Sprite when on Hub Selector)
-  if (st.phase === "HUB") {
-    const insideHub = (st.hubSession && st.hubSession.inside) ? st.hubSession.inside : null;
-    const hubKey = insideHub || st.activeHub || (st.hubs && st.hubs[0]) || "V's Apartment";
-    const hubMeta = manifest && manifest.hubs ? manifest.hubs[hubKey] : null;
-    if (document.getElementById("canvas-hub-header")) {
-      const hhFile = hubMeta ? hubMeta.header : null;
-      if (hhFile && !assetCache[hhFile]) fetchAsset(hhFile).then(r => { if (r) drawAllCanvases(); });
-      const hhGrid = window.SpriteCanvas.getGrid(hhFile || ("hub_hdr_" + hubKey), hhFile ? assetCache[hhFile] : null, hubKey.toUpperCase());
-      window.SpriteCanvas.draw("canvas-hub-header", hhGrid, { now: ts, unitId: "hub-header" });
-    }
-    if (document.getElementById("canvas-hub-sprite")) {
-      const hsFile = hubMeta ? hubMeta.sprite : null;
-      if (hsFile && !assetCache[hsFile]) fetchAsset(hsFile).then(r => { if (r) drawAllCanvases(); });
-      const hsGrid = window.SpriteCanvas.getGrid(hsFile || ("hub_spr_" + hubKey), hsFile ? assetCache[hsFile] : null, hubKey.toUpperCase());
-      window.SpriteCanvas.draw("canvas-hub-sprite", hsGrid, { now: ts, unitId: "hub-sprite" });
-    }
-  }
-
-  // 7. Victory Banner (ANM-046 Sparkle Sweep + Glitch Tear)
-  if (document.getElementById("canvas-victory") && st.phase === "VICTORY_SCREEN") {
-    const vicFile = manifest && manifest.ui ? manifest.ui.victory : null;
-    const vicGrid = getGridOrStudio("victory", vicFile, "VICTORY");
-    window.SpriteCanvas.draw("canvas-victory", vicGrid, {
-      now: ts, unitId: "victory-banner", victorySparkle: true, headerGlitchTear: true
-    });
-  }
-
-  // 8. Defeat Banner (Glitch Tear + Dead Glitch)
-  if (document.getElementById("canvas-defeat") && st.phase === "FLATLINE") {
-    const defFile = manifest && manifest.ui ? manifest.ui.defeat : null;
-    const defGrid = getGridOrStudio("defeat", defFile, "FLATLINED");
-    window.SpriteCanvas.draw("canvas-defeat", defGrid, {
-      now: ts, unitId: "defeat-banner", isDead: true, headerGlitchTear: true
-    });
-  }
-}
-
-window.renderApp = function () {
-  const st = window.state;
-  const RV = window.RenderViews;
-  if (!st || !RV) return;
-
-  const shell = document.getElementById("shell");
-  const isFlatline = st.phase === "FLATLINE";
-  const isTitle = st.phase === "TITLE";
-  if (shell) shell.classList.toggle("flatline-mode", isFlatline);
-
-  const beltBox = document.getElementById("belt-box");
-  if (beltBox) beltBox.classList.toggle("hidden", isTitle);
-
-  const pill = document.getElementById("hdr-pill");
-  if (pill) {
-    pill.textContent = isFlatline ? "FLATLINE!" : (manifest ? "ASSETS:OK" : "ASSETS:LOCAL");
-    pill.style.color = isFlatline ? "var(--pink)" : "var(--green)";
-  }
-
-  const runStrip = document.getElementById("run-strip");
-  if (runStrip) runStrip.textContent = RV.renderRunStripText(st);
-
-  const beltEl = document.getElementById("belt");
-  if (beltEl) {
-    beltEl.classList.toggle("belt-cols-5", Array.isArray(st.belt) && st.belt.length >= 5);
-    beltEl.innerHTML = RV.renderBeltHtml(st);
-  }
-
-  const now = performance.now();
-  const v = document.getElementById("view");
-  if (v) {
-    if (isTitle) {
-      v.innerHTML = RV.renderTitleDossierHtml(st);
-    } else if (st.phase === "BOARD") {
-      v.innerHTML = RV.renderBoardHtml(st, now);
-    } else if (st.phase === "BATTLE") {
-      const target = st.enemies[st.targetIdx] || st.enemies[0];
-      const logoFile = getEnemyLogoAssetName(target);
-      const portFile = getEnemyPortraitAssetName(target);
-      if (logoFile && !assetCache[logoFile]) fetchAsset(logoFile).then(r => { if (r) drawAllCanvases(); });
-      if (portFile && !assetCache[portFile]) fetchAsset(portFile).then(r => { if (r) drawAllCanvases(); });
-      v.innerHTML = RV.renderBattleHtml(st, now, tick);
-      paintBattleTickerDom(!!tickerTimer);
-    } else if (st.phase === "VICTORY_SCREEN") {
-      v.innerHTML = RV.renderVictoryHtml(st);
-    } else if (st.phase === "HUB") {
-      v.innerHTML = RV.renderHubHtml(st, manifest, now);
-    } else if (st.phase === "FLATLINE") {
-      v.innerHTML = RV.renderFlatlineHtml();
-    } else {
-      v.innerHTML = RV.renderActDoneHtml(st);
-    }
-
-    // Hydrate all 22x16 Cyberware & 36x18 Tarot canvases in Hub shops & Victory drops
-    if (window.ItemModal && typeof window.ItemModal.renderShopCanvases === "function") {
-      window.ItemModal.renderShopCanvases(v);
-    }
-    // Hydrate transparent 40x36 body cutout + live half-block red reticle backdrop if Cyberware Screen is present
-    if (window.CyberwareScreen && typeof window.CyberwareScreen.mount === "function") {
-      window.CyberwareScreen.mount(v);
-    }
-  }
-
-  renderLog();
-  drawAllCanvases(now);
-  if (window.GameMusic) window.GameMusic.syncToState(st, manifest);
-  if (typeof window.syncTopbarAudio === "function") window.syncTopbarAudio();
-};
-
-window.rebootToTitle = function () {
-  if (window.Modals && typeof window.Modals.closeAll === "function") window.Modals.closeAll();
-  window.state = makeState("Corpo");
-  if (window.TitleScreen) {
-    window.TitleScreen.resetBootDissolve();
-    window.TitleScreen.startBiosBootStream();
-  }
-  window.renderApp();
-};
-
-setInterval(() => {
-  tick++;
-  const now = performance.now();
-  const spin = ["[|]", "[/]", "[-]", "[\\]"];
-  const bs = document.getElementById("belt-spin");
-  if (bs && tick % 2 === 0) bs.textContent = spin[(tick >> 1) % 4];
-
-  const st = window.state;
-  if (!st) return;
-
-  drawAllCanvases(now);
-  updateLiveStatusBadges(now);
-  updateHandCardTitleGlitches(now);
-  if (window.CyberwareScreen && typeof window.CyberwareScreen.tick === "function") {
-    window.CyberwareScreen.tick(now);
-  }
-
-  if (st.phase === "BATTLE" && window.RenderViews && window.RenderViews.formatObscuredIntent) {
-    document.querySelectorAll(".enemy-intent-line[data-obscured-intent='1']").forEach(el => {
-      const kind = el.getAttribute("data-intent-kind") || "ATTACK";
-      const seed = parseInt(el.getAttribute("data-intent-seed"), 10) || 1;
-      const nextText = "INTENT: " + window.RenderViews.formatObscuredIntent(kind, tick, seed);
-      if (el.textContent !== nextText) el.textContent = nextText;
-    });
-  }
-
-  if (st.phase === "BATTLE" && window.SpriteFX) {
-    document.querySelectorAll(".enemy-row.defeated").forEach(row => {
-      const eId = row.getAttribute("data-enemy-id");
-      const e = st.enemies.find(x => x.id === eId);
-      const nameEl = row.querySelector(".enemy-name-text");
-      if (e && e.hp <= 0 && nameEl) {
-        const nextText = window.SpriteFX.scrollingGlitchName(e.name, now, "dead-" + e.id);
-        if (nameEl.textContent !== nextText) nameEl.textContent = nextText;
+      function walk(node, fg, bg) {
+        if (!node) return;
+        if (node.nodeType === 3) {
+          pushText(node.nodeValue || "", fg, bg);
+          return;
+        }
+        if (node.nodeType === 1) {
+          if (node.tagName === "BR") {
+            lines.push(row);
+            row = [];
+            return;
+          }
+          const st = node.getAttribute("style") || "";
+          const mFg = st.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i);
+          const mBg = st.match(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/i);
+          const nFg = mFg ? mFg[1].trim() : fg;
+          const nBg = mBg ? mBg[1].trim() : bg;
+          for (let i = 0; i < node.childNodes.length; i++) {
+            walk(node.childNodes[i], nFg, nBg);
+          }
+        }
       }
-    });
-  }
-  if (st.phase === "FLATLINE" && tick % 3 === 0) {
-    const ecg = document.getElementById("flatline-ecg");
-    if (ecg && window.ECG_FRAMES && window.ECG_FRAMES.length) {
-      ecg.textContent = window.ECG_FRAMES[tick % window.ECG_FRAMES.length];
+
+      walk(pre, "#e6f4ff", null);
+      if (row.length) lines.push(row);
+      const nonEmpty = lines.filter(r => r.length > 0);
+      if (!nonEmpty.length) return null;
+      const maxCols = Math.max(...nonEmpty.map(r => r.length));
+      return nonEmpty.map(r => {
+        if (r.length < maxCols) {
+          while (r.length < maxCols) r.push({ ch: " ", fg: "#e6f4ff", bg: null });
+        }
+        return r;
+      });
+    } catch (_) {
+      return null;
     }
   }
-}, 90);
 
-loadStudioBridge();
-window.state = makeState("Corpo");
-if (window.TitleScreen) {
-  window.TitleScreen.resetBootDissolve();
-  window.TitleScreen.startBiosBootStream();
-}
-window.renderApp();
-loadManifestAndUi();
+  function parseGrid(raw, relPath) {
+    if (!raw) return null;
+    if (window.SpriteCanvas && typeof window.SpriteCanvas.parse === "function") {
+      try {
+        const g = window.SpriteCanvas.parse(raw);
+        if (g && g.length) return g;
+      } catch (_) {}
+    }
+    const trimmed = String(raw).trim();
+    if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+      try {
+        const obj = JSON.parse(trimmed);
+        if (Array.isArray(obj)) return obj;
+        if (obj && Array.isArray(obj.grid)) return obj.grid;
+        if (obj && Array.isArray(obj.cells)) return obj.cells;
+      } catch (_) {}
+    }
+    if (trimmed.indexOf("<") !== -1) {
+      return parseHtmlToGrid(trimmed);
+    }
+    return trimmed.split(/\r?\n/).map(line =>
+      line.split("").map(ch => ({ ch: ch, fg: "#00f0ff", bg: null }))
+    );
+  }
+
+  async function fetchAsset(relPath) {
+    if (!relPath || missingAssets.has(relPath)) return null;
+    if (rawCache.has(relPath)) return rawCache.get(relPath);
+    if (pendingFetches.has(relPath)) return pendingFetches.get(relPath);
+
+    const base = (manifest && manifest.assetsBaseUrl) || "./assets/";
+    const url = base + encodeAssetPath(relPath);
+    const p = fetch(url)
+      .then(res => {
+        if (!res.ok) {
+          missingAssets.add(relPath);
+          return null;
+        }
+        return res.text();
+      })
+      .then(text => {
+        pendingFetches.delete(relPath);
+        if (text != null) {
+          rawCache.set(relPath, text);
+          const grid = parseGrid(text, relPath);
+          if (grid) gridCache.set(relPath, grid);
+        }
+        return text;
+      })
+      .catch(() => {
+        pendingFetches.delete(relPath);
+        missingAssets.add(relPath);
+        return null;
+      });
+
+    pendingFetches.set(relPath, p);
+    return p;
+  }
+
+  function drawFallbackCanvas(canvas, label) {
+    if (!canvas) return;
+    const w = Math.max(80, canvas.clientWidth || 180);
+    const h = Math.max(48, Math.round(w * 0.4));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.fillStyle = "#090A0F";
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#00f0ff";
+    ctx.font = '900 10px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(label || "[SPRITE]").slice(0, 26), w / 2, h / 2);
+  }
+
+  function drawGridToCanvas(canvas, grid, opts) {
+    if (!canvas || !grid) return;
+    if (window.SpriteCanvas && typeof window.SpriteCanvas.draw === "function") {
+      window.SpriteCanvas.draw(canvas, grid, opts || {});
+      return;
+    }
+    // Lightweight fallback half-block renderer if SpriteCanvas is absent
+    const rows = grid.length;
+    const cols = Array.isArray(grid[0]) ? grid[0].length : 1;
+    const sub = 4;
+    if (canvas.width !== cols * sub || canvas.height !== rows * sub * 2) {
+      canvas.width = cols * sub;
+      canvas.height = rows * sub * 2;
+    }
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.fillStyle = "#090A0F";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (let r = 0; r < rows; r++) {
+      const rowArr = grid[r];
+      if (!Array.isArray(rowArr)) continue;
+      for (let c = 0; c < rowArr.length; c++) {
+        const cell = rowArr[c];
+        if (!cell) continue;
+        const ch = cell.ch || " ";
+        const fg = cell.fg || null;
+        const bg = cell.bg || null;
+        let top = bg, bot = bg;
+        if (ch === "▀") { top = fg; bot = bg; }
+        else if (ch === "▄") { top = bg; bot = fg; }
+        else if (ch === "█") { top = fg; bot = fg; }
+        if (top) { ctx.fillStyle = top; ctx.fillRect(c * sub, r * sub * 2, sub, sub); }
+        if (bot) { ctx.fillStyle = bot; ctx.fillRect(c * sub, r * sub * 2 + sub, sub, sub); }
+      }
+    }
+  }
+
+  function drawAssetToCanvas(canvasIdOrEl, relPath, opts) {
+    const canvas = (typeof canvasIdOrEl === "string") ? document.getElementById(canvasIdOrEl) : canvasIdOrEl;
+    if (!canvas) return;
+    if (!relPath) {
+      drawFallbackCanvas(canvas, (opts && opts.fallback) || "[NO ART]");
+      return;
+    }
+    const cachedGrid = getCachedGrid(relPath);
+    if (cachedGrid) {
+      drawGridToCanvas(canvas, cachedGrid, opts);
+      return;
+    }
+    if (missingAssets.has(relPath)) {
+      drawFallbackCanvas(canvas, (opts && opts.fallback) || relPath);
+      return;
+    }
+    fetchAsset(relPath).then(() => {
+      const g = getCachedGrid(relPath);
+      const liveCanvas = (typeof canvasIdOrEl === "string") ? document.getElementById(canvasIdOrEl) : canvasIdOrEl;
+      if (!liveCanvas) return;
+      if (g) drawGridToCanvas(liveCanvas, g, opts);
+      else drawFallbackCanvas(liveCanvas, (opts && opts.fallback) || relPath);
+    });
+  }
+
+  function paintShopSprites(scopeEl) {
+    const scope = scopeEl || document;
+    const nodes = scope.querySelectorAll ? scope.querySelectorAll("canvas[data-shop-sprite]") : [];
+    nodes.forEach(cv => {
+      const rel = cv.getAttribute("data-shop-sprite");
+      const fb = cv.getAttribute("data-shop-fallback") || "[ITEM]";
+      if (rel) drawAssetToCanvas(cv, rel, { fallback: fb });
+      else drawFallbackCanvas(cv, fb);
+    });
+  }
+
+  return {
+    encodeAssetPath,
+    loadManifest,
+    getManifest,
+    getCachedAsset,
+    getCachedGrid,
+    parseGrid,
+    fetchAsset,
+    drawGridToCanvas,
+    drawAssetToCanvas,
+    paintShopSprites
+  };
+})();
+
+(function () {
+  let animTick = 0;
+  let loopHandle = null;
+  let tickerTimer = null;
+  let splashChecked = false;
+  let splashGrid = null;
+
+  function pickEnemySpritePath(enemy, manifest) {
+    if (!enemy) return null;
+    if (enemy.portraitAsset) return enemy.portraitAsset;
+    if (!manifest) return null;
+
+    // Prefer uploaded gang unit portraits for Normal/Elite if available
+    const pPool = manifest.portraits && manifest.portraits[enemy.faction];
+    if (Array.isArray(pPool) && pPool.length) {
+      const idx = Math.abs(enemy.portraitVariant || enemy.spriteVariant || 0) % pPool.length;
+      return pPool[idx];
+    }
+
+    // Fallback to faction logos
+    const fMap = manifest.enemies && manifest.enemies[enemy.faction];
+    if (fMap) {
+      const tierEntry = fMap[enemy.tier] || fMap.NORM;
+      if (Array.isArray(tierEntry) && tierEntry.length) {
+        return tierEntry[Math.abs(enemy.spriteVariant || 0) % tierEntry.length];
+      }
+      if (typeof tierEntry === "string") return tierEntry;
+    }
+    return null;
+  }
+
+  function resolveBannerLabels(st) {
+    if (!st) return { district: "NIGHT CITY", location: "BOOTING...", corner: "NCS.OS" };
+    if (st.phase === "TITLE") {
+      return { district: "NIGHT CITY", location: "CHOOSE YOUR LIFEPATH", corner: "ACT 1" };
+    }
+    const dist = st.district || "Watson";
+    let loc = st.location || "Gig Board";
+    if (st.phase === "BOARD") loc = "Gig Board";
+    else if (st.phase === "BATTLE" && st.active && st.active.quest) {
+      loc = st.active.quest.location || st.active.quest.name || dist;
+    } else if (st.phase === "VICTORY_SCREEN") {
+      loc = "Contract Victory";
+    } else if (st.phase === "HUB") {
+      const inside = st.hubSession && st.hubSession.inside;
+      loc = inside || st.activeHub || "Night City Hubs";
+    } else if (st.phase === "FLATLINE") {
+      loc = "Signal Lost // Flatline";
+    } else if (st.phase === "ACT_DONE") {
+      loc = "Act 1 Complete";
+    }
+    return {
+      district: dist,
+      location: loc,
+      corner: st.phase === "BATTLE" ? ("STAGE " + st.battleIdx + "/" + st.battleTotal) : "ACT 1"
+    };
+  }
+
+  function renderDynamicBanners(st, now) {
+    if (!st || st.phase === "SPLASH" || !window.BannerRenderer) return;
+    const labels = resolveBannerLabels(st);
+    window.BannerRenderer.drawBanner("canvas-header", labels.district, {
+      district: labels.district,
+      subText: labels.location,
+      cornerTag: labels.corner,
+      now: now
+    });
+    window.BannerRenderer.drawBanner("canvas-district", labels.location, {
+      district: labels.district,
+      subText: labels.location,
+      isSub: true,
+      now: now
+    });
+  }
+
+  function renderSplashCanvas(now) {
+    const cv = document.getElementById("canvas-splash");
+    if (!cv || !window.BannerRenderer) return;
+    const manifest = window.RenderAssets.getManifest();
+    const splashPath = manifest && manifest.ui && manifest.ui.splash;
+    if (splashPath && !splashChecked) {
+      splashChecked = true;
+      window.RenderAssets.fetchAsset(splashPath).then(() => {
+        splashGrid = window.RenderAssets.getCachedGrid(splashPath);
+      });
+    }
+    window.BannerRenderer.drawSplash(cv, now, splashGrid);
+  }
+
+  function drawActiveCanvases(st, now) {
+    const manifest = window.RenderAssets.getManifest();
+    if (!st) return;
+
+    if (st.phase === "SPLASH") {
+      renderSplashCanvas(now);
+      return;
+    }
+
+    renderDynamicBanners(st, now);
+
+    // V Avatar (Board / Battle / Hub)
+    const vPath = manifest && manifest.ui && manifest.ui.v_avatar;
+    if (vPath && document.getElementById("canvas-v")) {
+      window.RenderAssets.drawAssetToCanvas("canvas-v", vPath, {
+        unitId: "player-v",
+        hp: st.hp,
+        maxHp: st.maxHp,
+        status: st.playerStatus,
+        weatheringStyle: st.weatheringStyle,
+        weatheringSeed: st.weatheringSeed,
+        now: now
+      });
+    }
+
+    if (st.phase === "TITLE") {
+      if (vPath && document.getElementById("canvas-title-v")) {
+        window.RenderAssets.drawAssetToCanvas("canvas-title-v", vPath, { unitId: "title-v", now: now });
+      }
+      if (window.TitleScreen && typeof window.TitleScreen.drawDossierBanner === "function") {
+        window.TitleScreen.drawDossierBanner("canvas-lifepath-dossier", st.selectedLifepath || "Corpo", now);
+      } else if (window.BannerRenderer) {
+        window.BannerRenderer.drawBanner("canvas-lifepath-dossier", (st.selectedLifepath || "Corpo") + " DOSSIER", {
+          district: st.selectedLifepath === "Nomad" ? "Badlands" : (st.selectedLifepath === "Street Kid" ? "Heywood" : "City Center"),
+          now: now
+        });
+      }
+    }
+
+    if (st.phase === "BATTLE" && Array.isArray(st.enemies) && st.enemies.length) {
+      const target = st.enemies[st.targetIdx] || st.enemies[0];
+      const ePath = pickEnemySpritePath(target, manifest);
+      window.RenderAssets.drawAssetToCanvas("canvas-enemy", ePath, {
+        unitId: "enemy-" + target.id,
+        hp: target.hp,
+        maxHp: target.maxHp,
+        status: target.status,
+        weatheringStyle: target.weatheringStyle,
+        weatheringSeed: target.weatheringSeed,
+        fallback: (target && target.name) || "[HOSTILE]",
+        now: now
+      });
+    }
+
+    if (st.phase === "VICTORY_SCREEN" && manifest && manifest.ui && manifest.ui.victory) {
+      window.RenderAssets.drawAssetToCanvas("canvas-victory", manifest.ui.victory, { unitId: "victory-banner", now: now });
+    }
+
+    if (st.phase === "FLATLINE" && manifest && manifest.ui && manifest.ui.defeat) {
+      window.RenderAssets.drawAssetToCanvas("canvas-defeat", manifest.ui.defeat, { unitId: "defeat-banner", now: now });
+    }
+
+    if (st.phase === "HUB") {
+      const sess = st.hubSession || {};
+      if (!sess.inside && manifest && manifest.hubs) {
+        const hubCfg = manifest.hubs[st.activeHub];
+        if (hubCfg && hubCfg.header && document.getElementById("canvas-hub-header")) {
+          window.RenderAssets.drawAssetToCanvas("canvas-hub-header", hubCfg.header, { unitId: "hub-hdr", now: now });
+        }
+        if (st.activeHub !== "The Garage" && hubCfg && hubCfg.sprite && document.getElementById("canvas-hub-sprite")) {
+          window.RenderAssets.drawAssetToCanvas("canvas-hub-sprite", hubCfg.sprite, { unitId: "hub-spr", now: now });
+        }
+      }
+      if (sess.inside === "Viktor's Clinic" && window.CyberwareScreen) {
+        window.CyberwareScreen.tick(now);
+      }
+    }
+  }
+
+  function animateLiveDom(st, now) {
+    if (!st) return;
+
+    // ANM-075: Live scrolling cryptic glyph glitch on obscured enemy intents
+    if (st.phase === "BATTLE" && window.RenderViews && window.RenderViews.formatObscuredIntent) {
+      document.querySelectorAll('.enemy-intent-line[data-obscured-intent="1"]').forEach(el => {
+        const kind = el.getAttribute("data-intent-kind") || "ATTACK";
+        const seed = Number(el.getAttribute("data-intent-seed")) || 1;
+        el.textContent = "INTENT: " + window.RenderViews.formatObscuredIntent(kind, animTick, seed);
+      });
+    }
+
+    // Flatline ECG animation
+    if (st.phase === "FLATLINE" && window.ECG_FRAMES && window.ECG_FRAMES.length) {
+      const ecg = document.getElementById("flatline-ecg");
+      if (ecg) ecg.textContent = window.ECG_FRAMES[animTick % window.ECG_FRAMES.length];
+    }
+
+    // Cyberware Screen animated background (inside Char Modal or Viktor's Clinic)
+    if (window.CyberwareScreen && document.getElementById("canvas-cw-bg")) {
+      window.CyberwareScreen.tick(now);
+    }
+
+    // Sync topbar track label if GameMusic is present
+    const trackEl = document.getElementById("topbar-track");
+    if (trackEl && window.GameMusic && typeof window.GameMusic.getStatusLabel === "function") {
+      trackEl.textContent = window.GameMusic.getStatusLabel();
+    }
+  }
+
+  window.fireVfx = function (layerId, boxId, kind, isCrit) {
+    const layer = document.getElementById(layerId);
+    const box = document.getElementById(boxId);
+    if (layer) {
+      const reg = (window.VFX_REGISTRY && window.VFX_REGISTRY[kind]) || { text: ">> HIT <<", color: "#00f0ff" };
+      layer.textContent = reg.text || ">> HIT <<";
+      layer.style.color = reg.color || "#00f0ff";
+      layer.classList.remove("go");
+      void layer.offsetWidth;
+      layer.classList.add("go");
+    }
+    if (box) {
+      box.classList.remove("shake-now", "crit-flash");
+      void box.offsetWidth;
+      box.classList.add("shake-now");
+      if (isCrit) box.classList.add("crit-flash");
+    }
+  };
+
+  window.startBattleTicker = function (text, tone) {
+    const el = document.getElementById("battle-ticker");
+    if (!el) return;
+    if (tickerTimer) clearInterval(tickerTimer);
+    el.className = "battle-ticker ticker-" + (tone || "cyan") + " is-typing";
+    const full = String(text || "");
+    let pos = 0;
+    el.textContent = "";
+    tickerTimer = setInterval(() => {
+      pos += 2;
+      el.textContent = full.slice(0, pos);
+      if (pos >= full.length) {
+        clearInterval(tickerTimer);
+        tickerTimer = null;
+        el.classList.remove("is-typing");
+      }
+    }, 24);
+  };
+
+  window.rebootToTitle = function () {
+    if (typeof makeState === "function") {
+      window.state = makeState("Corpo", { skipSplash: true });
+    }
+    if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+    if (window.GameMusic) window.GameMusic.syncToState(window.state);
+    window.renderApp();
+  };
+
+  window.renderApp = function () {
+    const st = window.state;
+    const RV = window.RenderViews;
+    if (!st || !RV) return;
+    const now = performance.now();
+    const manifest = window.RenderAssets.getManifest();
+
+    const shell = document.getElementById("app-shell");
+    const hdrBox = document.getElementById("hdr-box");
+    const beltBox = document.getElementById("belt-box");
+    const logBox = document.getElementById("log-box");
+    const screenRoot = document.getElementById("screen-root");
+    const runStrip = document.getElementById("run-strip");
+
+    const isSplash = st.phase === "SPLASH";
+    if (shell) shell.classList.toggle("flatline-mode", st.phase === "FLATLINE");
+    if (hdrBox) hdrBox.classList.toggle("hidden", isSplash);
+    if (beltBox) beltBox.classList.toggle("hidden", isSplash || st.phase === "TITLE");
+    if (logBox) logBox.classList.toggle("hidden", isSplash || st.phase === "TITLE");
+    if (runStrip) runStrip.textContent = RV.renderRunStripText(st);
+
+    if (screenRoot) {
+      if (st.phase === "SPLASH") screenRoot.innerHTML = RV.renderSplashHtml();
+      else if (st.phase === "TITLE") screenRoot.innerHTML = RV.renderTitleDossierHtml(st);
+      else if (st.phase === "BOARD") screenRoot.innerHTML = RV.renderBoardHtml(st, now);
+      else if (st.phase === "BATTLE") screenRoot.innerHTML = RV.renderBattleHtml(st, now, animTick);
+      else if (st.phase === "VICTORY_SCREEN") screenRoot.innerHTML = RV.renderVictoryHtml(st);
+      else if (st.phase === "HUB") screenRoot.innerHTML = RV.renderHubHtml(st, manifest, now);
+      else if (st.phase === "FLATLINE") screenRoot.innerHTML = RV.renderFlatlineHtml();
+      else if (st.phase === "ACT_DONE") screenRoot.innerHTML = RV.renderActDoneHtml(st);
+    }
+
+    // Belt Grid
+    const beltGrid = document.getElementById("belt-grid");
+    if (beltGrid && !isSplash && st.phase !== "TITLE") {
+      beltGrid.className = "belt-grid" + (st.belt && st.belt.length >= 5 ? " belt-cols-5" : "");
+      beltGrid.innerHTML = RV.renderBeltHtml(st);
+    }
+
+    // Plain Static Telemetry Log
+    const logOut = document.getElementById("log-out");
+    if (logOut && Array.isArray(st.logs)) {
+      logOut.textContent = st.logs.slice(0, 30).join("\n");
+    }
+
+    // Paint all dynamic & shop/vehicle/cyberware/tarot canvases
+    drawActiveCanvases(st, now);
+    window.RenderAssets.paintShopSprites(screenRoot || document);
+    if (st.phase === "HUB" && st.hubSession && st.hubSession.inside === "Viktor's Clinic" && window.CyberwareScreen) {
+      window.CyberwareScreen.mount(screenRoot);
+    }
+  };
+
+  function startRenderLoop() {
+    if (loopHandle) clearInterval(loopHandle);
+    loopHandle = setInterval(() => {
+      animTick++;
+      const st = window.state;
+      if (!st) return;
+      const now = performance.now();
+      drawActiveCanvases(st, now);
+      animateLiveDom(st, now);
+    }, 90);
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    await window.RenderAssets.loadManifest();
+    if (!window.state && typeof makeState === "function") {
+      window.state = makeState("Corpo"); // starts on SPLASH
+    }
+    if (window.UIControls && typeof window.UIControls.init === "function") {
+      window.UIControls.init();
+    }
+    window.renderApp();
+    startRenderLoop();
+  });
+})();

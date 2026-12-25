@@ -16,10 +16,12 @@ window.HubServices = (() => {
     if (!st) return null;
     if (!st.hubSession) {
       st.hubSession = {
-        inside: null, // null (Hub Selector) | "V's Apartment" | "Viktor's Clinic" | "Misty's Esoterica"
+        inside: null, // null (Hub Selector) | "V's Apartment" | "Viktor's Clinic" | "Misty's Esoterica" | "The Garage"
         viktorStock: [],
         viktorStockRolled: false,
         mistyStock: [],
+        garageStock: [],
+        garageStockRolled: false,
         didRest: false,
         didUpgrade: false,
         didTuneUp: false,
@@ -36,10 +38,13 @@ window.HubServices = (() => {
     const pDiscount = (window.Progression && window.Progression.getDerivedStats)
       ? (window.Progression.getDerivedStats(st).vendorDiscount || 0)
       : 0;
+    const vDiscount = (window.NCS_VEHICLES && window.NCS_VEHICLES.getActiveMods)
+      ? (window.NCS_VEHICLES.getActiveMods(st).shopDiscount || 0)
+      : 0;
     const pMarkup = (window.CombatRules && window.CombatRules.aggregatePassives)
       ? (window.CombatRules.aggregatePassives(st).shopMarkup || 0)
       : 0;
-    return Math.max(0.5, 1 - pDiscount + pMarkup);
+    return Math.max(0.45, 1 - pDiscount - vDiscount + pMarkup);
   }
 
   function getAdjustedPrice(st, baseCost) {
@@ -51,23 +56,29 @@ window.HubServices = (() => {
     const scStats = (window.Progression && window.Progression.getDerivedStats)
       ? window.Progression.getDerivedStats(st)
       : { extraGigHubPicks: 0 };
+    const vMods = (window.NCS_VEHICLES && window.NCS_VEHICLES.getActiveMods)
+      ? window.NCS_VEHICLES.getActiveMods(st)
+      : {};
 
     if (opt && opt.kind === "MAIN") {
       st.postHeistFree = !!(opt.quest && (opt.quest.postHeistFree || opt.quest.allHubsAllowed));
-      st.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica"];
-      st.hubPicks = st.postHeistFree ? 3 : ((opt.quest && opt.quest.pickCount) || 1);
+      st.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
+      st.hubPicks = (st.postHeistFree ? 4 : ((opt.quest && opt.quest.pickCount) || 1)) + (vMods.extraMainHubPick || 0);
     } else {
       st.postHeistFree = false;
-      st.hubs = ["Viktor's Clinic", "V's Apartment", "Misty's Esoterica"];
+      st.hubs = ["Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"];
       st.hubPicks = 1 + (scStats.extraGigHubPicks || 0);
     }
     st.activeHub = st.hubs[0];
+    st.location = st.activeHub;
     st.hubsUsed = [];
     st.hubSession = {
       inside: null,
       viktorStock: window.NCS_CYBERWARE ? window.NCS_CYBERWARE.getRipperdocStock(st, 3) : [],
       viktorStockRolled: true,
       mistyStock: window.NCS_TAROT ? window.NCS_TAROT.getMistyStock(st, 3) : [],
+      garageStock: window.NCS_VEHICLES ? window.NCS_VEHICLES.getGarageStock(st, 3) : [],
+      garageStockRolled: true,
       didRest: false,
       didUpgrade: false,
       didTuneUp: false,
@@ -83,6 +94,7 @@ window.HubServices = (() => {
     const sess = ensureHubSession(st);
     if (sess.inside) return; // Must click [LEAVE HUB] before switching hubs
     st.activeHub = hubName;
+    st.location = hubName;
     if (window.GameAudio) window.GameAudio.playEvent("ui_select");
     if (window.renderApp) window.renderApp();
   }
@@ -96,6 +108,7 @@ window.HubServices = (() => {
     const sess = ensureHubSession(st);
     sess.inside = target;
     st.activeHub = target;
+    st.location = target;
 
     if (target === "Viktor's Clinic" && !sess.viktorStockRolled && window.NCS_CYBERWARE) {
       sess.viktorStock = window.NCS_CYBERWARE.getRipperdocStock(st, 3);
@@ -103,6 +116,10 @@ window.HubServices = (() => {
     }
     if (target === "Misty's Esoterica" && (!sess.mistyStock || !sess.mistyStock.length) && window.NCS_TAROT) {
       sess.mistyStock = window.NCS_TAROT.getMistyStock(st, 3);
+    }
+    if (target === "The Garage" && !sess.garageStockRolled && window.NCS_VEHICLES) {
+      sess.garageStock = window.NCS_VEHICLES.getGarageStock(st, 3);
+      sess.garageStockRolled = true;
     }
 
     if (window.GameAudio) window.GameAudio.playEvent("ui_select");
@@ -354,6 +371,53 @@ window.HubServices = (() => {
     return true;
   }
 
+  // --- THE GARAGE (VEHICLES) ACTIONS ---
+  function garageEquipVehicle(st, vehicleId) {
+    if (!st || !window.NCS_VEHICLES) return false;
+    const owned = Array.isArray(st.ownedVehicles) ? st.ownedVehicles : [];
+    if (!owned.includes(vehicleId)) return false;
+    const veh = window.NCS_VEHICLES.get(vehicleId);
+    if (!veh) return false;
+    st.activeVehicleId = veh.id;
+    if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> THE GARAGE: Active ride set to [" + veh.name + "] (" + veh.perk + ").");
+    }
+    if (window.renderApp) window.renderApp();
+    if (window.CharModal && document.getElementById("drawer-char") && document.getElementById("drawer-char").classList.contains("open")) {
+      window.CharModal.render();
+    }
+    return true;
+  }
+
+  function garageBuyVehicle(st, vehicleId) {
+    const sess = ensureHubSession(st);
+    if (!st || !window.NCS_VEHICLES) return false;
+    const veh = window.NCS_VEHICLES.get(vehicleId);
+    if (!veh || !veh.cost || veh.cost <= 0) return false;
+    if (!Array.isArray(st.ownedVehicles)) st.ownedVehicles = ["archer_hella"];
+    if (st.ownedVehicles.includes(veh.id)) return false;
+
+    const price = getAdjustedPrice(st, veh.cost);
+    if (st.eddies < price) {
+      if (typeof window.logMsg === "function") {
+        window.logMsg(">> THE GARAGE: Need E$" + price + " for " + veh.name + " (have E$" + st.eddies + ").");
+      }
+      return false;
+    }
+
+    st.eddies -= price;
+    st.ownedVehicles.push(veh.id);
+    st.activeVehicleId = veh.id;
+    sess.garageStock = (sess.garageStock || []).filter(v => v.id !== veh.id);
+    if (window.GameAudio) window.GameAudio.playEvent("item_boost");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> THE GARAGE: Purchased & equipped [" + veh.name + "] (-E$" + price + ")!");
+    }
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
   // Explicit [LEAVE HUB] exit — marks hub visited, decrements hubPicks, and transitions cleanly
   function leaveCurrentHub(st, mainQuestCount) {
     if (!st) return;
@@ -416,6 +480,8 @@ window.HubServices = (() => {
     mistyStabilizeRelic,
     mistyBuyTarot,
     mistySellTarot,
+    garageEquipVehicle,
+    garageBuyVehicle,
     leaveCurrentHub,
     skipRemainingHubs
   };

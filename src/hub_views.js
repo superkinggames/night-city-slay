@@ -1,15 +1,12 @@
 // ============================================================================
-// NIGHT CITY SLAY // INTERACTIVE HUB VIEW TEMPLATES (src/hub_views.js)
-// Split out of src/render_views.js to prevent view drift.
-// Renders both the Hub Selector (80x14 location banner + 80x22 hub sprite +
-// animated ENTER [HUB] CTA ANM-074) AND full interactive interior screens:
-//   - V's Apartment: Full HP Rest (+The Hermit bonus) & Workbench Card Upgrade
-//   - Viktor's Clinic: Full 2.0+ Cyberware Screen (window.CyberwareScreen) with
-//       1-removal-per-visit rule, Free Tune-Up & Clinic Meds
-//   - Misty's Esoterica: Major Arcana shop (36x18 assets/tarot/ sprites),
-//       Sell 1 Action Card per visit, Free Reading, and Post-Heist-only Relic
-//       Omega Blocker stabilizer (hidden before Main Quest 4: The Heist)
-// All Eddies (E$) readouts render in neon green + pulsing Hub glow (ANM-073).
+// NIGHT CITY SLAY // INTERACTIVE HUB VIEWS (src/hub_views.js)
+// Renders the 4-Hub Selector & full interactive interiors:
+//   1. V's Apartment    (Rest +30% Max HP, Workbench Card Upgrade)
+//   2. Viktor's Clinic  (2.0+ Interactive Cyberware Screen, Tune-Up, Meds)
+//   3. Misty's Esoterica (Major Arcana 18x36 Tarot Shop, Reading, Sell Card,
+//                         Post-Heist Relic Omega Blockers)
+//   4. The Garage       (Active Ride 80x22 Portrait, Owned Fleet Switcher,
+//                         Autofixer Vehicle Dealership)
 // ============================================================================
 window.HubViews = (function () {
   function escHtml(str) {
@@ -20,12 +17,12 @@ window.HubViews = (function () {
       .replace(/"/g, "&quot;");
   }
 
-  function rarityCls(r) {
-    return "rarity-" + escHtml(r || "Common");
-  }
-
   function eddiesSpan(amount, pulse) {
     return '<span class="eddies-text' + (pulse ? " eddies-hub-pulse" : "") + '">E$' + amount + "</span>";
+  }
+
+  function rarityCls(r) {
+    return "rarity-" + escHtml(r || "Common");
   }
 
   function priceOf(st, baseCost) {
@@ -35,233 +32,297 @@ window.HubViews = (function () {
     return baseCost || 0;
   }
 
-  function renderPriceModifierPill(st) {
-    const scTier = (window.Progression && window.Progression.getStreetCredTier)
-      ? window.Progression.getStreetCredTier(st)
-      : null;
-    const discPct = scTier ? Math.round((scTier.discount || 0) * 100) : 0;
-    const markupPct = (window.CombatRules && window.CombatRules.aggregatePassives)
-      ? Math.round((window.CombatRules.aggregatePassives(st).shopMarkup || 0) * 100)
-      : 0;
-    const parts = [];
-    if (discPct > 0) parts.push("SC -" + discPct + "%");
-    if (markupPct > 0) parts.push("PRIESTESS +" + markupPct + "%");
-    return parts.length ? ('<span class="pill">' + parts.join(" • ") + "</span>") : "";
-  }
-
-  // --- V'S APARTMENT INTERIOR ---
   function renderApartmentInterior(st, sess) {
-    const passives = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
-    const restDesc = passives.safehouseBonus
-      ? "Restore Full HP (" + st.maxHp + ") + [THE HERMIT] +5 Max HP"
-      : "Restore Full HP (" + st.hp + " -> " + st.maxHp + ")";
-
+    const restPct = (window.CombatRules && window.CombatRules.aggregatePassives(st).safehouseBonus) ? "30% HP + 5 Max HP" : "+30% Max HP";
     const upgradable = (st.deck || [])
-      .map((c, idx) => ({ c, idx }))
-      .filter(x => x.c && !x.c.upgraded);
-
-    const upgradeRows = upgradable.length
-      ? upgradable.slice(0, 8).map(({ c, idx }) => (
-          '<div class="hub-card-row">' +
-            '<div class="hub-card-info">' +
-              '<span class="type-tag type-' + escHtml(c.type) + '">' + escHtml(c.type === "HACK" ? "HACK" : c.type) + "</span> " +
-              '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong>" +
-              '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
-            "</div>" +
-            '<button type="button" class="primary" ' + (sess.didUpgrade ? "disabled" : "") + ' onclick="window.HubServices.apartmentUpgradeCard(window.state,' + idx + ')">' + (sess.didUpgrade ? "DONE" : "UPGRADE +") + "</button>" +
-          "</div>"
-        )).join("")
-      : '<div class="hub-empty-note">All cards in your deck are already upgraded (+).</div>';
+      .map((c, idx) => ({ card: c, idx: idx }))
+      .filter(x => x.card && !x.card.upgraded);
 
     return (
       '<div class="hub-interior-panel">' +
         '<div class="hub-service-row">' +
-          '<div><strong>SLEEP &amp; RECOVERY</strong><div class="hub-card-desc">' + escHtml(restDesc) + "</div></div>" +
-          '<button type="button" class="primary" ' + (sess.didRest ? "disabled" : "") + ' onclick="window.HubServices.apartmentRest(window.state)">' + (sess.didRest ? "RESTED ✓" : "REST (FREE)") + "</button>" +
+          "<div><strong>SAFEHOUSE REST</strong><div class=\"hub-card-desc\">Recover " + escHtml(restPct) + " (" + st.hp + "/" + st.maxHp + " HP).</div></div>" +
+          '<button type="button" class="primary" ' + (sess.didRest ? "disabled" : "") + ' onclick="window.HubServices.apartmentRest(window.state)">' +
+            (sess.didRest ? "RESTED (1/1)" : "REST") +
+          "</button>" +
         "</div>" +
-        '<div class="hub-sub-hdr"><span>WORKBENCH // UPGRADE 1 CARD (+2 DMG / +3 BLK / +1 STACK)</span><span>' + (sess.didUpgrade ? "USED" : "1 FREE") + "</span></div>" +
-        '<div class="hub-list">' + upgradeRows + "</div>" +
+        '<div class="hub-sub-hdr"><span>WORKBENCH // UPGRADE 1 CARD (+2 DMG / +3 BLK)</span><span class="pill">' + (sess.didUpgrade ? "0/1 LEFT" : "1/1 READY") + "</span></div>" +
+        '<div class="hub-list">' +
+          (upgradable.length
+            ? upgradable.map(item => {
+                const c = item.card;
+                return (
+                  '<div class="hub-card-row">' +
+                    '<div class="hub-card-info">' +
+                      '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong> [" + escHtml(c.type) + " • " + (c.cost || 0) + "R]" +
+                      '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
+                    "</div>" +
+                    '<button type="button" class="cyan-btn" ' + (sess.didUpgrade ? "disabled" : "") + ' onclick="window.HubServices.apartmentUpgradeCard(window.state,' + item.idx + ')">UPGRADE+</button>' +
+                  "</div>"
+                );
+              }).join("")
+            : '<div class="hub-empty-note">All cards in your deck are already upgraded!</div>') +
+        "</div>" +
       "</div>"
     );
   }
 
-  // --- VIKTOR'S CLINIC (RIPPERDOC) INTERIOR ---
   function renderViktorInterior(st, sess) {
-    const maxDocPrice = priceOf(st, 40);
-    const bouncePrice = priceOf(st, 45);
+    const maxDocCost = priceOf(st, 40);
+    const bounceCost = priceOf(st, 45);
     const beltFull = Array.isArray(st.belt) && !st.belt.includes(null);
-    const cwScreenHtml = (window.CyberwareScreen && typeof window.CyberwareScreen.renderHtml === "function")
+
+    const cwHtml = (window.CyberwareScreen && typeof window.CyberwareScreen.renderHtml === "function")
       ? window.CyberwareScreen.renderHtml(st, { mode: "viktor", sess: sess })
-      : '<div class="hub-empty-note">Cyberware Screen module not loaded.</div>';
+      : '<div class="hub-empty-note">Cyberware interface loading...</div>';
 
     return (
       '<div class="hub-interior-panel">' +
         '<div class="hub-service-row">' +
-          '<div><strong>VIKTOR&apos;S FREE TUNE-UP</strong><div class="hub-card-desc">+5 Max HP &amp; heal +15 HP (once per clinic visit).</div></div>' +
-          '<button type="button" class="primary" ' + (sess.didTuneUp ? "disabled" : "") + ' onclick="window.HubServices.viktorTuneUp(window.state)">' + (sess.didTuneUp ? "TUNED ✓" : "TUNE-UP (FREE)") + "</button>" +
-        "</div>" +
-        '<div class="hub-service-row">' +
-          '<div><strong>CLINIC MEDICAL SUPPLIES (BELT)</strong><div class="hub-card-desc">' + (beltFull ? "Belt full — use or clear a slot first." : "Restock inhalers directly into your Belt.") + "</div></div>" +
+          "<div><strong>CLINIC TUNE-UP &amp; MEDS</strong><div class=\"hub-card-desc\">Free +10 HP patch or stock Belt medical inhalers.</div></div>" +
           '<div class="hub-inline-btns">' +
-            '<button type="button" class="cyan-btn" ' + (beltFull || st.eddies < maxDocPrice ? "disabled" : "") + ' onclick="window.HubServices.viktorBuyMed(window.state,\'MaxDoc Mk.1\')">MAXDOC ' + eddiesSpan(maxDocPrice, false) + "</button>" +
-            '<button type="button" class="cyan-btn" ' + (beltFull || st.eddies < bouncePrice ? "disabled" : "") + ' onclick="window.HubServices.viktorBuyMed(window.state,\'Bounce Back Mk.1\')">BOUNCE ' + eddiesSpan(bouncePrice, false) + "</button>" +
+            '<button type="button" class="primary" ' + (sess.didTuneUp ? "disabled" : "") + ' onclick="window.HubServices.viktorTuneUp(window.state)">' +
+              (sess.didTuneUp ? "TUNED (1/1)" : "TUNE-UP +10HP") +
+            "</button>" +
+            '<button type="button" class="cyan-btn" ' + ((beltFull || st.eddies < maxDocCost) ? "disabled" : "") + ' onclick="window.HubServices.viktorBuyMed(window.state,\'MaxDoc Mk.1\')">MAXDOC ' + eddiesSpan(maxDocCost, false) + "</button>" +
+            '<button type="button" class="cyan-btn" ' + ((beltFull || st.eddies < bounceCost) ? "disabled" : "") + ' onclick="window.HubServices.viktorBuyMed(window.state,\'Bounce Back Mk.1\')">BOUNCE ' + eddiesSpan(bounceCost, false) + "</button>" +
           "</div>" +
         "</div>" +
-        cwScreenHtml +
+        cwHtml +
       "</div>"
     );
   }
 
-  // --- MISTY'S ESOTERICA (TAROT & CARD BROKER) INTERIOR ---
   function renderMistyInterior(st, sess) {
     const stock = Array.isArray(sess.mistyStock) ? sess.mistyStock : [];
     const owned = Array.isArray(st.tarots) ? st.tarots : [];
-    const sellValFn = (window.HubServices && window.HubServices.getCardSellValue) || (() => 30);
+    const deck = Array.isArray(st.deck) ? st.deck : [];
+    const canSellCards = !sess.didSellCard && deck.length > 5;
 
-    const buyGrid = stock.length
-      ? stock.map((tc, i) => {
-          const cost = priceOf(st, tc.buyPrice);
-          const afford = st.eddies >= cost;
-          const canvasId = "canvas-hub-tarot-" + i;
-          return (
-            '<div class="hub-tarot-card">' +
-              '<div class="hub-tarot-sprite-36">' +
-                '<canvas id="' + canvasId + '" class="sprite-canvas" data-shop-sprite="' + escHtml(tc.spriteAsset || "") + '" data-shop-fallback="' + escHtml(tc.symbol || "[TAROT]") + '" data-shop-w="118"></canvas>' +
-              "</div>" +
-              '<div class="hub-shop-body">' +
-                '<div class="hub-shop-title">' +
-                  '<strong class="rarity-Iconic">' + escHtml(tc.name) + "</strong>" +
-                  '<span class="hub-slot-pill">' + escHtml(tc.arcana) + "</span>" +
-                "</div>" +
-                '<div class="hub-tarot-buff">+ ' + escHtml(tc.buff) + "</div>" +
-                '<div class="hub-tarot-debuff">- ' + escHtml(tc.debuff) + "</div>" +
-                '<div class="hub-shop-foot">' +
-                  '<span class="hub-meta-txt">SELL: ' + eddiesSpan(tc.sellPrice || 60, false) + "</span>" +
-                  '<button type="button" class="primary" ' + (afford ? "" : "disabled") + ' onclick="window.HubServices.mistyBuyTarot(window.state,\'' + escHtml(tc.id) + '\')">BUY ' + eddiesSpan(cost, false) + "</button>" +
-                "</div>" +
-              "</div>" +
-            "</div>"
-          );
-        }).join("")
-      : '<div class="hub-empty-note">Misty has no additional unowned Major Arcana right now.</div>';
-
-    const ownedRows = owned.length
-      ? owned.map(tc => (
-          '<div class="hub-card-row">' +
-            '<div class="hub-card-info">' +
-              '<strong class="rarity-Iconic">' + escHtml(tc.symbol + " " + tc.name) + "</strong>" +
-              '<div class="hub-card-desc">+ ' + escHtml(tc.buff) + " / - " + escHtml(tc.debuff) + "</div>" +
-            "</div>" +
-            '<button type="button" class="danger" onclick="window.HubServices.mistySellTarot(window.state,\'' + escHtml(tc.id) + '\')">SELL +' + eddiesSpan(tc.sellPrice || 60, false) + "</button>" +
-          "</div>"
-        )).join("")
-      : '<div class="hub-empty-note">No Tarot relics carried yet. Buy here or defeat Elites &amp; Bosses.</div>';
-
-    // Sell 1 Action Card per visit (minimum 5 cards kept in deck)
-    const canSellCard = !sess.didSellCard && Array.isArray(st.deck) && st.deck.length > 5;
-    const sellCardRows = (Array.isArray(st.deck) && st.deck.length)
-      ? st.deck.slice(0, 10).map((c, idx) => {
-          const val = sellValFn(c);
-          return (
-            '<div class="hub-card-row">' +
-              '<div class="hub-card-info">' +
-                '<span class="type-tag type-' + escHtml(c.type) + '">' + escHtml(c.type === "HACK" ? "HACK" : c.type) + "</span> " +
-                '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong>" +
-                '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
-              "</div>" +
-              '<button type="button" class="danger" ' + (canSellCard ? "" : "disabled") + ' onclick="window.HubServices.mistySellCard(window.state,' + idx + ')">' +
-                (sess.didSellCard ? "SOLD (1/1)" : ("SELL +" + eddiesSpan(val, false))) +
-              "</button>" +
-            "</div>"
-          );
-        }).join("")
-      : '<div class="hub-empty-note">No action cards available to sell.</div>';
-
-    // Hide Relic / Omega Blocker service completely until Main Quest 4 (The Heist) is cleared
     const relicRow = st.relicUnlocked
       ? (
           '<div class="hub-service-row">' +
-            '<div><strong>OMEGA BLOCKERS (RELIC STABILIZER)</strong><div class="hub-card-desc">Reduce active Relic Glitch Tier by 1 (Current: T' + (st.glitchTier || 0) + ").</div></div>" +
-            '<button type="button" class="cyan-btn" ' + (sess.didStabilize || (st.glitchTier || 0) <= 0 ? "disabled" : "") + ' onclick="window.HubServices.mistyStabilizeRelic(window.state)">' + (sess.didStabilize ? "STABILIZED ✓" : "STABILIZE") + "</button>" +
+            '<div><strong class="rarity-Iconic">OMEGA BLOCKERS (RELIC)</strong><div class="hub-card-desc">Stabilize Relic Glitch tier by -1 (current: T' + (st.glitchTier || 0) + ").</div></div>" +
+            '<button type="button" class="cyan-btn" ' + ((sess.didStabilize || (st.glitchTier || 0) <= 0) ? "disabled" : "") + ' onclick="window.HubServices.mistyStabilizeRelic(window.state)">' +
+              (sess.didStabilize ? "STABILIZED (1/1)" : "STABILIZE RELIC") +
+            "</button>" +
           "</div>"
         )
       : "";
 
+    const stockHtml = stock.length
+      ? stock.map((tc, i) => {
+          const cost = priceOf(st, tc.buyPrice);
+          const canBuy = st.eddies >= cost;
+          return (
+            '<div class="hub-tarot-card">' +
+              '<div class="hub-tarot-sprite-36">' +
+                '<canvas id="canvas-hub-tarot-' + i + '" class="sprite-canvas" data-shop-sprite="' + escHtml(tc.spriteAsset || "") + '" data-shop-fallback="' + escHtml(tc.symbol || "[TAROT]") + '" data-shop-w="68"></canvas>' +
+              "</div>" +
+              '<div class="hub-shop-body">' +
+                '<div class="hub-shop-title"><strong class="rarity-Iconic">' + escHtml(tc.name) + '</strong><span class="hub-slot-pill">' + escHtml(tc.arcana || "MAJOR ARCANA") + "</span></div>" +
+                '<div class="hub-tarot-buff">+ ' + escHtml(tc.buff) + "</div>" +
+                '<div class="hub-tarot-debuff">- ' + escHtml(tc.debuff) + "</div>" +
+                '<div class="hub-shop-foot">' +
+                  '<span class="hub-meta-txt">PASSIVE RELIC</span>' +
+                  '<button type="button" class="primary" ' + (canBuy ? "" : "disabled") + ' onclick="window.HubServices.mistyBuyTarot(window.state,\'' + escHtml(tc.id) + '\')">BUY ' + eddiesSpan(cost, false) + "</button>" +
+                "</div>" +
+              "</div>" +
+            "</div>"
+          );
+        }).join("")
+      : '<div class="hub-empty-note">All Esoterica Tarot stock claimed this visit.</div>';
+
+    const ownedHtml = owned.length
+      ? owned.map(tc => (
+          '<div class="hub-card-row">' +
+            '<div class="hub-card-info"><strong class="rarity-Iconic">' + escHtml(tc.name) + '</strong><div class="hub-card-desc">+ ' + escHtml(tc.buff) + " / - " + escHtml(tc.debuff) + "</div></div>" +
+            '<button type="button" class="danger" onclick="window.HubServices.mistySellTarot(window.state,\'' + escHtml(tc.id) + '\')">SELL +' + eddiesSpan(tc.sellPrice || 60, false) + "</button>" +
+          "</div>"
+        )).join("")
+      : '<div class="hub-empty-note">No Major Arcana Tarot cards currently held.</div>';
+
+    const sellCardHtml = deck.map((c, idx) => {
+      const val = window.HubServices ? window.HubServices.getCardSellValue(c) : 12;
+      return (
+        '<div class="hub-card-row">' +
+          '<div class="hub-card-info"><strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong> [" + escHtml(c.type) + ']</div>' +
+          '<button type="button" class="danger" ' + (canSellCards ? "" : "disabled") + ' onclick="window.HubServices.mistySellCard(window.state,' + idx + ')">SELL +' + eddiesSpan(val, false) + "</button>" +
+        "</div>"
+      );
+    }).join("");
+
     return (
       '<div class="hub-interior-panel">' +
         '<div class="hub-service-row">' +
-          '<div><strong>MISTY&apos;S TAROT READING</strong><div class="hub-card-desc">Receive +' + eddiesSpan(45, false) + " &amp; a random Belt consumable (if slot free).</div></div>" +
-          '<button type="button" class="primary" ' + (sess.didReading ? "disabled" : "") + ' onclick="window.HubServices.mistyReading(window.state)">' + (sess.didReading ? "READ ✓" : "READING (FREE)") + "</button>" +
+          "<div><strong>TAROT READING</strong><div class=\"hub-card-desc\">Receive +E$15 &amp; a random Belt consumable (if space).</div></div>" +
+          '<button type="button" class="primary" ' + (sess.didReading ? "disabled" : "") + ' onclick="window.HubServices.mistyReading(window.state)">' +
+            (sess.didReading ? "READ (1/1)" : "FREE READING") +
+          "</button>" +
         "</div>" +
         relicRow +
-        '<div class="hub-sub-hdr"><span>MAJOR ARCANA FOR SALE (' + eddiesSpan(st.eddies, true) + ")</span>" + renderPriceModifierPill(st) + "</div>" +
-        '<div class="hub-tarot-list">' + buyGrid + "</div>" +
-        '<div class="hub-sub-hdr" style="margin-top:6px;"><span>SELL 1 ACTION CARD PER VISIT (DECK: ' + (st.deck ? st.deck.length : 0) + ")</span><span>" + (sess.didSellCard ? "0/1 LEFT" : "1/1 LEFT") + "</span></div>" +
-        '<div class="hub-list">' + sellCardRows + "</div>" +
-        '<div class="hub-sub-hdr" style="margin-top:6px;"><span>YOUR TAROT RELICS (' + owned.length + ")</span><span>TRADE / SELL</span></div>" +
-        '<div class="hub-list">' + ownedRows + "</div>" +
+        '<div class="hub-sub-hdr"><span>MAJOR ARCANA STOCK</span><span class="eddies-pill eddies-text eddies-hub-pulse">E$' + st.eddies + "</span></div>" +
+        '<div class="hub-tarot-list">' + stockHtml + "</div>" +
+        '<div class="hub-sub-hdr"><span>OWNED TAROT CARDS (' + owned.length + ")</span></div>" +
+        '<div class="hub-list">' + ownedHtml + "</div>" +
+        '<div class="hub-sub-hdr"><span>THIN DECK // SELL 1 ACTION CARD</span><span class="pill">' + (sess.didSellCard ? "0/1 LEFT" : "1/1 READY") + "</span></div>" +
+        '<div class="hub-list">' + sellCardHtml + "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderGarageInterior(st, sess) {
+    const activeVeh = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActive(st) : null;
+    const ownedIds = Array.isArray(st.ownedVehicles) ? st.ownedVehicles : ["archer_hella"];
+    const ownedList = ownedIds
+      .map(id => (window.NCS_VEHICLES ? window.NCS_VEHICLES.get(id) : null))
+      .filter(Boolean);
+    const stock = Array.isArray(sess.garageStock) ? sess.garageStock : [];
+
+    const activeHero = activeVeh
+      ? (
+          '<div class="garage-vehicle-card is-equipped">' +
+            '<div class="garage-vehicle-hdr">' +
+              '<strong class="' + rarityCls(activeVeh.rarity) + '">ACTIVE RIDE // ' + escHtml(activeVeh.name) + "</strong>" +
+              '<span class="hub-slot-pill">' + escHtml(activeVeh.vClass) + "</span>" +
+            "</div>" +
+            '<div class="vehicle-portrait-box">' +
+              '<canvas id="canvas-garage-active" class="sprite-canvas" data-shop-sprite="' + escHtml(activeVeh.spriteAsset || "") + '" data-shop-fallback="' + escHtml(activeVeh.name) + '"></canvas>' +
+            "</div>" +
+            '<div class="garage-vehicle-perk">PERK: ' + escHtml(activeVeh.perk) + "</div>" +
+            '<div class="hub-card-desc">SOURCE: ' + escHtml(activeVeh.unlockSource) + "</div>" +
+          "</div>"
+        )
+      : "";
+
+    const ownedCards = ownedList.map((v, i) => {
+      const isEq = activeVeh && activeVeh.id === v.id;
+      return (
+        '<div class="garage-vehicle-card' + (isEq ? " is-equipped" : "") + '">' +
+          '<div class="garage-vehicle-hdr">' +
+            '<strong class="' + rarityCls(v.rarity) + '">' + escHtml(v.name) + "</strong>" +
+            '<span class="hub-slot-pill">' + escHtml(v.vClass) + "</span>" +
+          "</div>" +
+          '<div class="vehicle-portrait-box">' +
+            '<canvas id="canvas-garage-owned-' + i + '" class="sprite-canvas" data-shop-sprite="' + escHtml(v.spriteAsset || "") + '" data-shop-fallback="' + escHtml(v.name) + '"></canvas>' +
+          "</div>" +
+          '<div class="garage-vehicle-perk">' + escHtml(v.perk) + "</div>" +
+          '<div class="garage-vehicle-foot">' +
+            '<span class="hub-meta-txt">' + escHtml(v.rarity.toUpperCase()) + " • OWNED</span>" +
+            '<button type="button" class="' + (isEq ? "" : "primary") + '" ' + (isEq ? "disabled" : "") + ' onclick="window.HubServices.garageEquipVehicle(window.state,\'' + escHtml(v.id) + '\')">' +
+              (isEq ? "EQUIPPED" : "DRIVE THIS RIDE") +
+            "</button>" +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+
+    const stockCards = stock.length
+      ? stock.map((v, i) => {
+          const cost = priceOf(st, v.cost);
+          const canBuy = st.eddies >= cost;
+          return (
+            '<div class="garage-vehicle-card">' +
+              '<div class="garage-vehicle-hdr">' +
+                '<strong class="' + rarityCls(v.rarity) + '">' + escHtml(v.name) + "</strong>" +
+                '<span class="hub-slot-pill">' + escHtml(v.vClass) + "</span>" +
+              "</div>" +
+              '<div class="vehicle-portrait-box">' +
+                '<canvas id="canvas-garage-buy-' + i + '" class="sprite-canvas" data-shop-sprite="' + escHtml(v.spriteAsset || "") + '" data-shop-fallback="' + escHtml(v.name) + '"></canvas>' +
+              "</div>" +
+              '<div class="garage-vehicle-perk">' + escHtml(v.perk) + "</div>" +
+              '<div class="garage-vehicle-foot">' +
+                '<span class="hub-meta-txt">' + escHtml(v.unlockSource) + "</span>" +
+                '<button type="button" class="primary" ' + (canBuy ? "" : "disabled") + ' onclick="window.HubServices.garageBuyVehicle(window.state,\'' + escHtml(v.id) + '\')">BUY ' + eddiesSpan(cost, false) + "</button>" +
+              "</div>" +
+            "</div>"
+          );
+        }).join("")
+      : '<div class="hub-empty-note">All Autofixer showroom vehicles owned! Unlock special rides via Quests.</div>';
+
+    return (
+      '<div class="hub-interior-panel">' +
+        activeHero +
+        '<div class="hub-sub-hdr"><span>OWNED GARAGE FLEET (' + ownedList.length + ")</span><span class=\"eddies-pill eddies-text eddies-hub-pulse\">E$" + st.eddies + "</span></div>" +
+        '<div class="garage-vehicle-list">' + ownedCards + "</div>" +
+        '<div class="hub-sub-hdr" style="margin-top:6px;"><span>AUTOFIXER DEALERSHIP // SPECIAL STOCK</span><span class="pill">80×22</span></div>' +
+        '<div class="garage-vehicle-list">' + stockCards + "</div>" +
       "</div>"
     );
   }
 
   function renderHubHtml(st, manifest, now, vHudHtml) {
     const sess = window.HubServices ? window.HubServices.ensureHubSession(st) : { inside: null };
-    const insideHub = sess && sess.inside ? sess.inside : null;
-    const curHub = insideHub || st.activeHub || (st.hubs && st.hubs[0]) || "V's Apartment";
-    const used = Array.isArray(st.hubsUsed) && st.hubsUsed.includes(curHub);
-    const hubMeta = manifest && manifest.hubs ? manifest.hubs[curHub] : null;
-    const hubDesc = (hubMeta && hubMeta.desc) ? hubMeta.desc : "Safehouse stop.";
+    const hubs = Array.isArray(st.hubs) && st.hubs.length
+      ? st.hubs
+      : ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
+    const used = Array.isArray(st.hubsUsed) ? st.hubsUsed : [];
+    const active = st.activeHub || hubs[0];
 
-    if (insideHub) {
-      let interiorHtml = "";
-      if (insideHub === "V's Apartment") interiorHtml = renderApartmentInterior(st, sess);
-      else if (insideHub === "Viktor's Clinic") interiorHtml = renderViktorInterior(st, sess);
-      else interiorHtml = renderMistyInterior(st, sess);
+    // Inside a specific Hub -> render interactive interior + explicit [LEAVE HUB]
+    if (sess.inside) {
+      let body = "";
+      if (sess.inside === "V's Apartment") body = renderApartmentInterior(st, sess);
+      else if (sess.inside === "Viktor's Clinic") body = renderViktorInterior(st, sess);
+      else if (sess.inside === "Misty's Esoterica") body = renderMistyInterior(st, sess);
+      else if (sess.inside === "The Garage") body = renderGarageInterior(st, sess);
 
       return (
+        vHudHtml +
         '<div class="ascii-box green">' +
           '<div class="ascii-box-hdr">' +
-            "<span>╔═INSIDE // " + escHtml(insideHub.toUpperCase()) + "═╗</span>" +
-            '<button type="button" class="danger" onclick="leaveCurrentHub()">[ LEAVE HUB ]</button>' +
+            "<span>╔═" + escHtml(sess.inside.toUpperCase()) + "═╗</span>" +
+            '<span style="display:inline-flex;gap:4px;align-items:center;">' +
+              '<span class="eddies-pill eddies-text eddies-hub-pulse">E$' + st.eddies + "</span>" +
+              '<button type="button" class="danger" onclick="leaveCurrentHub()">LEAVE HUB</button>' +
+            "</span>" +
           "</div>" +
-          '<div class="canvas-slot hub-header-slot"><canvas id="canvas-hub-header" class="sprite-canvas"></canvas></div>' +
-          interiorHtml +
+          body +
           '<div class="hub-action-bar">' +
-            '<span style="font-size:9px;color:var(--muted);">PICKS LEFT AFTER EXIT: ' + Math.max(0, (st.hubPicks || 1) - 1) + " • EDDIES: " + eddiesSpan(st.eddies, true) + "</span>" +
-            '<button type="button" class="primary" onclick="leaveCurrentHub()">[ LEAVE ' + escHtml(insideHub.toUpperCase()) + " ]</button>" +
+            '<span class="hub-meta-txt">PICKS REMAINING AFTER EXIT: ' + Math.max(0, (st.hubPicks || 1) - 1) + "</span>" +
+            '<button type="button" class="primary" onclick="leaveCurrentHub()">[ LEAVE ' + escHtml(sess.inside.toUpperCase()) + " ]</button>" +
           "</div>" +
-        "</div>" +
-        (vHudHtml || "")
+        "</div>"
       );
     }
 
-    // Hub Selector View (ANM-074 animated ENTER [HUB] CTA text)
+    // Hub Selector View (preview header + 80x22 sprite + 4-hub tabs + animated ENTER CTA)
+    const activeVeh = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActive(st) : null;
+    const isGarage = active === "The Garage";
+    const activeUsed = used.includes(active);
+    const garageSpriteAttr = (isGarage && activeVeh && activeVeh.spriteAsset)
+      ? (' data-shop-sprite="' + escHtml(activeVeh.spriteAsset) + '" data-shop-fallback="' + escHtml(activeVeh.name) + '"')
+      : "";
+
     return (
+      vHudHtml +
       '<div class="ascii-box green">' +
         '<div class="ascii-box-hdr">' +
-          "<span>╔═SAFE HUBS // " + escHtml(curHub.toUpperCase()) + "═╗</span>" +
-          '<span class="pill">PICKS:' + st.hubPicks + (st.postHeistFree ? " (FREE)" : "") + "</span>" +
+          "<span>╔═NIGHT CITY HUBS // PICK " + (st.hubPicks || 1) + "═╗</span>" +
+          '<span class="eddies-pill eddies-text eddies-hub-pulse">E$' + st.eddies + "</span>" +
         "</div>" +
-        '<div class="canvas-slot hub-header-slot"><canvas id="canvas-hub-header" class="sprite-canvas"></canvas></div>' +
-        '<div class="canvas-slot hub-sprite-slot"><canvas id="canvas-hub-sprite" class="sprite-canvas"></canvas></div>' +
+        (!isGarage
+          ? '<div class="canvas-slot hub-header-slot"><canvas id="canvas-hub-header" class="sprite-canvas"></canvas></div>'
+          : '<div class="hub-service-row" style="margin-bottom:4px;"><strong>THE GARAGE // MEGABUILDING H10</strong><span class="hub-slot-pill">OWNED: ' + ((st.ownedVehicles && st.ownedVehicles.length) || 1) + "/22</span></div>") +
+        '<div class="canvas-slot hub-sprite-slot"><canvas id="canvas-hub-sprite" class="sprite-canvas"' + garageSpriteAttr + "></canvas></div>" +
         '<div class="hub-tabs">' +
-          (st.hubs || []).map((h, hi) => {
-            const isSel = h === curHub;
-            const isUsed = st.hubsUsed.includes(h);
-            return '<button type="button" class="hub-tab-btn ' + (isSel ? "active" : "") + '" onclick="selectHubIdx(' + hi + ')">' + escHtml(h) + (isUsed ? " [✓]" : "") + "</button>";
+          hubs.map((h, i) => {
+            const isSel = h === active;
+            const isDone = used.includes(h);
+            return (
+              '<button type="button" class="hub-tab-btn' + (isSel ? " active" : "") + '" ' + (isDone ? "disabled" : "") + ' onclick="selectHubIdx(' + i + ')">' +
+                escHtml(h.toUpperCase()) + (isDone ? " ✓" : "") +
+              "</button>"
+            );
           }).join("") +
         "</div>" +
         '<div class="hub-action-bar">' +
-          '<span style="font-size:9px;color:var(--cyan);">' + escHtml(hubDesc) + "</span>" +
-          '<div class="hub-inline-btns">' +
-            '<button type="button" class="primary hub-enter-btn" ' + (used ? "disabled" : "") + ' onclick="useActiveHub()">' +
-              '<span class="hub-enter-txt">' + (used ? "VISITED" : ("» ENTER " + escHtml(curHub.toUpperCase()) + " «")) + "</span>" +
-            "</button>" +
-            '<button type="button" onclick="skipRemainingHubs()">QUEST BOARD</button>' +
-          "</div>" +
+          '<button type="button" class="hub-enter-btn" ' + (activeUsed ? "disabled" : "") + ' onclick="useActiveHub()">' +
+            '<span class="hub-enter-txt">ENTER ' + escHtml(active.toUpperCase()) + "</span>" +
+          "</button>" +
+          '<button type="button" onclick="skipRemainingHubs()">SKIP TO BOARD</button>' +
         "</div>" +
-      "</div>" +
-      (vHudHtml || "")
+      "</div>"
     );
   }
 
