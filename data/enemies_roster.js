@@ -1,7 +1,7 @@
 // ============================================================================
 // NIGHT CITY SLAY // ENEMY ROSTER & ACTION ROLL POOLS (data/enemies_roster.js)
 // Pure data module — all 32 CP - MDS combatants + Act 1 named quest bosses.
-// Balance Pass: +50% Enemy HP/Armor/Intents (1.5x) & -50% XP/Eddies (0.5x) synced with CP - MDS.
+// Balance Pass: Act 1 Enemy HP/Armor/Intents scaled -25% (0.75x) for smoother Act 1 pacing; Act 2-3 unchanged.
 // Includes per-encounter HP/Armor roll variance (Enemies!K8:K39), weighted
 // roguelike action pools (Attack, Defend, Heal, Buff, Daemon — Enemies!G8:G39),
 // and exact named portrait filenames from assets/ where available.
@@ -21,32 +21,32 @@ window.NCS_ENEMIES = (() => {
     // ========================================================================
     {
       id: "scav_thug", name: "Scav Thug", faction: "Scavengers", tier: "NORM", act: 1, augmented: false,
-      hpBase: 51, hpMin: 42, hpMax: 60, armorBase: 0, armorMin: 0, armorMax: 4,
+      hpBase: 38, hpMin: 32, hpMax: 45, armorBase: 0, armorMin: 0, armorMax: 3,
       xp: 15, eddies: 8, ascii: "(x_o) [Scav]",
       actions: [
-        { weight: 45, name: "Scrap Volley",   kind: "ATTACK", dmgMin: 4, dmgMax: 8, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "Desperate Rush", kind: "ATTACK", dmgMin: 9, dmgMax: 15, hits: 1, actionFx: "impact", sfxEvent: "enemy_attack" },
-        { weight: 25, name: "Salvage Cover",  kind: "DEFEND", armorMin: 8, armorMax: 14, sfxEvent: "enemy_armor_up" }
+        { weight: 45, name: "Scrap Volley",   kind: "ATTACK", dmgMin: 3, dmgMax: 6, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Desperate Rush", kind: "ATTACK", dmgMin: 7, dmgMax: 11, hits: 1, actionFx: "impact", sfxEvent: "enemy_attack" },
+        { weight: 25, name: "Salvage Cover",  kind: "DEFEND", armorMin: 6, armorMax: 10, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "scav_butcher", name: "Scav Butcher", faction: "Scavengers", tier: "NORM", act: 1, augmented: false,
-      hpBase: 57, hpMin: 48, hpMax: 66, armorBase: 0, armorMin: 0, armorMax: 6,
+      hpBase: 43, hpMin: 36, hpMax: 50, armorBase: 0, armorMin: 0, armorMax: 4,
       xp: 18, eddies: 9, ascii: "c(x_x)o [Scav]",
       actions: [
-        { weight: 40, name: "Cleaver Slash",   kind: "ATTACK", dmgMin: 9, dmgMax: 14, hits: 1, status: "BLEED", statusStacks: 1, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Harvest Organs",  kind: "ATTACK", dmgMin: 10, dmgMax: 15, hits: 1, stealEddiesMin: 3, stealEddiesMax: 7, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Butcher's Guard", kind: "DEFEND", armorMin: 9, armorMax: 15, buffDmgMin: 3, buffDmgMax: 3, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Cleaver Slash",   kind: "ATTACK", dmgMin: 7, dmgMax: 10, hits: 1, status: "BLEED", statusStacks: 1, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Harvest Organs",  kind: "ATTACK", dmgMin: 8, dmgMax: 11, hits: 1, stealEddiesMin: 3, stealEddiesMax: 7, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Butcher's Guard", kind: "DEFEND", armorMin: 7, armorMax: 11, buffDmgMin: 2, buffDmgMax: 2, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "scav_netrunner", name: "Scav Netrunner", faction: "Scavengers", tier: "NORM", act: 1, augmented: true,
-      hpBase: 48, hpMin: 40, hpMax: 56, armorBase: 6, armorMin: 3, armorMax: 9,
+      hpBase: 36, hpMin: 30, hpMax: 42, armorBase: 4, armorMin: 2, armorMax: 7,
       xp: 20, eddies: 11, ascii: "[x.o] [S-Net]",
       actions: [
-        { weight: 40, name: "Scrap Short Circuit", kind: "DAEMON", dmgMin: 8, dmgMax: 14, hits: 1, status: "SHOCK", statusStacks: 1, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
+        { weight: 40, name: "Scrap Short Circuit", kind: "DAEMON", dmgMin: 6, dmgMax: 10, hits: 1, status: "SHOCK", statusStacks: 1, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
         { weight: 35, name: "Ping Target",         kind: "BUFF",   buffDmgPct: 0.20, sfxEvent: "enemy_daemon_cast" },
-        { weight: 25, name: "Proxy Firewall",      kind: "DEFEND", armorMin: 9, armorMax: 15, sfxEvent: "enemy_armor_up" }
+        { weight: 25, name: "Proxy Firewall",      kind: "DEFEND", armorMin: 7, armorMax: 11, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
@@ -61,24 +61,24 @@ window.NCS_ENEMIES = (() => {
     },
     {
       id: "peter_upmann", name: "Peter Upmann (Scav Ripper)", aliases: ["Peter Upmann"], faction: "Scavengers", tier: "ELITE", act: 1, augmented: true,
-      hpBase: 158, hpMin: 135, hpMax: 180, armorBase: 24, armorMin: 18, armorMax: 30,
+      hpBase: 118, hpMin: 101, hpMax: 135, armorBase: 18, armorMin: 14, armorMax: 22,
       xp: 62, eddies: 45, ascii: "<[X_X]> [Upm]",
       portraitAsset: "enemies/scavengers/portraits/peter_upmann_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "Cyber-Cleaver Frenzy", kind: "ATTACK", dmgMin: 9, dmgMax: 15, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Painkiller Heal",      kind: "HEAL",   healMin: 15, healMax: 22, armorMin: 9, armorMax: 9, sfxEvent: "enemy_heal" },
-        { weight: 30, name: "Ripper Guard",         kind: "DEFEND", armorMin: 18, armorMax: 27, counter: 6, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Cyber-Cleaver Frenzy", kind: "ATTACK", dmgMin: 7, dmgMax: 11, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Painkiller Heal",      kind: "HEAL",   healMin: 11, healMax: 16, armorMin: 7, armorMax: 7, sfxEvent: "enemy_heal" },
+        { weight: 30, name: "Ripper Guard",         kind: "DEFEND", armorMin: 14, armorMax: 20, counter: 4, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "cyber_butcher", name: "Cyber-Butcher", faction: "Scavengers", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 192, hpMin: 168, hpMax: 216, armorBase: 27, armorMin: 21, armorMax: 33,
+      hpBase: 144, hpMin: 126, hpMax: 162, armorBase: 20, armorMin: 16, armorMax: 25,
       xp: 85, eddies: 65, ascii: "[[X_X]] [Btch]",
       portraitAsset: "enemies/scavengers/portraits/cyber_butcher_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "HMG Ripper Burst",   kind: "ATTACK", dmgMin: 9, dmgMax: 14, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "Butcher's Cleave",   kind: "ATTACK", dmgMin: 16, dmgMax: 24, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Chrome Adrenaline",  kind: "DEFEND", armorMin: 18, armorMax: 27, healMin: 9, healMax: 15, sfxEvent: "enemy_heal" }
+        { weight: 40, name: "HMG Ripper Burst",   kind: "ATTACK", dmgMin: 7, dmgMax: 10, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Butcher's Cleave",   kind: "ATTACK", dmgMin: 12, dmgMax: 18, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Chrome Adrenaline",  kind: "DEFEND", armorMin: 14, armorMax: 20, healMin: 7, healMax: 11, sfxEvent: "enemy_heal" }
       ]
     },
 
@@ -87,98 +87,98 @@ window.NCS_ENEMIES = (() => {
     // ========================================================================
     {
       id: "maelstrom_grunt", name: "Maelstrom Grunt", faction: "Maelstrom", tier: "NORM", act: 1, augmented: true,
-      hpBase: 63, hpMin: 52, hpMax: 74, armorBase: 12, armorMin: 9, armorMax: 15,
+      hpBase: 47, hpMin: 39, hpMax: 56, armorBase: 9, armorMin: 7, armorMax: 11,
       xp: 20, eddies: 11, ascii: "(o_O) [Mael]",
       portraitAsset: "enemies/maelstrom/portraits/maelstrom_goon_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 45, name: "Submachine Burst", kind: "ATTACK", dmgMin: 3, dmgMax: 6, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 30, name: "Chrome Plating",   kind: "DEFEND", armorMin: 8, armorMax: 14, sfxEvent: "enemy_armor_up" },
-        { weight: 25, name: "Reckless Charge",  kind: "ATTACK", dmgMin: 12, dmgMax: 18, hits: 1, actionFx: "impact", sfxEvent: "enemy_attack" }
+        { weight: 45, name: "Submachine Burst", kind: "ATTACK", dmgMin: 2, dmgMax: 4, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Chrome Plating",   kind: "DEFEND", armorMin: 6, armorMax: 10, sfxEvent: "enemy_armor_up" },
+        { weight: 25, name: "Reckless Charge",  kind: "ATTACK", dmgMin: 9, dmgMax: 14, hits: 1, actionFx: "impact", sfxEvent: "enemy_attack" }
       ]
     },
     {
       id: "maelstrom_netrunner", name: "Maelstrom Netrunner", faction: "Maelstrom", tier: "NORM", act: 1, augmented: true,
-      hpBase: 54, hpMin: 45, hpMax: 63, armorBase: 8, armorMin: 4, armorMax: 10,
+      hpBase: 40, hpMin: 34, hpMax: 47, armorBase: 6, armorMin: 3, armorMax: 8,
       xp: 24, eddies: 14, ascii: "[o.O] [M-Net]",
       actions: [
-        { weight: 40, name: "Overheat Daemon",  kind: "DAEMON", dmgMin: 6, dmgMax: 12, hits: 1, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
+        { weight: 40, name: "Overheat Daemon",  kind: "DAEMON", dmgMin: 4, dmgMax: 9, hits: 1, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
         { weight: 30, name: "Ping Target",      kind: "BUFF",   buffDmgPct: 0.20, sfxEvent: "enemy_daemon_cast" },
-        { weight: 30, name: "Subdermal Shield", kind: "DEFEND", armorMin: 9, armorMax: 15, sfxEvent: "enemy_armor_up" }
+        { weight: 30, name: "Subdermal Shield", kind: "DEFEND", armorMin: 7, armorMax: 11, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "maelstrom_berserker", name: "Maelstrom Berserker", faction: "Maelstrom", tier: "NORM", act: 1, augmented: true,
-      hpBase: 82, hpMin: 69, hpMax: 96, armorBase: 18, armorMin: 14, armorMax: 22,
+      hpBase: 62, hpMin: 52, hpMax: 72, armorBase: 14, armorMin: 10, armorMax: 16,
       xp: 28, eddies: 16, ascii: "\\(O_O)/ [Brsk]",
       actions: [
-        { weight: 45, name: "Mantis Charge",  kind: "ATTACK", dmgMin: 14, dmgMax: 21, hits: 1, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Pain Editor",    kind: "DEFEND", armorMin: 10, armorMax: 18, buffDmgMin: 3, buffDmgMax: 3, sfxEvent: "enemy_buff" },
-        { weight: 25, name: "Berserk Flurry", kind: "ATTACK", dmgMin: 8, dmgMax: 10, hits: 2, status: "BLEED", statusStacks: 1, actionFx: "blood", sfxEvent: "weapon_edged" }
+        { weight: 45, name: "Mantis Charge",  kind: "ATTACK", dmgMin: 10, dmgMax: 16, hits: 1, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Pain Editor",    kind: "DEFEND", armorMin: 8, armorMax: 14, buffDmgMin: 2, buffDmgMax: 2, sfxEvent: "enemy_buff" },
+        { weight: 25, name: "Berserk Flurry", kind: "ATTACK", dmgMin: 6, dmgMax: 8, hits: 2, status: "BLEED", statusStacks: 1, actionFx: "blood", sfxEvent: "weapon_edged" }
       ]
     },
     {
       id: "maelstrom_psycho", name: "Maelstrom Psycho", faction: "Maelstrom", tier: "NORM", act: 1, augmented: true,
-      hpBase: 69, hpMin: 58, hpMax: 80, armorBase: 15, armorMin: 12, armorMax: 18,
+      hpBase: 52, hpMin: 44, hpMax: 60, armorBase: 11, armorMin: 9, armorMax: 14,
       xp: 22, eddies: 12, ascii: "(o.o.o) [Mael]",
       actions: [
-        { weight: 40, name: "Berserk Frenzy", kind: "ATTACK", dmgMin: 3, dmgMax: 6, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 30, name: "Overheat Blast", kind: "DAEMON", dmgMin: 6, dmgMax: 10, hits: 1, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
-        { weight: 30, name: "Chrome Brace",   kind: "DEFEND", armorMin: 10, armorMax: 16, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Berserk Frenzy", kind: "ATTACK", dmgMin: 2, dmgMax: 4, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Overheat Blast", kind: "DAEMON", dmgMin: 4, dmgMax: 8, hits: 1, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
+        { weight: 30, name: "Chrome Brace",   kind: "DEFEND", armorMin: 8, armorMax: 12, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "dum_dum", name: "Dum Dum", faction: "Maelstrom", tier: "ELITE", act: 1, augmented: true,
-      hpBase: 165, hpMin: 142, hpMax: 188, armorBase: 33, armorMin: 27, armorMax: 39,
+      hpBase: 124, hpMin: 106, hpMax: 141, armorBase: 25, armorMin: 20, armorMax: 29,
       xp: 70, eddies: 55, ascii: "[o_O_o] [Dum]",
       portraitAsset: "enemies/maelstrom/portraits/dum_dum_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "Doom Doom Revolver", kind: "ATTACK", dmgMin: 10, dmgMax: 16, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "Black Lace Boost",   kind: "BUFF",   buffDmgMin: 4, buffDmgMax: 8, armorMin: 12, armorMax: 12, sfxEvent: "enemy_buff" },
-        { weight: 30, name: "Kevlar Stance",      kind: "DEFEND", armorMin: 18, armorMax: 27, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Doom Doom Revolver", kind: "ATTACK", dmgMin: 8, dmgMax: 12, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Black Lace Boost",   kind: "BUFF",   buffDmgMin: 3, buffDmgMax: 6, armorMin: 9, armorMax: 9, sfxEvent: "enemy_buff" },
+        { weight: 30, name: "Kevlar Stance",      kind: "DEFEND", armorMin: 14, armorMax: 20, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "hans_otto", name: "Hans Otto", faction: "Maelstrom", tier: "ELITE", act: 1, augmented: true,
-      hpBase: 147, hpMin: 128, hpMax: 168, armorBase: 24, armorMin: 18, armorMax: 30,
+      hpBase: 110, hpMin: 96, hpMax: 126, armorBase: 18, armorMin: 14, armorMax: 22,
       xp: 60, eddies: 42, ascii: "[o_X] [Hans]",
       portraitAsset: "enemies/maelstrom/portraits/hans_otto_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 45, name: "Clinic Saw Strike", kind: "ATTACK", dmgMin: 14, dmgMax: 21, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Stim Patch",        kind: "HEAL",   healMin: 14, healMax: 21, armorMin: 9, armorMax: 15, sfxEvent: "enemy_heal" },
-        { weight: 25, name: "Chrome Lock",       kind: "DEFEND", armorMin: 15, armorMax: 22, sfxEvent: "enemy_armor_up" }
+        { weight: 45, name: "Clinic Saw Strike", kind: "ATTACK", dmgMin: 10, dmgMax: 16, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Stim Patch",        kind: "HEAL",   healMin: 10, healMax: 16, armorMin: 7, armorMax: 11, sfxEvent: "enemy_heal" },
+        { weight: 25, name: "Chrome Lock",       kind: "DEFEND", armorMin: 11, armorMax: 16, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "othmar_brasi", name: "Othmar Brasi", faction: "Maelstrom", tier: "ELITE", act: 1, augmented: true,
-      hpBase: 153, hpMin: 132, hpMax: 174, armorBase: 27, armorMin: 21, armorMax: 33,
+      hpBase: 115, hpMin: 99, hpMax: 130, armorBase: 20, armorMin: 16, armorMax: 25,
       xp: 62, eddies: 46, ascii: "[o_O] [Brasi]",
       portraitAsset: "enemies/maelstrom/portraits/othmar_brasi_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 45, name: "Maelstrom Shotgun", kind: "ATTACK", dmgMin: 15, dmgMax: 22, hits: 1, actionFx: "bullet", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "Black Lace Surge",  kind: "BUFF",   buffDmgMin: 3, buffDmgMax: 6, armorMin: 12, armorMax: 18, sfxEvent: "enemy_buff" },
-        { weight: 25, name: "Iron Brace",        kind: "DEFEND", armorMin: 18, armorMax: 26, sfxEvent: "enemy_armor_up" }
+        { weight: 45, name: "Maelstrom Shotgun", kind: "ATTACK", dmgMin: 11, dmgMax: 16, hits: 1, actionFx: "bullet", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Black Lace Surge",  kind: "BUFF",   buffDmgMin: 2, buffDmgMax: 4, armorMin: 9, armorMax: 14, sfxEvent: "enemy_buff" },
+        { weight: 25, name: "Iron Brace",        kind: "DEFEND", armorMin: 14, armorMax: 20, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "brandon_frost", name: "Brandon Frost", faction: "Maelstrom", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 218, hpMin: 192, hpMax: 243, armorBase: 39, armorMin: 30, armorMax: 48,
+      hpBase: 164, hpMin: 144, hpMax: 182, armorBase: 29, armorMin: 22, armorMax: 36,
       xp: 95, eddies: 78, ascii: "<[O_O]> [Frost]",
       portraitAsset: "enemies/maelstrom/portraits/brandon_frost_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "Pulse Carbine Salvo", kind: "ATTACK", dmgMin: 9, dmgMax: 14, hits: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 30, name: "Thermal Overdrive",   kind: "DAEMON", dmgMin: 12, dmgMax: 18, hits: 1, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
-        { weight: 30, name: "Chrome Fortress",     kind: "DEFEND", armorMin: 22, armorMax: 33, buffDmgMin: 3, buffDmgMax: 3, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Pulse Carbine Salvo", kind: "ATTACK", dmgMin: 7, dmgMax: 10, hits: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Thermal Overdrive",   kind: "DAEMON", dmgMin: 9, dmgMax: 14, hits: 1, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
+        { weight: 30, name: "Chrome Fortress",     kind: "DEFEND", armorMin: 16, armorMax: 25, buffDmgMin: 2, buffDmgMax: 2, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "royce", name: "Royce", faction: "Maelstrom", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 285, hpMin: 255, hpMax: 315, armorBase: 63, armorMin: 54, armorMax: 72,
+      hpBase: 214, hpMin: 191, hpMax: 236, armorBase: 47, armorMin: 40, armorMax: 54,
       xp: 125, eddies: 105, ascii: "|[O_O]| [Boss]",
       portraitAsset: "enemies/maelstrom/portraits/royce_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 35, name: "Heavy Cannon",  kind: "ATTACK", dmgMin: 22, dmgMax: 32, hits: 1, actionFx: "explode", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "Thermal Laser", kind: "DAEMON", dmgMin: 15, dmgMax: 22, hits: 1, status: "BURN", statusStacks: 3, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
-        { weight: 35, name: "Exo-Shield",    kind: "DEFEND", armorMin: 36, armorMax: 52, buffDmgMin: 3, buffDmgMax: 3, sfxEvent: "enemy_armor_up" }
+        { weight: 35, name: "Heavy Cannon",  kind: "ATTACK", dmgMin: 16, dmgMax: 24, hits: 1, actionFx: "explode", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Thermal Laser", kind: "DAEMON", dmgMin: 11, dmgMax: 16, hits: 1, status: "BURN", statusStacks: 3, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
+        { weight: 35, name: "Exo-Shield",    kind: "DEFEND", armorMin: 27, armorMax: 39, buffDmgMin: 2, buffDmgMax: 2, sfxEvent: "enemy_armor_up" }
       ]
     },
 
@@ -187,32 +187,32 @@ window.NCS_ENEMIES = (() => {
     // ========================================================================
     {
       id: "tyger_thug", name: "Tyger Claws Thug", faction: "Tyger Claws", tier: "NORM", act: 1, augmented: false,
-      hpBase: 60, hpMin: 51, hpMax: 69, armorBase: 9, armorMin: 6, armorMax: 12,
+      hpBase: 45, hpMin: 38, hpMax: 52, armorBase: 7, armorMin: 4, armorMax: 9,
       xp: 19, eddies: 10, ascii: ">[o_o]< [Tygr]",
       actions: [
-        { weight: 45, name: "Smart SMG Burst", kind: "ATTACK", dmgMin: 3, dmgMax: 6, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 30, name: "Street Taunt",    kind: "DEFEND", armorMin: 8, armorMax: 14, sfxEvent: "enemy_armor_up" },
-        { weight: 25, name: "Quick Slash",     kind: "ATTACK", dmgMin: 9, dmgMax: 14, hits: 1, status: "BLEED", statusStacks: 1, actionFx: "blood", sfxEvent: "weapon_edged" }
+        { weight: 45, name: "Smart SMG Burst", kind: "ATTACK", dmgMin: 2, dmgMax: 4, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Street Taunt",    kind: "DEFEND", armorMin: 6, armorMax: 10, sfxEvent: "enemy_armor_up" },
+        { weight: 25, name: "Quick Slash",     kind: "ATTACK", dmgMin: 7, dmgMax: 10, hits: 1, status: "BLEED", statusStacks: 1, actionFx: "blood", sfxEvent: "weapon_edged" }
       ]
     },
     {
       id: "tyger_racketeer", name: "Tyger Claws Racketeer", faction: "Tyger Claws", tier: "NORM", act: 1, augmented: false,
-      hpBase: 66, hpMin: 56, hpMax: 76, armorBase: 12, armorMin: 9, armorMax: 15,
+      hpBase: 50, hpMin: 42, hpMax: 57, armorBase: 9, armorMin: 7, armorMax: 11,
       xp: 22, eddies: 13, ascii: "/[o_o]\\ [Rack]",
       actions: [
-        { weight: 45, name: "Katana Slash", kind: "ATTACK", dmgMin: 10, dmgMax: 16, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Evasive Step", kind: "DEFEND", armorMin: 10, armorMax: 16, sfxEvent: "enemy_armor_up" },
-        { weight: 25, name: "Twin Kunai",   kind: "ATTACK", dmgMin: 6, dmgMax: 9, hits: 2, actionFx: "blood", sfxEvent: "weapon_edged" }
+        { weight: 45, name: "Katana Slash", kind: "ATTACK", dmgMin: 8, dmgMax: 12, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Evasive Step", kind: "DEFEND", armorMin: 8, armorMax: 12, sfxEvent: "enemy_armor_up" },
+        { weight: 25, name: "Twin Kunai",   kind: "ATTACK", dmgMin: 4, dmgMax: 7, hits: 2, actionFx: "blood", sfxEvent: "weapon_edged" }
       ]
     },
     {
       id: "tyger_netrunner", name: "Tyger Claws Netrunner", faction: "Tyger Claws", tier: "NORM", act: 1, augmented: true,
-      hpBase: 60, hpMin: 51, hpMax: 69, armorBase: 8, armorMin: 4, armorMax: 10,
+      hpBase: 45, hpMin: 38, hpMax: 52, armorBase: 6, armorMin: 3, armorMax: 8,
       xp: 25, eddies: 15, ascii: ">[o_o]< [T-Net]",
       actions: [
-        { weight: 40, name: "Upload Short Circuit", kind: "DAEMON", dmgMin: 9, dmgMax: 15, hits: 1, status: "SHOCK", statusStacks: 1, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
-        { weight: 30, name: "Ping + Shield",        kind: "DEFEND", armorMin: 9, armorMax: 15, buffDmgPct: 0.15, sfxEvent: "enemy_armor_up" },
-        { weight: 30, name: "Reboot Optics",        kind: "DAEMON", dmgMin: 6, dmgMax: 9, hits: 1, status: "BLIND", statusStacks: 1, actionFx: "shock", sfxEvent: "enemy_daemon_cast" }
+        { weight: 40, name: "Upload Short Circuit", kind: "DAEMON", dmgMin: 7, dmgMax: 11, hits: 1, status: "SHOCK", statusStacks: 1, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
+        { weight: 30, name: "Ping + Shield",        kind: "DEFEND", armorMin: 7, armorMax: 11, buffDmgPct: 0.15, sfxEvent: "enemy_armor_up" },
+        { weight: 30, name: "Reboot Optics",        kind: "DAEMON", dmgMin: 4, dmgMax: 7, hits: 1, status: "BLIND", statusStacks: 1, actionFx: "shock", sfxEvent: "enemy_daemon_cast" }
       ]
     },
     {
@@ -227,45 +227,45 @@ window.NCS_ENEMIES = (() => {
     },
     {
       id: "tyger_blitzer", name: "Tyger Claws Blitzer", aliases: ["Blitzer", "Sobotka"], faction: "Tyger Claws", tier: "ELITE", act: 1, augmented: true,
-      hpBase: 158, hpMin: 135, hpMax: 180, armorBase: 27, armorMin: 21, armorMax: 33,
+      hpBase: 118, hpMin: 101, hpMax: 135, armorBase: 20, armorMin: 16, armorMax: 25,
       xp: 65, eddies: 48, ascii: "<<o_o>> [Bltz]",
       actions: [
-        { weight: 40, name: "Sandevistan Rush", kind: "ATTACK", dmgMin: 9, dmgMax: 15, hits: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Smart-Link Volley", kind: "ATTACK", dmgMin: 16, dmgMax: 24, hits: 1, actionFx: "bullet", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "Kerenzikov Dodge",  kind: "DEFEND", armorMin: 18, armorMax: 27, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Sandevistan Rush", kind: "ATTACK", dmgMin: 7, dmgMax: 11, hits: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Smart-Link Volley", kind: "ATTACK", dmgMin: 12, dmgMax: 18, hits: 1, actionFx: "bullet", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Kerenzikov Dodge",  kind: "DEFEND", armorMin: 14, armorMax: 20, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "hiroto_saiki", name: "Hiroto Saiki", faction: "Tyger Claws", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 202, hpMin: 177, hpMax: 228, armorBase: 33, armorMin: 27, armorMax: 39,
+      hpBase: 152, hpMin: 133, hpMax: 171, armorBase: 25, armorMin: 20, armorMax: 29,
       xp: 90, eddies: 72, ascii: "{o_O} [Saiki]",
       portraitAsset: "enemies/tyger_claws/portraits/hiroto_saiki_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "Pinewood Katana Flurry", kind: "ATTACK", dmgMin: 9, dmgMax: 14, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Smart Pistol Lock",      kind: "ATTACK", dmgMin: 16, dmgMax: 22, hits: 1, actionFx: "bullet", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "Neon Counter-Stance",    kind: "DEFEND", armorMin: 21, armorMax: 30, buffDmgMin: 3, buffDmgMax: 3, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Pinewood Katana Flurry", kind: "ATTACK", dmgMin: 7, dmgMax: 10, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Smart Pistol Lock",      kind: "ATTACK", dmgMin: 12, dmgMax: 16, hits: 1, actionFx: "bullet", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Neon Counter-Stance",    kind: "DEFEND", armorMin: 16, armorMax: 22, buffDmgMin: 2, buffDmgMax: 2, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "keisuke_kagawa", name: "Keisuke Kagawa", faction: "Tyger Claws", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 213, hpMin: 188, hpMax: 240, armorBase: 36, armorMin: 28, armorMax: 44,
+      hpBase: 160, hpMin: 141, hpMax: 180, armorBase: 27, armorMin: 21, armorMax: 33,
       xp: 92, eddies: 75, ascii: "{O_o} [Kagawa]",
       portraitAsset: "enemies/tyger_claws/portraits/keisuke_kagawa_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "Backroom SMG Sweep", kind: "ATTACK", dmgMin: 8, dmgMax: 10, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 30, name: "Yakuza Blade Draw",  kind: "ATTACK", dmgMin: 18, dmgMax: 26, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Barroom Guard",      kind: "DEFEND", armorMin: 21, armorMax: 33, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Backroom SMG Sweep", kind: "ATTACK", dmgMin: 6, dmgMax: 8, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Yakuza Blade Draw",  kind: "ATTACK", dmgMin: 14, dmgMax: 20, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Barroom Guard",      kind: "DEFEND", armorMin: 16, armorMax: 25, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "jotaro_shobo", name: "Jotaro Shobo", faction: "Tyger Claws", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 248, hpMin: 222, hpMax: 273, armorBase: 45, armorMin: 38, armorMax: 52,
+      hpBase: 186, hpMin: 166, hpMax: 205, armorBase: 34, armorMin: 28, armorMax: 39,
       xp: 110, eddies: 95, ascii: "{O_O} [Shobo]",
       portraitAsset: "enemies/tyger_claws/portraits/jotaro_shobo_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 35, name: "BD Torture Shock", kind: "DAEMON", dmgMin: 16, dmgMax: 26, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
-        { weight: 35, name: "Guard Summon",     kind: "DEFEND", armorMin: 24, armorMax: 36, sfxEvent: "enemy_armor_up" },
-        { weight: 30, name: "Katana Execute",   kind: "ATTACK", dmgMin: 24, dmgMax: 34, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" }
+        { weight: 35, name: "BD Torture Shock", kind: "DAEMON", dmgMin: 12, dmgMax: 20, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
+        { weight: 35, name: "Guard Summon",     kind: "DEFEND", armorMin: 18, armorMax: 27, sfxEvent: "enemy_armor_up" },
+        { weight: 30, name: "Katana Execute",   kind: "ATTACK", dmgMin: 18, dmgMax: 26, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" }
       ]
     },
 
@@ -274,22 +274,22 @@ window.NCS_ENEMIES = (() => {
     // ========================================================================
     {
       id: "militech_trooper", name: "Militech Trooper", faction: "Militech", tier: "NORM", act: 1, augmented: false,
-      hpBase: 72, hpMin: 60, hpMax: 84, armorBase: 22, armorMin: 18, armorMax: 27,
+      hpBase: 54, hpMin: 45, hpMax: 63, armorBase: 16, armorMin: 14, armorMax: 20,
       xp: 25, eddies: 15, ascii: "[===] [Mil]",
       actions: [
-        { weight: 45, name: "Ajax Rifle",     kind: "ATTACK", dmgMin: 8, dmgMax: 10, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
-        { weight: 35, name: "Tactical Cover", kind: "DEFEND", armorMin: 12, armorMax: 20, sfxEvent: "enemy_armor_up" },
-        { weight: 20, name: "Flashbang",      kind: "DAEMON", dmgMin: 8, dmgMax: 12, hits: 1, status: "BLIND", statusStacks: 1, actionFx: "explode", sfxEvent: "enemy_daemon_cast" }
+        { weight: 45, name: "Ajax Rifle",     kind: "ATTACK", dmgMin: 6, dmgMax: 8, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
+        { weight: 35, name: "Tactical Cover", kind: "DEFEND", armorMin: 9, armorMax: 15, sfxEvent: "enemy_armor_up" },
+        { weight: 20, name: "Flashbang",      kind: "DAEMON", dmgMin: 6, dmgMax: 9, hits: 1, status: "BLIND", statusStacks: 1, actionFx: "explode", sfxEvent: "enemy_daemon_cast" }
       ]
     },
     {
       id: "militech_drone", name: "Militech Combat Drone", faction: "Militech", tier: "NORM", act: 1, augmented: true,
-      hpBase: 48, hpMin: 40, hpMax: 56, armorBase: 22, armorMin: 18, armorMax: 27,
+      hpBase: 36, hpMin: 30, hpMax: 42, armorBase: 16, armorMin: 14, armorMax: 20,
       xp: 20, eddies: 11, ascii: "[=o=] [Drone]",
       portraitAsset: "enemies/militech/portraits/security_turret_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 45, name: "Gatling Burst", kind: "ATTACK", dmgMin: 4, dmgMax: 8, hits: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 35, name: "Self-Repair",   kind: "HEAL",   healMin: 9, healMax: 15, armorMin: 8, armorMax: 12, sfxEvent: "enemy_heal" },
+        { weight: 45, name: "Gatling Burst", kind: "ATTACK", dmgMin: 3, dmgMax: 6, hits: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 35, name: "Self-Repair",   kind: "HEAL",   healMin: 7, healMax: 11, armorMin: 6, armorMax: 9, sfxEvent: "enemy_heal" },
         { weight: 20, name: "Target Lock",   kind: "BUFF",   buffDmgPct: 0.20, sfxEvent: "enemy_buff" }
       ]
     },
@@ -325,12 +325,12 @@ window.NCS_ENEMIES = (() => {
     },
     {
       id: "meredith_stout", name: "Meredith Stout / Tactical Squad", faction: "Militech", tier: "BOSS", act: 1, augmented: false,
-      hpBase: 262, hpMin: 232, hpMax: 292, armorBase: 52, armorMin: 44, armorMax: 62,
+      hpBase: 196, hpMin: 174, hpMax: 219, armorBase: 39, armorMin: 33, armorMax: 46,
       xp: 125, eddies: 120, ascii: "{M_S} [Boss]",
       actions: [
-        { weight: 35, name: "Squad Volley",     kind: "ATTACK", dmgMin: 8, dmgMax: 10, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 30, name: "Corpo Strike",     kind: "ATTACK", dmgMin: 22, dmgMax: 32, hits: 1, actionFx: "bullet", sfxEvent: "enemy_attack" },
-        { weight: 35, name: "Tactical Phalanx", kind: "DEFEND", armorMin: 27, armorMax: 39, buffDmgMin: 3, buffDmgMax: 3, sfxEvent: "enemy_armor_up" }
+        { weight: 35, name: "Squad Volley",     kind: "ATTACK", dmgMin: 6, dmgMax: 8, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Corpo Strike",     kind: "ATTACK", dmgMin: 16, dmgMax: 24, hits: 1, actionFx: "bullet", sfxEvent: "enemy_attack" },
+        { weight: 35, name: "Tactical Phalanx", kind: "DEFEND", armorMin: 20, armorMax: 29, buffDmgMin: 2, buffDmgMax: 2, sfxEvent: "enemy_armor_up" }
       ]
     },
 
@@ -339,35 +339,35 @@ window.NCS_ENEMIES = (() => {
     // ========================================================================
     {
       id: "arasaka_guard", name: "Arasaka Guard", faction: "Arasaka", tier: "NORM", act: 1, augmented: false,
-      hpBase: 78, hpMin: 66, hpMax: 90, armorBase: 24, armorMin: 20, armorMax: 28,
+      hpBase: 58, hpMin: 50, hpMax: 68, armorBase: 18, armorMin: 15, armorMax: 21,
       xp: 28, eddies: 18, ascii: "[o_o] [Aras]",
       portraitAsset: "enemies/arasaka/portraits/arasaka_guard_01_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 45, name: "Masamune Burst", kind: "ATTACK", dmgMin: 4, dmgMax: 8, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 35, name: "Ballistic Vest", kind: "DEFEND", armorMin: 15, armorMax: 22, sfxEvent: "enemy_armor_up" },
-        { weight: 20, name: "Baton Strike",   kind: "ATTACK", dmgMin: 12, dmgMax: 18, hits: 1, actionFx: "impact", sfxEvent: "enemy_attack" }
+        { weight: 45, name: "Masamune Burst", kind: "ATTACK", dmgMin: 3, dmgMax: 6, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 35, name: "Ballistic Vest", kind: "DEFEND", armorMin: 11, armorMax: 16, sfxEvent: "enemy_armor_up" },
+        { weight: 20, name: "Baton Strike",   kind: "ATTACK", dmgMin: 9, dmgMax: 14, hits: 1, actionFx: "impact", sfxEvent: "enemy_attack" }
       ]
     },
     {
       id: "arasaka_enforcer", name: "Arasaka Armored Enforcer", aliases: ["Arasaka Enforcer"], faction: "Arasaka", tier: "ELITE", act: 1, augmented: true,
-      hpBase: 177, hpMin: 150, hpMax: 202, armorBase: 39, armorMin: 30, armorMax: 48,
+      hpBase: 133, hpMin: 112, hpMax: 152, armorBase: 29, armorMin: 22, armorMax: 36,
       xp: 72, eddies: 58, ascii: "[[o_o]] [Enf]",
       portraitAsset: "enemies/arasaka/portraits/arasaka_guard_02_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "Shingen Smart Burst", kind: "ATTACK", dmgMin: 8, dmgMax: 12, hits: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 35, name: "Arasaka Riot Wall",   kind: "DEFEND", armorMin: 21, armorMax: 33, sfxEvent: "enemy_armor_up" },
-        { weight: 25, name: "Shock Baton Slam",    kind: "DAEMON", dmgMin: 14, dmgMax: 20, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" }
+        { weight: 40, name: "Shingen Smart Burst", kind: "ATTACK", dmgMin: 6, dmgMax: 9, hits: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 35, name: "Arasaka Riot Wall",   kind: "DEFEND", armorMin: 16, armorMax: 25, sfxEvent: "enemy_armor_up" },
+        { weight: 25, name: "Shock Baton Slam",    kind: "DAEMON", dmgMin: 10, dmgMax: 15, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" }
       ]
     },
     {
       id: "arasaka_heavy_mech", name: "Arasaka Heavy Mech", faction: "Arasaka", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 322, hpMin: 285, hpMax: 360, armorBase: 69, armorMin: 57, armorMax: 81,
+      hpBase: 242, hpMin: 214, hpMax: 270, armorBase: 52, armorMin: 43, armorMax: 61,
       xp: 140, eddies: 120, ascii: "[|A_M|] [MECH]",
       portraitAsset: "enemies/arasaka/portraits/arasaka_heavy_mech_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 35, name: "Lobby Autocannon",    kind: "ATTACK", dmgMin: 12, dmgMax: 16, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "EMP Shockwave",       kind: "DAEMON", dmgMin: 16, dmgMax: 24, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
-        { weight: 35, name: "Titanium Bulwark",    kind: "DEFEND", armorMin: 33, armorMax: 51, buffDmgMin: 3, buffDmgMax: 4, sfxEvent: "enemy_armor_up" }
+        { weight: 35, name: "Lobby Autocannon",    kind: "ATTACK", dmgMin: 9, dmgMax: 12, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "EMP Shockwave",       kind: "DAEMON", dmgMin: 12, dmgMax: 18, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
+        { weight: 35, name: "Titanium Bulwark",    kind: "DEFEND", armorMin: 25, armorMax: 38, buffDmgMin: 2, buffDmgMax: 3, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
@@ -437,13 +437,13 @@ window.NCS_ENEMIES = (() => {
     // ========================================================================
     {
       id: "lt_mower", name: "Cyberpsycho: Lt. Mower", aliases: ["Lt. Mower"], faction: "Cyberpsycho", tier: "ELITE", act: 1, augmented: true,
-      hpBase: 142, hpMin: 120, hpMax: 165, armorBase: 30, armorMin: 24, armorMax: 36,
+      hpBase: 106, hpMin: 90, hpMax: 124, armorBase: 22, armorMin: 18, armorMax: 27,
       xp: 60, eddies: 42, ascii: "<<[\\o/]>> [Psy]",
       portraitAsset: "enemies/militech/portraits/lt-_mower_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 35, name: "Sandevistan Dash", kind: "ATTACK", dmgMin: 15, dmgMax: 22, hits: 1, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 35, name: "EMP Wave",         kind: "DAEMON", dmgMin: 9, dmgMax: 15, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
-        { weight: 30, name: "Mantis Evade",     kind: "DEFEND", armorMin: 15, armorMax: 24, dmgMin: 4, dmgMax: 8, hits: 2, actionFx: "blood", sfxEvent: "enemy_armor_up" }
+        { weight: 35, name: "Sandevistan Dash", kind: "ATTACK", dmgMin: 11, dmgMax: 16, hits: 1, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 35, name: "EMP Wave",         kind: "DAEMON", dmgMin: 7, dmgMax: 11, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
+        { weight: 30, name: "Mantis Evade",     kind: "DEFEND", armorMin: 11, armorMax: 18, dmgMin: 3, dmgMax: 6, hits: 2, actionFx: "blood", sfxEvent: "enemy_armor_up" }
       ]
     },
     {
@@ -462,134 +462,134 @@ window.NCS_ENEMIES = (() => {
     // ========================================================================
     {
       id: "matt_liaw", name: "Matt Liaw", aliases: ["Cyberpsycho: Matt Liaw"], faction: "Militech", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 175, hpMin: 155, hpMax: 195, armorBase: 32, armorMin: 26, armorMax: 38,
+      hpBase: 131, hpMin: 116, hpMax: 146, armorBase: 24, armorMin: 20, armorMax: 28,
       xp: 80, eddies: 58, ascii: "<<[M_L]>> [Psy]",
       portraitAsset: "enemies/militech/portraits/matt_liaw_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "Militech Precision Shot", kind: "ATTACK", dmgMin: 15, dmgMax: 23, hits: 1, piercing: true, actionFx: "bullet", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "Overwatch Suppression",   kind: "ATTACK", dmgMin: 6, dmgMax: 9, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 30, name: "Combat Stim Brace",       kind: "DEFEND", armorMin: 18, armorMax: 27, healMin: 8, healMax: 14, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Militech Precision Shot", kind: "ATTACK", dmgMin: 11, dmgMax: 17, hits: 1, piercing: true, actionFx: "bullet", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Overwatch Suppression",   kind: "ATTACK", dmgMin: 4, dmgMax: 7, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Combat Stim Brace",       kind: "DEFEND", armorMin: 14, armorMax: 20, healMin: 6, healMax: 10, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "alec_johnson", name: "Alec Johnson", aliases: ["Cyberpsycho: Alec Johnson"], faction: "Militech", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 186, hpMin: 165, hpMax: 207, armorBase: 34, armorMin: 28, armorMax: 40,
+      hpBase: 140, hpMin: 124, hpMax: 155, armorBase: 26, armorMin: 21, armorMax: 30,
       xp: 85, eddies: 62, ascii: "<<[A_J]>> [Psy]",
       portraitAsset: "enemies/militech/portraits/alec_johnson_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "Mantis Blitz",      kind: "ATTACK", dmgMin: 9, dmgMax: 14, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Optical Shockwave", kind: "DAEMON", dmgMin: 10, dmgMax: 16, hits: 1, status: "BLIND", statusStacks: 1, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
-        { weight: 30, name: "Chrome Surge",      kind: "DEFEND", armorMin: 18, armorMax: 26, buffDmgMin: 3, buffDmgMax: 3, sfxEvent: "enemy_buff" }
+        { weight: 40, name: "Mantis Blitz",      kind: "ATTACK", dmgMin: 7, dmgMax: 10, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Optical Shockwave", kind: "DAEMON", dmgMin: 8, dmgMax: 12, hits: 1, status: "BLIND", statusStacks: 1, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
+        { weight: 30, name: "Chrome Surge",      kind: "DEFEND", armorMin: 14, armorMax: 20, buffDmgMin: 2, buffDmgMax: 2, sfxEvent: "enemy_buff" }
       ]
     },
     {
       id: "lely_hein", name: "Lely Hein", aliases: ["Cyberpsycho: Lely Hein"], faction: "Maelstrom", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 178, hpMin: 158, hpMax: 198, armorBase: 30, armorMin: 24, armorMax: 36,
+      hpBase: 134, hpMin: 118, hpMax: 148, armorBase: 22, armorMin: 18, armorMax: 27,
       xp: 82, eddies: 60, ascii: "<<[L_H]>> [Psy]",
       portraitAsset: "enemies/maelstrom/portraits/lely_hein_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "Rail Tech Burst", kind: "ATTACK", dmgMin: 10, dmgMax: 15, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "Arc Discharge",   kind: "DAEMON", dmgMin: 12, dmgMax: 18, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
-        { weight: 30, name: "Railroad Cover",  kind: "DEFEND", armorMin: 18, armorMax: 27, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Rail Tech Burst", kind: "ATTACK", dmgMin: 8, dmgMax: 11, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Arc Discharge",   kind: "DAEMON", dmgMin: 9, dmgMax: 14, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
+        { weight: 30, name: "Railroad Cover",  kind: "DEFEND", armorMin: 14, armorMax: 20, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "ellis_carter", name: "Ellis Carter", aliases: ["Cyberpsycho: Ellis Carter"], faction: "Maelstrom", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 192, hpMin: 170, hpMax: 214, armorBase: 36, armorMin: 30, armorMax: 42,
+      hpBase: 144, hpMin: 128, hpMax: 160, armorBase: 27, armorMin: 22, armorMax: 32,
       xp: 88, eddies: 65, ascii: "<<[E_C]>> [Psy]",
       portraitAsset: "enemies/maelstrom/portraits/ellis_carter_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 45, name: "Carnage Shotgun Blast", kind: "ATTACK", dmgMin: 18, dmgMax: 26, hits: 1, actionFx: "explode", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "Berserk Cleave",        kind: "ATTACK", dmgMin: 9, dmgMax: 14, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 25, name: "Black Lace Overdose",   kind: "BUFF",   buffDmgMin: 4, buffDmgMax: 6, armorMin: 16, armorMax: 24, sfxEvent: "enemy_buff" }
+        { weight: 45, name: "Carnage Shotgun Blast", kind: "ATTACK", dmgMin: 14, dmgMax: 20, hits: 1, actionFx: "explode", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Berserk Cleave",        kind: "ATTACK", dmgMin: 7, dmgMax: 10, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 25, name: "Black Lace Overdose",   kind: "BUFF",   buffDmgMin: 3, buffDmgMax: 4, armorMin: 12, armorMax: 18, sfxEvent: "enemy_buff" }
       ]
     },
     {
       id: "the_twins", name: "The Twins (Esoterica Champs)", aliases: ["The Twins", "Esoterica Twins"], faction: "Unaffiliated", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 195, hpMin: 175, hpMax: 215, armorBase: 26, armorMin: 20, armorMax: 32,
+      hpBase: 146, hpMin: 131, hpMax: 161, armorBase: 20, armorMin: 15, armorMax: 24,
       xp: 85, eddies: 70, ascii: "(o_o)(o_o) [Twn]",
       portraitAsset: "enemies/unaffiliated/the_twins_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 45, name: "Synced Combo Flurry", kind: "ATTACK", dmgMin: 7, dmgMax: 11, hits: 3, actionFx: "impact", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "Twin Uppercut",       kind: "ATTACK", dmgMin: 16, dmgMax: 23, hits: 1, actionFx: "impact", sfxEvent: "enemy_attack" },
-        { weight: 25, name: "Mirrored Guard",      kind: "DEFEND", armorMin: 18, armorMax: 26, counter: 5, sfxEvent: "enemy_armor_up" }
+        { weight: 45, name: "Synced Combo Flurry", kind: "ATTACK", dmgMin: 5, dmgMax: 8, hits: 3, actionFx: "impact", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Twin Uppercut",       kind: "ATTACK", dmgMin: 12, dmgMax: 17, hits: 1, actionFx: "impact", sfxEvent: "enemy_attack" },
+        { weight: 25, name: "Mirrored Guard",      kind: "DEFEND", armorMin: 14, armorMax: 20, counter: 4, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "tom_ayer", name: "Tom Ayer", faction: "Maelstrom", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 185, hpMin: 164, hpMax: 206, armorBase: 34, armorMin: 28, armorMax: 40,
+      hpBase: 139, hpMin: 123, hpMax: 154, armorBase: 26, armorMin: 21, armorMax: 30,
       xp: 86, eddies: 68, ascii: "[O_O] [Ayer]",
       portraitAsset: "enemies/maelstrom/portraits/tom_ayer_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "Psalm Incendiary Burst", kind: "ATTACK", dmgMin: 6, dmgMax: 9, hits: 3, status: "BURN", statusStacks: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 30, name: "Thermal Rush",           kind: "DAEMON", dmgMin: 12, dmgMax: 18, hits: 1, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
-        { weight: 30, name: "Dockyard Plating",       kind: "DEFEND", armorMin: 20, armorMax: 28, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Psalm Incendiary Burst", kind: "ATTACK", dmgMin: 4, dmgMax: 7, hits: 3, status: "BURN", statusStacks: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Thermal Rush",           kind: "DAEMON", dmgMin: 9, dmgMax: 14, hits: 1, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
+        { weight: 30, name: "Dockyard Plating",       kind: "DEFEND", armorMin: 15, armorMax: 21, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "yelena_sidorova", name: "Yelena Sidorova", faction: "Scavengers", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 178, hpMin: 158, hpMax: 198, armorBase: 28, armorMin: 22, armorMax: 34,
+      hpBase: 134, hpMin: 118, hpMax: 148, armorBase: 21, armorMin: 16, armorMax: 26,
       xp: 84, eddies: 66, ascii: "[X_o] [Yelena]",
       portraitAsset: "enemies/scavengers/portraits/yelena_sidorova_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 45, name: "Buzzsaw Cover-Piercer", kind: "ATTACK", dmgMin: 7, dmgMax: 10, hits: 3, piercing: true, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 30, name: "Scav Shredder",         kind: "ATTACK", dmgMin: 14, dmgMax: 20, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "enemy_attack" },
-        { weight: 25, name: "Barricade Shield",      kind: "DEFEND", armorMin: 18, armorMax: 26, sfxEvent: "enemy_armor_up" }
+        { weight: 45, name: "Buzzsaw Cover-Piercer", kind: "ATTACK", dmgMin: 5, dmgMax: 8, hits: 3, piercing: true, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Scav Shredder",         kind: "ATTACK", dmgMin: 10, dmgMax: 15, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "enemy_attack" },
+        { weight: 25, name: "Barricade Shield",      kind: "DEFEND", armorMin: 14, armorMax: 20, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "gottfrid_persson", name: "Gottfrid & Fredrik Persson", aliases: ["Gottfrid Persson", "Fredrik Persson"], faction: "Maelstrom", tier: "ELITE", act: 1, augmented: true,
-      hpBase: 148, hpMin: 128, hpMax: 168, armorBase: 24, armorMin: 18, armorMax: 30,
+      hpBase: 111, hpMin: 96, hpMax: 126, armorBase: 18, armorMin: 14, armorMax: 22,
       xp: 64, eddies: 48, ascii: "[BD_X] [Persson]",
       portraitAsset: "enemies/maelstrom/portraits/gottfrid_persson_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "BD Neural Spike", kind: "DAEMON", dmgMin: 11, dmgMax: 16, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
-        { weight: 30, name: "Panic Sidearm",   kind: "ATTACK", dmgMin: 8, dmgMax: 12, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "Studio Lockdown", kind: "DEFEND", armorMin: 16, armorMax: 24, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "BD Neural Spike", kind: "DAEMON", dmgMin: 8, dmgMax: 12, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
+        { weight: 30, name: "Panic Sidearm",   kind: "ATTACK", dmgMin: 6, dmgMax: 9, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Studio Lockdown", kind: "DEFEND", armorMin: 12, armorMax: 18, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "taki_kenmochi", name: "Taki Kenmochi", faction: "Tyger Claws", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 196, hpMin: 174, hpMax: 218, armorBase: 32, armorMin: 26, armorMax: 38,
+      hpBase: 147, hpMin: 130, hpMax: 164, armorBase: 24, armorMin: 20, armorMax: 28,
       xp: 90, eddies: 72, ascii: "{T_K} [Taki]",
       portraitAsset: "enemies/tyger_claws/portraits/taki_kenmochi_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "Smart Shingen Burst", kind: "ATTACK", dmgMin: 7, dmgMax: 10, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 30, name: "Back-Alley Katana",   kind: "ATTACK", dmgMin: 16, dmgMax: 23, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Kabuki Guard",        kind: "DEFEND", armorMin: 20, armorMax: 28, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Smart Shingen Burst", kind: "ATTACK", dmgMin: 5, dmgMax: 8, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Back-Alley Katana",   kind: "ATTACK", dmgMin: 12, dmgMax: 17, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Kabuki Guard",        kind: "DEFEND", armorMin: 15, armorMax: 21, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "jun_azegami", name: "Jun Azegami", faction: "Tyger Claws", tier: "ELITE", act: 1, augmented: true,
-      hpBase: 158, hpMin: 138, hpMax: 178, armorBase: 27, armorMin: 21, armorMax: 33,
+      hpBase: 118, hpMin: 104, hpMax: 134, armorBase: 20, armorMin: 16, armorMax: 25,
       xp: 68, eddies: 52, ascii: "{J_A} [Jun]",
       portraitAsset: "enemies/tyger_claws/portraits/jun_azegami_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 45, name: "Crimson Katana Draw", kind: "ATTACK", dmgMin: 14, dmgMax: 21, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Smart Pistol Volley", kind: "ATTACK", dmgMin: 7, dmgMax: 11, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
-        { weight: 25, name: "Neon Evade",          kind: "DEFEND", armorMin: 16, armorMax: 24, sfxEvent: "enemy_armor_up" }
+        { weight: 45, name: "Crimson Katana Draw", kind: "ATTACK", dmgMin: 10, dmgMax: 16, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Smart Pistol Volley", kind: "ATTACK", dmgMin: 5, dmgMax: 8, hits: 2, actionFx: "bullet", sfxEvent: "enemy_attack" },
+        { weight: 25, name: "Neon Evade",          kind: "DEFEND", armorMin: 12, armorMax: 18, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "kenji_sakura", name: "Kenji Sakura", faction: "Tyger Claws", tier: "ELITE", act: 1, augmented: true,
-      hpBase: 162, hpMin: 142, hpMax: 182, armorBase: 28, armorMin: 22, armorMax: 34,
+      hpBase: 122, hpMin: 106, hpMax: 136, armorBase: 21, armorMin: 16, armorMax: 26,
       xp: 70, eddies: 54, ascii: "{K_S} [Kenji]",
       portraitAsset: "enemies/tyger_claws/portraits/kenji_sakura_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "Portside SMG Sweep", kind: "ATTACK", dmgMin: 6, dmgMax: 9, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
-        { weight: 35, name: "Wakizashi Slash",    kind: "ATTACK", dmgMin: 15, dmgMax: 22, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 25, name: "Smuggler Brace",     kind: "DEFEND", armorMin: 18, armorMax: 26, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Portside SMG Sweep", kind: "ATTACK", dmgMin: 4, dmgMax: 7, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 35, name: "Wakizashi Slash",    kind: "ATTACK", dmgMin: 11, dmgMax: 16, hits: 1, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 25, name: "Smuggler Brace",     kind: "DEFEND", armorMin: 14, armorMax: 20, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
       id: "marcus_ichida", name: "Marcus Ichida", faction: "Tyger Claws", tier: "BOSS", act: 1, augmented: true,
-      hpBase: 205, hpMin: 182, hpMax: 228, armorBase: 34, armorMin: 28, armorMax: 40,
+      hpBase: 154, hpMin: 136, hpMax: 171, armorBase: 26, armorMin: 21, armorMax: 30,
       xp: 92, eddies: 75, ascii: "{M_I} [Ichida]",
       portraitAsset: "enemies/tyger_claws/portraits/marcus_ichida_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 40, name: "Aoba Katana Storm", kind: "ATTACK", dmgMin: 10, dmgMax: 15, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
-        { weight: 30, name: "Optics Disruptor",  kind: "DAEMON", dmgMin: 10, dmgMax: 15, hits: 1, status: "BLIND", statusStacks: 1, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
-        { weight: 30, name: "Dragon Stance",     kind: "DEFEND", armorMin: 21, armorMax: 30, counter: 6, sfxEvent: "enemy_armor_up" }
+        { weight: 40, name: "Aoba Katana Storm", kind: "ATTACK", dmgMin: 8, dmgMax: 11, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Optics Disruptor",  kind: "DAEMON", dmgMin: 8, dmgMax: 11, hits: 1, status: "BLIND", statusStacks: 1, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
+        { weight: 30, name: "Dragon Stance",     kind: "DEFEND", armorMin: 16, armorMax: 22, counter: 4, sfxEvent: "enemy_armor_up" }
       ]
     },
 
@@ -641,14 +641,14 @@ window.NCS_ENEMIES = (() => {
       ]
     },
     {
-      id: "blake_croyle", name: "Blake Croyle", faction: "Animals", tier: "ELITE", act: 2, augmented: true,
-      hpBase: 240, hpMin: 212, hpMax: 268, armorBase: 32, armorMin: 26, armorMax: 38,
+      id: "blake_croyle", name: "Blake Croyle", faction: "Animals", tier: "ELITE", act: 1, augmented: true,
+      hpBase: 180, hpMin: 159, hpMax: 201, armorBase: 24, armorMin: 20, armorMax: 28,
       xp: 105, eddies: 88, ascii: "(B_C) [Anim]",
       portraitAsset: "enemies/animals/portraits/blake_croyle_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
-        { weight: 45, name: "Gorilla Slam",  kind: "ATTACK", dmgMin: 24, dmgMax: 34, hits: 1, actionFx: "impact", sfxEvent: "enemy_attack" },
-        { weight: 30, name: "Juice Overdrive", kind: "BUFF", buffDmgMin: 5, buffDmgMax: 7, healMin: 12, healMax: 18, sfxEvent: "enemy_buff" },
-        { weight: 25, name: "Steel Guard",   kind: "DEFEND", armorMin: 22, armorMax: 32, sfxEvent: "enemy_armor_up" }
+        { weight: 45, name: "Gorilla Slam",  kind: "ATTACK", dmgMin: 18, dmgMax: 26, hits: 1, actionFx: "impact", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Juice Overdrive", kind: "BUFF", buffDmgMin: 4, buffDmgMax: 5, healMin: 9, healMax: 14, sfxEvent: "enemy_buff" },
+        { weight: 25, name: "Steel Guard",   kind: "DEFEND", armorMin: 16, armorMax: 24, sfxEvent: "enemy_armor_up" }
       ]
     },
     {
