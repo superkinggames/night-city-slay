@@ -159,7 +159,7 @@ window.NCS_CATALOG = (() => {
     {
       id: "untitled_18_brancesi", name: "Untitled 18 - Brancesi, 2021", category: "Quest / Currency", rarity: "Iconic",
       cost: 0, ramCost: 0, inCombatOnly: false, icon: "[ART$]",
-      spriteAsset: null,
+      spriteAsset: "items/untitled_18_-_brancesi_2021_runner_v_emblem_22x16.json",
       sfxEvent: "ui_select", vfxType: "itemBoost",
       effect: { eddies: 250 },
       desc: "Redeem high-value art piece for +250 E$ anytime.",
@@ -168,7 +168,7 @@ window.NCS_CATALOG = (() => {
     {
       id: "ozobs_nose", name: "Ozob's Nose", category: "Throwable", rarity: "Iconic",
       cost: 95, ramCost: 1, inCombatOnly: true, icon: "[o*o]",
-      spriteAsset: null,
+      spriteAsset: "items/ozob_s_nose_runner_v_emblem_22x16.json",
       sfxEvent: "item_frag", vfxType: "burn", actionFx: "explode",
       effect: { aoeDmg: 24, aoeStatus: "BURN", aoeStacks: 2, comicFlash: true, selfSplashDmg: 4 },
       desc: "Deal 24 Explosive DMG & 2 BURN to target + 1 above & below.",
@@ -279,22 +279,22 @@ window.NCS_CATALOG = (() => {
     // Original Act 1 Watson Gigs & Assaults
     { id: "g_pinewood", name: "Assault in Progress, Pinewood St.", location: "Pinewood Street", district: "Watson", faction: "Tyger Claws", battlesMin: 3, battlesMax: 4, elite: "Tyger Claws Blitzer", boss: "Hiroto Saiki", rewardItem: "Tyrosine Injector" },
     { id: "g_hippo", name: "Gig: Hippocratic Oath", location: "Clean Cut Clinic", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 5, elite: "Hans Otto", boss: null, rewardEddies: 120 },
-    { id: "g_cat", name: "Gig: Many Ways to Skin a Cat", location: "Revere Courier Services", district: "Watson", faction: "Tyger Claws", battlesMin: 4, battlesMax: 5, elite: "Tyger Claws Blitzer", boss: null, rewardEddies: 130 },
+    { id: "g_cat", name: "Gig: Many Ways to Skin a Cat", location: "Revere Courier Services", district: "Watson", faction: "Tyger Claws", battlesMin: 4, battlesMax: 5, elite: "Sobotka", boss: null, rewardEddies: 130 },
     { id: "g_monster", name: "Gig: Monster Hunt", location: "Ho-Oh Club", district: "Watson", faction: "Tyger Claws", battlesMin: 4, battlesMax: 6, elite: "Tyger Claws Blitzer", boss: "Jotaro Shobo", rewardEddies: 150 },
     { id: "g_wife", name: "Gig: We Have Your Wife", location: "Monkatana Workshop", district: "Westbrook", faction: "Tyger Claws", battlesMin: 3, battlesMax: 4, elite: "Tyger Claws Blitzer", boss: null, rewardCard: "Nue (Rare)" },
     { id: "g_rite", name: "Gig: Rite of Passage", location: "HeavenMed Clinic", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 5, elite: "Othmar Brasi", boss: "Brandon Frost", rewardEddies: 120 },
     { id: "g_keeps", name: "Gig: Playing for Keeps", location: "Kashuu Hanten Bar", district: "Watson", faction: "Tyger Claws", battlesMin: 3, battlesMax: 4, elite: null, boss: "Keisuke Kagawa", rewardEddies: 100 },
     { id: "g_charter1", name: "Assault in Progress, Charter St.", location: "Charter Street", district: "Watson", faction: "Tyger Claws", battlesMin: 2, battlesMax: 4, elite: "Tyger Claws Blitzer", boss: null, rewardItem: "Health Booster" },
-    { id: "g_charter2", name: "Assault in Progress, Industrial Site", location: "Industrial Site", district: "Watson", faction: "Scavengers", secondaryFaction: "Tyger Claws", battlesMin: 3, battlesMax: 5, elite: "Tyger Claws Blitzer", boss: "Peter Upmann", rewardCard: "M251s Ajax" },
+    { id: "g_charter2", name: "Assault in Progress, Industrial Site", location: "Industrial Site", district: "Watson", faction: "Scavengers", secondaryFaction: "Tyger Claws", battlesMin: 3, battlesMax: 5, elite: "Tyger Claws Ozeki", boss: "Peter Upmann", rewardCard: "M251s Ajax" },
     { id: "g_malley", name: "Assault in Progress, Malley Place", location: "Malley Place Rooftop", district: "Watson", faction: "Tyger Claws", battlesMin: 3, battlesMax: 5, elite: "Tyger Claws Blitzer", boss: null, rewardItem: "RAM Jolt" },
     { id: "g_olive", name: "Gig: Olive Branch", location: "Kabuki Diner", district: "Westbrook", faction: "Tyger Claws", battlesMin: 2, battlesMax: 3, elite: "Tyger Claws Blitzer", boss: null, rewardEddies: 120 },
     { id: "g_death", name: "Gig: Until Death Do Us Part", location: "Westbrook Penthouse", district: "Westbrook", faction: "Militech", battlesMin: 2, battlesMax: 4, elite: null, boss: null, rewardEddies: 110 },
 
     // 5 Act 1-Available Watson Quests Moved from Act 2
-    { id: "g_sacrum", name: "Sacrum Profanum / Losing My Religion", location: "Northside Docks", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 5, elite: "Othmar Brasi", boss: null, rewardCard: "Fenrir" },
+    { id: "g_sacrum", name: "Sacrum Profanum / Losing My Religion", location: "Northside Docks", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 5, elite: "Othmar Brasi", boss: "Maelstrom Warehouse Leader", rewardCard: "Fenrir" },
     { id: "g_dirtybiz", name: "Gig: Dirty Biz", location: "Shipyard Way BD Studio", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 5, elite: "Gottfrid & Fredrik Persson", boss: null, rewardEddies: 140 },
     { id: "g_neighbors", name: "Gig: Troublesome Neighbors", location: "Kabuki Residence", district: "Watson", faction: "Tyger Claws", battlesMin: 3, battlesMax: 5, elite: "Kenji Sakura", boss: "Taki Kenmochi", rewardEddies: 130 },
-    { id: "g_america", name: "Gig: Welcome To America", location: "Kabuki Port", district: "Watson", faction: "Militech", battlesMin: 3, battlesMax: 5, elite: "Kenji Sakura", boss: null, rewardCard: "Lexington (Rare)" },
+    { id: "g_america", name: "Gig: Welcome To America", location: "Kabuki Port", district: "Watson", faction: "Militech", battlesMin: 3, battlesMax: 5, elite: "Militech Field Engineer", boss: "Rick Young", rewardCard: "Lexington (Rare)" },
     { id: "g_shark", name: "Gig: Shark In The Water", location: "Aoba (Kabuki)", district: "Watson", faction: "Animals", secondaryFaction: "Tyger Claws", battlesMin: 3, battlesMax: 5, elite: "Blake Croyle", boss: "Marcus Ichida", rewardEddies: 140 },
 
     // 10 Curated Act 1 Watson Combat Encounters Added from Wiki (with Uploaded Portraits!)
@@ -324,6 +324,10 @@ window.NCS_CATALOG = (() => {
   // --------------------------------------------------------------------------
   // 7. LOOKUP & DRAFT ROLL HELPERS
   // --------------------------------------------------------------------------
+  function listBeltItemNames() {
+    return BELT_ITEMS.map(it => it.name);
+  }
+
   function getBeltItem(nameOrId) {
     if (!nameOrId) return null;
     const low = String(nameOrId).trim().toLowerCase();
@@ -420,6 +424,7 @@ window.NCS_CATALOG = (() => {
     MAIN_QUESTS,
     SIDE_GIGS,
     ACT2_VEHICLE_QUESTS,
+    listBeltItemNames,
     getBeltItem,
     getQuestRewardCard,
     rollDraftCards,
