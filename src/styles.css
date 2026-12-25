@@ -1186,3 +1186,71 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .shell.phase-battle .belt-slot.empty {
   background: rgba(5, 8, 16, 0.72);
 }
+
+
+/* ============================================================================
+   NIGHT CITY HEAT & QUEST-DEPTH ESCALATION STRIP (v16)
+   ============================================================================ */
+.board-heat-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 4px 6px;
+  margin-bottom: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  background: rgba(8, 12, 22, 0.88);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  color: var(--cyan);
+}
+.board-heat-strip .heat-stars {
+  letter-spacing: 0.08em;
+}
+.board-heat-strip .heat-mods {
+  font-size: 8px;
+  color: var(--muted);
+}
+.board-heat-strip.heat-lvl-1,
+.board-heat-strip.heat-lvl-2 {
+  border-color: rgba(252, 238, 10, 0.55);
+  color: var(--yellow);
+}
+.board-heat-strip.heat-lvl-3 {
+  border-color: rgba(255, 170, 0, 0.68);
+  color: var(--amber);
+}
+.board-heat-strip.heat-lvl-4,
+.board-heat-strip.heat-lvl-5 {
+  border-color: rgba(255, 0, 85, 0.78);
+  background: rgba(255, 0, 85, 0.12);
+  color: var(--pink);
+  animation: heatDangerPulse 1.5s ease-in-out infinite;
+}
+.board-heat-strip.heat-lvl-4 .heat-mods,
+.board-heat-strip.heat-lvl-5 .heat-mods {
+  color: var(--yellow);
+}
+.heat-pill {
+  font-weight: 900;
+}
+.heat-pill.heat-lvl-1,
+.heat-pill.heat-lvl-2 {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+.heat-pill.heat-lvl-3 {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.heat-pill.heat-lvl-4,
+.heat-pill.heat-lvl-5 {
+  border-color: var(--pink);
+  color: var(--pink);
+  background: rgba(255, 0, 85, 0.16);
+}
+@keyframes heatDangerPulse {
+  0%, 100% { box-shadow: 0 0 4px rgba(255, 0, 85, 0.35); }
+  50% { box-shadow: 0 0 12px rgba(255, 0, 85, 0.75); }
+}

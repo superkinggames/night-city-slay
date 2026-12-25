@@ -117,6 +117,9 @@ window.FxLab = (function () {
         '<button id="btnFxBgDmgGlitch" class="danger">BG: V DAMAGE GLITCH (ANM-079)</button>' +
         '<button id="btnFxPreviewSplash" class="cyan-btn">PREVIEW 80x86 SPLASH</button>' +
         '<button id="btnFxJumpAct2" class="primary">JUMP TO ACT 2 (OPEN NIGHT CITY)</button>' +
+        '<button id="btnFxAddHeat" class="danger">+1 HEAT ★ (WANTED)</button>' +
+        '<button id="btnFxResetHeat" class="cyan-btn">RESET HEAT (0★)</button>' +
+        '<button id="btnFxAddDepth" class="cyan-btn">+1 ACT DEPTH (GIG)</button>' +
         '<button id="btnFxTurnStatusBurst">FIRE TURN-START STATUSES (ANM-044)</button>' +
       "</div>" +
 
@@ -512,6 +515,41 @@ window.FxLab = (function () {
         if (window.BgEngine) window.BgEngine.triggerDamageGlitch(1600);
         closeDrawer();
         if (window.renderApp) window.renderApp();
+      };
+    }
+
+    const btnAddHeat = document.getElementById("btnFxAddHeat");
+    if (btnAddHeat) {
+      btnAddHeat.onclick = () => {
+        if (window.state && typeof window.adjustHeat === "function") {
+          window.adjustHeat(1, "FX LAB +1★");
+          if (window.renderApp) window.renderApp();
+        }
+      };
+    }
+
+    const btnResetHeat = document.getElementById("btnFxResetHeat");
+    if (btnResetHeat) {
+      btnResetHeat.onclick = () => {
+        if (window.state) {
+          window.state.heat = 0;
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Night City Heat reset to 0★.");
+          if (window.renderApp) window.renderApp();
+        }
+      };
+    }
+
+    const btnAddDepth = document.getElementById("btnFxAddDepth");
+    if (btnAddDepth) {
+      btnAddDepth.onclick = () => {
+        if (window.state) {
+          window.state.actContractsCleared = (window.state.actContractsCleared || 0) + 1;
+          const sc = window.getDifficultyScaling ? window.getDifficultyScaling(window.state) : { hpMult: 1, dmgMult: 1 };
+          if (typeof logMsg === "function") {
+            logMsg(">> FX LAB: Act Depth -> " + window.state.actContractsCleared + " (Foes x" + sc.hpMult + " HP / x" + sc.dmgMult + " DMG)");
+          }
+          if (window.renderApp) window.renderApp();
+        }
       };
     }
 

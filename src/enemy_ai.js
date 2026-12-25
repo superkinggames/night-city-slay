@@ -64,11 +64,16 @@ window.EnemyAI = (() => {
     };
   }
 
-  function instantiateEnemy(template, slotIdx, battleIdx, portraitIdx) {
+  function instantiateEnemy(template, slotIdx, battleIdx, portraitIdx, scaleOpts) {
     const tpl = template || buildFallbackTemplate("Hostile #" + (slotIdx + 1), "Scavengers", "NORM");
+    const sc = scaleOpts || {};
+    const hpMult = ENEMY_HP_MULT * (sc.hpMult || 1.0);
+    const dmgMult = Number((ENEMY_DMG_MULT * (sc.dmgMult || 1.0)).toFixed(2));
+    const armorMult = 1 + Math.max(0, hpMult - 1) * 0.5;
     const rawHp = randInt(tpl.hpMin != null ? tpl.hpMin : tpl.hpBase, tpl.hpMax != null ? tpl.hpMax : tpl.hpBase);
-    const hp = Math.max(1, Math.round(rawHp * ENEMY_HP_MULT));
-    const armor = randInt(tpl.armorMin != null ? tpl.armorMin : tpl.armorBase, tpl.armorMax != null ? tpl.armorMax : tpl.armorBase);
+    const hp = Math.max(1, Math.round(rawHp * hpMult));
+    const rawArmor = randInt(tpl.armorMin != null ? tpl.armorMin : tpl.armorBase, tpl.armorMax != null ? tpl.armorMax : tpl.armorBase);
+    const armor = Math.max(0, Math.round(rawArmor * armorMult));
     const ew = rollWeather();
     const id = "b" + battleIdx + "_" + slotIdx;
 
@@ -90,7 +95,7 @@ window.EnemyAI = (() => {
       xpReward: tpl.xp || 35,
       eddiesReward: tpl.eddies || 20,
       bonusDmg: 0,
-      dmgMult: ENEMY_DMG_MULT,
+      dmgMult: dmgMult,
       counterDmg: 0,
       buffSilenced: false,
       actions: Array.isArray(tpl.actions) && tpl.actions.length ? tpl.actions : buildFallbackTemplate(tpl.name, tpl.faction, tpl.tier).actions,
@@ -145,17 +150,23 @@ window.EnemyAI = (() => {
     //          Elites spawn Elite + 1 escort; Bosses spawn Boss + 1-2 escorts
     // - Act 2-3: Regulars spawn 2-3; Elites spawn Elite + 1-2; Bosses ALWAYS spawn 1 Boss + 3 Regulars
     const actNum = (q && q.act) ? q.act : ((window.state && window.state.act) ? window.state.act : 1);
+    const diffScale = (typeof window.getDifficultyScaling === "function" && window.state)
+      ? window.getDifficultyScaling(window.state)
+      : { hpMult: 1.0, dmgMult: 1.0, depth: 0, heat: 0, tacticalRamp: false };
     const supportPool = normPoolSecondary.length ? normPoolSecondary : normPoolPrimary;
     let extraCount;
     if (actNum <= 1) {
       if (isBoss) {
-        extraCount = Math.random() < 0.5 ? 2 : 1; // Boss + 1-2 escorts (2-3 total)
+        extraCount = (diffScale.tacticalRamp || Math.random() < 0.5) ? 2 : 1; // Boss + 1-2 escorts (2 escorts once ramped)
       } else if (isElite) {
-        extraCount = 1; // Elite + 1 escort (2 total)
+        extraCount = (diffScale.heat >= 3 && Math.random() < 0.5) ? 2 : 1; // Elite + 1 escort (up to 2 at 3★+ Heat)
       } else if (battleIdx <= 2) {
-        extraCount = Math.random() < 0.55 ? 1 : 0; // Stages 1-2: 1-2 regular enemies
+        // Early Act 1 (0-1 cleared gigs): 1-2 enemies; Mid-Act (2+ cleared or 2★+ Heat): 2-3 enemies
+        extraCount = diffScale.tacticalRamp
+          ? (Math.random() < 0.45 ? 2 : 1)
+          : (Math.random() < 0.55 ? 1 : 0);
       } else {
-        extraCount = Math.random() < 0.45 ? 2 : 1; // Stage 3+: 2-3 regular enemies
+        extraCount = Math.random() < (diffScale.tacticalRamp ? 0.65 : 0.45) ? 2 : 1; // Stage 3+: 2-3 regular enemies
       }
     } else {
       extraCount = isBoss
@@ -163,10 +174,24 @@ window.EnemyAI = (() => {
         : (isElite ? (Math.random() < 0.5 ? 2 : 1) : (Math.random() < 0.55 ? 2 : 1));
     }
 
+    // Tactical Support Pool (Netrunners / Armored units) for escalated mid-Act squads
+    const tacticalSupport = supportPool.filter(u =>
+      u && (/netrunner|codefreak|adept|drone|robot|turret|heavy|berserker/i.test(u.name || "") || (u.armorBase || 0) >= 8)
+    );
+
     for (let s = 0; s < extraCount; s++) {
-      let pick = supportPool.length
-        ? supportPool[Math.floor(Math.random() * supportPool.length)]
-        : buildFallbackTemplate(q.faction + " #" + (s + 2), q.faction, "NORM");
+      let pick = null;
+      // Once 2+ gigs cleared or 2★+ Heat, guarantee a tactical support/armored unit in the 2nd slot when available
+      if (s === 0 && diffScale.tacticalRamp && !isBoss && !isElite && tacticalSupport.length) {
+        const diffTac = tacticalSupport.filter(u => u.id !== templates[0].id);
+        const tPool = diffTac.length ? diffTac : tacticalSupport;
+        pick = tPool[Math.floor(Math.random() * tPool.length)];
+      }
+      if (!pick) {
+        pick = supportPool.length
+          ? supportPool[Math.floor(Math.random() * supportPool.length)]
+          : buildFallbackTemplate(q.faction + " #" + (s + 2), q.faction, "NORM");
+      }
 
       if (s === 0 && !isBoss && !isElite && supportPool.length > 1 && pick.id === templates[0].id) {
         const alt = supportPool.filter(u => u.id !== templates[0].id);
@@ -175,7 +200,7 @@ window.EnemyAI = (() => {
       templates.push(pick);
     }
 
-    const enemies = templates.map((tpl, idx) => instantiateEnemy(tpl, idx, battleIdx, pOrder[idx % pOrder.length]));
+    const enemies = templates.map((tpl, idx) => instantiateEnemy(tpl, idx, battleIdx, pOrder[idx % pOrder.length], diffScale));
 
     // Ensure duplicate unit names get distinct "#1", "#2", "#3" labels
     const nameCounts = {};

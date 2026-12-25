@@ -23,6 +23,7 @@ window.HubServices = (() => {
         garageStock: [],
         garageStockRolled: false,
         didRest: false,
+        didLayLow: false,
         didUpgrade: false,
         didTuneUp: false,
         didRemoveCyberware: false,
@@ -98,6 +99,7 @@ window.HubServices = (() => {
       motelBoughtCount: 0,
       didSellWeapon: false,
       didRest: false,
+      didLayLow: false,
       didUpgrade: false,
       didTuneUp: false,
       didRemoveCyberware: false,
@@ -164,6 +166,21 @@ window.HubServices = (() => {
     if (window.GameAudio) window.GameAudio.playEvent("item_heal");
     if (typeof window.logMsg === "function") window.logMsg(">> V'S APARTMENT: Rested +" + (st.hp - beforeHp) + " HP (" + st.hp + "/" + st.maxHp + ").");
     if (window.renderApp) window.renderApp();
+  }
+
+  function layLow(st, hubName) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didLayLow || (st.heat || 0) <= 0) return false;
+    sess.didLayLow = true;
+    const before = st.heat || 0;
+    st.heat = Math.max(0, before - 2);
+    const stars = window.formatHeatStars ? window.formatHeatStars(st.heat) : (st.heat + "★");
+    if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> " + String(hubName || sess.inside || st.activeHub || "SAFEHOUSE").toUpperCase() + ": Laid low — Night City Heat cooled (-" + (before - st.heat) + "★ -> " + stars + ").");
+    }
+    if (window.renderApp) window.renderApp();
+    return true;
   }
 
   function getCardUpgradePreview(c) {
@@ -646,6 +663,7 @@ window.HubServices = (() => {
     selectHub,
     enterHub,
     apartmentRest,
+    layLow,
     getCardUpgradePreview,
     apartmentUpgradeCard,
     viktorTuneUp,

@@ -73,6 +73,52 @@ function getVehicleMods(st) {
   return window.NCS_VEHICLES.getActiveMods(st) || {};
 }
 
+// Quest-Depth Scaling + Night City Heat (0-5★):
+//   - Depth: +8% Enemy HP & +6% Enemy DMG per cleared contract in current Act (cap +40% HP / +30% DMG)
+//   - Heat:  +1★ per cleared contract (+2★ on clean win >=75% HP), max 5★
+//            Each ★ adds +8% Enemy HP/DMG AND +12% Eddies + +8% Rare/Epic draft chance
+function getDifficultyScaling(st) {
+  const s = st || window.state || {};
+  const depth = Math.max(0, s.actContractsCleared || 0);
+  const heat = Math.max(0, Math.min(5, s.heat || 0));
+  const depthHpBonus = Math.min(0.40, depth * 0.08);
+  const depthDmgBonus = Math.min(0.30, depth * 0.06);
+  const heatHpBonus = heat * 0.08;
+  const heatDmgBonus = heat * 0.08;
+  return {
+    depth: depth,
+    heat: heat,
+    depthHpBonus: depthHpBonus,
+    depthDmgBonus: depthDmgBonus,
+    heatHpBonus: heatHpBonus,
+    heatDmgBonus: heatDmgBonus,
+    hpMult: Number((1 + depthHpBonus + heatHpBonus).toFixed(2)),
+    dmgMult: Number((1 + depthDmgBonus + heatDmgBonus).toFixed(2)),
+    eddiesBonus: Number((heat * 0.12).toFixed(2)),
+    rareBonus: Number((heat * 0.08).toFixed(2)),
+    tacticalRamp: depth >= 2 || heat >= 2
+  };
+}
+window.getDifficultyScaling = getDifficultyScaling;
+
+function formatHeatStars(heatVal) {
+  const h = Math.max(0, Math.min(5, Math.round(heatVal || 0)));
+  return "★".repeat(h) + "☆".repeat(5 - h);
+}
+window.formatHeatStars = formatHeatStars;
+
+function adjustHeat(delta, reason) {
+  const st = window.state;
+  if (!st) return 0;
+  const before = Math.max(0, Math.min(5, st.heat || 0));
+  st.heat = Math.max(0, Math.min(5, before + (delta || 0)));
+  if (reason && typeof logMsg === "function") {
+    logMsg(">> [NIGHT CITY HEAT] " + reason + " -> " + formatHeatStars(st.heat) + " (" + st.heat + "/5★)");
+  }
+  return st.heat;
+}
+window.adjustHeat = adjustHeat;
+
 function makeState(lpKey, opts) {
   const o = opts || {};
   const key = (lpKey && LIFEPATHS[lpKey]) ? lpKey : (Object.keys(LIFEPATHS)[0] || "Corpo");
@@ -88,6 +134,8 @@ function makeState(lpKey, opts) {
   const st = {
     phase: o.skipSplash ? "TITLE" : "SPLASH",
     act: 1,
+    actContractsCleared: 0,
+    heat: 0,
     lifepath: key,
     selectedLifepath: key,
     district: "Watson",
@@ -254,6 +302,8 @@ function startAct2() {
   const st = window.state;
   if (!st) return;
   st.act = 2;
+  st.actContractsCleared = 0;
+  st.heat = Math.max(0, (st.heat || 0) - 2); // Laid low after Konpeki Plaza (-2★ Heat)
   st.mainIdx = 0;
   st.active = null;
   st.victory = null;
@@ -1270,9 +1320,10 @@ function checkClear() {
     let enemyEd = st.enemies.reduce((s, e) => s + (e.eddiesReward || 20), 0);
     const rawEnemyXp = st.enemies.reduce((s, e) => s + (e.xpReward || 30), 0);
 
-    // Eddies bonuses (Solo Passive + Cyberware + The High Priestess + Active Vehicle)
+    // Eddies bonuses (Solo Passive + Cyberware + The High Priestess + Active Vehicle + Night City Heat)
     const vm = getVehicleMods(st);
-    let edMult = 1.0 + (cw.eddiesMult || 0) + (vm.eddiesMult || 0);
+    const diffScale = getDifficultyScaling(st);
+    let edMult = 1.0 + (cw.eddiesMult || 0) + (vm.eddiesMult || 0) + (diffScale.eddiesBonus || 0);
     if (window.Progression) {
       const sr = window.Progression.getSkillRank(st, "solo");
       if (sr >= 25) edMult += 0.25;
@@ -1316,8 +1367,9 @@ function checkClear() {
     // Iconic Weapons Drop Restriction + 50% reduced random Iconic chance on Boss/Elite
     const scTier = window.Progression ? window.Progression.getStreetCredTier(st) : null;
     const preferRare = !!(scTier && scTier.blackMarket);
+    const heatRareBonus = diffScale.rareBonus || 0;
     const pool = (window.NCS_CATALOG && window.NCS_CATALOG.rollDraftCards)
-      ? window.NCS_CATALOG.rollDraftCards(3, { allowIconic: allowIconic, isBoss: hasBoss, preferRare: preferRare })
+      ? window.NCS_CATALOG.rollDraftCards(3, { allowIconic: allowIconic, isBoss: hasBoss, preferRare: preferRare, heatRareBonus: heatRareBonus })
       : shuffle(REWARD_POOL.filter(c => allowIconic || c.quality !== "Iconic")).slice(0, 3);
 
     st.draftRerollUsed = false;
@@ -1325,9 +1377,11 @@ function checkClear() {
       ed: ed,
       xp: xp,
       scXp: scXp,
+      heatStars: diffScale.heat,
       isBoss: hasBoss,
       allowIconic: allowIconic,
       preferRare: preferRare,
+      heatRareBonus: heatRareBonus,
       droppedTarot: droppedTarot,
       cards: pool,
       final: st.battleIdx >= st.battleTotal
@@ -1360,7 +1414,7 @@ function rerollVictoryDraft() {
   st.draftRerollUsed = true;
   const w = st.victory;
   w.cards = (window.NCS_CATALOG && window.NCS_CATALOG.rollDraftCards)
-    ? window.NCS_CATALOG.rollDraftCards(3, { allowIconic: w.allowIconic, isBoss: w.isBoss, preferRare: w.preferRare })
+    ? window.NCS_CATALOG.rollDraftCards(3, { allowIconic: w.allowIconic, isBoss: w.isBoss, preferRare: w.preferRare, heatRareBonus: w.heatRareBonus || 0 })
     : shuffle(REWARD_POOL.filter(c => w.allowIconic || c.quality !== "Iconic")).slice(0, 3);
   logMsg(">> [QUADRA BULITT] Rerolled Victory Card Draft!");
   if (window.GameAudio) window.GameAudio.playEvent("ui_select");
@@ -1372,9 +1426,10 @@ function grantQuestCompletionRewards(st, opt) {
   const q = opt.quest;
 
   if (q.rewardEddies) {
-    const scaledBounty = Math.max(8, Math.round(q.rewardEddies * 0.40));
+    const heatMult = 1 + (getDifficultyScaling(st).eddiesBonus || 0);
+    const scaledBounty = Math.max(8, Math.round(q.rewardEddies * 0.40 * heatMult));
     st.eddies += scaledBounty;
-    logMsg(">> QUEST BOUNTY: +E$" + scaledBounty);
+    logMsg(">> QUEST BOUNTY: +E$" + scaledBounty + (st.heat > 0 ? (" [HEAT " + formatHeatStars(st.heat) + "]") : ""));
   }
   if (q.rewardItem && window.BeltItems) {
     window.BeltItems.addToBelt(st, q.rewardItem, logMsg);
@@ -1442,6 +1497,20 @@ function nextAfterVictory() {
     const opt = st.active;
     grantQuestCompletionRewards(st, opt);
     if (opt && opt.kind === "MAIN") st.mainIdx++;
+
+    // Quest-Depth & Night City Heat Progression (checked before between-quest vehicle recovery)
+    st.actContractsCleared = (st.actContractsCleared || 0) + 1;
+    const endHpPct = st.hp / Math.max(1, st.maxHp || 1);
+    const cleanSweep = endHpPct >= 0.75;
+    const heatGain = cleanSweep ? 2 : 1;
+    st.heat = Math.min(5, (st.heat || 0) + heatGain);
+    const scNow = getDifficultyScaling(st);
+    logMsg(
+      ">> [HEAT " + formatHeatStars(st.heat) + "] " +
+      (cleanSweep ? "CLEAN SWEEP (≥75% HP): +" + heatGain + "★" : "CONTRACT CLEARED: +" + heatGain + "★") +
+      " | FOES +" + Math.round((scNow.hpMult - 1) * 100) + "% HP/+" + Math.round((scNow.dmgMult - 1) * 100) + "% DMG" +
+      " | LOOT +" + Math.round(scNow.eddiesBonus * 100) + "% E$, +" + Math.round(scNow.rareBonus * 100) + "% RARE"
+    );
 
     // Between-Quest Vehicle Travel Recovery (Archer Hella, Delamain No. 21, Scorpion's Apollo)
     const vm = getVehicleMods(st);

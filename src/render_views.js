@@ -208,7 +208,8 @@ window.RenderViews = (function () {
           : st.active.quest.name)
       : ("ACT " + (st.act || 1) + " • MAIN " + st.mainIdx + "/" + ((st.act || 1) >= 2 ? 10 : 4));
     const stage = st.phase === "BATTLE" ? ("STAGE " + st.battleIdx + "/" + st.battleTotal) : st.phase;
-    return "╔═ " + (st.district || "WATSON").toUpperCase() + " // " + st.lifepath.toUpperCase() + " // " + cleanQName + " // " + stage + " ═╗";
+    const heatTag = (st.heat && st.heat > 0) ? (" // HEAT " + (window.formatHeatStars ? window.formatHeatStars(st.heat) : (st.heat + "★"))) : "";
+    return "╔═ " + (st.district || "WATSON").toUpperCase() + " // " + st.lifepath.toUpperCase() + " // " + cleanQName + " // " + stage + heatTag + " ═╗";
   }
 
   // Click-to-Inspect Belt Slots
@@ -380,6 +381,25 @@ window.RenderViews = (function () {
         (activeVeh
           ? ('<div class="board-ride-strip"><span>RIDE: <strong class="' + getRarityClass(activeVeh.rarity) + '">' + escHtml(activeVeh.name) + '</strong></span><span style="color:var(--muted);">' + escHtml(activeVeh.perk) + "</span></div>")
           : "") +
+        ((function () {
+          const sc = (typeof window.getDifficultyScaling === "function")
+            ? window.getDifficultyScaling(st)
+            : { depth: 0, heat: 0, hpMult: 1, dmgMult: 1, eddiesBonus: 0, rareBonus: 0 };
+          const stars = window.formatHeatStars ? window.formatHeatStars(sc.heat) : ("★".repeat(sc.heat) + "☆".repeat(5 - sc.heat));
+          const hpPct = Math.round((sc.hpMult - 1) * 100);
+          const dmgPct = Math.round((sc.dmgMult - 1) * 100);
+          const edPct = Math.round(sc.eddiesBonus * 100);
+          const rarePct = Math.round(sc.rareBonus * 100);
+          const modSummary = (hpPct > 0 || edPct > 0)
+            ? ("FOES +" + hpPct + "% HP/+" + dmgPct + "% DMG • LOOT +" + edPct + "% E$/+" + rarePct + "% RARE")
+            : "BASELINE THREAT • CLEAN WINS (≥75% HP) BUILD +2★ HEAT & LOOT";
+          return (
+            '<div class="board-heat-strip heat-lvl-' + sc.heat + '">' +
+              '<span>HEAT <strong class="heat-stars">' + stars + '</strong> • DEPTH ' + sc.depth + "</span>" +
+              '<span class="heat-mods">' + escHtml(modSummary) + "</span>" +
+            "</div>"
+          );
+        })()) +
         '<div class="choice-stack">' +
           st.options.map((o, i) => {
             const q = o.quest;
@@ -410,6 +430,7 @@ window.RenderViews = (function () {
       '<div class="ascii-box pink">' +
         '<div class="ascii-box-hdr hostiles-hdr">' +
           '<span id="battle-ticker" class="battle-ticker ' + escHtml(tickerTone) + '">' + escHtml(tickerText) + "</span>" +
+          ((st.heat || 0) > 0 ? ('<span class="pill heat-pill heat-lvl-' + Math.min(5, st.heat) + '" title="Night City Heat: +' + (st.heat * 8) + '% Enemy HP/DMG, +' + (st.heat * 12) + '% E$ & +' + (st.heat * 8) + '% Rare Loot">★' + st.heat + "</span>") : "") +
           '<span class="pill">TURN ' + (st.turnNum || 1) + "</span>" +
         "</div>" +
         '<div class="enemy-list">' +

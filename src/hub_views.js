@@ -52,6 +52,24 @@ window.HubViews = (function () {
     return parts.length ? ('<span class="pill">' + parts.join(" • ") + "</span>") : "";
   }
 
+  function renderLayLowRow(st, sess) {
+    const heat = Math.max(0, Math.min(5, (st && st.heat) || 0));
+    const stars = window.formatHeatStars ? window.formatHeatStars(heat) : ("★".repeat(heat) + "☆".repeat(5 - heat));
+    const sc = (typeof window.getDifficultyScaling === "function") ? window.getDifficultyScaling(st) : { hpMult: 1, dmgMult: 1, eddiesBonus: 0, rareBonus: 0 };
+    const desc = heat > 0
+      ? ("Current Heat: " + stars + " (Foes +" + Math.round((sc.hpMult - 1) * 100) + "% HP/+" + Math.round((sc.dmgMult - 1) * 100) + "% DMG • +" + Math.round(sc.eddiesBonus * 100) + "% E$). Drop 2★ to cool off.")
+      : ("Current Heat: " + stars + " — Streets are quiet. No heat to shed.");
+    const disabled = sess.didLayLow || heat <= 0;
+    return (
+      '<div class="hub-service-row">' +
+        '<div><strong>LAY LOW // COOL NIGHT CITY HEAT</strong><div class="hub-card-desc">' + escHtml(desc) + "</div></div>" +
+        '<button type="button" class="cyan-btn" ' + (disabled ? "disabled" : "") + ' onclick="window.HubServices.layLow(window.state)">' +
+          (sess.didLayLow ? "COOLED ✓" : (heat > 0 ? "LAY LOW (-2★)" : "HEAT: 0★")) +
+        "</button>" +
+      "</div>"
+    );
+  }
+
   // --- V'S APARTMENT INTERIOR ---
   function renderApartmentInterior(st, sess) {
     const passives = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
@@ -87,6 +105,7 @@ window.HubViews = (function () {
           '<div><strong>SLEEP &amp; RECOVERY</strong><div class="hub-card-desc">' + escHtml(restDesc) + "</div></div>" +
           '<button type="button" class="primary" ' + (sess.didRest ? "disabled" : "") + ' onclick="window.HubServices.apartmentRest(window.state)">' + (sess.didRest ? "RESTED ✓" : "REST (FREE)") + "</button>" +
         "</div>" +
+        renderLayLowRow(st, sess) +
         '<div class="hub-sub-hdr"><span>WORKBENCH // UPGRADE 1 CARD (+2 DMG / +3 BLK / +1 STACK)</span><span>' + (sess.didUpgrade ? "USED" : "1 FREE") + "</span></div>" +
         '<div class="hub-list">' + upgradeRows + "</div>" +
       "</div>"
@@ -346,6 +365,7 @@ window.HubViews = (function () {
           '<div><strong>SUNSET MOTEL ROOM REST</strong><div class="hub-card-desc">Full HP Recovery (' + st.hp + " -> " + st.maxHp + " HP).</div></div>" +
           '<button type="button" class="primary" ' + (sess.didRest ? "disabled" : "") + ' onclick="window.HubServices.sunsetMotelRest(window.state)">' + (sess.didRest ? "RESTED ✓" : "FULL REST (FREE)") + "</button>" +
         "</div>" +
+        renderLayLowRow(st, sess) +
         '<div class="hub-sub-hdr"><span>MOBILE GUN STORE // BUY WEAPONS (' + bought + "/3 BOUGHT • " + eddiesSpan(st.eddies, true) + ")</span>" + renderPriceModifierPill(st) + "</div>" +
         '<div class="hub-list">' + buyRows + "</div>" +
         '<div class="hub-sub-hdr" style="margin-top:6px;"><span>TRADE IN 1 WEAPON PER VISIT</span><span>' + (sess.didSellWeapon ? "0/1 LEFT" : "1/1 LEFT") + "</span></div>" +
