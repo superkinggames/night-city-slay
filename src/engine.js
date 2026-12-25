@@ -864,6 +864,7 @@ function playCard(idx) {
         let cd = e.counterDmg;
         if (st.block > 0) { const a = Math.min(st.block, cd); st.block -= a; cd -= a; }
         st.hp = Math.max(0, st.hp - cd);
+        if (cd > 0 && window.BgEngine) window.BgEngine.triggerDamageGlitch(850);
         logMsg("<< [COUNTER] " + e.name + " retaliates for -" + cd + " HP!");
       }
 
@@ -951,6 +952,7 @@ function playCard(idx) {
     if (window.fireVfx) window.fireVfx("enemy-vfx", "enemy-box", card.vfx || "hack", false);
     if (window.GameAudio) window.GameAudio.playQuickHack(card.name);
     if (window.GameMusic) window.GameMusic.triggerNetHackSweep();
+    if (window.BgEngine) window.BgEngine.triggerHackSurge(1500);
 
     let hackMult = 1.0 + (cw.hackDmgMult || 0);
     if (P) {
@@ -1187,6 +1189,7 @@ function endTurn() {
 
   if (incoming > 0) {
     emitBattleTicker("<< INCOMING FIRE: -" + incoming + " HP" + (lastAttacker ? (" [" + lastAttacker.name.toUpperCase() + "]") : ""), "pink");
+    if (window.BgEngine) window.BgEngine.triggerDamageGlitch(1200);
     if (window.ActionOverlays) {
       if (lastEnemySweep) window.ActionOverlays.triggerBulletSweep("player-v", lastEnemySweep, { count: 3 });
       else window.ActionOverlays.trigger("player-v", lastActionFx || pickEnemyActionForV(lastAttacker), { duration: 500 });

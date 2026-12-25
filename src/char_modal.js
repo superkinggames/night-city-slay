@@ -52,6 +52,7 @@ window.CharModal = (function () {
     if (window.state && !window.state.relicUnlocked && ui.tab === "RELIC") ui.tab = "OVERVIEW";
     const d = getDrawer();
     if (d) d.classList.add("open");
+    if (window.BgEngine) window.BgEngine.onCharModalOpen();
     if (window.GameAudio) window.GameAudio.playEvent("ui_select");
     render();
   }

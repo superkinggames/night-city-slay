@@ -511,6 +511,7 @@ window.RenderAssets = (function () {
   };
 
   window.rebootToTitle = function () {
+    if (window.BgEngine) window.BgEngine.rerollForReboot();
     if (typeof makeState === "function") {
       window.state = makeState("Corpo", { skipSplash: true });
     }
@@ -564,7 +565,9 @@ window.RenderAssets = (function () {
       logOut.textContent = st.logs.slice(0, 30).join("\n");
     }
 
-    // Paint all dynamic & shop/vehicle/cyberware/tarot canvases
+    // Sync & paint dynamic screen backgrounds + active canvases
+    if (window.BgEngine) window.BgEngine.syncPhase(st);
+    if (window.BgEngine) window.BgEngine.tick(st, now);
     drawActiveCanvases(st, now);
     window.RenderAssets.paintShopSprites(screenRoot || document);
     if (st.phase === "HUB" && st.hubSession && st.hubSession.inside === "Viktor's Clinic" && window.CyberwareScreen) {
@@ -579,6 +582,7 @@ window.RenderAssets = (function () {
       const st = window.state;
       if (!st) return;
       const now = performance.now();
+      if (window.BgEngine) window.BgEngine.tick(st, now);
       drawActiveCanvases(st, now);
       animateLiveDom(st, now);
     }, 90);

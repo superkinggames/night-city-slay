@@ -1114,3 +1114,54 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   gap: 6px;
   flex-wrap: wrap;
 }
+
+
+/* ============================================================================
+   DYNAMIC ASCII SCREEN & MODAL BACKGROUNDS (src/bg_engine.js — ANM-078/079)
+   ============================================================================ */
+.shell {
+  isolation: isolate;
+}
+.shell > *:not(.shell-bg-canvas) {
+  position: relative;
+  z-index: 2;
+}
+.shell-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.92;
+}
+.shell .ascii-box {
+  background: rgba(8, 12, 21, 0.84);
+  backdrop-filter: blur(1px);
+}
+.shell .splash-box {
+  background: rgba(4, 5, 10, 0.72);
+}
+
+/* V Inspection Window Glitch Background Layer */
+.char-cyber-modal {
+  overflow: hidden;
+}
+.modal-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.85;
+}
+.char-cyber-modal .prog-card,
+.char-cyber-modal .perk-row,
+.char-cyber-modal .attr-chip {
+  background: rgba(5, 9, 18, 0.86);
+}

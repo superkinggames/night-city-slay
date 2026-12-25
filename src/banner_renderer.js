@@ -288,7 +288,32 @@ window.BannerRenderer = (function () {
     if (!ctx) return;
 
     // 1. Subtle animated thematic ASCII background texture (ANM-077)
+    //    Blends uploaded 80x14 header texture from assets/backgrounds/headers/ when loaded
     drawAnimatedTexture(ctx, cols, rows, cellW, cellH, theme, now);
+    const hdrGrid = window.BgEngine ? window.BgEngine.getHeaderGrid(isSub ? "sub" : "top") : null;
+    if (hdrGrid && hdrGrid.length) {
+      const hRows = hdrGrid.length;
+      const hCols = Array.isArray(hdrGrid[0]) ? hdrGrid[0].length : 80;
+      const driftCols = Math.floor((now || performance.now()) / 550) % Math.max(1, hCols);
+      const rH = targetH / hRows;
+      const cW = targetW / hCols;
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      for (let r = 0; r < hRows; r++) {
+        const rowArr = hdrGrid[r];
+        if (!Array.isArray(rowArr)) continue;
+        for (let c = 0; c < hCols; c++) {
+          const cell = rowArr[(c + driftCols) % hCols];
+          if (!cell) continue;
+          const colVal = (cell.ch === "▀" || cell.ch === "█") ? cell.fg : (cell.bg || cell.fg);
+          if (colVal && colVal !== "#000000" && colVal !== "transparent") {
+            ctx.fillStyle = colVal;
+            ctx.fillRect(Math.floor(c * cW), Math.floor(r * rH), Math.ceil(cW), Math.ceil(rH));
+          }
+        }
+      }
+      ctx.restore();
+    }
 
     // Subtle top/bottom border accent ticks
     ctx.fillStyle = theme.texColors[2];
@@ -393,6 +418,31 @@ window.BannerRenderer = (function () {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    // 0. If a random uploaded 80x86 Splash background is ready, composite it behind the Splash emblem
+    const randSplashBg = window.BgEngine ? window.BgEngine.getSplashBgGrid() : null;
+    if (randSplashBg && randSplashBg.length) {
+      const sRows = randSplashBg.length;
+      const sCols = Array.isArray(randSplashBg[0]) ? randSplashBg[0].length : 80;
+      const rH = H / sRows;
+      const cW = W / sCols;
+      ctx.fillStyle = "#05060d";
+      ctx.fillRect(0, 0, W, H);
+      for (let r = 0; r < sRows; r++) {
+        const rowArr = randSplashBg[r];
+        if (!Array.isArray(rowArr)) continue;
+        for (let c = 0; c < sCols; c++) {
+          const cell = rowArr[c];
+          if (!cell) continue;
+          const ch = cell.ch || " ";
+          const top = (ch === "▀" || ch === "█") ? cell.fg : cell.bg;
+          const bot = (ch === "▄" || ch === "█") ? cell.fg : cell.bg;
+          if (top && top !== "#000000") { ctx.fillStyle = top; ctx.fillRect(c * cW, r * rH, Math.ceil(cW), Math.ceil(rH * 0.5)); }
+          if (bot && bot !== "#000000") { ctx.fillStyle = bot; ctx.fillRect(c * cW, r * rH + rH * 0.5, Math.ceil(cW), Math.ceil(rH * 0.5)); }
+        }
+      }
+      ctx.fillStyle = "rgba(5, 6, 13, 0.36)";
+      ctx.fillRect(0, 0, W, H);
+    } else {
     // 1. Cyber sunset-to-void half-block sky gradient
     const skyBands = [
       "#05060d", "#080917", "#100a24", "#1b0d33", "#2b0f3e",
@@ -474,6 +524,8 @@ window.BannerRenderer = (function () {
       ctx.moveTo(W * 0.5 + lx * 14, horizonY * subH);
       ctx.lineTo(W * 0.5 + lx * 85, H);
       ctx.stroke();
+    }
+
     }
 
     // 5. Bold NIGHT CITY SLAY title emblem overlay
