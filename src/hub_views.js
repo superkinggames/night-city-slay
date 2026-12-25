@@ -307,7 +307,7 @@ window.HubViews = (function () {
             "<span>╔═INSIDE // " + escHtml(insideHub.toUpperCase()) + "═╗</span>" +
             '<button type="button" class="danger" onclick="leaveCurrentHub()">[ LEAVE HUB ]</button>' +
           "</div>" +
-          (curHub !== "The Garage" ? '<div class="canvas-slot hub-header-slot"><canvas id="canvas-hub-header" class="sprite-canvas"></canvas></div>' : '') +
+          '<div class="canvas-slot hub-header-slot"><canvas id="canvas-hub-header" class="sprite-canvas"></canvas></div>' +
           interiorHtml +
           '<div class="hub-action-bar">' +
             '<span style="font-size:9px;color:var(--muted);">PICKS LEFT AFTER EXIT: ' + Math.max(0, (st.hubPicks || 1) - 1) + " • EDDIES: " + eddiesSpan(st.eddies, true) + "</span>" +
@@ -325,7 +325,7 @@ window.HubViews = (function () {
           "<span>╔═SAFE HUBS // " + escHtml(curHub.toUpperCase()) + "═╗</span>" +
           '<span class="pill">PICKS:' + st.hubPicks + (st.postHeistFree ? " (FREE)" : "") + "</span>" +
         "</div>" +
-        (curHub !== "The Garage" ? '<div class="canvas-slot hub-header-slot"><canvas id="canvas-hub-header" class="sprite-canvas"></canvas></div>' : '') +
+        '<div class="canvas-slot hub-header-slot"><canvas id="canvas-hub-header" class="sprite-canvas"></canvas></div>' +
         '<div class="canvas-slot hub-sprite-slot"><canvas id="canvas-hub-sprite" class="sprite-canvas"></canvas></div>' +
         '<div class="hub-tabs">' +
           (st.hubs || []).map((h, hi) => {

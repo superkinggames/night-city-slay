@@ -956,7 +956,7 @@ window.GameMusic = (() => {
 
     // Determine procedural context key for HYBRID / PROC modes
     let procCtx = "board";
-    let isHeroTrack = (gameState.phase === "TITLE" || gameState.phase === "VICTORY_SCREEN" || gameState.phase === "FLATLINE");
+    let isHeroTrack = (gameState.phase === "SPLASH" || gameState.phase === "TITLE" || gameState.phase === "VICTORY_SCREEN" || gameState.phase === "FLATLINE");
     if (gameState.phase === "BATTLE") {
       const living = Array.isArray(gameState.enemies) ? gameState.enemies.filter(e => e && e.hp > 0) : [];
       const hasBossOrElite = living.some(e => e.tier === "BOSS" || e.tier === "ELITE");

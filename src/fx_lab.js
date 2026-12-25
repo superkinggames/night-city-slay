@@ -10,7 +10,7 @@ window.FxLab = (function () {
     const st = window.state;
     if (!st) return null;
     if (st.phase !== "BATTLE") {
-      if (st.phase === "TITLE" && typeof startRun === "function") {
+      if ((st.phase === "SPLASH" || st.phase === "TITLE") && typeof startRun === "function") {
         startRun(st.selectedLifepath || "Corpo");
       }
       if (window.state && window.state.phase !== "BATTLE") {
@@ -110,7 +110,12 @@ window.FxLab = (function () {
         '<button id="btnFxGrantEddies" class="primary">+E$500 (SHOP FUNDS)</button>' +
         '<button id="btnFxInspectBelt" class="cyan-btn">INSPECT BELT (22x16 ART)</button>' +
         '<button id="btnFxTestMechImm" class="danger">SPAWN MECH &amp; TEST BLD/CTG IMMUNITY</button>' +
-        '<button id="btnFxGiveFenrir" class="primary">ADD FENRIR (ICONIC SWEEP ALL)</button>' +
+        '<button id="btnFxOpenVeh" class="primary">OPEN VEHICLE TAB (80x22)</button>' +
+        '<button id="btnFxGiveFenrir" class="primary">ADD FENRIR (BOTTOM-UP SWEEP)</button>' +
+        '<button id="btnFxGiveShotgun" class="primary">ADD TACTICIAN SHOTGUN (±1 BLAST)</button>' +
+        '<button id="btnFxBgHackSurge" class="cyan-btn">BG: QUICK HACK SURGE (ANM-078)</button>' +
+        '<button id="btnFxBgDmgGlitch" class="danger">BG: V DAMAGE GLITCH (ANM-079)</button>' +
+        '<button id="btnFxPreviewSplash" class="cyan-btn">PREVIEW 80x86 SPLASH</button>' +
         '<button id="btnFxTurnStatusBurst">FIRE TURN-START STATUSES (ANM-044)</button>' +
       "</div>" +
 
@@ -192,6 +197,7 @@ window.FxLab = (function () {
         '<button data-hub-enter="V\'s Apartment" class="cyan-btn">ENTER: V&apos;S APARTMENT</button>' +
         '<button data-hub-enter="Viktor\'s Clinic" class="primary">ENTER: VIKTOR&apos;S CLINIC (118 CW)</button>' +
         '<button data-hub-enter="Misty\'s Esoterica" class="primary">ENTER: MISTY&apos;S ESOTERICA (10 TAROT)</button>' +
+        '<button data-hub-enter="The Garage" class="primary">ENTER: THE GARAGE (22 VEHICLES)</button>' +
         '<button id="btnTestLogoFlash">REPLAY LOGO -&gt; PORTRAIT</button>' +
         '<button id="btnTestTitleBoot">REPLAY TITLE BIOS BOOT</button>' +
         '<button id="btnHeaderTearNow" class="cyan-btn">ALL HEADERS GLITCH TEAR</button>' +
@@ -201,6 +207,20 @@ window.FxLab = (function () {
         '<button id="btnDistWatson">WATSON</button>' +
         '<button id="btnDistJapantown">JAPANTOWN</button>' +
         (studioCount > 0 ? '<button id="btnClearStudio" class="danger">CLEAR STUDIO OVERRIDE (' + studioCount + ")</button>" : "") +
+      "</div>" +
+
+      // SECTION 9: NEW V14 FACTION LOGOS & PORTRAITS AUDITION (ALL 13 FACTIONS)
+      '<div class="fx-section-title">9. V14 NEW ASSETS — 1-CLICK BOSS &amp; FACTION PORTRAIT AUDITION (80x22)</div>' +
+      '<div class="fx-btn-grid">' +
+        [
+          "Meredith Stout / Tactical Squad", "Rick Young", "Sobotka", "Maelstrom Warehouse Leader",
+          "Maelstrom Netrunner", "Tyger Claws Netrunner", "Tyger Claws Ozeki", "Scav Netrunner",
+          "Hiromi Sato", "Placide", "Maman Brigitte", "Voodoo Boys Malfini",
+          "NCPD Beat Cop", "NCPD Tactical Officer", "MaxTac Officer",
+          "BARGHEST Soldier", "BARGHEST Enforcer", "Colonel Kurt Hansen",
+          "Kang Tao AV Officer", "Kang Tao Security Robot", "Arasaka Strike Commander",
+          "Militech Minotaur Mech", "Wraiths Goliath", "Valentinos Sanguinario"
+        ].map(nm => '<button data-spawn-unit="' + nm.replace(/"/g, "&quot;") + '" class="cyan-btn">⚔ ' + nm.replace(" / Tactical Squad", "") + "</button>").join("") +
       "</div>";
 
     bindEvents(body);
@@ -447,6 +467,89 @@ window.FxLab = (function () {
         if (window.renderApp) window.renderApp();
       };
     }
+
+    const btnOpenVeh = document.getElementById("btnFxOpenVeh");
+    if (btnOpenVeh) {
+      btnOpenVeh.onclick = () => {
+        closeDrawer();
+        if (window.CharModal) window.CharModal.open("VEHICLE");
+      };
+    }
+
+    const btnShotgun = document.getElementById("btnFxGiveShotgun");
+    if (btnShotgun) {
+      btnShotgun.onclick = () => {
+        ensureBattleTarget();
+        const sg = (window.NCS_CATALOG && window.NCS_CATALOG.getQuestRewardCard)
+          ? window.NCS_CATALOG.getQuestRewardCard("Tactician Shotgun")
+          : null;
+        if (window.state && sg) {
+          window.state.hand.unshift({ ...sg, cost: 0, uid: "fx_sg_" + Date.now() });
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Added 0-cost [Tactician Shotgun] (Target ±1 Adjacent Blast) to hand.");
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+      };
+    }
+
+    const btnBgSurge = document.getElementById("btnFxBgHackSurge");
+    if (btnBgSurge) {
+      btnBgSurge.onclick = () => {
+        ensureBattleTarget();
+        if (window.BgEngine) window.BgEngine.triggerHackSurge(2200);
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+      };
+    }
+
+    const btnBgGlitch = document.getElementById("btnFxBgDmgGlitch");
+    if (btnBgGlitch) {
+      btnBgGlitch.onclick = () => {
+        ensureBattleTarget();
+        if (window.BgEngine) window.BgEngine.triggerDamageGlitch(1600);
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+      };
+    }
+
+    const btnSplashPrev = document.getElementById("btnFxPreviewSplash");
+    if (btnSplashPrev) {
+      btnSplashPrev.onclick = () => {
+        if (window.state) window.state.phase = "SPLASH";
+        if (window.BgEngine) window.BgEngine.rerollForReboot();
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+      };
+    }
+
+    body.querySelectorAll("[data-spawn-unit]").forEach(btn => {
+      btn.onclick = () => {
+        const unitName = btn.getAttribute("data-spawn-unit");
+        ensureBattleTarget();
+        const st = window.state;
+        const tpl = window.NCS_ENEMIES && window.NCS_ENEMIES.getByName(unitName);
+        if (st && st.enemies && tpl) {
+          const e = st.enemies[0];
+          e.id = "fx_" + tpl.id;
+          e.templateId = tpl.id;
+          e.name = tpl.name;
+          e.faction = tpl.faction;
+          e.tier = tpl.tier;
+          e.augmented = !!tpl.augmented;
+          e.portraitAsset = tpl.portraitAsset || null;
+          e.hp = tpl.hpBase || 80;
+          e.maxHp = e.hp;
+          e.armor = tpl.armorBase || 10;
+          e.actions = tpl.actions || e.actions;
+          if (window.EnemyAI) window.EnemyAI.rollNextIntent(e);
+          st.targetIdx = 0;
+          st.battleIntroUntil = performance.now() + 700; // Replay Faction Logo -> Portrait transition!
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Spawned [" + tpl.name + "] (" + tpl.faction + " // " + tpl.tier + ")");
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+      };
+    });
 
     const btnFenrir = document.getElementById("btnFxGiveFenrir");
     if (btnFenrir) {
@@ -720,7 +823,7 @@ window.FxLab = (function () {
         const hubName = btn.getAttribute("data-hub-enter");
         const cur = window.state;
         if (!cur) return;
-        cur.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica"];
+        cur.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
         cur.hubPicks = 3;
         cur.hubsUsed = [];
         cur.phase = "HUB";
