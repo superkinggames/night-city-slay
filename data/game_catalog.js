@@ -59,93 +59,119 @@ window.NCS_CATALOG = (() => {
   const BELT_ITEMS = [
     {
       id: "black_lace", name: "Black Lace", category: "Combat Stim", rarity: "Rare",
-      cost: 65, ramCost: 1, icon: "[!BL!]",
+      cost: 65, ramCost: 1, inCombatOnly: true, icon: "[!BL!]",
       spriteAsset: "items/black_lace_runner_v_emblem_22x16.json",
+      sfxEvent: "item_boost", vfxType: "itemBoost",
+      effect: { heal: 8, tempBonusDmg: 2, selfStatusEndTurn: { key: "BLEED", stacks: 2 } },
       desc: "Heals 8 HP once per battle & +2 Attack DMG for 1 turn.",
       tradeoff: "Inflicts 2 BLEED on self at turn end. (1 RAM in combat)"
     },
     {
       id: "maxdoc_mk1", name: "MaxDoc Mk.1", category: "Medical Inhaler", rarity: "Common",
-      cost: 40, ramCost: 1, icon: "[+HP+]",
+      cost: 40, ramCost: 1, inCombatOnly: false, icon: "[+HP+]",
       spriteAsset: "items/maxdoc_mk-1_runner_v_emblem_22x16.json",
+      sfxEvent: "item_heal", vfxType: "itemHeal",
+      effect: { heal: 20 },
       desc: "Immediately restore 20 HP during combat or between battles.",
       tradeoff: "Costs 1 RAM if used mid-combat (0 RAM with Health Freak)."
     },
     {
       id: "bounce_back_mk1", name: "Bounce Back Mk.1", category: "Medical Inhaler", rarity: "Common",
-      cost: 45, ramCost: 1, icon: "[~HP~]",
+      cost: 45, ramCost: 1, inCombatOnly: true, icon: "[~HP~]",
       spriteAsset: "items/bounce_back_mk-1_runner_v_emblem_22x16.json",
+      sfxEvent: "item_heal", vfxType: "itemHeal",
+      effect: { regenPerTurn: 6, regenTurns: 3 },
       desc: "Regenerate 6 HP at turn start for 3 turns (18 HP total).",
       tradeoff: "No immediate burst heal; costs 1 RAM in combat."
     },
     {
       id: "frag_grenade", name: "Frag Grenade", category: "Throwable", rarity: "Common",
-      cost: 35, ramCost: 1, icon: "(*o*)",
+      cost: 35, ramCost: 1, inCombatOnly: true, icon: "(*o*)",
       spriteAsset: "items/frag_grenade_runner_v_emblem_22x16.json",
-      desc: "Deal 14 physical explosive DMG to all enemies.",
-      tradeoff: "Cannot be aimed; costs 1 RAM in combat."
+      sfxEvent: "item_frag", vfxType: "burn", actionFx: "explode",
+      effect: { aoeDmg: 14, comicFlash: true },
+      desc: "Deal 14 explosive DMG to target + 1 unit above & below.",
+      tradeoff: "Blast hits target ±1 adjacent; costs 1 RAM in combat."
     },
     {
       id: "emp_grenade", name: "EMP Grenade", category: "Throwable", rarity: "Uncommon",
-      cost: 55, ramCost: 1, icon: "[⚡*⚡]",
+      cost: 55, ramCost: 1, inCombatOnly: true, icon: "[⚡*⚡]",
       spriteAsset: "items/emp_grenade_runner_v_emblem_22x16.json",
-      desc: "Deal 10 DMG & apply 2 SHOCK to all enemies (35% chain arc).",
+      sfxEvent: "item_emp", vfxType: "shock", actionFx: "shock",
+      effect: { aoeDmg: 10, aoeStatus: "SHOCK", aoeStacks: 2, shockQuality: "Uncommon", stripSelfBlock: 4 },
+      desc: "Deal 10 DMG & 2 SHOCK to target + 1 unit above & below.",
       tradeoff: "Strips 4 of your own current Block; costs 1 RAM."
     },
     {
       id: "capacity_booster", name: "Capacity Booster", category: "Combat Booster", rarity: "Uncommon",
-      cost: 80, ramCost: 1, icon: "[+RAM]",
+      cost: 80, ramCost: 1, inCombatOnly: true, icon: "[+RAM]",
       spriteAsset: "items/capacity_booster_runner_v_emblem_22x16.json",
+      sfxEvent: "item_boost", vfxType: "itemRam",
+      effect: { combatMaxRam: 1, nextTurnDrawPenalty: 1 },
       desc: "+1 Max RAM for the remainder of the current combat.",
-      tradeoff: "-1 Card Draw on the turn activated; costs 1 RAM."
+      tradeoff: "-1 Card Draw on the next turn; costs 1 RAM."
     },
     {
       id: "militech_credchip", name: "Militech Credchip", category: "Quest / Currency", rarity: "Rare",
-      cost: 0, ramCost: 0, icon: "[$CHIP$]",
+      cost: 0, ramCost: 0, inCombatOnly: false, icon: "[$CHIP$]",
       spriteAsset: "items/militech_credchip_runner_v_emblem_22x16.json",
+      sfxEvent: "ui_select", vfxType: "itemBoost",
+      effect: { eddies: 150 },
       desc: "Redeem for +150 E$ immediately (usable anytime).",
       tradeoff: "Single-use; consumes chip."
     },
     {
       id: "breach_shard", name: "Breach Shard", category: "Data Shard", rarity: "Uncommon",
-      cost: 50, ramCost: 1, icon: "[0x1F]",
+      cost: 50, ramCost: 1, inCombatOnly: true, icon: "[0x1F]",
       spriteAsset: "items/breach_shard_runner_v_emblem_22x16.json",
+      sfxEvent: "hack_cast", vfxType: "itemRam",
+      effect: { turnHackDiscount: 1 },
       desc: "All Quick Hacks cost -1 RAM for 1 turn.",
       tradeoff: "Exhausts permanently after single use; costs 1 RAM."
     },
     {
       id: "tyrosine_injector", name: "Tyrosine Injector", category: "Combat Booster", rarity: "Uncommon",
-      cost: 50, ramCost: 1, icon: "[+INJ]",
+      cost: 50, ramCost: 1, inCombatOnly: true, icon: "[+INJ]",
       spriteAsset: "items/tyrosine_injector_runner_v_emblem_22x16.json",
+      sfxEvent: "item_boost", vfxType: "itemBoost",
+      effect: { tempCritBonus: 0.20, tempBonusDmg: 2 },
       desc: "Grants +20% Crit Chance & +2 Bonus Attack DMG for 1 turn.",
       tradeoff: "Single-use; costs 1 RAM in combat."
     },
     {
       id: "health_booster", name: "Health Booster", category: "Combat Booster", rarity: "Common",
-      cost: 45, ramCost: 1, icon: "[+MHP]",
+      cost: 45, ramCost: 1, inCombatOnly: true, icon: "[+MHP]",
       spriteAsset: "items/health_booster_runner_v_emblem_22x16.json",
+      sfxEvent: "item_heal", vfxType: "itemHeal",
+      effect: { combatMaxHp: 10, heal: 10 },
       desc: "Increase Max HP by +10 for remainder of combat & heal 10 HP.",
       tradeoff: "Bonus Max HP expires after combat; costs 1 RAM."
     },
     {
       id: "ram_jolt", name: "RAM Jolt", category: "Combat Booster", rarity: "Uncommon",
-      cost: 55, ramCost: 0, icon: "[⚡RAM]",
+      cost: 55, ramCost: 0, inCombatOnly: true, icon: "[⚡RAM]",
       spriteAsset: "items/ram_jolt_runner_v_emblem_22x16.json",
+      sfxEvent: "item_boost", vfxType: "itemRam",
+      effect: { gainRam: 2, selfBurnDmgEndTurn: 2 },
       desc: "Immediately gain +2 RAM for the current turn.",
       tradeoff: "Take 2 Neural/Burn DMG at turn end."
     },
     {
       id: "untitled_18_brancesi", name: "Untitled 18 - Brancesi, 2021", category: "Quest / Currency", rarity: "Iconic",
-      cost: 0, ramCost: 0, icon: "[ART$]",
+      cost: 0, ramCost: 0, inCombatOnly: false, icon: "[ART$]",
       spriteAsset: null,
+      sfxEvent: "ui_select", vfxType: "itemBoost",
+      effect: { eddies: 250 },
       desc: "Redeem high-value art piece for +250 E$ anytime.",
       tradeoff: "Single-use; occupies 1 Belt slot until redeemed."
     },
     {
       id: "ozobs_nose", name: "Ozob's Nose", category: "Throwable", rarity: "Iconic",
-      cost: 95, ramCost: 1, icon: "[o*o]",
+      cost: 95, ramCost: 1, inCombatOnly: true, icon: "[o*o]",
       spriteAsset: null,
-      desc: "Deal 24 Explosive DMG to all enemies & apply 2 BURN.",
+      sfxEvent: "item_frag", vfxType: "burn", actionFx: "explode",
+      effect: { aoeDmg: 24, aoeStatus: "BURN", aoeStacks: 2, comicFlash: true, selfSplashDmg: 4 },
+      desc: "Deal 24 Explosive DMG & 2 BURN to target + 1 above & below.",
       tradeoff: "Costs 1 RAM in combat; deals 4 splash DMG to V."
     }
   ];
@@ -161,7 +187,7 @@ window.NCS_CATALOG = (() => {
     { name: "M251s Ajax", type: "WEAPON", weaponClass: "Firearms", quality: "Uncommon", cost: 2, dmg: 5, hits: 2, stripArmor: 3, bulletSweep: "heavy", actionFx: "bullet", vfx: "shot", desc: "2x5 AR sweep; Strip 3 ARM; +2 DMG vs Gangs." },
     { name: "DS1 Pulsar", type: "WEAPON", weaponClass: "Firearms", quality: "Uncommon", cost: 1, dmg: 3, hits: 3, bulletSweep: "smg", actionFx: "bullet", vfx: "shot", desc: "3x3 SMG sweep across targets." },
     { name: "M2067 Defender", type: "WEAPON", weaponClass: "Firearms", quality: "Rare", cost: 2, dmg: 4, hits: 4, heavy: true, bulletSweep: "heavy", actionFx: "bullet", vfx: "shot", desc: "4x4 LMG suppression sweep." },
-    { name: "Tactician Shotgun", type: "WEAPON", weaponClass: "Firearms", quality: "Uncommon", cost: 2, dmg: 13, hits: 1, heavy: true, stripArmor: 4, actionFx: "explode", vfx: "shot", desc: "13 heavy buckshot DMG; Strip 4 ARM." },
+    { name: "Tactician Shotgun", type: "WEAPON", weaponClass: "Firearms", quality: "Uncommon", cost: 2, dmg: 13, hits: 1, heavy: true, blastAdjacent: true, stripArmor: 4, actionFx: "explode", vfx: "shot", desc: "13 buckshot DMG (Target ±1 Adj); Strip 4 ARM." },
     { name: "Thermal Katana", type: "WEAPON", weaponClass: "Edged", quality: "Uncommon", cost: 1, dmg: 6, hits: 1, status: "BURN", stacks: 2, actionFx: "blood", vfx: "slash", desc: "6 DMG & apply 2 BURN." },
     { name: "Tanto Blade", type: "WEAPON", weaponClass: "Edged", quality: "Common", cost: 1, dmg: 5, hits: 1, status: "BLEED", stacks: 2, actionFx: "blood", vfx: "slash", desc: "5 DMG & apply 2 BLEED." },
     { name: "Kanabo Club", type: "WEAPON", weaponClass: "Blunt", quality: "Uncommon", cost: 2, dmg: 12, hits: 1, block: 3, heavy: true, actionFx: "impact", vfx: "bash", desc: "12 heavy Blunt DMG & +3 BLK." },
@@ -213,7 +239,9 @@ window.NCS_CATALOG = (() => {
     { name: "Comrade's Hammer", type: "WEAPON", weaponClass: "Firearms", quality: "Iconic", cost: 3, dmg: 26, hits: 1, status: "BURN", stacks: 4, heavy: true, stripArmor: 8, actionFx: "explode", vfx: "burn", desc: "26 explosive shell DMG, Strip 8 ARM & 4 BURN." },
     { name: "Yinglong", type: "WEAPON", weaponClass: "Firearms", quality: "Iconic", cost: 2, dmg: 4, hits: 4, status: "SHOCK", stacks: 3, bulletSweep: "smg", actionFx: "shock", vfx: "shock", desc: "4x4 EMP Smart SMG sweep & 3 SHOCK." },
     { name: "Cottonmouth", type: "WEAPON", weaponClass: "Blunt", quality: "Iconic", cost: 1, dmg: 7, hits: 1, status: "SHOCK", stacks: 2, actionFx: "shock", vfx: "bash", desc: "7 Blunt DMG & 2 SHOCK." },
-    { name: "Sir John Phallustiff", type: "WEAPON", weaponClass: "Blunt", quality: "Iconic", cost: 1, dmg: 9, hits: 1, status: "SHOCK", stacks: 2, actionFx: "shock", vfx: "bash", desc: "9 vibrating Blunt DMG & 2 SHOCK." }
+    { name: "Sir John Phallustiff", type: "WEAPON", weaponClass: "Blunt", quality: "Iconic", cost: 1, dmg: 9, hits: 1, status: "SHOCK", stacks: 2, actionFx: "shock", vfx: "bash", desc: "9 vibrating Blunt DMG & 2 SHOCK." },
+    { name: "Guts", type: "WEAPON", weaponClass: "Firearms", quality: "Iconic", cost: 2, dmg: 18, hits: 1, heavy: true, blastAdjacent: true, stripArmor: 5, actionFx: "explode", vfx: "shot", desc: "Rebecca's shotgun: 18 DMG (Target ±1 Adj); Strip 5 ARM." },
+    { name: "Mox", type: "WEAPON", weaponClass: "Firearms", quality: "Iconic", cost: 2, dmg: 14, hits: 1, heavy: true, blastAdjacent: true, status: "BLEED", stacks: 3, actionFx: "explode", vfx: "shot", desc: "Judy's Carnage: 14 DMG & 3 BLEED (Target ±1 Adj)." }
   ];
 
   // --------------------------------------------------------------------------
@@ -365,7 +393,26 @@ window.NCS_CATALOG = (() => {
     return lo + "-" + hi + " BATTLES";
   }
 
+  const SHOCK_ARC_SCALING = {
+    Common:   { dmgMult: 0.00, stackMode: "one"  },
+    Uncommon: { dmgMult: 0.35, stackMode: "one"  },
+    Rare:     { dmgMult: 0.65, stackMode: "half" },
+    Epic:     { dmgMult: 0.85, stackMode: "full" },
+    Iconic:   { dmgMult: 1.00, stackMode: "full" }
+  };
+
+  function getSweepTargetCount(quality) {
+    const q = String(quality || "Common");
+    if (q === "Iconic") return 99;
+    if (q === "Epic") return 4;
+    if (q === "Rare") return 3;
+    if (q === "Uncommon") return 2;
+    return 1;
+  }
+
   return {
+    SHOCK_ARC_SCALING,
+    getSweepTargetCount,
     LIFEPATHS,
     BASE_DECK,
     BELT_ITEMS,
