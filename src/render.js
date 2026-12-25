@@ -154,12 +154,12 @@ function resolveDynamicBannerLabels(st) {
   } else if (st.phase === "FLATLINE") {
     loc = "Signal Lost // Flatline";
   } else if (st.phase === "ACT_DONE") {
-    loc = "Act 1 Complete";
+    loc = "Act " + (st.act || 1) + " Complete";
   }
   return {
     district: dist,
     location: loc,
-    corner: st.phase === "BATTLE" ? ("STAGE " + st.battleIdx + "/" + st.battleTotal) : "ACT 1"
+    corner: st.phase === "BATTLE" ? ("ACT " + (st.act || 1) + " • " + st.battleIdx + "/" + st.battleTotal) : ("ACT " + (st.act || 1))
   };
 }
 

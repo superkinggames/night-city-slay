@@ -240,11 +240,53 @@ window.ActionOverlays = (function () {
     return any;
   }
 
+  // ANM-080: Shotgun Buckshot Circle Cluster
+  // Stamps a circular ring of 22x16 bullet-hole overlays (plus a center pellet)
+  // across the target sprite to simulate a close-range shotgun spread.
+  function triggerShotgunCluster(unitId, opts) {
+    if (!unitId) return false;
+    const o = opts || {};
+    const list = categoryMap.bullet;
+    if (!list || !list.length) return false;
+
+    const ringCount = Math.max(5, Math.min(8, (o.count || 7) - 1));
+    const cx = 0.5 + (Math.random() - 0.5) * 0.14;
+    const cy = 0.5 + (Math.random() - 0.5) * 0.14;
+    const radiusC = o.radiusC != null ? o.radiusC : 0.30;
+    const radiusR = o.radiusR != null ? o.radiusR : 0.34;
+    const baseAngle = Math.random() * Math.PI * 2;
+    const stepMs = o.stepMs != null ? o.stepMs : 22;
+    const dur = o.duration || 540;
+    let any = false;
+
+    // Center pellet pops first
+    if (pushSingleOverlay(unitId, "bullet", list, o, 0, dur, cy, cx)) {
+      any = true;
+    }
+
+    // Outer circular buckshot ring
+    for (let i = 0; i < ringCount; i++) {
+      const ang = baseAngle + (i / ringCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
+      const rScale = 0.85 + Math.random() * 0.28;
+      const posR = Math.max(0.04, Math.min(0.96, cy + Math.sin(ang) * radiusR * rScale));
+      const posC = Math.max(0.04, Math.min(0.96, cx + Math.cos(ang) * radiusC * rScale));
+      if (pushSingleOverlay(unitId, "bullet", list, o, (i + 1) * stepMs, dur, posR, posC)) {
+        any = true;
+      }
+    }
+    return any;
+  }
+
   function trigger(unitId, category, opts) {
     if (!unitId) return false;
     const o = opts || {};
     const list = categoryMap[category];
     if (!list || !list.length) return false;
+
+    // ANM-080 Shotgun Buckshot Circle Cluster when pattern === "shotgun"
+    if (category === "bullet" && o.pattern === "shotgun") {
+      return triggerShotgunCluster(unitId, o);
+    }
 
     // ANM-069 Directional Bullet Sweeps when sweep option is specified
     if (category === "bullet" && o.sweep) {
@@ -327,6 +369,7 @@ window.ActionOverlays = (function () {
     transformGrid: transformGrid,
     trigger: trigger,
     triggerBulletSweep: triggerBulletSweep,
+    triggerShotgunCluster: triggerShotgunCluster,
     clearUnit: clearUnit,
     compositeOntoBuffer: compositeOntoBuffer
   };

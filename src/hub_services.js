@@ -28,7 +28,11 @@ window.HubServices = (() => {
         didRemoveCyberware: false,
         didReading: false,
         didStabilize: false,
-        didSellCard: false
+        didSellCard: false,
+        didSellTarot: false,
+        motelWeapons: [],
+        motelBoughtCount: 0,
+        didSellWeapon: false
       };
     }
     return st.hubSession;
@@ -60,13 +64,24 @@ window.HubServices = (() => {
       ? window.NCS_VEHICLES.getActiveMods(st)
       : {};
 
-    if (opt && opt.kind === "MAIN") {
+    const isAct2 = (st.act || 1) >= 2;
+    const sunsetOnly = !!(opt && opt.quest && opt.quest.sunsetMotelOnly);
+
+    if (sunsetOnly) {
+      st.postHeistFree = false;
+      st.hubs = ["Sunset Motel"];
+      st.hubPicks = 1;
+    } else if (opt && opt.kind === "MAIN") {
       st.postHeistFree = !!(opt.quest && (opt.quest.postHeistFree || opt.quest.allHubsAllowed));
-      st.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
-      st.hubPicks = (st.postHeistFree ? 4 : ((opt.quest && opt.quest.pickCount) || 1)) + (vMods.extraMainHubPick || 0);
+      st.hubs = isAct2
+        ? ["Sunset Motel", "V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"]
+        : ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
+      st.hubPicks = (st.postHeistFree ? st.hubs.length : ((opt.quest && opt.quest.pickCount) || 1)) + (vMods.extraMainHubPick || 0);
     } else {
       st.postHeistFree = false;
-      st.hubs = ["Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"];
+      st.hubs = isAct2
+        ? ["Sunset Motel", "Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"]
+        : ["Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"];
       st.hubPicks = 1 + (scStats.extraGigHubPicks || 0);
     }
     st.activeHub = st.hubs[0];
@@ -79,13 +94,17 @@ window.HubServices = (() => {
       mistyStock: window.NCS_TAROT ? window.NCS_TAROT.getMistyStock(st, 3) : [],
       garageStock: window.NCS_VEHICLES ? window.NCS_VEHICLES.getGarageStock(st, 3) : [],
       garageStockRolled: true,
+      motelWeapons: (window.NCS_CATALOG && window.NCS_CATALOG.rollWeaponStock) ? window.NCS_CATALOG.rollWeaponStock(4, st.act || 2) : [],
+      motelBoughtCount: 0,
+      didSellWeapon: false,
       didRest: false,
       didUpgrade: false,
       didTuneUp: false,
       didRemoveCyberware: false,
       didReading: false,
       didStabilize: false,
-      didSellCard: false
+      didSellCard: false,
+      didSellTarot: false
     };
   }
 
@@ -147,20 +166,113 @@ window.HubServices = (() => {
     if (window.renderApp) window.renderApp();
   }
 
+  function getCardUpgradePreview(c) {
+    if (!c) return "+UPGRADE";
+    const parts = [];
+    if (c.type === "WEAPON") {
+      if (c.dmg) parts.push("+" + (c.hits > 1 ? ("2×" + c.hits) : "2") + " DMG");
+      if (c.stripArmor) parts.push("+2 STRIP");
+      if (c.stacks) parts.push("+1 " + (c.status || "STACK"));
+      if (c.block) parts.push("+2 BLK");
+    } else if (c.type === "CLOTHING") {
+      if (c.block) parts.push("+3 BLK");
+      if (c.healBelowHalf) parts.push("+2 HEAL");
+      if (!c.block && (c.cost || 0) > 0) parts.push("-1 RAM");
+    } else if (c.type === "HACK") {
+      if (c.dmg) parts.push("+3 DMG");
+      if (c.stacks) parts.push("+1 " + (c.status || "STACK"));
+      if (c.stripArmor) parts.push("+3 STRIP");
+      if (!c.dmg) {
+        if ((c.cost || 0) > 0) parts.push("-1 RAM");
+        else parts.push("+1 DRAW");
+      }
+    }
+    return parts.length ? parts.join(", ") : "+2 EFFECT";
+  }
+
+  function buildUpgradedDesc(c, notes) {
+    const parts = [];
+    if (c.type === "WEAPON") {
+      const hitStr = (c.hits || 1) > 1 ? (c.hits + "x" + c.dmg + " DMG") : (c.dmg + " DMG");
+      parts.push(hitStr);
+      if (c.blastAdjacent) parts.push("Target ±1 Adj");
+      if (c.bulletSweep) parts.push("Bottom-Up Sweep");
+      if (c.stripArmor) parts.push("Strip " + c.stripArmor + " ARM");
+      if (c.status && c.stacks) parts.push(c.stacks + " " + c.status);
+      if (c.block) parts.push("+" + c.block + " BLK");
+      if (c.ricochetDmg) parts.push("Ricochet " + c.ricochetDmg);
+      return parts.join("; ") + " [UPG+]";
+    }
+    if (c.type === "CLOTHING") {
+      if (c.block) parts.push("+" + c.block + " BLK");
+      if (c.draw) parts.push("Draw " + c.draw);
+      if (c.retainBlock) parts.push("Retain BLK");
+      if (c.nextTurnRam) parts.push("+" + c.nextTurnRam + " RAM next turn");
+      if (c.nextHackDiscount) parts.push("Next Hack -" + c.nextHackDiscount + "R");
+      if (c.dodgeHalf) parts.push("50% Enemy DMG");
+      if (c.healBelowHalf) parts.push("Heal " + c.healBelowHalf + " if <50% HP");
+      return parts.join("; ") + " [UPG+]";
+    }
+    if (c.type === "HACK") {
+      if (c.aoe) parts.push("All foes");
+      if (c.dmg) parts.push(c.dmg + " DMG");
+      if (c.stripArmor) parts.push("Strip " + c.stripArmor + " ARM");
+      if (c.status && c.stacks) parts.push(c.stacks + " " + c.status);
+      if (c.cancelIntent) parts.push("Cancel Intent");
+      if (c.cancelBuff) parts.push("Silence Buff/Heal");
+      if (c.refundOnKill) parts.push("+" + c.refundOnKill + "R on kill");
+      if (c.nextTurnRam) parts.push("+" + c.nextTurnRam + " RAM next turn");
+      if (c.nextHackDiscount) parts.push("Next Hack -" + c.nextHackDiscount + "R");
+      if (c.draw) parts.push("Draw " + c.draw);
+      return parts.join("; ") + " [UPG+]";
+    }
+    return String(c.desc || "") + " (" + notes.join(", ") + ")";
+  }
+
   function apartmentUpgradeCard(st, deckIdx) {
     const sess = ensureHubSession(st);
     if (!st || sess.didUpgrade || !st.deck || !st.deck[deckIdx]) return;
     const c = st.deck[deckIdx];
     if (c.upgraded) return;
+
+    const notes = [];
     c.upgraded = true;
     if (c.name.slice(-1) !== "+") c.name = c.name + "+";
-    if (c.dmg) c.dmg += 2;
-    if (c.block) c.block += 3;
-    if (c.stacks) c.stacks += 1;
-    c.desc = c.desc + " [UPGRADED+]";
+
+    if (c.type === "WEAPON") {
+      if (c.dmg) { c.dmg += 2; notes.push("+2 DMG" + ((c.hits || 1) > 1 ? "/hit" : "")); }
+      if (c.stripArmor) { c.stripArmor += 2; notes.push("+2 STRIP"); }
+      if (c.stacks) { c.stacks += 1; notes.push("+1 " + (c.status || "STACK")); }
+      if (c.block) { c.block += 2; notes.push("+2 BLK"); }
+      if (c.ricochetDmg) { c.ricochetDmg += 2; notes.push("+2 RICOCHET"); }
+    } else if (c.type === "CLOTHING") {
+      if (c.block) { c.block += 3; notes.push("+3 BLK"); }
+      if (c.healBelowHalf) { c.healBelowHalf += 2; notes.push("+2 HEAL"); }
+      if (!c.block && (c.cost || 0) > 0) { c.cost = Math.max(0, c.cost - 1); notes.push("-1 RAM"); }
+    } else if (c.type === "HACK") {
+      if (c.dmg) { c.dmg += 3; notes.push("+3 DMG"); }
+      if (c.stacks) { c.stacks += 1; notes.push("+1 " + (c.status || "STACK")); }
+      if (c.stripArmor) { c.stripArmor += 3; notes.push("+3 STRIP"); }
+      if (!c.dmg) {
+        if ((c.cost || 0) > 0) {
+          c.cost = Math.max(0, c.cost - 1);
+          notes.push("-1 RAM");
+        } else {
+          c.draw = (c.draw || 0) + 1;
+          notes.push("+1 DRAW");
+        }
+      }
+    } else {
+      if (c.dmg) { c.dmg += 2; notes.push("+2 DMG"); }
+      if (c.block) { c.block += 3; notes.push("+3 BLK"); }
+    }
+
+    c.desc = buildUpgradedDesc(c, notes);
     sess.didUpgrade = true;
     if (window.GameAudio) window.GameAudio.playEvent("item_boost");
-    if (typeof window.logMsg === "function") window.logMsg(">> WORKBENCH UPGRADE: [" + c.name + "] enhanced!");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> WORKBENCH UPGRADE: [" + c.name + "] -> " + (notes.join(", ") || "Enhanced") + "!");
+    }
     if (window.renderApp) window.renderApp();
   }
 
@@ -358,15 +470,22 @@ window.HubServices = (() => {
   }
 
   function mistySellTarot(st, tarotId) {
-    if (!st || !Array.isArray(st.tarots)) return false;
+    const sess = ensureHubSession(st);
+    if (!st || !Array.isArray(st.tarots) || sess.didSellTarot) {
+      if (sess && sess.didSellTarot && typeof window.logMsg === "function") {
+        window.logMsg(">> MISTY: Already sold 1 Tarot card this visit (1/1 limit).");
+      }
+      return false;
+    }
     const idx = st.tarots.findIndex(x => x.id === tarotId);
     if (idx === -1) return false;
     const tc = st.tarots.splice(idx, 1)[0];
     const payout = tc.sellPrice || 60;
     st.eddies += payout;
+    sess.didSellTarot = true;
     if (window.CombatRules) window.CombatRules.syncPassiveVitals(st);
     if (window.GameAudio) window.GameAudio.playEvent("ui_select");
-    if (typeof window.logMsg === "function") window.logMsg(">> MISTY'S ESOTERICA: Sold [" + tc.name + "] for +E$" + payout + ".");
+    if (typeof window.logMsg === "function") window.logMsg(">> MISTY'S ESOTERICA: Sold [" + tc.name + "] for +E$" + payout + " (1/1 Tarot sale used).");
     if (window.renderApp) window.renderApp();
     return true;
   }
@@ -413,6 +532,64 @@ window.HubServices = (() => {
     if (window.GameAudio) window.GameAudio.playEvent("item_boost");
     if (typeof window.logMsg === "function") {
       window.logMsg(">> THE GARAGE: Purchased & equipped [" + veh.name + "] (-E$" + price + ")!");
+    }
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  // --- ACT 2: SUNSET MOTEL (REST + MOBILE GUN STORE) ACTIONS ---
+  function sunsetMotelRest(st) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didRest) return false;
+    sess.didRest = true;
+    st.hp = st.maxHp;
+    if (window.GameAudio) window.GameAudio.playEvent("item_heal");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> SUNSET MOTEL: Rested to Full HP (" + st.hp + "/" + st.maxHp + ").");
+    }
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  function sunsetMotelBuyWeapon(st, stockIdx) {
+    const sess = ensureHubSession(st);
+    if (!st || !Array.isArray(sess.motelWeapons) || !sess.motelWeapons[stockIdx]) return false;
+    if ((sess.motelBoughtCount || 0) >= 3) {
+      if (typeof window.logMsg === "function") window.logMsg(">> MOBILE GUN STORE: Max 3 weapon purchases per visit reached.");
+      return false;
+    }
+    const w = sess.motelWeapons[stockIdx];
+    const price = getAdjustedPrice(st, w.shopPrice || 95);
+    if (st.eddies < price) {
+      if (typeof window.logMsg === "function") window.logMsg(">> MOBILE GUN STORE: Need E$" + price + " for " + w.name + ".");
+      return false;
+    }
+    st.eddies -= price;
+    const bought = { ...w, uid: "motel_" + Date.now() };
+    delete bought.shopPrice;
+    st.deck.push(bought);
+    sess.motelWeapons.splice(stockIdx, 1);
+    sess.motelBoughtCount = (sess.motelBoughtCount || 0) + 1;
+    if (window.GameAudio) window.GameAudio.playEvent("item_boost");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> MOBILE GUN STORE: Purchased [" + bought.name + "] (-E$" + price + ") (" + sess.motelBoughtCount + "/3).");
+    }
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  function sunsetMotelSellWeapon(st, deckIdx) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didSellWeapon || !Array.isArray(st.deck) || !st.deck[deckIdx]) return false;
+    const c = st.deck[deckIdx];
+    if (c.type !== "WEAPON" || st.deck.length <= 5) return false;
+    st.deck.splice(deckIdx, 1);
+    const payout = getCardSellValue(c) + 10;
+    st.eddies += payout;
+    sess.didSellWeapon = true;
+    if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> MOBILE GUN STORE: Sold [" + c.name + "] for +E$" + payout + " (1/1 sale used).");
     }
     if (window.renderApp) window.renderApp();
     return true;
@@ -469,6 +646,7 @@ window.HubServices = (() => {
     selectHub,
     enterHub,
     apartmentRest,
+    getCardUpgradePreview,
     apartmentUpgradeCard,
     viktorTuneUp,
     viktorBuyCyberware,
@@ -482,6 +660,9 @@ window.HubServices = (() => {
     mistySellTarot,
     garageEquipVehicle,
     garageBuyVehicle,
+    sunsetMotelRest,
+    sunsetMotelBuyWeapon,
+    sunsetMotelSellWeapon,
     leaveCurrentHub,
     skipRemainingHubs
   };

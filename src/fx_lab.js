@@ -116,6 +116,7 @@ window.FxLab = (function () {
         '<button id="btnFxBgHackSurge" class="cyan-btn">BG: QUICK HACK SURGE (ANM-078)</button>' +
         '<button id="btnFxBgDmgGlitch" class="danger">BG: V DAMAGE GLITCH (ANM-079)</button>' +
         '<button id="btnFxPreviewSplash" class="cyan-btn">PREVIEW 80x86 SPLASH</button>' +
+        '<button id="btnFxJumpAct2" class="primary">JUMP TO ACT 2 (OPEN NIGHT CITY)</button>' +
         '<button id="btnFxTurnStatusBurst">FIRE TURN-START STATUSES (ANM-044)</button>' +
       "</div>" +
 
@@ -124,6 +125,7 @@ window.FxLab = (function () {
       '<div class="fx-btn-grid">' +
         '<button data-sweep-tgt="enemy" data-sweep-dir="smg" class="primary">ENEMY: SMG SWEEP (SIDE-TO-SIDE)</button>' +
         '<button data-sweep-tgt="enemy" data-sweep-dir="heavy" class="danger">ENEMY: HEAVY MG SWEEP (UP-DOWN)</button>' +
+        '<button id="btnFxShotgunCircle" class="primary">ENEMY: SHOTGUN BUCKSHOT CIRCLE</button>' +
         '<button data-sweep-tgt="player" data-sweep-dir="smg">V: SMG SWEEP</button>' +
         '<button data-sweep-tgt="player" data-sweep-dir="heavy">V: HEAVY MG SWEEP</button>' +
         '<button data-act-tgt="enemy" data-act-cat="bullet">ENEMY: BULLET</button>' +
@@ -198,6 +200,7 @@ window.FxLab = (function () {
         '<button data-hub-enter="Viktor\'s Clinic" class="primary">ENTER: VIKTOR&apos;S CLINIC (118 CW)</button>' +
         '<button data-hub-enter="Misty\'s Esoterica" class="primary">ENTER: MISTY&apos;S ESOTERICA (10 TAROT)</button>' +
         '<button data-hub-enter="The Garage" class="primary">ENTER: THE GARAGE (22 VEHICLES)</button>' +
+        '<button data-hub-enter="Sunset Motel" class="primary">ENTER: SUNSET MOTEL (ACT 2 GUN STORE)</button>' +
         '<button id="btnTestLogoFlash">REPLAY LOGO -&gt; PORTRAIT</button>' +
         '<button id="btnTestTitleBoot">REPLAY TITLE BIOS BOOT</button>' +
         '<button id="btnHeaderTearNow" class="cyan-btn">ALL HEADERS GLITCH TEAR</button>' +
@@ -512,6 +515,28 @@ window.FxLab = (function () {
       };
     }
 
+    const btnJumpAct2 = document.getElementById("btnFxJumpAct2");
+    if (btnJumpAct2) {
+      btnJumpAct2.onclick = () => {
+        if (!window.state && typeof makeState === "function") window.state = makeState("Corpo", { skipSplash: true });
+        if (typeof startAct2 === "function") startAct2();
+        closeDrawer();
+      };
+    }
+
+    const btnSgCircle = document.getElementById("btnFxShotgunCircle");
+    if (btnSgCircle) {
+      btnSgCircle.onclick = () => {
+        const target = ensureBattleTarget();
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+        if (target && window.ActionOverlays && typeof window.ActionOverlays.triggerShotgunCluster === "function") {
+          window.ActionOverlays.triggerShotgunCluster("enemy-" + target.id, { count: 7, duration: 540 });
+          if (window.GameAudio) window.GameAudio.playEvent("weapon_shotgun");
+        }
+      };
+    }
+
     const btnSplashPrev = document.getElementById("btnFxPreviewSplash");
     if (btnSplashPrev) {
       btnSplashPrev.onclick = () => {
@@ -823,7 +848,7 @@ window.FxLab = (function () {
         const hubName = btn.getAttribute("data-hub-enter");
         const cur = window.state;
         if (!cur) return;
-        cur.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
+        cur.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage", "Sunset Motel"];
         cur.hubPicks = 3;
         cur.hubsUsed = [];
         cur.phase = "HUB";

@@ -63,17 +63,22 @@ window.HubViews = (function () {
       .map((c, idx) => ({ c, idx }))
       .filter(x => x.c && !x.c.upgraded);
 
+    const upgPreviewFn = (window.HubServices && window.HubServices.getCardUpgradePreview) || (() => "+UPGRADE");
     const upgradeRows = upgradable.length
-      ? upgradable.slice(0, 8).map(({ c, idx }) => (
-          '<div class="hub-card-row">' +
-            '<div class="hub-card-info">' +
-              '<span class="type-tag type-' + escHtml(c.type) + '">' + escHtml(c.type === "HACK" ? "HACK" : c.type) + "</span> " +
-              '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong>" +
-              '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
-            "</div>" +
-            '<button type="button" class="primary" ' + (sess.didUpgrade ? "disabled" : "") + ' onclick="window.HubServices.apartmentUpgradeCard(window.state,' + idx + ')">' + (sess.didUpgrade ? "DONE" : "UPGRADE +") + "</button>" +
-          "</div>"
-        )).join("")
+      ? upgradable.map(({ c, idx }) => {
+          const bonusTxt = upgPreviewFn(c);
+          return (
+            '<div class="hub-card-row">' +
+              '<div class="hub-card-info">' +
+                '<span class="type-tag type-' + escHtml(c.type) + '">' + escHtml(c.type === "HACK" ? "HACK" : c.type) + "</span> " +
+                '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong> " +
+                '<span class="pill" style="color:var(--green);">' + escHtml(bonusTxt) + "</span>" +
+                '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
+              "</div>" +
+              '<button type="button" class="primary" ' + (sess.didUpgrade ? "disabled" : "") + ' onclick="window.HubServices.apartmentUpgradeCard(window.state,' + idx + ')">' + (sess.didUpgrade ? "DONE" : "UPGRADE +") + "</button>" +
+            "</div>"
+          );
+        }).join("")
       : '<div class="hub-empty-note">All cards in your deck are already upgraded (+).</div>';
 
     return (
@@ -148,6 +153,7 @@ window.HubViews = (function () {
         }).join("")
       : '<div class="hub-empty-note">Misty has no additional unowned Major Arcana right now.</div>';
 
+    const canSellTarot = !sess.didSellTarot;
     const ownedRows = owned.length
       ? owned.map(tc => (
           '<div class="hub-card-row">' +
@@ -155,7 +161,9 @@ window.HubViews = (function () {
               '<strong class="rarity-Iconic">' + escHtml(tc.symbol + " " + tc.name) + "</strong>" +
               '<div class="hub-card-desc">+ ' + escHtml(tc.buff) + " / - " + escHtml(tc.debuff) + "</div>" +
             "</div>" +
-            '<button type="button" class="danger" onclick="window.HubServices.mistySellTarot(window.state,\'' + escHtml(tc.id) + '\')">SELL +' + eddiesSpan(tc.sellPrice || 60, false) + "</button>" +
+            '<button type="button" class="danger" ' + (canSellTarot ? "" : "disabled") + ' onclick="window.HubServices.mistySellTarot(window.state,\'' + escHtml(tc.id) + '\')">' +
+              (sess.didSellTarot ? "SOLD (1/1)" : ("SELL +" + eddiesSpan(tc.sellPrice || 60, false))) +
+            "</button>" +
           "</div>"
         )).join("")
       : '<div class="hub-empty-note">No Tarot relics carried yet. Buy here or defeat Elites &amp; Bosses.</div>';
@@ -201,7 +209,7 @@ window.HubViews = (function () {
         '<div class="hub-tarot-list">' + buyGrid + "</div>" +
         '<div class="hub-sub-hdr" style="margin-top:6px;"><span>SELL 1 ACTION CARD PER VISIT (DECK: ' + (st.deck ? st.deck.length : 0) + ")</span><span>" + (sess.didSellCard ? "0/1 LEFT" : "1/1 LEFT") + "</span></div>" +
         '<div class="hub-list">' + sellCardRows + "</div>" +
-        '<div class="hub-sub-hdr" style="margin-top:6px;"><span>YOUR TAROT RELICS (' + owned.length + ")</span><span>TRADE / SELL</span></div>" +
+        '<div class="hub-sub-hdr" style="margin-top:6px;"><span>SELL 1 TAROT CARD PER VISIT (' + owned.length + ")</span><span>" + (sess.didSellTarot ? "0/1 LEFT" : "1/1 LEFT") + "</span></div>" +
         '<div class="hub-list">' + ownedRows + "</div>" +
       "</div>"
     );
@@ -286,6 +294,66 @@ window.HubViews = (function () {
     );
   }
 
+  // --- ACT 2: SUNSET MOTEL (REST + MOBILE GUN STORE) INTERIOR ---
+  function renderSunsetMotelInterior(st, sess) {
+    const stock = Array.isArray(sess.motelWeapons) ? sess.motelWeapons : [];
+    const bought = sess.motelBoughtCount || 0;
+    const canBuyMore = bought < 3;
+    const sellValFn = (window.HubServices && window.HubServices.getCardSellValue) || (() => 20);
+    const weaponsInDeck = (st.deck || []).map((c, idx) => ({ c, idx })).filter(x => x.c && x.c.type === "WEAPON");
+    const canSell = !sess.didSellWeapon && (st.deck || []).length > 5;
+
+    const buyRows = stock.length
+      ? stock.map((w, i) => {
+          const cost = priceOf(st, w.shopPrice || 95);
+          const ok = canBuyMore && st.eddies >= cost;
+          return (
+            '<div class="hub-card-row">' +
+              '<div class="hub-card-info">' +
+                '<span class="type-tag type-WEAPON">WEAPON</span> ' +
+                '<strong class="' + rarityCls(w.quality) + '">' + escHtml(w.name) + "</strong> [" + (w.cost || 0) + "R]" +
+                '<div class="hub-card-desc">' + escHtml(w.desc) + "</div>" +
+              "</div>" +
+              '<button type="button" class="primary" ' + (ok ? "" : "disabled") + ' onclick="window.HubServices.sunsetMotelBuyWeapon(window.state,' + i + ')">' +
+                (canBuyMore ? ("BUY " + eddiesSpan(cost, false)) : "LIMIT (3/3)") +
+              "</button>" +
+            "</div>"
+          );
+        }).join("")
+      : '<div class="hub-empty-note">Mobile Gun Store stock sold out for this visit.</div>';
+
+    const sellRows = weaponsInDeck.length
+      ? weaponsInDeck.map(({ c, idx }) => {
+          const val = sellValFn(c) + 10;
+          return (
+            '<div class="hub-card-row">' +
+              '<div class="hub-card-info">' +
+                '<span class="type-tag type-WEAPON">WEAPON</span> ' +
+                '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong>" +
+                '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
+              "</div>" +
+              '<button type="button" class="danger" ' + (canSell ? "" : "disabled") + ' onclick="window.HubServices.sunsetMotelSellWeapon(window.state,' + idx + ')">' +
+                (sess.didSellWeapon ? "SOLD (1/1)" : ("SELL +" + eddiesSpan(val, false))) +
+              "</button>" +
+            "</div>"
+          );
+        }).join("")
+      : '<div class="hub-empty-note">No weapons available to sell.</div>';
+
+    return (
+      '<div class="hub-interior-panel">' +
+        '<div class="hub-service-row">' +
+          '<div><strong>SUNSET MOTEL ROOM REST</strong><div class="hub-card-desc">Full HP Recovery (' + st.hp + " -> " + st.maxHp + " HP).</div></div>" +
+          '<button type="button" class="primary" ' + (sess.didRest ? "disabled" : "") + ' onclick="window.HubServices.sunsetMotelRest(window.state)">' + (sess.didRest ? "RESTED ✓" : "FULL REST (FREE)") + "</button>" +
+        "</div>" +
+        '<div class="hub-sub-hdr"><span>MOBILE GUN STORE // BUY WEAPONS (' + bought + "/3 BOUGHT • " + eddiesSpan(st.eddies, true) + ")</span>" + renderPriceModifierPill(st) + "</div>" +
+        '<div class="hub-list">' + buyRows + "</div>" +
+        '<div class="hub-sub-hdr" style="margin-top:6px;"><span>TRADE IN 1 WEAPON PER VISIT</span><span>' + (sess.didSellWeapon ? "0/1 LEFT" : "1/1 LEFT") + "</span></div>" +
+        '<div class="hub-list">' + sellRows + "</div>" +
+      "</div>"
+    );
+  }
+
   function renderHubHtml(st, manifest, now, vHudHtml) {
     const sess = window.HubServices ? window.HubServices.ensureHubSession(st) : { inside: null };
     const insideHub = sess && sess.inside ? sess.inside : null;
@@ -299,6 +367,7 @@ window.HubViews = (function () {
       if (insideHub === "V's Apartment") interiorHtml = renderApartmentInterior(st, sess);
       else if (insideHub === "Viktor's Clinic") interiorHtml = renderViktorInterior(st, sess);
       else if (insideHub === "The Garage") interiorHtml = renderGarageInterior(st, sess);
+      else if (insideHub === "Sunset Motel") interiorHtml = renderSunsetMotelInterior(st, sess);
       else interiorHtml = renderMistyInterior(st, sess);
 
       return (

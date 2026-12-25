@@ -206,7 +206,7 @@ window.RenderViews = (function () {
       ? ((window.NCS_CATALOG && window.NCS_CATALOG.formatQuestBoardTitle)
           ? window.NCS_CATALOG.formatQuestBoardTitle(st.active.quest)
           : st.active.quest.name)
-      : ("MAIN " + st.mainIdx + "/4");
+      : ("ACT " + (st.act || 1) + " • MAIN " + st.mainIdx + "/" + ((st.act || 1) >= 2 ? 10 : 4));
     const stage = st.phase === "BATTLE" ? ("STAGE " + st.battleIdx + "/" + st.battleTotal) : st.phase;
     return "╔═ " + (st.district || "WATSON").toUpperCase() + " // " + st.lifepath.toUpperCase() + " // " + cleanQName + " // " + stage + " ═╗";
   }
@@ -255,7 +255,8 @@ window.RenderViews = (function () {
         chips.push('<span class="buff-chip buff-cw" title="' + escHtml(cw.name + ": " + cw.desc) + '">' + escHtml((cw.icon || "[CW]") + " " + cw.name) + "</span>");
       });
     }
-    if (st && Array.isArray(st.tarots) && st.tarots.length) {
+    // Battle HUD Visibility: hide Tarot chips on the Battle screen HUD (viewable in Board/Hub & CharModal)
+    if (st && st.phase !== "BATTLE" && Array.isArray(st.tarots) && st.tarots.length) {
       st.tarots.forEach(tc => {
         chips.push('<span class="buff-chip buff-tarot" title="' + escHtml(tc.name + ": +" + tc.buff + " / -" + tc.debuff) + '">' + escHtml(tc.symbol || tc.name) + "</span>");
       });
@@ -373,7 +374,7 @@ window.RenderViews = (function () {
           "<span>" + escHtml((st.district || "WATSON").toUpperCase()) + " BOARD [GIGS:" + st.gigPool.length + "]</span>" +
           '<span style="display:inline-flex;gap:4px;align-items:center;">' +
             (canRerollGigs ? '<button type="button" class="cyan-btn" onclick="rerollGigBoard()">↻ REROLL</button>' : "") +
-            '<span class="pill">ACT 1</span>' +
+            '<span class="pill">ACT ' + (st.act || 1) + "</span>" +
           "</span>" +
         "</div>" +
         (activeVeh
@@ -542,11 +543,25 @@ window.RenderViews = (function () {
 
   function renderActDoneHtml(st) {
     const sc = (st.prog && st.prog.streetCred) ? st.prog.streetCred : 1;
+    const isAct1 = (st.act || 1) === 1;
+    if (isAct1) {
+      return (
+        '<div class="ascii-box green">' +
+          '<div class="ascii-box-hdr"><span>╔═ACT 1 COMPLETE // WATSON CLEARED═╗</span><button onclick="rebootToTitle()">NEW RUN</button></div>' +
+          '<div style="padding:8px;font-size:10px;color:var(--text);line-height:1.5;">' +
+            "LIFEPATH: <strong>" + escHtml(st.lifepath.toUpperCase()) + "</strong> // LEVEL: <strong>" + st.level + "</strong> // SC: <strong>" + sc + "</strong> // EDDIES: <strong>" + eddiesSpan(st.eddies, false) + "</strong> // DECK: <strong>" + st.deck.length + "</strong><br/>" +
+            '<span style="color:var(--cyan);">The lockdown is lifted. Badlands, Westbrook, Heywood, Santo Domingo, Pacifica, Sunset Motel &amp; 10 Act 2 Main Missions are now open.</span>' +
+          "</div>" +
+          '<button type="button" class="jack-in-btn" onclick="startAct2()">[ CONTINUE TO ACT 2 // OPEN NIGHT CITY ]</button>' +
+        "</div>"
+      );
+    }
     return (
       '<div class="ascii-box green">' +
-        '<div class="ascii-box-hdr"><span>╔═ACT 1 COMPLETE // WATSON CLEARED═╗</span><button class="primary" onclick="rebootToTitle()">NEW RUN</button></div>' +
-        '<div style="padding:8px;font-size:10px;color:var(--text);">' +
-          "LIFEPATH: <strong>" + escHtml(st.lifepath.toUpperCase()) + "</strong> // LEVEL: <strong>" + st.level + "</strong> // SC: <strong>" + sc + "</strong> // EDDIES: <strong>" + eddiesSpan(st.eddies, false) + "</strong> // DECK: <strong>" + st.deck.length + "</strong>" +
+        '<div class="ascii-box-hdr"><span>╔═ACT 2 COMPLETE // READY FOR EMBERS═╗</span><button class="primary" onclick="rebootToTitle()">NEW RUN</button></div>' +
+        '<div style="padding:8px;font-size:10px;color:var(--text);line-height:1.5;">' +
+          "LIFEPATH: <strong>" + escHtml(st.lifepath.toUpperCase()) + "</strong> // LEVEL: <strong>" + st.level + "</strong> // SC: <strong>" + sc + "</strong> // EDDIES: <strong>" + eddiesSpan(st.eddies, false) + "</strong> // DECK: <strong>" + st.deck.length + "</strong><br/>" +
+          '<span style="color:var(--yellow);">You conquered Night City across Acts 1 &amp; 2. Meet Hanako at Embers (Act 3 coming next!).</span>' +
         "</div>" +
       "</div>"
     );

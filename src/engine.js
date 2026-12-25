@@ -38,8 +38,17 @@ const CAT = window.NCS_CATALOG || {};
 const LIFEPATHS   = CAT.LIFEPATHS   || {};
 const BASE_DECK   = CAT.BASE_DECK   || [];
 const REWARD_POOL = CAT.REWARD_POOL || [];
-const MAIN_QUESTS = CAT.MAIN_QUESTS || [];
-const SIDE_GIGS   = CAT.SIDE_GIGS   || [];
+const MAIN_QUESTS      = CAT.MAIN_QUESTS      || [];
+const SIDE_GIGS        = CAT.SIDE_GIGS        || [];
+const ACT2_MAIN_QUESTS = CAT.ACT2_MAIN_QUESTS || [];
+const ACT2_SIDE_GIGS   = CAT.ACT2_SIDE_GIGS   || [];
+
+function getActMainQuests(act) {
+  if (window.NCS_CATALOG && typeof window.NCS_CATALOG.getMainQuests === "function") {
+    return window.NCS_CATALOG.getMainQuests(act);
+  }
+  return (act === 2) ? ACT2_MAIN_QUESTS : MAIN_QUESTS;
+}
 
 window.state = null;
 
@@ -78,6 +87,7 @@ function makeState(lpKey, opts) {
 
   const st = {
     phase: o.skipSplash ? "TITLE" : "SPLASH",
+    act: 1,
     lifepath: key,
     selectedLifepath: key,
     district: "Watson",
@@ -227,15 +237,53 @@ function dismissSplash() {
 
 function rollOptions(keepRerollFlag) {
   const st = window.state;
-  const main = MAIN_QUESTS[st.mainIdx] || null;
+  const mainList = getActMainQuests(st.act || 1);
+  const main = mainList[st.mainIdx] || null;
   const copy = [...st.gigPool];
+  const gigSlots = (st.act || 1) >= 2 ? 3 : 2;
   const picks = [];
-  for (let i = 0; i < Math.min(2, copy.length); i++) {
+  for (let i = 0; i < Math.min(gigSlots, copy.length); i++) {
     picks.push({ kind: "GIG", quest: copy.splice(Math.floor(Math.random() * copy.length), 1)[0] });
   }
   st.options = [...(main ? [{ kind: "MAIN", quest: main }] : []), ...picks];
   if (!keepRerollFlag) st.gigRerollUsed = false;
   st.location = "Gig Board";
+}
+
+function startAct2() {
+  const st = window.state;
+  if (!st) return;
+  st.act = 2;
+  st.mainIdx = 0;
+  st.active = null;
+  st.victory = null;
+  st.district = "Badlands";
+  st.location = "Gig Board";
+  st.gigPool = [...(window.NCS_CATALOG && window.NCS_CATALOG.getSideGigs ? window.NCS_CATALOG.getSideGigs(2) : ACT2_SIDE_GIGS)];
+  st.hp = st.maxHp; // Full recovery entering Act 2
+
+  // Ensure Relic Biochip is unlocked & grant Jackie's Arch (Heroes memorial unlock)
+  if (!st.relicUnlocked) {
+    st.relicUnlocked = true;
+    const relicCw = window.NCS_CYBERWARE && window.NCS_CYBERWARE.get("relic_biochip");
+    if (relicCw && !st.cyberware.some(x => x.id === "relic_biochip")) {
+      st.cyberware.push({ ...relicCw });
+      if (window.CombatRules) window.CombatRules.syncPassiveVitals(st);
+    }
+  }
+  if (!Array.isArray(st.ownedVehicles)) st.ownedVehicles = ["archer_hella"];
+  if (!st.ownedVehicles.includes("jackies_arch")) {
+    st.ownedVehicles.push("jackies_arch");
+    logMsg(">> [HEROES] Unlocked iconic ride: [Jackie's Arch] added to The Garage!");
+  }
+
+  rollOptions();
+  st.phase = "BOARD";
+  logMsg(">> ══ ACT 2: NIGHT CITY UNLOCKED ══ Badlands, Westbrook, Heywood, Santo Domingo & Pacifica open!");
+  if (window.GameAudio) window.GameAudio.playEvent("victory");
+  if (window.BgEngine) window.BgEngine.syncPhase(st);
+  if (window.GameMusic) window.GameMusic.syncToState(st);
+  if (window.renderApp) window.renderApp();
 }
 
 function rerollGigBoard() {
@@ -857,7 +905,9 @@ function playCard(idx) {
         } else if (tIdx === 0 && (card.heavy || card.cost >= 2)) {
           window.ActionOverlays.trigger(eUid, "special", { variantIndex: 1, duration: 500 });
         }
-        if (card.actionFx === "bullet" && card.bulletSweep) {
+        if (isShotgunBlast && typeof window.ActionOverlays.triggerShotgunCluster === "function") {
+          window.ActionOverlays.triggerShotgunCluster(eUid, { count: 7, duration: 540 });
+        } else if (card.actionFx === "bullet" && card.bulletSweep) {
           window.ActionOverlays.triggerBulletSweep(eUid, card.bulletSweep, { count: Math.max(3, card.hits || 3) });
         } else if (card.actionFx) {
           window.ActionOverlays.trigger(eUid, card.actionFx, { duration: 500 });
@@ -1329,12 +1379,17 @@ function grantQuestCompletionRewards(st, opt) {
   if (q.rewardItem && window.BeltItems) {
     window.BeltItems.addToBelt(st, q.rewardItem, logMsg);
   }
-  if (q.rewardCard && window.NCS_CATALOG) {
-    const card = window.NCS_CATALOG.getQuestRewardCard(q.rewardCard);
-    if (card) {
-      st.deck.push({ ...card, uid: "qrw_" + Date.now() });
-      logMsg(">> QUEST REWARD CARD: [" + card.name + "] added to Deck!");
-    }
+  const rewardCardList = [];
+  if (q.rewardCard) rewardCardList.push(q.rewardCard);
+  if (Array.isArray(q.rewardCards)) q.rewardCards.forEach(nm => rewardCardList.push(nm));
+  if (rewardCardList.length && window.NCS_CATALOG) {
+    rewardCardList.forEach((cName, ci) => {
+      const card = window.NCS_CATALOG.getQuestRewardCard(cName);
+      if (card) {
+        st.deck.push({ ...card, uid: "qrw_" + Date.now() + "_" + ci });
+        logMsg(">> QUEST REWARD CARD: [" + card.name + "] added to Deck!");
+      }
+    });
   }
   if (q.lifepathRewardCard && window.NCS_CATALOG) {
     const lpCardName = q.lifepathRewardCard[st.lifepath];
@@ -1354,15 +1409,18 @@ function grantQuestCompletionRewards(st, opt) {
     if (window.Progression) window.Progression.awardRelicPoints(st, 1, logMsg);
     logMsg(">> [THE HEIST COMPLETE] RELIC BIOCHIP (JOHNNY) INSTALLED! Relic Tree & Misty's Relic services unlocked.");
   }
-  if (q.rewardVehicle && window.NCS_VEHICLES) {
-    const veh = window.NCS_VEHICLES.get(q.rewardVehicle);
-    if (veh) {
-      if (!Array.isArray(st.ownedVehicles)) st.ownedVehicles = ["archer_hella"];
-      if (!st.ownedVehicles.includes(veh.id)) {
+  const rewardVehList = [];
+  if (q.rewardVehicle) rewardVehList.push(q.rewardVehicle);
+  if (Array.isArray(q.rewardVehicles)) q.rewardVehicles.forEach(vid => rewardVehList.push(vid));
+  if (rewardVehList.length && window.NCS_VEHICLES) {
+    if (!Array.isArray(st.ownedVehicles)) st.ownedVehicles = ["archer_hella"];
+    rewardVehList.forEach(vid => {
+      const veh = window.NCS_VEHICLES.get(vid);
+      if (veh && !st.ownedVehicles.includes(veh.id)) {
         st.ownedVehicles.push(veh.id);
         logMsg(">> VEHICLE UNLOCKED: [" + veh.name + "] added to The Garage!");
       }
-    }
+    });
   }
   if (window.Progression) {
     const vm = getVehicleMods(st);
@@ -1434,11 +1492,11 @@ function useHub(h) {
 }
 
 function leaveCurrentHub() {
-  if (window.HubServices) window.HubServices.leaveCurrentHub(window.state, MAIN_QUESTS.length);
+  if (window.HubServices) window.HubServices.leaveCurrentHub(window.state, getActMainQuests(window.state && window.state.act).length);
 }
 
 function skipRemainingHubs() {
-  if (window.HubServices) window.HubServices.skipRemainingHubs(window.state, MAIN_QUESTS.length);
+  if (window.HubServices) window.HubServices.skipRemainingHubs(window.state, getActMainQuests(window.state && window.state.act).length);
 }
 
 function toggleGlitch() {
