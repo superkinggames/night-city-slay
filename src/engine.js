@@ -682,10 +682,15 @@ function playCard(idx) {
   if (card.type === "WEAPON") {
     st.weaponsPlayedThisTurn = (st.weaponsPlayedThisTurn || 0) + 1;
 
-    // Quality-Scaled Sweep Cleave Targeting (ANM-069): Common=1, Uncommon=2, Rare=3, Epic=4, Iconic=All
-    const targets = (card.bulletSweep && CR)
-      ? CR.resolveSweepTargets(st.enemies, st.targetIdx, card.quality || "Common")
-      : (primaryEnemy ? [primaryEnemy] : []);
+    // Targeting:
+    //  - Shotguns (blastAdjacent): Target + 1 unit immediately above & below
+    //  - Sweep (SMGs/ARs/LMGs): Bottom-Up sweep from Target upward (targetIdx -> 0)
+    const isShotgunBlast = !!(card.blastAdjacent || /shotgun/i.test(card.name || ""));
+    const targets = (isShotgunBlast && CR && typeof CR.resolveAdjacentTargets === "function")
+      ? CR.resolveAdjacentTargets(st.enemies, st.targetIdx)
+      : ((card.bulletSweep && CR)
+          ? CR.resolveSweepTargets(st.enemies, st.targetIdx, card.quality || "Common")
+          : (primaryEnemy ? [primaryEnemy] : []));
 
     const vm = getVehicleMods(st);
     let critChance = 0.08 + (buffs.tempCritBonus || 0) + (pStats.bonusCritChance || 0) + (cw.critChance || 0) + (st.turnNum === 1 ? (vm.turn1Crit || 0) : 0);
@@ -895,7 +900,7 @@ function playCard(idx) {
     pFlags.playedClothingBeforeWpn = false;
 
     const tgtLabel = targets.length > 1
-      ? ("SWEEP x" + targets.length + " FOES")
+      ? ((isShotgunBlast ? "BLAST x" : "SWEEP x") + targets.length + " FOES")
       : (primaryEnemy ? primaryEnemy.name.toUpperCase() : "TARGET");
     const strikeLine = (isCrit ? "[*X*] CRIT!! " : "[===>] ") + card.name.toUpperCase() + " -> " + tgtLabel + " -" + displayHitDmg + ((card.hits || 1) > 1 ? ("x" + card.hits) : "") + " DMG";
     logMsg(strikeLine);

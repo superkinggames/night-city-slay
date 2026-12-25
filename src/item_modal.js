@@ -101,39 +101,40 @@ window.ItemModal = (function () {
 
   function drawAssetToCanvas(canvasEl, relPath, fallbackText, forceWidth) {
     if (!canvasEl || !window.SpriteCanvas) return;
-    const w = forceWidth || 96;
+    const drawOpts = (uid) => (forceWidth ? { unitId: uid, forceWidth: forceWidth } : { unitId: uid });
     const fb = fallbackText || "[ART]";
 
     // Instant cached hit
     const cached = (relPath && window.RenderAssets && window.RenderAssets.getCachedAsset(relPath)) || (relPath && localCache[relPath]);
     if (cached) {
       const grid = window.SpriteCanvas.getGrid("asset:" + relPath, cached, fb);
-      window.SpriteCanvas.draw(canvasEl, grid, { unitId: "spr-" + relPath, forceWidth: w });
+      window.SpriteCanvas.draw(canvasEl, grid, drawOpts("spr-" + relPath));
       return;
     }
 
     // Immediate fallback frame while async fetch resolves
     const fbKey = "fb:" + (relPath || fb);
     const fbGrid = window.SpriteCanvas.getGrid(fbKey, null, fb);
-    window.SpriteCanvas.draw(canvasEl, fbGrid, { unitId: fbKey, forceWidth: w });
+    window.SpriteCanvas.draw(canvasEl, fbGrid, drawOpts(fbKey));
 
     if (relPath) {
       loadAssetRaw(relPath).then(raw => {
         if (!raw || !canvasEl.isConnected) return;
         const grid = window.SpriteCanvas.getGrid("asset:" + relPath, raw, fb);
-        window.SpriteCanvas.draw(canvasEl, grid, { unitId: "spr-" + relPath, forceWidth: w });
+        window.SpriteCanvas.draw(canvasEl, grid, drawOpts("spr-" + relPath));
       });
     }
   }
 
-  // Hydrate all [data-shop-sprite] canvases inside Hub shops, Victory Tarot drops & Modals
+  // Hydrate all [data-shop-sprite] canvases inside Hub shops, Garage, Vehicle tab, Victory Tarot drops & Modals
   function renderShopCanvases(rootEl) {
     const scope = rootEl || document;
     const list = scope.querySelectorAll("canvas[data-shop-sprite]");
     list.forEach(cv => {
       const relPath = cv.getAttribute("data-shop-sprite");
       const fb = cv.getAttribute("data-shop-fallback") || "[ART]";
-      const w = parseInt(cv.getAttribute("data-shop-w"), 10) || 84;
+      const rawW = cv.getAttribute("data-shop-w");
+      const w = (rawW === "auto") ? null : (parseInt(rawW, 10) || 84);
       drawAssetToCanvas(cv, relPath, fb, w);
     });
   }

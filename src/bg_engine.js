@@ -325,7 +325,7 @@ window.BgEngine = (function () {
     syncPhase(gameState);
 
     // 1. Main Shell Background (#canvas-shell-bg)
-    const shell = document.getElementById("app-shell");
+    const shell = document.getElementById("shell") || document.getElementById("app-shell");
     const shellCv = document.getElementById("canvas-shell-bg");
     if (shell && shellCv) {
       const dims = resizeBgCanvas(shellCv, shell);

@@ -164,7 +164,7 @@ window.CharModal = (function () {
             ? ('<div class="char-gear-list">' + tarots.map((tc, i) => (
                 '<div class="char-gear-chip">' +
                   '<div class="char-gear-sprite-wide">' +
-                    '<canvas id="canvas-char-tarot-' + i + '" class="sprite-canvas" data-shop-sprite="' + escHtml(tc.spriteAsset || "") + '" data-shop-fallback="' + escHtml(tc.symbol || "[T]") + '"></canvas>' +
+                    '<canvas id="canvas-char-tarot-' + i + '" class="sprite-canvas" data-shop-sprite="' + escHtml(tc.spriteAsset || "") + '" data-shop-fallback="' + escHtml(tc.symbol || "[T]") + '" data-shop-w="44"></canvas>' +
                   "</div>" +
                   '<div class="char-gear-txt">' +
                     '<strong class="rarity-Iconic">' + escHtml(tc.name) + "</strong>" +
@@ -306,7 +306,7 @@ window.CharModal = (function () {
             '<span class="hub-slot-pill">' + escHtml(shownVeh.vClass) + " • 80×22</span>" +
           "</div>" +
           '<div class="vehicle-portrait-box">' +
-            '<canvas id="canvas-char-vehicle" class="sprite-canvas" data-shop-sprite="' + escHtml(shownVeh.spriteAsset || "") + '" data-shop-fallback="' + escHtml(shownVeh.name) + '"></canvas>' +
+            '<canvas id="canvas-char-vehicle" class="sprite-canvas" data-shop-sprite="' + escHtml(shownVeh.spriteAsset || "") + '" data-shop-fallback="' + escHtml(shownVeh.name) + '" data-shop-w="auto"></canvas>' +
           "</div>" +
           '<div class="garage-vehicle-perk">ACTIVE PERK: ' + escHtml(shownVeh.perk) + "</div>" +
           '<div class="prog-sub">UNLOCK SOURCE: ' + escHtml(shownVeh.unlockSource) + "</div>" +
@@ -396,8 +396,10 @@ window.CharModal = (function () {
       "</div>" +
       contentHtml;
 
-    if (window.RenderAssets && typeof window.RenderAssets.paintShopSprites === "function") {
-      window.RenderAssets.paintShopSprites(root);
+    const closeBtn = document.getElementById("btnCloseCharModal");
+    if (closeBtn) closeBtn.onclick = close;
+    if (window.ItemModal && typeof window.ItemModal.renderShopCanvases === "function") {
+      window.ItemModal.renderShopCanvases(root);
     }
     if (ui.tab === "CYBERWARE" && window.CyberwareScreen && typeof window.CyberwareScreen.mount === "function") {
       window.CyberwareScreen.mount(root);

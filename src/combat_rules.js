@@ -230,8 +230,9 @@ window.CombatRules = (() => {
     return { applied: true, stacks: finalStacks, immune: false };
   }
 
-  // Quality-Scaled Sweep Cleave Targeting (ANM-069):
-  // Fans outward from primaryIdx to adjacent living enemies up to maxTargets
+  // Quality-Scaled Bottom-Up Sweep Targeting (ANM-069):
+  // Starts at the targeted enemy (bottom/selected) and works UPWARD (startIdx -> 0).
+  // Example (3 enemies [0=top, 1=mid, 2=bot]): targeting middle (1) hits ONLY 1 and 0 (never 2 below).
   function resolveSweepTargets(enemies, primaryIdx, quality) {
     if (!Array.isArray(enemies) || !enemies.length) return [];
     const maxTargets = (window.NCS_CATALOG && window.NCS_CATALOG.getSweepTargetCount)
@@ -246,24 +247,29 @@ window.CombatRules = (() => {
     const chosen = [enemies[startIdx]];
     if (maxTargets <= 1) return chosen;
 
-    if (maxTargets >= 99) {
-      enemies.forEach((e, idx) => {
-        if (idx !== startIdx && e && e.hp > 0) chosen.push(e);
-      });
-      return chosen;
+    // Sweep strictly upward from startIdx toward index 0
+    for (let idx = startIdx - 1; idx >= 0 && chosen.length < maxTargets; idx--) {
+      if (enemies[idx] && enemies[idx].hp > 0) {
+        chosen.push(enemies[idx]);
+      }
     }
+    return chosen;
+  }
 
-    // Fan outward by index distance: -1, +1, -2, +2, ...
-    for (let dist = 1; dist < enemies.length && chosen.length < maxTargets; dist++) {
-      const left = startIdx - dist;
-      const right = startIdx + dist;
-      if (left >= 0 && enemies[left] && enemies[left].hp > 0 && chosen.length < maxTargets) {
-        chosen.push(enemies[left]);
-      }
-      if (right < enemies.length && enemies[right] && enemies[right].hp > 0 && chosen.length < maxTargets) {
-        chosen.push(enemies[right]);
-      }
-    }
+  // Shotgun & Grenade Blast Targeting:
+  // Hits the targeted enemy plus 1 unit immediately above (idx - 1) and 1 unit immediately below (idx + 1).
+  function resolveAdjacentTargets(enemies, primaryIdx) {
+    if (!Array.isArray(enemies) || !enemies.length) return [];
+    const startIdx = (enemies[primaryIdx] && enemies[primaryIdx].hp > 0)
+      ? primaryIdx
+      : enemies.findIndex(e => e && e.hp > 0);
+    if (startIdx === -1) return [];
+
+    const chosen = [enemies[startIdx]];
+    const above = startIdx - 1;
+    const below = startIdx + 1;
+    if (above >= 0 && enemies[above] && enemies[above].hp > 0) chosen.push(enemies[above]);
+    if (below < enemies.length && enemies[below] && enemies[below].hp > 0) chosen.push(enemies[below]);
     return chosen;
   }
 
@@ -378,6 +384,7 @@ window.CombatRules = (() => {
     syncPassiveVitals,
     applyStatus,
     resolveSweepTargets,
+    resolveAdjacentTargets,
     tryShockChainArc,
     onEnemyHitPlayer,
     checkEmergencyRam

@@ -61,7 +61,7 @@ window.BeltItems = (() => {
     if (!item) {
       return { ok: false, reason: "Unknown item: " + raw, item: null, ramCost: 0 };
     }
-    if (st.phase === "TITLE" || st.phase === "FLATLINE" || st.phase === "ACT_DONE") {
+    if (st.phase === "SPLASH" || st.phase === "TITLE" || st.phase === "FLATLINE" || st.phase === "ACT_DONE") {
       return { ok: false, reason: "Unavailable in current phase.", item: item, ramCost: 0 };
     }
     const inCombat = st.phase === "BATTLE";
@@ -179,10 +179,12 @@ window.BeltItems = (() => {
       }
     }
 
-    // 7. AoE Throwable Damage (Frag Grenade / EMP Grenade)
+    // 7. Grenade Blast Damage (hits Target + 1 unit above & 1 unit below)
     if (fx.aoeDmg && inCombat && Array.isArray(st.enemies)) {
-      const living = st.enemies.filter(e => e.hp > 0);
-      living.forEach((enemy, idx) => {
+      const blastTargets = (window.CombatRules && typeof window.CombatRules.resolveAdjacentTargets === "function")
+        ? window.CombatRules.resolveAdjacentTargets(st.enemies, st.targetIdx)
+        : st.enemies.filter(e => e.hp > 0);
+      blastTargets.forEach((enemy, idx) => {
         const wasAlive = enemy.hp > 0;
         let dmg = fx.aoeDmg;
         if (fx.aoeStatus === "SHOCK" && enemy.augmented) {
@@ -207,7 +209,7 @@ window.BeltItems = (() => {
           }
         }
       });
-      notes.push(fx.aoeDmg + " AoE DMG" + (fx.aoeStatus ? " +" + (fx.aoeStacks || 1) + " " + fx.aoeStatus : ""));
+      notes.push(fx.aoeDmg + " Blast DMG (x" + blastTargets.length + " adj)" + (fx.aoeStatus ? " +" + (fx.aoeStacks || 1) + " " + fx.aoeStatus : ""));
     }
 
     // 8. Immediate & Delayed Tradeoffs
@@ -223,6 +225,11 @@ window.BeltItems = (() => {
     if (fx.selfStatusEndTurn && inCombat) {
       buffs.pendingSelfStatus.push({ ...fx.selfStatusEndTurn });
       notes.push("Tradeoff: +" + fx.selfStatusEndTurn.stacks + " self " + fx.selfStatusEndTurn.key + " at turn end");
+    }
+    if (fx.selfSplashDmg && inCombat) {
+      st.hp = Math.max(1, st.hp - fx.selfSplashDmg);
+      if (window.BgEngine) window.BgEngine.triggerDamageGlitch(700);
+      notes.push("Splash: -" + fx.selfSplashDmg + " self HP");
     }
     if (fx.selfBurnDmgEndTurn && inCombat) {
       buffs.pendingSelfBurnDmg += fx.selfBurnDmgEndTurn;
