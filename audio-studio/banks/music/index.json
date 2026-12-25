@@ -141,6 +141,20 @@
         "aggrotech",
         "stomp"
       ]
+    },
+    {
+      "id": "warez_demoscene_90s",
+      "name": "90s Warez & Demoscene Tracker Classics",
+      "file": "warez_demoscene_90s.json",
+      "genre": "90s Warez / Demoscene",
+      "tags": [
+        "warez",
+        "demoscene",
+        "keygen",
+        "cracktro",
+        "amiga",
+        "tracker"
+      ]
     }
   ]
 }
