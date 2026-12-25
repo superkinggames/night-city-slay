@@ -1,0 +1,289 @@
+{
+  "bankId": "warez_demoscene_drums",
+  "name": "90s Warez & Demoscene Tracker Drums",
+  "genre": "90s Warez / Demoscene",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "wd_drm_keygen_4x4",
+      "name": "Keygen Euro-Tracker 4x4 (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "wd_drm_protracker_break",
+      "name": "Amiga ProTracker Breakbeat (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        6,
+        10
+      ],
+      "snare": [
+        4,
+        7,
+        9,
+        12,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          6,
+          14
+        ]
+      }
+    },
+    {
+      "id": "wd_drm_cracktro_rave16",
+      "name": "Cracktro Fast-Rave 16th Hats (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "wd_drm_second_reality",
+      "name": "DOS 64K Techno-Demo Pulse (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        6,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          8
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "wd_drm_bbs_hiphouse",
+      "name": "BBS Loader Hip-House Groove (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        7,
+        10,
+        12
+      ],
+      "snare": [
+        4,
+        12,
+        15
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "wd_drm_xm_snare_roll",
+      "name": "1-Bar Tracker Snare & Crash Roll (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12,
+        15
+      ],
+      "snare": [
+        4,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "cymbal": [
+        0,
+        12,
+        15
+      ],
+      "accents": {
+        "snare": [
+          4,
+          12,
+          14,
+          15
+        ],
+        "cymbal": [
+          12,
+          15
+        ]
+      }
+    }
+  ]
+}

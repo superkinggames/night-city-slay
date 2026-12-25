@@ -123,6 +123,20 @@
         "aggrotech",
         "stomp"
       ]
+    },
+    {
+      "id": "warez_demoscene_drums",
+      "name": "90s Warez & Demoscene Tracker Drums",
+      "file": "warez_demoscene_drums.json",
+      "genre": "90s Warez / Demoscene",
+      "tags": [
+        "warez",
+        "demoscene",
+        "keygen",
+        "cracktro",
+        "amiga",
+        "tracker"
+      ]
     }
   ]
 }
