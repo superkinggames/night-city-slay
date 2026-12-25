@@ -32,6 +32,7 @@
 
   <!-- Main Pixel 11 Pro XL Responsive Shell -->
   <main id="app-shell" class="shell pixel11xl">
+    <canvas id="canvas-shell-bg" class="shell-bg-canvas"></canvas>
     <!-- Dynamic Colored ASCII District & Mission Location Banners (ANM-077) -->
     <section id="hdr-box" class="ascii-box hdr-box hidden">
       <div class="canvas-slot dyn-banner-slot">
@@ -79,6 +80,7 @@
   <!-- V Character, Leveling, Cyberware & Vehicle Inspection Drawer -->
   <div id="drawer-char" class="drawer" onclick="if(event.target===this && window.CharModal)window.CharModal.close();">
     <div class="drawer-box char-cyber-modal">
+      <canvas id="canvas-char-bg" class="modal-bg-canvas"></canvas>
       <div class="ascii-box-hdr">
         <span>╔═V // RUNNER DOSSIER &amp; CYBERWARE═╗</span>
         <button type="button" onclick="if(window.CharModal)window.CharModal.close();">CLOSE</button>
@@ -136,6 +138,7 @@
   <script src="src/sprite_fx.js"></script>
   <script src="src/anim_patterns.js"></script>
   <script src="src/sprite_canvas.js"></script>
+  <script src="src/bg_engine.js"></script>
   <script src="src/banner_renderer.js"></script>
 
   <!-- 4. Core Game Rules, Progression, Belt, AI & Hub Services -->
