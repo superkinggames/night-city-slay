@@ -2,11 +2,17 @@
   "assetsBaseUrl": "./assets/",
   "ui": {
     "header": "ui/ncs_cocogoose_01_top_header_logo_80x12.html",
-    "splash": "ui/splash_screen_80x68.json",
+    "splash": "splash/ncs_pBldy_ffinaldestinywidechrome_80x86.json",
     "v_avatar": "ui/v_avatar_02_runner_v_emblem_22x16.html",
     "victory": "ui/victory01_top_header_logo_80x12.html",
     "defeat": "ui/defeat_bloody_top_header_logo_80x12.html",
-    "cyberware_body": "cyberware/cyberscreen01_40x36.json"
+    "cyberware_body": "cyberware/cyberscreen01_40x36.json",
+    "splashPool": [
+      "splash/ncs_pBldy_ffinaldestinywidechrome_80x86.json",
+      "splash/ncs_pDung_fdarknessesscan-barred_80x86.json",
+      "splash/ncs_pGold_famigatopaztallretro_80x86.json",
+      "splash/ncs_wRzr_fchromebevel3dhorizon_80x86.json"
+    ]
   },
   "districts": {
     "Watson": "ui/watson_top_header_logo_80x12.html",
