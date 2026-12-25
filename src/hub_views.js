@@ -244,7 +244,7 @@ window.HubViews = (function () {
           '<div class="garage-vehicle-perk">' + escHtml(v.perk) + "</div>" +
           '<div class="garage-vehicle-foot">' +
             '<span class="hub-meta-txt">' + escHtml(v.rarity.toUpperCase()) + " • OWNED</span>" +
-            '<button type="button" class="' + (isEq ? "" : "primary") + '" ' + (isEq ? "disabled" : "") + ' onclick="window.HubServices.garageEquipVehicle(window.state,'' + escHtml(v.id) + '')">' +
+            '<button type="button" class="' + (isEq ? "" : "primary") + '" ' + (isEq ? "disabled" : "") + ' onclick="window.HubServices.garageEquipVehicle(window.state,\'' + escHtml(v.id) + '\')">' +
               (isEq ? "EQUIPPED ✓" : "DRIVE THIS RIDE") +
             "</button>" +
           "</div>" +
@@ -268,7 +268,7 @@ window.HubViews = (function () {
               '<div class="garage-vehicle-perk">' + escHtml(v.perk) + "</div>" +
               '<div class="garage-vehicle-foot">' +
                 '<span class="hub-meta-txt">' + escHtml(v.unlockSource) + "</span>" +
-                '<button type="button" class="primary" ' + (canBuy ? "" : "disabled") + ' onclick="window.HubServices.garageBuyVehicle(window.state,'' + escHtml(v.id) + '')">BUY ' + eddiesSpan(cost, false) + "</button>" +
+                '<button type="button" class="primary" ' + (canBuy ? "" : "disabled") + ' onclick="window.HubServices.garageBuyVehicle(window.state,\'' + escHtml(v.id) + '\')">BUY ' + eddiesSpan(cost, false) + "</button>" +
               "</div>" +
             "</div>"
           );
