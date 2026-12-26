@@ -420,13 +420,46 @@ window.RenderViews = (function () {
             const q = o.quest;
             const title = fmtTitle(q);
             const range = fmtRange(q);
+            const isSel = st.selectedBoardIdx === i;
             return (
-              '<button class="choice-btn ' + (o.kind === "MAIN" ? "main" : "") + '" onclick="startQuest(' + i + ')">' +
+              '<button type="button" class="choice-btn ' + (o.kind === "MAIN" ? "main" : "") + (isSel ? " selected" : "") + '" onclick="selectBoardQuest(' + i + ')">' +
+                (isSel ? '<span class="sel-pin">► </span>' : "") +
                 "[" + o.kind + "] " + escHtml(title) + " [" + escHtml(q.district || "Watson") + " • " + escHtml(range) + "]" +
               "</button>"
             );
           }).join("") +
         "</div>" +
+        ((function () {
+          const selOpt = (typeof st.selectedBoardIdx === "number" && st.options[st.selectedBoardIdx])
+            ? st.options[st.selectedBoardIdx]
+            : null;
+          const pinMeta = (selOpt && window.NCS_MAP_LOCATIONS)
+            ? window.NCS_MAP_LOCATIONS.resolveQuest(selOpt.quest)
+            : null;
+          const mapTitle = selOpt
+            ? ("GPS TARGET // " + String((pinMeta && pinMeta.landmark) || selOpt.quest.location || fmtTitle(selOpt.quest)).toUpperCase())
+            : ("NIGHT CITY GPS // " + String(st.district || "WATSON").toUpperCase());
+          const mapPill = selOpt
+            ? (String((pinMeta && pinMeta.subDistrict) || selOpt.quest.district || "WATSON").toUpperCase() + " • LOCKED")
+            : "STANDBY";
+          const acceptLabel = selOpt
+            ? ("[ ▶ ACCEPT CONTRACT // " + escHtml(fmtTitle(selOpt.quest).toUpperCase()) + " ]")
+            : "[ SELECT A CONTRACT ABOVE TO LOCK TARGET ]";
+          return (
+            '<div class="board-map-wrap">' +
+              '<div class="board-map-hdr">' +
+                "<span>" + escHtml(mapTitle) + "</span>" +
+                '<span class="pill' + (selOpt ? " map-locked-pill" : "") + '">' + escHtml(mapPill) + "</span>" +
+              "</div>" +
+              '<div class="canvas-slot board-map-slot">' +
+                '<canvas id="canvas-board-map" class="sprite-canvas board-map-canvas"></canvas>' +
+              "</div>" +
+              '<button type="button" class="jack-in-btn accept-gig-btn' + (selOpt ? " ready" : "") + '" ' + (selOpt ? "" : "disabled") + ' onclick="acceptSelectedQuest()">' +
+                acceptLabel +
+              "</button>" +
+            "</div>"
+          );
+        })()) +
       "</div>"
     );
   }
@@ -543,16 +576,31 @@ window.RenderViews = (function () {
         '<div class="canvas-slot banner-slot"><canvas id="canvas-victory" class="sprite-canvas"></canvas></div>' +
         '<div class="victory-ascii-box">PAYOUT: +' + eddiesSpan(w.ed, false) + "  //  XP: +" + w.xp + scLine + "  //  SELECT 1 CARD</div>" +
         tarotBlock +
-        '<div class="card-grid">' +
-          w.cards.map((c, i) =>
-            '<div class="card ' + escHtml(c.type) + '" onclick="claimCard(' + i + ')">' +
-              '<div class="card-hdr">' +
-                '<span class="card-hdr-left">' + renderCardTypeTag(c) + renderCardNameHtml(c, c.name, "", false) + "</span>" +
-                '<span class="ram-tag">' + c.cost + "R</span>" +
-              "</div>" +
-              '<div style="font-size:9px;color:var(--muted);">' + escHtml(c.desc) + "</div>" +
-            "</div>"
-          ).join("") +
+        '<div class="card-grid victory-card-grid">' +
+          w.cards.map((c, i) => {
+            const sprPath = (window.NCS_CATALOG && typeof window.NCS_CATALOG.getCardSpriteAsset === "function")
+              ? window.NCS_CATALOG.getCardSpriteAsset(c)
+              : (c.spriteAsset || null);
+            const artSlot = sprPath
+              ? (
+                  '<div class="victory-card-art ' + getRarityClass(c.quality) + '">' +
+                    '<canvas class="sprite-canvas" data-shop-sprite="' + escHtml(sprPath) + '" data-shop-fallback="' + escHtml("[" + (c.type || "CARD") + "]") + '" data-shop-w="72"></canvas>' +
+                  "</div>"
+                )
+              : "";
+            return (
+              '<div class="card victory-card ' + escHtml(c.type) + '" onclick="claimCard(' + i + ')">' +
+                '<div class="card-hdr">' +
+                  '<span class="card-hdr-left">' + renderCardTypeTag(c) + renderCardNameHtml(c, c.name, "", false) + "</span>" +
+                  '<span class="ram-tag">' + c.cost + "R</span>" +
+                "</div>" +
+                '<div class="victory-card-body">' +
+                  artSlot +
+                  '<div class="victory-card-desc">' + escHtml(c.desc) + "</div>" +
+                "</div>" +
+              "</div>"
+            );
+          }).join("") +
         "</div>" +
       "</div>"
     );

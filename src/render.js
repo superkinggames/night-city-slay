@@ -190,6 +190,7 @@ async function loadManifestAndUi() {
     ].filter(Boolean);
     await Promise.all(corePreload.map(fetchAsset));
     rollSplashAsset();
+    if (window.BoardMap && typeof window.BoardMap.preload === "function") window.BoardMap.preload();
     if (window.BgEngine && window.state) window.BgEngine.syncPhase(window.state);
     if (pill) pill.textContent = "ASSETS:OK";
     window.renderApp();
@@ -537,6 +538,11 @@ function drawAllCanvases(now) {
         now: ts, unitId: "title-v", shaders: dossier.vShaders, bootDissolve: bootP
       });
     }
+  }
+
+  // 3b. Job Board Automatic Half-Block GPS Map (BOARD phase)
+  if (st.phase === "BOARD" && document.getElementById("canvas-board-map") && window.BoardMap) {
+    window.BoardMap.draw("canvas-board-map", st, ts);
   }
 
   // 4. V Avatar (HUD)

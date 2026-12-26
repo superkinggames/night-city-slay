@@ -143,6 +143,7 @@ function makeState(lpKey, opts) {
     ownedVehicles: ["archer_hella"],
     activeVehicleId: "archer_hella",
     gigRerollUsed: false,
+    selectedBoardIdx: null,
     draftRerollUsed: false,
     hp: 75 + (lp.hpBonus || 0),
     maxHp: 75 + (lp.hpBonus || 0),
@@ -295,8 +296,33 @@ function rollOptions(keepRerollFlag) {
   }
   st.options = [...(main ? [{ kind: "MAIN", quest: main }] : []), ...picks];
   if (!keepRerollFlag) st.gigRerollUsed = false;
+  st.selectedBoardIdx = null;
   st.location = "Gig Board";
+  if (window.BoardMap && typeof window.BoardMap.resetToDistrict === "function") {
+    window.BoardMap.resetToDistrict(st.district || "Watson", st.act || 1);
+  }
 }
+
+function selectBoardQuest(idx) {
+  const st = window.state;
+  if (!st || st.phase !== "BOARD" || !Array.isArray(st.options) || !st.options[idx]) return;
+  st.selectedBoardIdx = idx;
+  const opt = st.options[idx];
+  if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+  if (window.BoardMap && typeof window.BoardMap.focusQuest === "function") {
+    window.BoardMap.focusQuest(opt.quest, opt.kind);
+  }
+  if (window.renderApp) window.renderApp();
+}
+
+function acceptSelectedQuest() {
+  const st = window.state;
+  if (!st || st.phase !== "BOARD") return;
+  if (typeof st.selectedBoardIdx !== "number" || !st.options || !st.options[st.selectedBoardIdx]) return;
+  startQuest(st.selectedBoardIdx);
+}
+window.selectBoardQuest = selectBoardQuest;
+window.acceptSelectedQuest = acceptSelectedQuest;
 
 function startAct2() {
   const st = window.state;

@@ -1336,3 +1336,129 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   padding: 5px;
   resize: vertical;
 }
+
+
+/* ============================================================================
+   JOB BOARD TACTICAL HALF-BLOCK MAP & ACCEPT FLOW + VICTORY CARD ART (v18)
+   ============================================================================ */
+.choice-btn.selected {
+  border-color: var(--cyan);
+  border-left-width: 4px;
+  background: rgba(0, 240, 255, 0.14);
+  color: var(--cyan);
+  box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.22);
+}
+.choice-btn.main.selected {
+  border-color: var(--yellow);
+  background: rgba(252, 238, 10, 0.15);
+  color: var(--yellow);
+  box-shadow: inset 0 0 10px rgba(252, 238, 10, 0.24);
+}
+.sel-pin {
+  color: var(--pink);
+  font-weight: 900;
+}
+.board-map-wrap {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(0, 240, 255, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.board-map-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  font-weight: 900;
+  color: var(--cyan);
+  letter-spacing: 0.04em;
+}
+.board-map-hdr > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.map-locked-pill {
+  border-color: var(--yellow);
+  color: var(--yellow);
+  background: rgba(252, 238, 10, 0.12);
+}
+.board-map-slot {
+  width: 100%;
+  min-height: 156px;
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  background: #060910;
+  pointer-events: none;
+  user-select: none;
+}
+.board-map-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.accept-gig-btn {
+  margin-top: 1px;
+  padding: 9px 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.accept-gig-btn.ready {
+  border-color: var(--green);
+  color: var(--green);
+  background: linear-gradient(90deg, rgba(0, 255, 157, 0.18), rgba(0, 240, 255, 0.14));
+  text-shadow: 0 0 8px rgba(0, 255, 157, 0.55);
+  animation: splashCtaPulse 1.6s ease-in-out infinite;
+}
+.accept-gig-btn.ready:hover:not(:disabled) {
+  background: var(--green);
+  color: #05060b;
+  text-shadow: none;
+}
+
+/* Victory Draft Card 22x16 Weapon / Clothing / Quick Hack Artwork */
+.victory-card {
+  gap: 5px;
+}
+.victory-card-body {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px;
+  align-items: center;
+}
+.victory-card-art {
+  width: 50px;
+  height: 70px;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  background: rgba(5, 8, 16, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  padding: 2px;
+}
+.victory-card-art.rarity-Iconic {
+  border-color: rgba(252, 238, 10, 0.65);
+  box-shadow: inset 0 0 8px rgba(252, 238, 10, 0.16);
+}
+.victory-card-art.rarity-Rare {
+  border-color: rgba(0, 240, 255, 0.55);
+}
+.victory-card-art.rarity-Uncommon {
+  border-color: rgba(0, 255, 157, 0.5);
+}
+.victory-card-art canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.victory-card-desc {
+  font-size: 9px;
+  color: var(--muted);
+  line-height: 1.3;
+  min-width: 0;
+}
