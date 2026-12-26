@@ -1721,7 +1721,7 @@ window.NCS_CYBERWARE = (() => {
     "capacity": 8,
     "cost": 225,
     "icon": "[PROX]",
-    "spriteAsset": "cyberware/peripheral_inverse_runner_v_emblem_22x16.json",
+    "spriteAsset": "cyberware/proxishield_runner_v_emblem_22x16.json",
     "desc": "+4 Starting Block & -15% incoming enemy DMG.",
     "mods": {
       "startBlock": 4,

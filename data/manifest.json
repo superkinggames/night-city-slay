@@ -36,11 +36,11 @@
     },
     "The Garage": {
       "header": "hubs/claire_s_garage_hub_location_header_80x14.json",
-      "sprite": "vehicle/archer_hella_ec-d_i360_enemy_sprite_full-width_stacked_80x22.json",
+      "sprite": "hubs/claire_s_garage_exterior_scene_hub_location_sprite_80x22.json",
       "desc": "Swap your active ride or purchase special Autofixer vehicles."
     },
     "Sunset Motel": {
-      "header": "hubs/sunset_motel_hub_enemy_sprite_full-width_stacked_80x22.json",
+      "header": "hubs/sunset_motel02_hub_location_header_80x14.json",
       "sprite": "hubs/sunset_motel_hub_location_scene_enemy_sprite_full-width_stacked_80x22.json",
       "desc": "Act 2 Badlands Safehouse \u2014 Rest & Mobile Gun Store."
     }
@@ -173,9 +173,9 @@
       "BOSS": "enemies/cyberpsychos/logos/cyberpsycho_logo_enemy_sprite_full-width_stacked_80x22.json"
     },
     "Unaffiliated": {
-      "NORM": "enemies/unaffiliated/the_twins_enemy_sprite_full-width_stacked_80x22.json",
-      "ELITE": "enemies/unaffiliated/the_twins_enemy_sprite_full-width_stacked_80x22.json",
-      "BOSS": "enemies/unaffiliated/rogue_delamain_core_enemy_sprite_full-width_stacked_80x22.json"
+      "NORM": "enemies/unaffiliated/unaffiliated_faction_intro_logo_hub_location_sprite_80x22.json",
+      "ELITE": "enemies/unaffiliated/unaffiliated_faction_intro_logo_hub_location_sprite_80x22.json",
+      "BOSS": "enemies/unaffiliated/unaffiliated_faction_intro_logo_hub_location_sprite_80x22.json"
     },
     "Voodoo Boys": {
       "NORM": "enemies/voodoo_boys/logos/voodoo_boys_faction_intro_logo_enemy_sprite_full-width_stacked_80x22.json",

@@ -33,6 +33,7 @@ window.NCS_ENEMIES = (() => {
       id: "scav_butcher", name: "Scav Butcher", faction: "Scavengers", tier: "NORM", act: 1, augmented: false,
       hpBase: 43, hpMin: 36, hpMax: 50, armorBase: 0, armorMin: 0, armorMax: 4,
       xp: 18, eddies: 9, ascii: "c(x_x)o [Scav]",
+      portraitAsset: "enemies/scavengers/portraits/scav_butcher_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 40, name: "Cleaver Slash",   kind: "ATTACK", dmgMin: 7, dmgMax: 10, hits: 1, status: "BLEED", statusStacks: 1, actionFx: "blood", sfxEvent: "weapon_edged" },
         { weight: 30, name: "Harvest Organs",  kind: "ATTACK", dmgMin: 8, dmgMax: 11, hits: 1, stealEddiesMin: 3, stealEddiesMax: 7, actionFx: "blood", sfxEvent: "weapon_edged" },
@@ -113,6 +114,7 @@ window.NCS_ENEMIES = (() => {
       id: "maelstrom_berserker", name: "Maelstrom Berserker", faction: "Maelstrom", tier: "NORM", act: 1, augmented: true,
       hpBase: 62, hpMin: 52, hpMax: 72, armorBase: 14, armorMin: 10, armorMax: 16,
       xp: 28, eddies: 16, ascii: "\\(O_O)/ [Brsk]",
+      portraitAsset: "enemies/maelstrom/portraits/maelstrom_berserker_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 45, name: "Mantis Charge",  kind: "ATTACK", dmgMin: 10, dmgMax: 16, hits: 1, actionFx: "blood", sfxEvent: "weapon_edged" },
         { weight: 30, name: "Pain Editor",    kind: "DEFEND", armorMin: 8, armorMax: 14, buffDmgMin: 2, buffDmgMax: 2, sfxEvent: "enemy_buff" },
@@ -120,9 +122,10 @@ window.NCS_ENEMIES = (() => {
       ]
     },
     {
-      id: "maelstrom_psycho", name: "Maelstrom Psycho", faction: "Maelstrom", tier: "NORM", act: 1, augmented: true,
+      id: "maelstrom_psycho", name: "Maelstrom Psycho", aliases: ["Maelstrom Maniac"], faction: "Maelstrom", tier: "NORM", act: 1, augmented: true,
       hpBase: 52, hpMin: 44, hpMax: 60, armorBase: 11, armorMin: 9, armorMax: 14,
       xp: 22, eddies: 12, ascii: "(o.o.o) [Mael]",
+      portraitAsset: "enemies/maelstrom/portraits/maelstrom_maniac_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 40, name: "Berserk Frenzy", kind: "ATTACK", dmgMin: 2, dmgMax: 4, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
         { weight: 30, name: "Overheat Blast", kind: "DAEMON", dmgMin: 4, dmgMax: 8, hits: 1, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
@@ -362,7 +365,7 @@ window.NCS_ENEMIES = (() => {
       id: "arasaka_enforcer", name: "Arasaka Armored Enforcer", aliases: ["Arasaka Enforcer"], faction: "Arasaka", tier: "ELITE", act: 1, augmented: true,
       hpBase: 133, hpMin: 112, hpMax: 152, armorBase: 29, armorMin: 22, armorMax: 36,
       xp: 72, eddies: 58, ascii: "[[o_o]] [Enf]",
-      portraitAsset: "enemies/arasaka/portraits/arasaka_guard_02_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/arasaka/portraits/arasaka_armored_enforcer_hub_location_sprite_80x22.json",
       actions: [
         { weight: 40, name: "Shingen Smart Burst", kind: "ATTACK", dmgMin: 6, dmgMax: 9, hits: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
         { weight: 35, name: "Arasaka Riot Wall",   kind: "DEFEND", armorMin: 16, armorMax: 25, sfxEvent: "enemy_armor_up" },
@@ -439,6 +442,7 @@ window.NCS_ENEMIES = (() => {
       id: "adam_smasher", name: "Adam Smasher", faction: "Arasaka", tier: "BOSS", act: 3, augmented: true,
       hpBase: 675, hpMin: 608, hpMax: 742, armorBase: 120, armorMin: 105, armorMax: 135,
       xp: 400, eddies: 375, ascii: "[==[X_X]==] [SMASH]",
+      portraitAsset: "enemies/arasaka/portraits/adam_smasher_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 35, name: "Missile Pods",    kind: "ATTACK", dmgMin: 9, dmgMax: 15, hits: 4, actionFx: "explode", sfxEvent: "item_frag" },
         { weight: 30, name: "Sandevistan Slam", kind: "ATTACK", dmgMin: 42, dmgMax: 60, hits: 1, actionFx: "impact", sfxEvent: "enemy_attack" },
@@ -1232,6 +1236,83 @@ window.NCS_ENEMIES = (() => {
         { weight: 35, name: "Bald Eagle Revolver", kind: "ATTACK", dmgMin: 28, dmgMax: 42, hits: 1, piercing: true, actionFx: "explode", sfxEvent: "enemy_attack" },
         { weight: 35, name: "Fang Knife Flurry",   kind: "ATTACK", dmgMin: 16, dmgMax: 24, hits: 2, status: "BLEED", statusStacks: 3, actionFx: "blood", sfxEvent: "weapon_edged" },
         { weight: 30, name: "Dogtown Commander",   kind: "DEFEND", armorMin: 40, armorMax: 58, buffDmgMin: 5, buffDmgMax: 6, sfxEvent: "enemy_buff" }
+      ]
+    }    ,
+    {
+      id: "arasaka_industrial_commander", name: "Arasaka Industrial Commander", faction: "Arasaka", tier: "BOSS", act: 2, augmented: true,
+      hpBase: 270, hpMin: 240, hpMax: 300, armorBase: 48, armorMin: 40, armorMax: 56,
+      xp: 175, eddies: 155, ascii: "[==[IND]==] [BOSS]",
+      portraitAsset: "enemies/arasaka/portraits/arasaka_industrial_commander_hub_location_sprite_80x22.json",
+      actions: [
+        { weight: 40, name: "Shingen Tactical Burst", kind: "ATTACK", dmgMin: 9, dmgMax: 14, hits: 3, status: "BURN", statusStacks: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Industrial Barrier",     kind: "DEFEND", armorMin: 24, armorMax: 36, sfxEvent: "enemy_armor_up" },
+        { weight: 30, name: "Security Override",      kind: "DAEMON", dmgMin: 14, dmgMax: 20, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" }
+      ]
+    },
+    {
+      id: "prison_warden", name: "Prison Warden", aliases: ["Prison Warden / NCPD Captain", "NCPD Captain"], faction: "NCPD", tier: "BOSS", act: 2, augmented: true,
+      hpBase: 265, hpMin: 235, hpMax: 295, armorBase: 50, armorMin: 42, armorMax: 58,
+      xp: 170, eddies: 150, ascii: "[==[NCPD]==] [BOSS]",
+      portraitAsset: "enemies/ncpd/portraits/prison_warden_hub_location_sprite_80x22.json",
+      actions: [
+        { weight: 40, name: "Riot Shotgun Blast",     kind: "ATTACK", dmgMin: 18, dmgMax: 26, hits: 1, actionFx: "explode", sfxEvent: "weapon_shotgun" },
+        { weight: 30, name: "Lockdown Protocol",      kind: "DEFEND", armorMin: 24, armorMax: 34, counter: 6, sfxEvent: "enemy_armor_up" },
+        { weight: 30, name: "Taser Baton Surge",      kind: "ATTACK", dmgMin: 12, dmgMax: 18, hits: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_attack" }
+      ]
+    },
+    {
+      id: "armored_racer", name: "Armored Racer", faction: "Wraiths", tier: "ELITE", act: 2, augmented: true,
+      hpBase: 175, hpMin: 152, hpMax: 198, armorBase: 36, armorMin: 28, armorMax: 44,
+      xp: 115, eddies: 95, ascii: "[[RACE]] [ELITE]",
+      portraitAsset: "enemies/wraiths/portraits/armored_racer_hub_location_sprite_80x22.json",
+      actions: [
+        { weight: 45, name: "Nitro Drive-By",         kind: "ATTACK", dmgMin: 8, dmgMax: 12, hits: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Roll-Cage Plating",      kind: "DEFEND", armorMin: 18, armorMax: 26, sfxEvent: "enemy_armor_up" },
+        { weight: 25, name: "Exhaust Flame Ram",      kind: "ATTACK", dmgMin: 15, dmgMax: 21, hits: 1, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_attack" }
+      ]
+    },
+    {
+      id: "kang_tao_heavy", name: "Kang Tao Heavy", aliases: ["Kang Tao Heavy / Sniper"], faction: "Kang Tao", tier: "NORM", act: 2, augmented: true,
+      hpBase: 112, hpMin: 96, hpMax: 128, armorBase: 26, armorMin: 20, armorMax: 32,
+      xp: 64, eddies: 48, ascii: "[KT-HVY] [NORM]",
+      portraitAsset: "enemies/kang_tao/portraits/kang_tao_heavy_hub_location_sprite_80x22.json",
+      actions: [
+        { weight: 45, name: "Smart LMG Suppression",  kind: "ATTACK", dmgMin: 5, dmgMax: 8, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Ballistic Rig",          kind: "DEFEND", armorMin: 14, armorMax: 22, sfxEvent: "enemy_armor_up" },
+        { weight: 25, name: "Smart Lock-On Shot",     kind: "ATTACK", dmgMin: 14, dmgMax: 20, hits: 1, piercing: true, actionFx: "bullet", sfxEvent: "enemy_attack" }
+      ]
+    },
+    {
+      id: "kang_tao_heavy_mech", name: "Kang Tao Heavy Mech", faction: "Kang Tao", tier: "ELITE", act: 2, augmented: true, isMachine: true,
+      hpBase: 210, hpMin: 185, hpMax: 235, armorBase: 46, armorMin: 38, armorMax: 54,
+      xp: 130, eddies: 110, ascii: "[==[MECH]==] [ELITE]",
+      portraitAsset: "enemies/kang_tao/portraits/kang_tao_heavy_mech_hub_location_sprite_80x22.json",
+      actions: [
+        { weight: 45, name: "Twin Autocannon Burst",  kind: "ATTACK", dmgMin: 7, dmgMax: 11, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 30, name: "Composite Chassis Lock", kind: "DEFEND", armorMin: 24, armorMax: 34, sfxEvent: "enemy_armor_up" },
+        { weight: 25, name: "Micro-Missile Salvo",    kind: "ATTACK", dmgMin: 18, dmgMax: 26, hits: 1, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_attack" }
+      ]
+    },
+    {
+      id: "6th_street_heavy_gunner", name: "6th Street Heavy Gunner", faction: "6th Street", tier: "ELITE", act: 2, augmented: false,
+      hpBase: 165, hpMin: 145, hpMax: 185, armorBase: 30, armorMin: 24, armorMax: 36,
+      xp: 105, eddies: 85, ascii: "[6TH-HMG] [ELITE]",
+      portraitAsset: "enemies/6th_street/portraits/6th_street_heavy_gunner_enemy_sprite_full-width_stacked_80x22.json",
+      actions: [
+        { weight: 50, name: "Defender HMG Barrage",   kind: "ATTACK", dmgMin: 5, dmgMax: 8, hits: 4, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 25, name: "Militia Barricade",      kind: "DEFEND", armorMin: 16, armorMax: 24, sfxEvent: "enemy_armor_up" },
+        { weight: 25, name: "Suppressive Fire",       kind: "BUFF", buffDmgMin: 3, buffDmgMax: 4, sfxEvent: "enemy_buff" }
+      ]
+    },
+    {
+      id: "wraith_bruiser", name: "Wraith Bruiser", faction: "Wraiths", tier: "ELITE", act: 2, augmented: true,
+      hpBase: 170, hpMin: 150, hpMax: 192, armorBase: 28, armorMin: 22, armorMax: 34,
+      xp: 108, eddies: 88, ascii: "[WRT-BRS] [ELITE]",
+      portraitAsset: "enemies/wraiths/portraits/wraith_bruiser_enemy_sprite_full-width_stacked_80x22.json",
+      actions: [
+        { weight: 45, name: "Sledgehammer Crush",     kind: "ATTACK", dmgMin: 18, dmgMax: 26, hits: 1, actionFx: "impact", sfxEvent: "enemy_attack" },
+        { weight: 30, name: "Scrap Metal Guard",      kind: "DEFEND", armorMin: 16, armorMax: 24, counter: 5, sfxEvent: "enemy_armor_up" },
+        { weight: 25, name: "Chem-Rage Surge",        kind: "BUFF", buffDmgMin: 4, buffDmgMax: 5, sfxEvent: "enemy_buff" }
       ]
     }
   ];
