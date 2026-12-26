@@ -63,7 +63,7 @@
   }
 
   function closeAllDrawers() {
-    ["drawer-deck", "drawer-fx"].forEach(id => {
+    ["drawer-deck", "drawer-fx", "drawer-save"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.remove("open");
     });
@@ -173,6 +173,27 @@
     btnCloseDeck.onclick = () => {
       const drawer = document.getElementById("drawer-deck");
       if (drawer) drawer.classList.remove("open");
+    };
+  }
+
+  const btnSave = document.getElementById("btnSave");
+  if (btnSave) {
+    btnSave.onclick = () => {
+      if (window.SaveSystem && typeof window.SaveSystem.openModal === "function") {
+        window.SaveSystem.openModal();
+      }
+    };
+  }
+
+  const btnCloseSave = document.getElementById("btnCloseSave");
+  if (btnCloseSave) {
+    btnCloseSave.onclick = () => {
+      if (window.SaveSystem && typeof window.SaveSystem.closeModal === "function") {
+        window.SaveSystem.closeModal();
+      } else {
+        const drawer = document.getElementById("drawer-save");
+        if (drawer) drawer.classList.remove("open");
+      }
     };
   }
 

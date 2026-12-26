@@ -309,11 +309,18 @@ window.RenderViews = (function () {
   }
 
   function renderSplashHtml() {
+    const resume = (window.SaveSystem && typeof window.SaveSystem.getBestResumeInfo === "function")
+      ? window.SaveSystem.getBestResumeInfo()
+      : null;
+    const resumeBtn = resume
+      ? ('<button type="button" class="resume-run-btn" onclick="window.SaveSystem.resumeLatest()">[ ▶ RESUME SAVED RUN // ' + escHtml(resume.label) + " ]</button>")
+      : "";
     return (
       '<div class="ascii-box cyan splash-box">' +
         '<div class="canvas-slot splash-canvas-slot" role="button" tabindex="0" title="Click to enter Night City Slay" onclick="dismissSplash()">' +
           '<canvas id="canvas-splash" class="sprite-canvas splash-canvas"></canvas>' +
         "</div>" +
+        resumeBtn +
         '<button type="button" class="jack-in-btn splash-cta-btn" onclick="dismissSplash()">[ PRESS TO JACK IN ]</button>' +
       "</div>"
     );
@@ -351,6 +358,14 @@ window.RenderViews = (function () {
           "</div>" +
           '<div class="v-avatar-box"><canvas id="canvas-title-v" class="sprite-canvas"></canvas></div>' +
         "</div>" +
+        ((function () {
+          const res = (window.SaveSystem && typeof window.SaveSystem.getBestResumeInfo === "function")
+            ? window.SaveSystem.getBestResumeInfo()
+            : null;
+          return res
+            ? ('<button type="button" class="resume-run-btn" style="margin-top:6px;" onclick="window.SaveSystem.resumeLatest()">[ ▶ RESUME SAVED RUN // ' + escHtml(res.label) + " ]</button>")
+            : "";
+        })()) +
         '<button class="jack-in-btn" onclick="window.TitleScreen.jackIn()">[ JACK IN // ' + escHtml(sel.toUpperCase()) + " ]</button>" +
       "</div>"
     );

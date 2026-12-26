@@ -559,6 +559,7 @@ function drawAllCanvases(now) {
       unitId: target ? ("enemy-" + target.id) : "enemy-0",
       status: target ? target.status : {},
       isDead: target ? target.hp <= 0 : false,
+      pureBlackAlpha: 0.75,
       shaders: resolveUnitDamageShaders(target, false)
     });
   }
@@ -576,7 +577,7 @@ function drawAllCanvases(now) {
     }
     if (document.getElementById("canvas-hub-sprite")) {
       let hsFile = hubMeta ? hubMeta.sprite : null;
-      if (hubKey === "The Garage" && window.NCS_VEHICLES) {
+      if (hubKey === "The Garage" && !hsFile && window.NCS_VEHICLES) {
         const av = window.NCS_VEHICLES.getActive(st);
         if (av && av.spriteAsset) hsFile = av.spriteAsset;
       }
@@ -683,6 +684,9 @@ window.renderApp = function () {
   drawAllCanvases(now);
   if (window.GameMusic) window.GameMusic.syncToState(st, manifest);
   if (typeof window.syncTopbarAudio === "function") window.syncTopbarAudio();
+  if (window.SaveSystem && typeof window.SaveSystem.autoSave === "function") {
+    window.SaveSystem.autoSave(st);
+  }
 };
 
 window.rebootToTitle = function () {

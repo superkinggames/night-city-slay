@@ -101,7 +101,13 @@ window.ItemModal = (function () {
 
   function drawAssetToCanvas(canvasEl, relPath, fallbackText, forceWidth) {
     if (!canvasEl || !window.SpriteCanvas) return;
-    const drawOpts = (uid) => (forceWidth ? { unitId: uid, forceWidth: forceWidth } : { unitId: uid });
+    const isTransparentAsset = /^(weapons|splash)\//i.test(String(relPath || ""));
+    const drawOpts = (uid) => {
+      const o = { unitId: uid };
+      if (forceWidth) o.forceWidth = forceWidth;
+      if (isTransparentAsset) o.transparentBg = true;
+      return o;
+    };
     const fb = fallbackText || "[ART]";
 
     // Instant cached hit

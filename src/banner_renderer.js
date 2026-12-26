@@ -404,7 +404,7 @@ window.BannerRenderer = (function () {
         ? { cols: (customGrid[0] && customGrid[0].length) || 80, rows: customGrid.length, cells: customGrid }
         : customGrid;
       if (norm && Array.isArray(norm.cells) && norm.cells.length) {
-        window.SpriteCanvas.draw(canvas, norm, { unitId: "splash-art", now: now || performance.now() });
+        window.SpriteCanvas.draw(canvas, norm, { unitId: "splash-art", now: now || performance.now(), transparentBg: true });
         return;
       }
     }
