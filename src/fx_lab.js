@@ -63,7 +63,7 @@ window.FxLab = (function () {
 
     body.innerHTML =
       '<div style="font-size:9px;color:var(--muted);margin-bottom:6px;">' +
-        "Test all 7 uploaded 8-bit tracks, Interactive Hubs (118 Cyberware + 10 Tarot sprites), Machine Immunity, Quality-Scaled Sweep Cleave (ANM-069), Static Portrait Wear (ANM-057), Level-Up Pulse (ANM-071), and " + audioStatus.cueCount + " SFX cues." +
+        "Test all 9 curated tracks + 14 procedural banks, Interactive Hubs (118 Cyberware + 38 Tarot sprites), Machine Immunity, Quality-Scaled Sweep Cleave (ANM-069), Static Portrait Wear (ANM-057), Level-Up Pulse (ANM-071), and " + audioStatus.cueCount + " SFX cues." +
       "</div>" +
 
       // SECTION 1: 7-TRACK 8-BIT SOUNDTRACK DECK
@@ -73,6 +73,7 @@ window.FxLab = (function () {
         '<input id="rngFxBgmVol" type="range" min="0" max="100" step="2" value="' + Math.round(musStatus.volume * 100) + '" />' +
         '<button id="btnFxBgmSweep">NETHACK SWEEP</button>' +
         '<button id="btnFxBgmGlitch" class="danger">RELIC DETUNE</button>' +
+        '<button id="btnFxBgmBitcrush" class="danger">LOW-HP BITCRUSH</button>' +
         '<button id="btnFxBgmBridge" class="cyan-btn">SYNC STUDIO SONG</button>' +
       "</div>" +
       '<div class="fx-btn-grid">' +
@@ -120,6 +121,10 @@ window.FxLab = (function () {
         '<button id="btnFxResetHeat" class="cyan-btn">RESET HEAT (0★)</button>' +
         '<button id="btnFxAddDepth" class="cyan-btn">+1 ACT DEPTH (GIG)</button>' +
         '<button id="btnFxTurnStatusBurst">FIRE TURN-START STATUSES (ANM-044)</button>' +
+        '<button id="btnFxGrantTarot" class="primary">+ RANDOM TAROT (38 POOL)</button>' +
+        '<button id="btnFxTestCritDelay" class="primary">TEST CRIT DELAY SFX</button>' +
+        '<button id="btnFxTestHandPulse" class="cyan-btn">TEST HAND BUFF PULSE</button>' +
+        '<button id="btnFxTestRowSweep" class="danger">TEST ALL-ROW SWEEP FX</button>' +
       "</div>" +
 
       // SECTION 3: ACTION SPRITES & DIRECTIONAL MG/SMG SWEEPS (ANM-069)
@@ -200,7 +205,7 @@ window.FxLab = (function () {
       '<div class="fx-btn-grid">' +
         '<button data-hub-enter="V\'s Apartment" class="cyan-btn">ENTER: V&apos;S APARTMENT</button>' +
         '<button data-hub-enter="Viktor\'s Clinic" class="primary">ENTER: VIKTOR&apos;S CLINIC (118 CW)</button>' +
-        '<button data-hub-enter="Misty\'s Esoterica" class="primary">ENTER: MISTY&apos;S ESOTERICA (10 TAROT)</button>' +
+        '<button data-hub-enter="Misty\'s Esoterica" class="primary">ENTER: MISTY&apos;S ESOTERICA (38 TAROT)</button>' +
         '<button data-hub-enter="The Garage" class="primary">ENTER: THE GARAGE (22 VEHICLES)</button>' +
         '<button data-hub-enter="Sunset Motel" class="primary">ENTER: SUNSET MOTEL (ACT 2 GUN STORE)</button>' +
         '<button id="btnTestLogoFlash">REPLAY LOGO -&gt; PORTRAIT</button>' +
@@ -274,6 +279,13 @@ window.FxLab = (function () {
     if (btnSweep && window.GameMusic) btnSweep.onclick = () => window.GameMusic.triggerNetHackSweep();
     const btnGlitchBgm = document.getElementById("btnFxBgmGlitch");
     if (btnGlitchBgm && window.GameMusic) btnGlitchBgm.onclick = () => window.GameMusic.triggerRelicGlitch(1200);
+    const btnBitcrushBgm = document.getElementById("btnFxBgmBitcrush");
+    if (btnBitcrushBgm && window.GameMusic && typeof window.GameMusic.triggerLowHpBitcrush === "function") {
+      btnBitcrushBgm.onclick = () => {
+        window.GameMusic.triggerLowHpBitcrush(0.12);
+        if (typeof logMsg === "function") logMsg(">> FX LAB: Low-HP Bitcrush engaged (12% HP severity).");
+      };
+    }
     const btnBgmBridge = document.getElementById("btnFxBgmBridge");
     if (btnBgmBridge && window.GameMusic) btnBgmBridge.onclick = () => { window.GameMusic.checkLiveBridge(); build(); };
 
@@ -626,6 +638,67 @@ window.FxLab = (function () {
         }
         closeDrawer();
         if (window.renderApp) window.renderApp();
+      };
+    }
+
+    const btnGrantTarot = document.getElementById("btnFxGrantTarot");
+    if (btnGrantTarot) {
+      btnGrantTarot.onclick = () => {
+        if (!window.state || !window.NCS_TAROT) return;
+        const owned = new Set((window.state.tarots || []).map(t => t.id));
+        const avail = window.NCS_TAROT.LIST.filter(t => !owned.has(t.id));
+        if (avail.length) {
+          const pick = { ...avail[Math.floor(Math.random() * avail.length)] };
+          window.state.tarots.push(pick);
+          if (window.CombatRules) window.CombatRules.syncPassiveVitals(window.state);
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Granted Tarot [" + pick.name + "] (" + pick.arcana + ")");
+          if (window.renderApp) window.renderApp();
+        }
+      };
+    }
+
+    const btnCritDelay = document.getElementById("btnFxTestCritDelay");
+    if (btnCritDelay) {
+      btnCritDelay.onclick = () => {
+        if (window.GameAudio) {
+          window.GameAudio.playWeaponCard({ weaponClass: "Firearms", hits: 1 }, true, false);
+        }
+      };
+    }
+
+    const btnHandPulse = document.getElementById("btnFxTestHandPulse");
+    if (btnHandPulse) {
+      btnHandPulse.onclick = () => {
+        ensureBattleTarget();
+        const st = window.state;
+        if (st) {
+          st.combatBuffs = st.combatBuffs || {};
+          st.combatBuffs.nextWpnBonusDmg = 3;
+          st.combatBuffs.nextHackDiscount = 1;
+          if (typeof window.pulseHandBuff === "function") window.pulseHandBuff(st, "ALL");
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+      };
+    }
+
+    const btnRowSweep = document.getElementById("btnFxTestRowSweep");
+    if (btnRowSweep) {
+      btnRowSweep.onclick = () => {
+        ensureBattleTarget();
+        const st = window.state;
+        closeDrawer();
+        if (st && Array.isArray(st.enemies) && typeof window.triggerEnemyRowFx === "function") {
+          const alive = st.enemies.filter(e => e && e.hp > 0);
+          window.triggerEnemyRowFx(alive.map((e, idx) => ({ enemy: e, dmg: 12 + idx * 3 })), {
+            kind: "smg",
+            label: "FENRIR SWEEP",
+            isCrit: true,
+            staggerMs: 90
+          });
+          if (window.GameAudio) window.GameAudio.playWeaponCard({ weaponClass: "Firearms", hits: 3 }, true, false);
+          if (window.renderApp) window.renderApp();
+        }
       };
     }
 

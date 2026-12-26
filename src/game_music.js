@@ -12,7 +12,7 @@
 //   * Japantown Raid / Assaults         -> japantown-raid_155B_Em_CAP8.json
 //   * Arasaka / Konpeki Plaza (Heist)   -> arasaka-echo_88B_Bm_CAP8.json
 //   * Boss & Elite Encounters           -> blackwall-spike_145B_Dm_CAP8.json
-//   * Standard Battle Victory           -> fractured_victory_150B_Am_CAP8.json
+//   * Battle Victory                    -> neon-victory_136B_Em_CAP8.json + victory_fanfare bank
 //   * Boss / Final Battle Victory       -> neon-victory_136B_Em_CAP8.json
 //   * Flatline / Defeat Screen          -> static_defeat_88B_Cm_CAP8.json
 //
@@ -33,7 +33,6 @@ window.GameMusic = (() => {
     "japantown-raid_155B_Em_CAP8.json":    "JAPANTOWN RAID",
     "arasaka-echo_88B_Bm_CAP8.json":       "ARASAKA ECHO",
     "blackwall-spike_145B_Dm_CAP8.json":   "BLACKWALL SPIKE",
-    "fractured_victory_150B_Am_CAP8.json": "FRACTURED VICTORY",
     "neon-victory_136B_Em_CAP8.json":      "NEON VICTORY",
     "static_defeat_88B_Cm_CAP8.json":      "STATIC DEFEAT",
     "watson-ice_93B_Fm_CAP8.json":         "WATSON ICE"
@@ -46,6 +45,10 @@ window.GameMusic = (() => {
     masterGain: null,
     limiter: null,
     reactiveFilter: null,
+    crushDryGain: null,
+    crushWetGain: null,
+    crushShaper: null,
+    crushTimerId: null,
     noiseBuffer: null,
     pulseWaveCache: {},
     reverbCache: {},
@@ -63,6 +66,9 @@ window.GameMusic = (() => {
     procMode: "hybrid", // "hybrid" (default) | "proc" | "curated"
     lastProcContext: "combat",
     lastContextKey: null,
+    lastProcMusicFiles: [],
+    victoryFlip: 0,
+    flatlineFlip: 0,
     lockedSeed: null,
     bpmMultiplier: 1.0,
     glitchUntil: 0,
@@ -76,7 +82,7 @@ window.GameMusic = (() => {
       combat_japantown: "japantown-raid_155B_Em_CAP8.json",
       combat_arasaka:   "arasaka-echo_88B_Bm_CAP8.json",
       boss:             "blackwall-spike_145B_Dm_CAP8.json",
-      victory:          "fractured_victory_150B_Am_CAP8.json",
+      victory:          "neon-victory_136B_Em_CAP8.json",
       victory_boss:     "neon-victory_136B_Em_CAP8.json",
       flatline:         "static_defeat_88B_Cm_CAP8.json"
     }
@@ -219,11 +225,28 @@ window.GameMusic = (() => {
       lim.attack.value = 0.002;
       lim.release.value = 0.09;
 
-      rf.connect(mg);
+      const dryG = state.ctx.createGain();
+      dryG.gain.value = 1.0;
+
+      const crushShaper = state.ctx.createWaveShaper();
+      crushShaper.curve = makeBitcrushCurve(0.45);
+      const wetG = state.ctx.createGain();
+      wetG.gain.value = 0.0;
+
+      rf.connect(dryG);
+      dryG.connect(mg);
+
+      rf.connect(crushShaper);
+      crushShaper.connect(wetG);
+      wetG.connect(mg);
+
       mg.connect(lim);
       lim.connect(state.ctx.destination);
 
       state.reactiveFilter = rf;
+      state.crushDryGain = dryG;
+      state.crushWetGain = wetG;
+      state.crushShaper = crushShaper;
       state.masterGain = mg;
       state.limiter = lim;
     }
@@ -898,6 +921,33 @@ window.GameMusic = (() => {
     if (manifestObj.audio.music && typeof manifestObj.audio.music === "object") {
       Object.assign(state.manifestMusic, manifestObj.audio.music);
     }
+    if (state.manifestMusic.victory === "fractured_victory_150B_Am_CAP8.json") {
+      state.manifestMusic.victory = "neon-victory_136B_Em_CAP8.json";
+    }
+    if (state.manifestMusic.victory_boss === "fractured_victory_150B_Am_CAP8.json") {
+      state.manifestMusic.victory_boss = "neon-victory_136B_Em_CAP8.json";
+    }
+  }
+
+  function resolveBattleProcContext(gameState) {
+    const living = Array.isArray(gameState.enemies) ? gameState.enemies.filter(e => e && e.hp > 0) : [];
+    const hasBossOrElite = living.some(e => e.tier === "BOSS" || e.tier === "ELITE");
+    if (hasBossOrElite) return { procCtx: "boss", hasBossOrElite: true };
+    if (living.some(e => e.faction === "Voodoo Boys")) return { procCtx: "combat_voodoo", hasBossOrElite: false };
+    if (living.some(e => e.faction === "Maelstrom")) return { procCtx: "combat_maelstrom", hasBossOrElite: false };
+    if (living.some(e => e.faction === "Arasaka") || (gameState.active && gameState.active.quest && gameState.active.quest.id === "q4")) {
+      return { procCtx: "combat_arasaka", hasBossOrElite: false };
+    }
+    if (living.some(e => e.faction === "Kang Tao")) return { procCtx: "combat_kang_tao", hasBossOrElite: false };
+    if (living.some(e => e.faction === "Wraiths")) return { procCtx: "combat_wraiths", hasBossOrElite: false };
+    if (living.some(e => e.faction === "6th Street")) return { procCtx: "combat_6th", hasBossOrElite: false };
+    if (living.some(e => e.faction === "Animals")) return { procCtx: "combat_animals", hasBossOrElite: false };
+    if (living.some(e => e.faction === "Valentinos")) return { procCtx: "combat_valentinos", hasBossOrElite: false };
+    if (living.some(e => e.faction === "NCPD")) return { procCtx: "combat_ncpd", hasBossOrElite: false };
+    if (living.some(e => e.faction === "BARGHEST")) return { procCtx: "combat_barghest", hasBossOrElite: false };
+    if (gameState.district === "Japantown") return { procCtx: "combat_japantown", hasBossOrElite: false };
+    if (living.some(e => e.faction === "Tyger Claws")) return { procCtx: "combat_tyger", hasBossOrElite: false };
+    return { procCtx: "combat", hasBossOrElite: false };
   }
 
   function syncToState(gameState, manifestObj) {
@@ -911,37 +961,28 @@ window.GameMusic = (() => {
     if (gameState.phase === "BATTLE") {
       const living = Array.isArray(gameState.enemies) ? gameState.enemies.filter(e => e && e.hp > 0) : [];
       const hasBossOrElite = living.some(e => e.tier === "BOSS" || e.tier === "ELITE");
-      const isCyberpsycho = living.some(e => e.faction === "Cyberpsycho");
-      const isArasaka = living.some(e => e.faction === "Arasaka") || (gameState.active && gameState.active.quest && gameState.active.quest.id === "q4");
-      const isJapantown = gameState.district === "Japantown";
-      const isTyger = living.some(e => e.faction === "Tyger Claws");
+      mode = hasBossOrElite ? "boss" : "combat";
 
-      if (hasBossOrElite) {
+      if (gameState.battleTrackFile) {
+        targetFile = gameState.battleTrackFile;
+      } else if (hasBossOrElite) {
         targetFile = m.boss || m.combat;
-        mode = "boss";
-      } else if (isCyberpsycho && m.hub) {
-        targetFile = m.hub;
-        mode = "combat";
-      } else if (isArasaka && m.combat_arasaka) {
+      } else if (living.some(e => e.faction === "Arasaka") && m.combat_arasaka) {
         targetFile = m.combat_arasaka;
-        mode = "combat";
-      } else if (isJapantown && m.combat_japantown) {
+      } else if (gameState.district === "Japantown" && m.combat_japantown) {
         targetFile = m.combat_japantown;
-        mode = "combat";
-      } else if (isTyger && m.combat_tyger) {
+      } else if (living.some(e => e.faction === "Tyger Claws") && m.combat_tyger) {
         targetFile = m.combat_tyger;
-        mode = "combat";
       } else {
         targetFile = m.combat;
-        mode = "combat";
       }
 
       const hpPct = (gameState.hp || 0) / Math.max(1, gameState.maxHp || 1);
       const boost = (state.currentTrack && state.currentTrack.reactiveHooks && state.currentTrack.reactiveHooks.intensity && state.currentTrack.reactiveHooks.intensity.hpCriticalBpmBoost) || 1.08;
       state.bpmMultiplier = hpPct < 0.35 ? boost : 1.0;
     } else if (gameState.phase === "VICTORY_SCREEN") {
-      const wasBoss = !!(gameState.victory && (gameState.victory.isBoss || gameState.victory.final));
-      targetFile = (wasBoss && m.victory_boss) ? m.victory_boss : (m.victory || m.title);
+      targetFile = m.victory_boss || m.victory || "neon-victory_136B_Em_CAP8.json";
+      if (targetFile === "fractured_victory_150B_Am_CAP8.json") targetFile = "neon-victory_136B_Em_CAP8.json";
       mode = "victory";
       state.bpmMultiplier = 1.0;
     } else if (gameState.phase === "FLATLINE") {
@@ -954,42 +995,66 @@ window.GameMusic = (() => {
       state.bpmMultiplier = 1.0;
     }
 
-    // Determine procedural context key for HYBRID / PROC modes
+    // Determine procedural context key for HYBRID / PROC modes (all 14 music & 13 drum banks)
     let procCtx = "board";
-    let isHeroTrack = (gameState.phase === "SPLASH" || gameState.phase === "TITLE" || gameState.phase === "VICTORY_SCREEN" || gameState.phase === "FLATLINE");
+    let isHeroTrack = (gameState.phase === "SPLASH" || gameState.phase === "TITLE");
+    let useProcVictory = false;
+    let useProcFlatline = false;
+
     if (gameState.phase === "BATTLE") {
-      const living = Array.isArray(gameState.enemies) ? gameState.enemies.filter(e => e && e.hp > 0) : [];
-      const hasBossOrElite = living.some(e => e.tier === "BOSS" || e.tier === "ELITE");
-      if (hasBossOrElite) {
-        procCtx = "boss";
-        isHeroTrack = true;
-      } else if (living.some(e => e.faction === "Maelstrom")) {
-        procCtx = "combat_maelstrom";
-      } else if (living.some(e => e.faction === "Arasaka") || (gameState.active && gameState.active.quest && gameState.active.quest.id === "q4")) {
-        procCtx = "combat_arasaka";
-      } else if (gameState.district === "Japantown") {
-        procCtx = "combat_japantown";
-      } else if (living.some(e => e.faction === "Tyger Claws")) {
-        procCtx = "combat_tyger";
-      } else {
-        procCtx = "combat";
+      const info = resolveBattleProcContext(gameState);
+      procCtx = info.procCtx;
+      // Keep Hero curated boss track 50% of the time in hybrid (or alternate on boss battles so never repetitive)
+      if (info.hasBossOrElite && state.procMode === "hybrid") {
+        isHeroTrack = ((gameState.battleNonce || 0) % 2 === 1);
       }
     } else if (gameState.phase === "HUB") {
       procCtx = "hub";
+    } else if (gameState.phase === "VICTORY_SCREEN") {
+      procCtx = "victory";
+      const vicTag = "victory:" + (gameState.battleNonce || 0);
+      if (state.procMode === "proc") {
+        useProcVictory = true;
+      } else if (state.procMode === "hybrid") {
+        // Alternate Neon Victory & procedural Victory Fanfare bank across consecutive victories
+        if (state.lastContextKey !== vicTag && state.lastContextKey !== ("curated:" + vicTag)) {
+          state.victoryFlip = (state.victoryFlip || 0) + 1;
+        }
+        useProcVictory = (state.victoryFlip % 2 === 1);
+        if (!useProcVictory) isHeroTrack = true;
+      } else {
+        isHeroTrack = true;
+      }
+    } else if (gameState.phase === "FLATLINE") {
+      procCtx = "flatline";
+      if (state.procMode === "proc") {
+        useProcFlatline = true;
+      } else if (state.procMode === "hybrid") {
+        if (state.lastContextKey !== "flatline" && state.lastContextKey !== "curated:flatline") {
+          state.flatlineFlip = (state.flatlineFlip || 0) + 1;
+        }
+        useProcFlatline = (state.flatlineFlip % 2 === 1);
+        if (!useProcFlatline) isHeroTrack = true;
+      } else {
+        isHeroTrack = true;
+      }
     }
 
     const useProc = !!window.MusicProc && (
-      (state.procMode === "proc" && gameState.phase !== "VICTORY_SCREEN" && gameState.phase !== "FLATLINE") ||
-      (state.procMode === "hybrid" && !isHeroTrack)
+      state.procMode === "proc" ||
+      (state.procMode === "hybrid" && (!isHeroTrack || useProcVictory || useProcFlatline))
     );
 
     state.desiredMode = mode;
     if (useProc) {
-      const sceneTag = procCtx + ":" + (gameState.phase === "BATTLE" ? ("b" + (gameState.battleIdx || 1)) : gameState.phase);
+      const battleKey = (gameState.battleNonce != null) ? ("n" + gameState.battleNonce) : ("b" + (gameState.battleIdx || 1));
+      const sceneTag = (gameState.phase === "BATTLE")
+        ? (procCtx + ":" + battleKey)
+        : (gameState.phase === "VICTORY_SCREEN" ? ("victory:" + (gameState.battleNonce || 0)) : gameState.phase);
       state.lastProcContext = procCtx;
       if (sceneTag !== state.lastContextKey || !state.currentTrack || !state.currentTrack.proceduralMeta) {
         state.lastContextKey = sceneTag;
-        playProcedural(procCtx, mode);
+        playProcedural(procCtx, mode, { avoidFiles: state.lastProcMusicFiles });
       } else if (!transport.playing && state.unlocked && !state.muted) {
         startTrackObject(state.currentTrack, state.currentFile);
       } else {
@@ -999,7 +1064,9 @@ window.GameMusic = (() => {
       return;
     }
 
-    state.lastContextKey = null;
+    state.lastContextKey = (gameState.phase === "VICTORY_SCREEN")
+      ? ("curated:victory:" + (gameState.battleNonce || 0))
+      : (gameState.phase === "FLATLINE" ? "curated:flatline" : null);
     if (targetFile && (targetFile !== state.desiredFile || (!transport.playing && state.unlocked && !state.muted))) {
       playFile(targetFile, mode);
     } else {
@@ -1013,11 +1080,14 @@ window.GameMusic = (() => {
     const ctxKey = contextKey || state.lastProcContext || "combat";
     const o = Object.assign({}, opts || {});
     if (o.seed == null && state.lockedSeed != null) o.seed = state.lockedSeed;
-    const reqTag = "proc:" + ctxKey + ":" + Date.now();
+    const reqTag = "proc:" + ctxKey + ":" + Date.now() + ":" + Math.floor(Math.random() * 999);
     state.desiredFile = reqTag;
     if (modeLabel) state.desiredMode = modeLabel;
     const track = await window.MusicProc.generateForContext(ctxKey, o);
     if (!track || state.desiredFile !== reqTag) return false;
+    if (track.proceduralMeta && Array.isArray(track.proceduralMeta.musicFiles)) {
+      state.lastProcMusicFiles = track.proceduralMeta.musicFiles.slice();
+    }
     return startTrackObject(track, track.trackId);
   }
 
@@ -1066,6 +1136,42 @@ window.GameMusic = (() => {
 
   function triggerRelicGlitch(durationMs) {
     state.glitchUntil = performance.now() + (durationMs || 900);
+  }
+
+  // Low-HP Turn-Start Bitcrush: crushes the music for the first few notes when V is in the red (HP <= 30%),
+  // scaling bitcrush depth & wet mix heavier as V gets closer to Flatline.
+  function triggerLowHpBitcrush(hpPct) {
+    if (state.muted || !state.ctx || !state.crushShaper || !state.crushWetGain || !state.crushDryGain) return false;
+    const pct = clamp(Number(hpPct), 0, 1);
+    if (pct > 0.32) return false;
+
+    const severity = clamp((0.32 - pct) / 0.30, 0.16, 1.0);
+    const crushAmt = clamp(0.28 + severity * 0.64, 0.25, 0.94);
+    state.crushShaper.curve = makeBitcrushCurve(crushAmt);
+
+    const bpm = (state.currentTrack && state.currentTrack.header && state.currentTrack.header.bpm) || 132;
+    const beatSec = 60 / clamp(bpm * (state.bpmMultiplier || 1), 60, 220);
+    // Crush for ~3-6 notes at turn start (scales up slightly closer to death)
+    const holdSec = clamp(beatSec * (1.25 + severity * 1.45), 0.72, 1.95);
+    const wetTarget = clamp(0.42 + severity * 0.52, 0.35, 0.95);
+    const dryTarget = clamp(1.0 - wetTarget * 0.76, 0.16, 0.85);
+
+    const now = state.ctx.currentTime;
+    state.crushWetGain.gain.cancelScheduledValues(now);
+    state.crushDryGain.gain.cancelScheduledValues(now);
+
+    state.crushWetGain.gain.setValueAtTime(state.crushWetGain.gain.value, now);
+    state.crushDryGain.gain.setValueAtTime(state.crushDryGain.gain.value, now);
+
+    state.crushWetGain.gain.linearRampToValueAtTime(wetTarget, now + 0.04);
+    state.crushDryGain.gain.linearRampToValueAtTime(dryTarget, now + 0.04);
+
+    state.crushWetGain.gain.setValueAtTime(wetTarget, now + holdSec);
+    state.crushDryGain.gain.setValueAtTime(dryTarget, now + holdSec);
+
+    state.crushWetGain.gain.linearRampToValueAtTime(0.0, now + holdSec + 0.35);
+    state.crushDryGain.gain.linearRampToValueAtTime(1.0, now + holdSec + 0.35);
+    return true;
   }
 
   function setDucked(flag) {
@@ -1170,6 +1276,7 @@ window.GameMusic = (() => {
     setDucked,
     triggerNetHackSweep,
     triggerRelicGlitch,
+    triggerLowHpBitcrush,
     listManifestTracks,
     getDisplayTrackName,
     getStatus,

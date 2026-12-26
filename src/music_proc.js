@@ -103,25 +103,43 @@ window.MusicProc = (() => {
     }
   };
 
-  // Context-to-Bank Recipes
+  // Explicit Music-to-Drum Bank Pairing (covers all 14 Music & 13 Drum Banks)
+  const BANK_DRUM_MAP = {
+    "cyberpunk_8bit.json":      "night_city_drums.json",
+    "dance_industrial.json":    "dance_industrial_drums.json",
+    "dark_ambient.json":        "dark_ambient_drums.json",
+    "dark_club.json":           "dark_club_drums.json",
+    "dark_dnb.json":            "dark_dnb_drums.json",
+    "dark_idm.json":            "dark_idm_drums.json",
+    "dark_lofi_hiphop.json":    "dark_lofi_hiphop_drums.json",
+    "defeat_flatline.json":     "defeat_flatline_drums.json",
+    "glitch_hop.json":          "glitch_hop_drums.json",
+    "industrial_metal.json":    "industrial_metal_drums.json",
+    "nes_boss_rpg.json":        "night_city_drums.json",
+    "sleazy_club.json":         "sleazy_club_drums.json",
+    "victory_fanfare.json":     "victory_fanfare_drums.json",
+    "warez_demoscene_90s.json": "warez_demoscene_drums.json"
+  };
+
+  // Context-to-Bank Recipes (ALL 14 Music Banks & 13 Drum Banks actively routed)
   const RECIPES = {
     board: {
-      musicFiles: ["dark_lofi_hiphop.json", "dark_ambient.json", "cyberpunk_8bit.json"],
-      drumFiles:  ["dark_lofi_hiphop_drums.json", "dark_ambient_drums.json", "night_city_drums.json"],
+      musicFiles: ["dark_lofi_hiphop.json", "dark_ambient.json", "cyberpunk_8bit.json", "warez_demoscene_90s.json"],
+      drumFiles:  ["dark_lofi_hiphop_drums.json", "dark_ambient_drums.json", "night_city_drums.json", "warez_demoscene_drums.json"],
       kits:       ["kit_pacifica_lofi", "kit_afterlife_808bit", "kit_kabuki_synthwave"],
       bpmMin: 86, bpmMax: 108, keys: ["Cm", "Fm", "Am", "Dm"]
     },
     hub: {
-      musicFiles: ["dark_lofi_hiphop.json", "dark_ambient.json", "glitch_hop.json"],
-      drumFiles:  ["dark_lofi_hiphop_drums.json", "dark_ambient_drums.json", "glitch_hop_drums.json"],
+      musicFiles: ["dark_lofi_hiphop.json", "dark_ambient.json", "glitch_hop.json", "sleazy_club.json"],
+      drumFiles:  ["dark_lofi_hiphop_drums.json", "dark_ambient_drums.json", "glitch_hop_drums.json", "sleazy_club_drums.json"],
       kits:       ["kit_pacifica_lofi", "kit_afterlife_808bit", "kit_arasaka_clean"],
-      bpmMin: 88, bpmMax: 104, keys: ["Cm", "Am", "Fm", "Gm"]
+      bpmMin: 88, bpmMax: 106, keys: ["Cm", "Am", "Fm", "Gm"]
     },
     combat: {
-      musicFiles: ["cyberpunk_8bit.json", "glitch_hop.json", "dark_club.json", "industrial_metal.json"],
-      drumFiles:  ["night_city_drums.json", "glitch_hop_drums.json", "dark_club_drums.json"],
+      musicFiles: ["cyberpunk_8bit.json", "glitch_hop.json", "dark_club.json", "industrial_metal.json", "warez_demoscene_90s.json"],
+      drumFiles:  ["night_city_drums.json", "glitch_hop_drums.json", "dark_club_drums.json", "warez_demoscene_drums.json"],
       kits:       ["kit_kabuki_synthwave", "kit_genesis_punch", "kit_nes_2a03", "kit_afterlife_808bit"],
-      bpmMin: 122, bpmMax: 140, keys: ["Cm", "Dm", "Em", "Gm"]
+      bpmMin: 122, bpmMax: 142, keys: ["Cm", "Dm", "Em", "Gm"]
     },
     combat_maelstrom: {
       musicFiles: ["industrial_metal.json", "dance_industrial.json", "dark_club.json"],
@@ -130,28 +148,88 @@ window.MusicProc = (() => {
       bpmMin: 130, bpmMax: 148, keys: ["Dm", "Em", "Cm"]
     },
     combat_tyger: {
-      musicFiles: ["dark_club.json", "sleazy_club.json", "cyberpunk_8bit.json"],
-      drumFiles:  ["dark_club_drums.json", "sleazy_club_drums.json", "night_city_drums.json"],
+      musicFiles: ["dark_club.json", "sleazy_club.json", "cyberpunk_8bit.json", "warez_demoscene_90s.json"],
+      drumFiles:  ["dark_club_drums.json", "sleazy_club_drums.json", "night_city_drums.json", "warez_demoscene_drums.json"],
       kits:       ["kit_kabuki_synthwave", "kit_afterlife_808bit", "kit_genesis_punch"],
       bpmMin: 124, bpmMax: 142, keys: ["Dm", "Em", "Fm", "Cm"]
     },
     combat_japantown: {
       musicFiles: ["dark_dnb.json", "cyberpunk_8bit.json", "dark_club.json", "sleazy_club.json"],
-      drumFiles:  ["dark_dnb_drums.json", "dark_club_drums.json", "night_city_drums.json"],
+      drumFiles:  ["dark_dnb_drums.json", "dark_club_drums.json", "sleazy_club_drums.json", "night_city_drums.json"],
       kits:       ["kit_kabuki_synthwave", "kit_arasaka_clean", "kit_genesis_punch"],
       bpmMin: 136, bpmMax: 158, keys: ["Em", "Dm", "Cm", "Bm"]
     },
     combat_arasaka: {
-      musicFiles: ["dark_idm.json", "dark_dnb.json", "cyberpunk_8bit.json"],
-      drumFiles:  ["dark_idm_drums.json", "dark_dnb_drums.json", "night_city_drums.json"],
+      musicFiles: ["dark_idm.json", "dark_dnb.json", "cyberpunk_8bit.json", "warez_demoscene_90s.json"],
+      drumFiles:  ["dark_idm_drums.json", "dark_dnb_drums.json", "night_city_drums.json", "warez_demoscene_drums.json"],
       kits:       ["kit_arasaka_clean", "kit_nes_2a03", "kit_genesis_punch"],
       bpmMin: 132, bpmMax: 156, keys: ["Bm", "Em", "Cm", "Dm"]
     },
+    combat_voodoo: {
+      musicFiles: ["warez_demoscene_90s.json", "dark_idm.json", "glitch_hop.json", "dark_dnb.json"],
+      drumFiles:  ["warez_demoscene_drums.json", "dark_idm_drums.json", "glitch_hop_drums.json", "dark_dnb_drums.json"],
+      kits:       ["kit_arasaka_clean", "kit_nes_2a03", "kit_afterlife_808bit"],
+      bpmMin: 128, bpmMax: 150, keys: ["Gm", "Fm", "Cm", "Dm"]
+    },
+    combat_wraiths: {
+      musicFiles: ["industrial_metal.json", "dance_industrial.json", "cyberpunk_8bit.json"],
+      drumFiles:  ["industrial_metal_drums.json", "dance_industrial_drums.json", "night_city_drums.json"],
+      kits:       ["kit_maelstrom_ind", "kit_genesis_punch"],
+      bpmMin: 128, bpmMax: 146, keys: ["Dm", "Em", "Am"]
+    },
+    combat_6th: {
+      musicFiles: ["dance_industrial.json", "cyberpunk_8bit.json", "glitch_hop.json"],
+      drumFiles:  ["dance_industrial_drums.json", "night_city_drums.json", "glitch_hop_drums.json"],
+      kits:       ["kit_genesis_punch", "kit_kabuki_synthwave"],
+      bpmMin: 124, bpmMax: 140, keys: ["Em", "Dm", "Gm"]
+    },
+    combat_animals: {
+      musicFiles: ["dance_industrial.json", "industrial_metal.json", "dark_club.json"],
+      drumFiles:  ["dance_industrial_drums.json", "industrial_metal_drums.json", "dark_club_drums.json"],
+      kits:       ["kit_maelstrom_ind", "kit_afterlife_808bit"],
+      bpmMin: 128, bpmMax: 146, keys: ["Cm", "Dm", "Fm"]
+    },
+    combat_valentinos: {
+      musicFiles: ["sleazy_club.json", "glitch_hop.json", "dark_club.json"],
+      drumFiles:  ["sleazy_club_drums.json", "glitch_hop_drums.json", "dark_club_drums.json"],
+      kits:       ["kit_afterlife_808bit", "kit_kabuki_synthwave"],
+      bpmMin: 118, bpmMax: 136, keys: ["Am", "Dm", "Em"]
+    },
+    combat_kang_tao: {
+      musicFiles: ["dark_idm.json", "warez_demoscene_90s.json", "dark_dnb.json"],
+      drumFiles:  ["dark_idm_drums.json", "warez_demoscene_drums.json", "dark_dnb_drums.json"],
+      kits:       ["kit_arasaka_clean", "kit_nes_2a03"],
+      bpmMin: 134, bpmMax: 154, keys: ["Bm", "Cm", "Em"]
+    },
+    combat_ncpd: {
+      musicFiles: ["dark_dnb.json", "cyberpunk_8bit.json", "dance_industrial.json"],
+      drumFiles:  ["dark_dnb_drums.json", "night_city_drums.json", "dance_industrial_drums.json"],
+      kits:       ["kit_genesis_punch", "kit_arasaka_clean"],
+      bpmMin: 136, bpmMax: 156, keys: ["Cm", "Gm", "Dm"]
+    },
+    combat_barghest: {
+      musicFiles: ["industrial_metal.json", "dark_dnb.json", "dance_industrial.json"],
+      drumFiles:  ["industrial_metal_drums.json", "dark_dnb_drums.json", "dance_industrial_drums.json"],
+      kits:       ["kit_maelstrom_ind", "kit_genesis_punch"],
+      bpmMin: 138, bpmMax: 158, keys: ["Dm", "Bm", "Cm"]
+    },
     boss: {
-      musicFiles: ["nes_boss_rpg.json", "industrial_metal.json", "dark_dnb.json", "dance_industrial.json"],
-      drumFiles:  ["industrial_metal_drums.json", "dance_industrial_drums.json", "dark_dnb_drums.json", "night_city_drums.json"],
+      musicFiles: ["nes_boss_rpg.json", "industrial_metal.json", "dark_dnb.json", "dance_industrial.json", "warez_demoscene_90s.json"],
+      drumFiles:  ["industrial_metal_drums.json", "dance_industrial_drums.json", "dark_dnb_drums.json", "warez_demoscene_drums.json", "night_city_drums.json"],
       kits:       ["kit_maelstrom_ind", "kit_genesis_punch", "kit_nes_2a03"],
       bpmMin: 140, bpmMax: 162, keys: ["Em", "Dm", "Cm", "Bm"]
+    },
+    victory: {
+      musicFiles: ["victory_fanfare.json"],
+      drumFiles:  ["victory_fanfare_drums.json"],
+      kits:       ["kit_kabuki_synthwave", "kit_nes_2a03", "kit_genesis_punch"],
+      bpmMin: 126, bpmMax: 142, keys: ["Em", "Am", "Cm", "Dm"]
+    },
+    flatline: {
+      musicFiles: ["defeat_flatline.json", "dark_ambient.json"],
+      drumFiles:  ["defeat_flatline_drums.json", "dark_ambient_drums.json"],
+      kits:       ["kit_pacifica_lofi", "kit_arasaka_clean"],
+      bpmMin: 74, bpmMax: 92, keys: ["Cm", "Fm", "Am"]
     }
   };
 
@@ -402,16 +480,26 @@ window.MusicProc = (() => {
     // Optional forced genre override from FX Lab
     if (o.forcedGenreFile) {
       musicFiles = [o.forcedGenreFile];
-      const matchingDrum = o.forcedGenreFile.replace(/\.json$/i, "_drums.json");
-      if (cache.drumIndex && cache.drumIndex.some(d => d.file === matchingDrum)) {
-        drumFiles = [matchingDrum];
-      }
+      const mappedDrum = BANK_DRUM_MAP[o.forcedGenreFile] || o.forcedGenreFile.replace(/\.json$/i, "_drums.json");
+      if (mappedDrum) drumFiles = [mappedDrum];
     }
 
-    // Pick 1-2 compatible music banks & 1-2 drum banks to load lazily
-    const mFile1 = pick(musicFiles, rng);
-    const mFile2 = musicFiles.length > 1 ? pick(musicFiles.filter(f => f !== mFile1), rng) : mFile1;
-    const dFile1 = pick(drumFiles, rng);
+    // Anti-repeat bank avoidance so consecutive battles sound distinctly different
+    const avoidSet = new Set(Array.isArray(o.avoidFiles) ? o.avoidFiles : []);
+    const freshMusic = (!o.forcedGenreFile && avoidSet.size > 0)
+      ? musicFiles.filter(f => !avoidSet.has(f))
+      : musicFiles;
+    const mPool = freshMusic.length ? freshMusic : musicFiles;
+
+    // Pick 1-2 compatible music banks & aligned drum bank to load lazily
+    const mFile1 = pick(mPool, rng);
+    const secondaryPool = musicFiles.filter(f => f !== mFile1 && !avoidSet.has(f));
+    const mFile2 = secondaryPool.length
+      ? pick(secondaryPool, rng)
+      : (musicFiles.length > 1 ? pick(musicFiles.filter(f => f !== mFile1), rng) : mFile1);
+
+    const pairedDrum = BANK_DRUM_MAP[mFile1];
+    const dFile1 = (pairedDrum && (o.forcedGenreFile || rng() < 0.72)) ? pairedDrum : pick(drumFiles, rng);
 
     const [mb1, mb2, db1] = await Promise.all([
       loadBankFile("music", mFile1),
@@ -469,9 +557,11 @@ window.MusicProc = (() => {
     const arpBreak = tileAndTransposeNotes(arpPat,  targetKey, 64, { thinChance: 0.25 }, rng);
 
     // Evolving 8-slot arrangement (each slot = 4 bars = 64 steps)
-    const isChill = (contextKey === "board" || contextKey === "hub");
+    const isChill = (contextKey === "board" || contextKey === "hub" || contextKey === "flatline");
+    const isVictory = (contextKey === "victory");
+    const isFlatline = (contextKey === "flatline");
     const slots = [
-      { id: 0, label: "S1", bars: 4, synthNotes: { lead: [],    arp: [],       bass: bassFull, pad: padFull }, drumSteps: build4BarDrums(grooveA, grooveB, fillPat, { channels: isChill ? ["hats"] : ["kick", "hats"] }) },
+      { id: 0, label: "S1", bars: 4, synthNotes: { lead: isVictory ? leadA : [], arp: isVictory ? arpFull : [], bass: bassFull, pad: padFull }, drumSteps: build4BarDrums(grooveA, grooveB, fillPat, { channels: isVictory ? ["kick", "snare", "hats", "cymbal"] : (isFlatline ? ["kick"] : (isChill ? ["hats"] : ["kick", "hats"])), crashOnStart: isVictory }) },
       { id: 1, label: "S2", bars: 4, synthNotes: { lead: [],    arp: arpFull,  bass: bassFull, pad: []      }, drumSteps: build4BarDrums(grooveA, grooveB, fillPat, { crashOnStart: true }) },
       { id: 2, label: "S3", bars: 4, synthNotes: { lead: [],    arp: arpFull,  bass: bassFull, pad: padFull }, drumSteps: build4BarDrums(grooveA, grooveB, fillPat, { fillOnBar4: true }) },
       { id: 3, label: "S4", bars: 4, synthNotes: { lead: leadA, arp: arpFull,  bass: bassFull, pad: []      }, drumSteps: build4BarDrums(grooveA, grooveB, fillPat, { crashOnStart: true }) },
@@ -492,6 +582,8 @@ window.MusicProc = (() => {
       proceduralMeta: {
         seed: seed,
         context: contextKey,
+        musicFiles: [mFile1, mFile2].filter(Boolean),
+        drumFile: dFile1,
         musicBanks: musicBanks.map(b => b.bankId),
         drumBank: drumBank.bankId,
         kitId: kit.id
@@ -582,7 +674,10 @@ window.MusicProc = (() => {
       { label: "Glitch Hop",        file: "glitch_hop.json" },
       { label: "Dark Lo-Fi",        file: "dark_lofi_hiphop.json" },
       { label: "Dark Ambient",      file: "dark_ambient.json" },
-      { label: "NES Boss RPG",      file: "nes_boss_rpg.json" }
+      { label: "NES Boss RPG",      file: "nes_boss_rpg.json" },
+      { label: "Warez Demoscene",   file: "warez_demoscene_90s.json" },
+      { label: "Victory Fanfare",   file: "victory_fanfare.json" },
+      { label: "Defeat Flatline",   file: "defeat_flatline.json" }
     ];
   }
 

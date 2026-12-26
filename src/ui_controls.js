@@ -154,7 +154,113 @@
           : "";
         const getRarityCls = RV.getRarityClass || (r => "rarity-" + (r || "Common"));
         const escAttr = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-        gridEl.innerHTML = cwBlock + tarotBlock + st.deck.map(c => {
+
+        function buildDeckBreakdownHtml(c) {
+          const chips = [];
+          const notes = [];
+          const stKey = c.status ? String(c.status).toUpperCase() : "";
+          const STATUS_META = {
+            BLEED:       { cls: "kw-bleed",  txt: "BLEED: Deals 2 HP damage per stack (organic targets; Machines immune)." },
+            BURN:        { cls: "kw-burn",   txt: "BURN: Deals 2x stacks Thermal damage at enemy turn end, decaying by 1." },
+            SHOCK:       { cls: "kw-shock",  txt: "SHOCK: +50% damage vs Machines/Augmented & arcs to nearby foes by rarity." },
+            CONTAGION:   { cls: "kw-toxic",  txt: "CONTAGION: Deals 3 Bio-DMG/turn & spreads +2 stacks on kill (Machines immune)." },
+            BLIND:       { cls: "kw-purple", txt: "BLIND: Cuts affected enemy's attack damage by 50%." },
+            MALFUNCTION: { cls: "kw-purple", txt: "MALFUNCTION: Disrupts enemy cyberware & amplifies Short Circuit (+25%/stack)." },
+            PING:        { cls: "kw-green",  txt: "PING: Reveals obscured enemy intents & unlocks embedded crit/armor synergies." }
+          };
+
+          if (c.dmg) {
+            const hitsStr = (c.hits || 1) > 1 ? (c.hits + "x" + c.dmg + " (" + (c.hits * c.dmg) + " total)") : (c.dmg + " DMG");
+            chips.push('<span class="kw-chip kw-dmg">DMG: ' + escAttr(hitsStr) + "</span>");
+          }
+          if (c.block) {
+            chips.push('<span class="kw-chip kw-blk">+' + c.block + " BLK</span>");
+            notes.push('<span class="kw-txt-blk">BLOCK:</span> Absorbs ' + c.block + " incoming damage until your next turn.");
+          }
+          if (c.stripArmor) {
+            chips.push('<span class="kw-chip kw-amber">-' + c.stripArmor + " ARM</span>");
+            notes.push('<span class="kw-txt-amber">ARMOR STRIP:</span> Removes ' + c.stripArmor + " enemy Armor before damage is applied.");
+          }
+          if (stKey && STATUS_META[stKey]) {
+            const sm = STATUS_META[stKey];
+            chips.push('<span class="kw-chip ' + sm.cls + '">+' + (c.stacks || 1) + " " + stKey + "</span>");
+            notes.push(sm.txt);
+          }
+          if (c.blastAdjacent) {
+            chips.push('<span class="kw-chip kw-burn">BLAST ±1</span>');
+            notes.push('<span class="kw-txt-burn">ADJACENT BLAST:</span> Hits your selected target plus 1 enemy directly above &amp; below.');
+          } else if (c.bulletSweep) {
+            const sweepCount = (window.NCS_CATALOG && window.NCS_CATALOG.getSweepTargetCount) ? window.NCS_CATALOG.getSweepTargetCount(c.quality) : 1;
+            const swLbl = sweepCount >= 99 ? "ALL FOES" : ("UP TO " + sweepCount);
+            chips.push('<span class="kw-chip kw-amber">SWEEP (' + swLbl + ")</span>");
+            notes.push('<span class="kw-txt-amber">BOTTOM-UP SWEEP:</span> Cleaves from selected target upward (' + swLbl + " based on " + escAttr(c.quality || "Common") + " rarity).");
+          } else if (c.aoe) {
+            chips.push('<span class="kw-chip kw-cyan">AOE ALL</span>');
+            notes.push('<span class="kw-txt-cyan">AREA EFFECT:</span> Affects every living enemy on the field.');
+          }
+          if (c.draw) {
+            chips.push('<span class="kw-chip kw-yellow">DRAW +' + c.draw + "</span>");
+            notes.push('<span class="kw-txt-yellow">DRAW:</span> Pulls ' + c.draw + " additional card(s) into hand immediately.");
+          }
+          if (c.nextTurnRam) {
+            chips.push('<span class="kw-chip kw-cyan">+' + c.nextTurnRam + " RAM NEXT</span>");
+            notes.push('<span class="kw-txt-cyan">RAM BOOST:</span> Grants +' + c.nextTurnRam + " bonus RAM at the start of your next turn.");
+          }
+          if (c.nextHackDiscount) {
+            chips.push('<span class="kw-chip kw-cyan">NEXT HACK -' + c.nextHackDiscount + "R</span>");
+            notes.push('<span class="kw-txt-cyan">COST REDUCTION:</span> Pulses Quick Hacks in hand; next Hack costs -' + c.nextHackDiscount + " RAM.");
+          }
+          if (/semurai/i.test(c.name || "")) {
+            chips.push('<span class="kw-chip kw-yellow">NEXT WPN +3 DMG</span>');
+            notes.push('<span class="kw-txt-yellow">WEAPON BUFF:</span> Pulses Weapons in hand; your next Weapon played gains +3 DMG.');
+          }
+          if (c.retainBlock) {
+            chips.push('<span class="kw-chip kw-blk">RETAIN BLK</span>');
+            notes.push('<span class="kw-txt-blk">RETAIN:</span> Keeps unused Block into your next turn.');
+          }
+          if (c.dodgeHalf) {
+            chips.push('<span class="kw-chip kw-purple">CAMO -50% DMG</span>');
+            notes.push('<span class="kw-txt-purple">OPTICAL CAMO:</span> Cuts all incoming enemy attack damage in half this turn.');
+          }
+          if (c.healBelowHalf) {
+            chips.push('<span class="kw-chip kw-green">HEAL +' + c.healBelowHalf + " HP</span>");
+            notes.push('<span class="kw-txt-green">EMERGENCY HEAL:</span> Restores +' + c.healBelowHalf + " HP if V is below 50% Max HP.");
+          }
+          if (c.cancelIntent) {
+            chips.push('<span class="kw-chip kw-purple">CANCEL INTENT</span>');
+            notes.push('<span class="kw-txt-purple">DISRUPTION:</span> Cancels the target enemy\'s queued action this turn.');
+          }
+          if (c.cancelBuff) {
+            chips.push('<span class="kw-chip kw-purple">SILENCE BUFF</span>');
+            notes.push('<span class="kw-txt-purple">SONIC SILENCE:</span> Prevents enemy Buff/Heal actions.');
+          }
+          if (c.refundOnKill) {
+            chips.push('<span class="kw-chip kw-yellow">KILL +' + c.refundOnKill + "R</span>");
+            notes.push('<span class="kw-txt-yellow">KILL REFUND:</span> Restores +' + c.refundOnKill + " RAM if this card flatlines the target.");
+          }
+          if (c.ricochetDmg) {
+            chips.push('<span class="kw-chip kw-yellow">RICOCHET ' + c.ricochetDmg + "</span>");
+            notes.push('<span class="kw-txt-yellow">RICOCHET:</span> Bounces ' + c.ricochetDmg + " bonus DMG onto a second living enemy.");
+          }
+          if (!notes.length) {
+            notes.push("Standard " + escAttr(c.quality || "Common") + " " + escAttr(c.weaponClass || c.type || "Action") + " card.");
+          }
+
+          return (
+            '<div class="deck-detail">' +
+              '<div class="deck-detail-meta">' +
+                '<span class="' + getRarityCls(c.quality) + '">' + escAttr((c.quality || "Common").toUpperCase()) + "</span>" +
+                (c.weaponClass ? (' • <span>' + escAttr(c.weaponClass.toUpperCase()) + "</span>") : "") +
+                ' • <span>COST: ' + (c.cost || 0) + " RAM</span>" +
+              "</div>" +
+              (chips.length ? ('<div class="deck-kw-row">' + chips.join("") + "</div>") : "") +
+              '<div class="deck-note-list">' + notes.map(n => "<div>• " + n + "</div>").join("") + "</div>" +
+            "</div>"
+          );
+        }
+
+        const deckHint = '<div class="deck-tap-hint">TAP ANY CARD TO EXPAND COLOR-CODED BUFF / DEBUFF DETAILS</div>';
+        gridEl.innerHTML = cwBlock + tarotBlock + deckHint + st.deck.map((c, idx) => {
           const sprPath = (window.NCS_CATALOG && typeof window.NCS_CATALOG.getCardSpriteAsset === "function")
             ? window.NCS_CATALOG.getCardSpriteAsset(c)
             : (c.spriteAsset || null);
@@ -166,18 +272,29 @@
               )
             : "";
           return (
-            '<div class="card victory-card ' + c.type + '">' +
+            '<div class="card victory-card deck-card ' + c.type + '" data-deck-idx="' + idx + '">' +
               '<div class="card-hdr">' +
                 '<span class="card-hdr-left">' + typeTag(c) + nameHtml(c, c.name, "", false) + "</span>" +
                 '<span class="ram-tag">' + c.cost + "R</span>" +
               "</div>" +
               '<div class="victory-card-body">' +
                 artSlot +
-                '<div class="victory-card-desc">' + c.desc + "</div>" +
+                '<div class="victory-card-desc">' + c.desc + '<div class="deck-expand-cue">[+ DETAILS]</div></div>' +
               "</div>" +
+              buildDeckBreakdownHtml(c) +
             "</div>"
           );
         }).join("");
+
+        gridEl.querySelectorAll(".deck-card").forEach(cardEl => {
+          cardEl.onclick = () => {
+            const wasOpen = cardEl.classList.contains("is-expanded");
+            gridEl.querySelectorAll(".deck-card.is-expanded").forEach(o => o.classList.remove("is-expanded"));
+            if (!wasOpen) cardEl.classList.add("is-expanded");
+            if (window.GameAudio) window.GameAudio.playEvent("ui_tick", { gainScale: 0.5 });
+          };
+        });
+
         if (window.ItemModal && typeof window.ItemModal.renderShopCanvases === "function") {
           window.ItemModal.renderShopCanvases(gridEl);
         }

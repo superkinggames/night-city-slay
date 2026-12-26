@@ -640,19 +640,64 @@ function buildEffectiveAudioManifest(st) {
 function syncGameMusicForState(st) {
   if (!window.GameMusic || !st) return;
   const effMan = buildEffectiveAudioManifest(st);
-  const isNewBattle = st.phase === "BATTLE" && (st.battleNonce || 0) !== lastSyncedBattleNonce;
-  if (isNewBattle) {
+  if (st.phase === "BATTLE" && (st.battleNonce || 0) !== lastSyncedBattleNonce) {
     lastSyncedBattleNonce = st.battleNonce || 0;
-    if (typeof window.GameMusic.configureFromManifest === "function") {
-      window.GameMusic.configureFromManifest(effMan);
-    }
-    const ms = typeof window.GameMusic.getStatus === "function" ? window.GameMusic.getStatus() : null;
-    if (ms && ms.procMode === "proc" && typeof window.GameMusic.rerollProcedural === "function") {
-      window.GameMusic.rerollProcedural();
-      return;
-    }
   }
   window.GameMusic.syncToState(st, effMan);
+}
+
+// Multi-Enemy ASCII Row Sweep / Blast / Shock / Hack Overlay Animator (all hit rows, selected or not)
+const ROW_FX_FRAMES = {
+  smg:       ["·==--»   *   »--==·", "  »--==· * ·==--»  ", "·--» * »--» * »--·"],
+  heavy:     ["▓═╬═▓ [BRRRT] ▓═╬═▓", "═╬═▓═ [x4 MG] ═▓═╬═", "╬═▓═╬ [SWEEP] ╬═▓═╬"],
+  blast:     ["░▒▓█  BLAST  █▓▒░", "▒▓█▓░  BOOM  ░▓█▓▒", "▓█▒░  SHOCK  ░▒█▓"],
+  shock:     ["⚡~/\\/\\/\\~⚡ ARC", "⚡~\\/\\/\\/~⚡ ZAP", "⚡/\\/\\/\\/\\⚡ EMP"],
+  contagion: ["☣ ░▒▓ SPREAD ▓▒░ ☣", "☣ ▒▓░ INFECT ░▓▒ ☣", "☣ ▓░▒ TOXIC ▒░▓ ☣"],
+  ping:      ["◎━━━ PING ━━━◎", "◎ ━━ LOCK ━━ ◎", "◎━ SCANNING ━◎"],
+  slash:     ["///  CLEAVE  ///", "  /// SLASH /// ", "//// BLEED ////"],
+  slam:      ["((═  SLAM  ═))", "((( IMPACT )))", "((═ CRUSH ═))"],
+  burn:      ["^~^ THERMAL ^~^", "~^~ IGNITE ~^~", "^~^  BURN  ^~^"],
+  hack:      [">.. DAEMON ..<", ">> BREACH! <<", "0xFF UPLOAD 0x"],
+  bullet:    ["---»  HIT  «---", " --» STRIKE «--", "---» IMPACT «---"]
+};
+
+function updateEnemyRowFxOverlays(now) {
+  const st = window.state;
+  if (!st || st.phase !== "BATTLE" || !st.enemyRowFx) return;
+  const ts = now || performance.now();
+  const map = st.enemyRowFx;
+
+  document.querySelectorAll(".enemy-row[data-enemy-id]").forEach(row => {
+    const eId = row.getAttribute("data-enemy-id");
+    const fxEl = row.querySelector(".enemy-row-fx");
+    if (!eId || !fxEl) return;
+    const fx = map[eId];
+
+    if (!fx || ts > (fx.startedAt + (fx.durationMs || 620))) {
+      if (fx && ts > (fx.startedAt + (fx.durationMs || 620))) delete map[eId];
+      if (fxEl.classList.contains("active")) {
+        fxEl.className = "enemy-row-fx";
+        fxEl.innerHTML = "";
+        row.classList.remove("row-hit-flash", "row-hit-crit");
+      }
+      return;
+    }
+
+    if (ts < fx.startedAt) return; // Stagger wait
+
+    const elapsed = ts - fx.startedAt;
+    const frames = ROW_FX_FRAMES[fx.kind] || ROW_FX_FRAMES.smg;
+    const fIdx = Math.floor(elapsed / 85) % frames.length;
+    const ribbon = frames[fIdx];
+    const dmgHtml = fx.dmgText
+      ? ('<span class="row-dmg-pop' + (fx.isCrit ? " is-crit" : "") + '">' + escLog(fx.dmgText) + "</span>")
+      : "";
+
+    fxEl.className = "enemy-row-fx active fx-kind-" + (fx.kind || "smg") + (fx.isCrit ? " is-crit" : "");
+    fxEl.innerHTML = '<span class="row-fx-ribbon">' + escLog(ribbon) + "</span>" + dmgHtml;
+    row.classList.toggle("row-hit-flash", elapsed < 260);
+    row.classList.toggle("row-hit-crit", !!fx.isCrit && elapsed < 360);
+  });
 }
 
 window.renderApp = function () {
@@ -731,6 +776,7 @@ window.renderApp = function () {
   renderLog();
   if (window.BgEngine) { window.BgEngine.syncPhase(st); window.BgEngine.tick(st, now); }
   drawAllCanvases(now);
+  updateEnemyRowFxOverlays(now);
   if (window.GameMusic) syncGameMusicForState(st);
   if (typeof window.syncTopbarAudio === "function") window.syncTopbarAudio();
   if (window.SaveSystem && typeof window.SaveSystem.autoSave === "function") {
@@ -766,6 +812,7 @@ setInterval(() => {
   drawAllCanvases(now);
   updateLiveStatusBadges(now);
   updateHandCardTitleGlitches(now);
+  updateEnemyRowFxOverlays(now);
   if (window.CyberwareScreen && typeof window.CyberwareScreen.tick === "function") {
     window.CyberwareScreen.tick(now);
   }

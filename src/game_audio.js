@@ -508,7 +508,14 @@ window.GameAudio = (() => {
     outBus.connect(state.masterGain);
 
     const statusMap = (cue.reactiveHooks && cue.reactiveHooks.statusMap) || {};
-    const fxInput = buildInsertFx(ctx, cue.fxChain, outBus, filterJitterHz, statusMap);
+    let effectiveFx = cue.fxChain;
+    const useCritDelay = !!(o.critDelay || cueId === "sfx_weapon_crit");
+    if (useCritDelay) {
+      effectiveFx = Object.assign({}, cue.fxChain || {}, {
+        delay: { on: true, amt: 0.56, count: 3 }
+      });
+    }
+    const fxInput = buildInsertFx(ctx, effectiveFx, outBus, filterJitterHz, statusMap);
 
     const mode = cue.sourceMode || "synth";
     const stopHandles = [];
@@ -621,7 +628,7 @@ window.GameAudio = (() => {
       }
     }
 
-    registerVoice(() => stopHandles.forEach(fn => fn()), maxEnd + 0.35);
+    registerVoice(() => stopHandles.forEach(fn => fn()), maxEnd + (useCritDelay ? 0.65 : 0.35));
     return true;
   }
 
@@ -642,8 +649,8 @@ window.GameAudio = (() => {
     else if (card.actionFx === "shock") ev = "hack_short_circuit";
     else if ((card.hits || 1) > 1) ev = "weapon_smg";
 
-    playEvent(ev);
-    if (isCrit) playEvent("weapon_crit", { delaySec: 0.045 });
+    playEvent(ev, isCrit ? { critDelay: true } : undefined);
+    if (isCrit) playEvent("weapon_crit", { delaySec: 0.045, critDelay: true });
     if (armorBroken) playEvent("armor_break", { delaySec: 0.08 });
   }
 

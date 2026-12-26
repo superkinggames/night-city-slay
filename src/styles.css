@@ -428,8 +428,8 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   background: #090A0F; display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
 .char-gear-sprite-wide {
-  width: 44px; height: 88px; border: 1px solid rgba(252, 238, 10, 0.5);
-  background: #090A0F; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  width: 74px; height: auto; border: 1px solid rgba(252, 238, 10, 0.55);
+  background: #090A0F; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
 }
 .char-gear-txt { display: flex; flex-direction: column; gap: 1px; font-size: 9px; min-width: 0; }
 
@@ -440,12 +440,15 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 }
 .attr-chip.is-selected { background: rgba(0, 240, 255, 0.10); box-shadow: inset 0 0 8px rgba(0, 240, 255, 0.18); }
 .attr-chip-top { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 9px; }
-.attr-plus-btn { width: 100%; padding: 2px 4px; font-size: 9px; border-color: var(--yellow); color: var(--yellow); }
+.attr-plus-btn {
+  width: 100%; min-height: 36px; padding: 7px 6px; font-size: 12px; font-weight: 900;
+  border-color: var(--yellow); color: var(--yellow);
+}
 
-.perk-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.perk-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .perk-row {
-  display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center;
-  padding: 5px 7px; border: 1px solid var(--border); background: #080d18;
+  display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
+  padding: 7px 8px; border: 1px solid var(--border); background: #080d18;
 }
 .perk-row.is-owned  { border-color: var(--green); background: rgba(0, 255, 157, 0.08); }
 .perk-row.is-open   { border-color: rgba(0, 240, 255, 0.4); }
@@ -455,8 +458,11 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .optb-tag { font-size: 7px; font-weight: 900; color: #05060b; background: var(--cyan); padding: 0 3px; }
 .perk-rank-pill { font-size: 8px; font-weight: 900; color: var(--yellow); margin-left: auto; }
 .perk-desc { font-size: 9px; color: var(--muted); margin-top: 2px; line-height: 1.25; }
-.perk-row-btns { display: flex; gap: 3px; }
-.perk-row-btns button { padding: 3px 7px; font-size: 10px; }
+.perk-row-btns { display: flex; gap: 7px; align-items: center; }
+.perk-row-btns button {
+  min-width: 38px; min-height: 38px; padding: 6px 10px; font-size: 14px; font-weight: 900;
+  display: inline-flex; align-items: center; justify-content: center;
+}
 
 .ms-row { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
 .ms-chip { font-size: 8px; padding: 1px 4px; border: 1px solid var(--border); color: var(--muted); background: #070b14; }
@@ -523,10 +529,10 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   padding: 6px; border: 1px solid rgba(252, 238, 10, 0.42); background: #090c14;
 }
 .hub-tarot-sprite-36 {
-  width: 68px; height: 136px; border: 1px solid var(--yellow); background: #090A0F;
+  width: 112px; height: auto; border: 1px solid var(--yellow); background: #090A0F;
   display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
 }
-.hub-tarot-sprite-36 canvas, .char-gear-sprite-wide canvas { width: 100%; height: 100%; object-fit: cover; }
+.hub-tarot-sprite-36 canvas, .char-gear-sprite-wide canvas { display: block; width: 100%; height: auto; }
 .hub-tarot-buff   { font-size: 9px; color: var(--green); font-weight: 800; line-height: 1.25; }
 .hub-tarot-debuff { font-size: 9px; color: var(--pink); font-weight: 800; line-height: 1.25; }
 
@@ -535,7 +541,7 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   .char-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .attr-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hub-tarot-card { grid-template-columns: 1fr; }
-  .hub-tarot-sprite-36 { width: 72px; height: 144px; margin: 0 auto; }
+  .hub-tarot-sprite-36 { width: 128px; height: auto; margin: 0 auto; }
 }
 
 .pill { font-size: 9px; padding: 1px 5px; border: 1px solid var(--border); color: var(--green); flex-shrink: 0; white-space: nowrap; }
@@ -1464,4 +1470,280 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   color: var(--muted);
   line-height: 1.3;
   min-width: 0;
+}
+
+
+/* ============================================================================
+   BUILD v20: OVERVIEW STAT DOSSIER, HAND BUFF PULSE, MULTI-ROW SWEEP FX & DECK
+   ============================================================================ */
+
+/* Overview Tab Stacked Cyber-Dossier Stat Column */
+.ov-hero-card {
+  border-color: rgba(0, 240, 255, 0.55);
+  box-shadow: inset 0 0 14px rgba(0, 240, 255, 0.08);
+}
+.ov-hero-badges {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.ov-pts-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+.ov-ride-bar {
+  margin-top: 6px;
+  padding: 5px 6px;
+  border-top: 1px dotted rgba(0, 240, 255, 0.35);
+  background: rgba(0, 240, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 9px;
+}
+.ov-stat-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+.ov-stat-row {
+  padding: 6px 8px;
+  border: 1px solid rgba(29, 50, 77, 0.85);
+  border-left: 3px solid var(--cyan);
+  background: linear-gradient(90deg, rgba(8, 14, 26, 0.94), rgba(5, 8, 16, 0.90));
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ov-stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.ov-stat-lbl {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+.ov-stat-val {
+  font-size: 11px;
+  font-weight: 900;
+  text-shadow: 0 0 6px currentColor;
+}
+.ov-stat-desc {
+  font-size: 9px;
+  color: #b7c8e0;
+  line-height: 1.3;
+}
+.ov-stat-how {
+  font-size: 8px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.ov-stat-how span {
+  color: var(--yellow);
+  font-weight: 900;
+}
+
+/* Hand Card Buff Target Pulse & Live Bonus Pill */
+.card.card-buffed.buff-tone-gold {
+  border-color: var(--yellow);
+  box-shadow: 0 0 10px rgba(252, 238, 10, 0.35), inset 0 0 10px rgba(252, 238, 10, 0.14);
+  animation: handBuffPulseGold 1.45s ease-in-out infinite;
+}
+.card.card-buffed.buff-tone-cyan {
+  border-color: var(--cyan);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.38), inset 0 0 10px rgba(0, 240, 255, 0.14);
+  animation: handBuffPulseCyan 1.45s ease-in-out infinite;
+}
+.card.card-buffed.buff-fresh-pulse {
+  animation-duration: 0.65s;
+}
+@keyframes handBuffPulseGold {
+  0%, 100% { box-shadow: 0 0 6px rgba(252, 238, 10, 0.30), inset 0 0 6px rgba(252, 238, 10, 0.10); }
+  50%      { box-shadow: 0 0 16px rgba(252, 238, 10, 0.85), inset 0 0 14px rgba(252, 238, 10, 0.28); }
+}
+@keyframes handBuffPulseCyan {
+  0%, 100% { box-shadow: 0 0 6px rgba(0, 240, 255, 0.30), inset 0 0 6px rgba(0, 240, 255, 0.10); }
+  50%      { box-shadow: 0 0 16px rgba(0, 240, 255, 0.88), inset 0 0 14px rgba(0, 240, 255, 0.28); }
+}
+.card-buff-pill {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  padding: 1px 5px;
+  width: fit-content;
+  border: 1px solid currentColor;
+}
+.card-buff-pill.tone-gold {
+  color: var(--yellow);
+  background: rgba(252, 238, 10, 0.16);
+}
+.card-buff-pill.tone-cyan {
+  color: var(--cyan);
+  background: rgba(0, 240, 255, 0.16);
+}
+
+/* Multi-Enemy ASCII Row Sweep / Blast / Shock / Hack FX Overlays */
+.enemy-row {
+  position: relative;
+  overflow: hidden;
+}
+.enemy-row.row-hit-flash {
+  box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.45), 0 0 10px rgba(252, 238, 10, 0.55);
+  animation: rowSweepJitter 0.18s linear 2;
+}
+.enemy-row.row-hit-crit {
+  box-shadow: inset 0 0 22px rgba(252, 238, 10, 0.65), 0 0 14px rgba(0, 240, 255, 0.75);
+}
+@keyframes rowSweepJitter {
+  0%, 100% { transform: translateX(0); }
+  33%      { transform: translateX(-3px); }
+  66%      { transform: translateX(3px); }
+}
+.enemy-row-fx {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  background: rgba(5, 8, 16, 0.72);
+  font-family: var(--mono);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.enemy-row-fx.active {
+  display: flex;
+}
+.row-fx-ribbon {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-shadow: 0 0 8px currentColor;
+}
+.row-dmg-pop {
+  font-size: 12px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  background: rgba(5, 6, 11, 0.92);
+  color: #ffffff;
+  text-shadow: 0 0 8px currentColor;
+  flex-shrink: 0;
+}
+.row-dmg-pop.is-crit {
+  color: var(--yellow);
+  border-color: var(--yellow);
+  box-shadow: 0 0 10px rgba(252, 238, 10, 0.7);
+}
+.enemy-row-fx.fx-kind-smg,
+.enemy-row-fx.fx-kind-bullet    { color: var(--yellow); background: linear-gradient(90deg, rgba(252,238,10,0.22), rgba(5,8,16,0.72), rgba(252,238,10,0.22)); }
+.enemy-row-fx.fx-kind-heavy     { color: var(--amber);  background: linear-gradient(90deg, rgba(255,170,0,0.26), rgba(5,8,16,0.74), rgba(255,170,0,0.26)); }
+.enemy-row-fx.fx-kind-blast,
+.enemy-row-fx.fx-kind-burn      { color: #ff5c33;       background: linear-gradient(90deg, rgba(255,70,20,0.32), rgba(16,4,6,0.74), rgba(255,170,0,0.28)); }
+.enemy-row-fx.fx-kind-shock,
+.enemy-row-fx.fx-kind-hack      { color: var(--cyan);   background: linear-gradient(90deg, rgba(0,240,255,0.26), rgba(4,12,20,0.74), rgba(0,240,255,0.26)); }
+.enemy-row-fx.fx-kind-contagion { color: var(--green);  background: linear-gradient(90deg, rgba(0,255,157,0.24), rgba(4,16,10,0.74), rgba(0,255,157,0.24)); }
+.enemy-row-fx.fx-kind-ping      { color: var(--green);  background: linear-gradient(90deg, rgba(0,255,157,0.18), rgba(4,14,10,0.68), rgba(0,255,157,0.18)); }
+.enemy-row-fx.fx-kind-slash     { color: var(--pink);   background: linear-gradient(90deg, rgba(255,0,85,0.28), rgba(14,4,8,0.74), rgba(255,0,85,0.28)); }
+.enemy-row-fx.fx-kind-slam      { color: #e6f4ff;       background: linear-gradient(90deg, rgba(230,244,255,0.24), rgba(8,12,21,0.74), rgba(230,244,255,0.24)); }
+
+/* Expandable Color-Coded Deck Drawer Cards */
+.deck-tap-hint {
+  grid-column: 1 / -1;
+  font-size: 8px;
+  font-weight: 900;
+  color: var(--muted);
+  text-align: center;
+  letter-spacing: 0.06em;
+  padding: 2px 0;
+}
+.deck-card {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.deck-card.is-expanded {
+  grid-column: 1 / -1;
+  border-color: var(--cyan);
+  background: #081020;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+}
+.deck-expand-cue {
+  margin-top: 3px;
+  font-size: 7px;
+  font-weight: 900;
+  color: var(--cyan);
+  opacity: 0.78;
+}
+.deck-card.is-expanded .deck-expand-cue {
+  display: none;
+}
+.deck-detail {
+  display: none;
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(0, 240, 255, 0.35);
+  flex-direction: column;
+  gap: 5px;
+}
+.deck-card.is-expanded .deck-detail {
+  display: flex;
+}
+.deck-detail-meta {
+  font-size: 8px;
+  font-weight: 900;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+.deck-kw-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.kw-chip {
+  font-size: 8px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  background: rgba(5, 6, 11, 0.85);
+}
+.kw-dmg    { color: #ffffff; }
+.kw-bleed  { color: var(--pink); }
+.kw-burn   { color: #ff6a00; }
+.kw-shock,
+.kw-cyan   { color: var(--cyan); }
+.kw-toxic,
+.kw-green  { color: var(--green); }
+.kw-blk    { color: #38bdf8; }
+.kw-purple { color: var(--purple); }
+.kw-amber  { color: var(--amber); }
+.kw-yellow { color: var(--yellow); }
+.deck-note-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 9px;
+  color: #cfe0f5;
+  line-height: 1.35;
+}
+.kw-txt-blk    { color: #38bdf8; font-weight: 900; }
+.kw-txt-amber  { color: var(--amber); font-weight: 900; }
+.kw-txt-burn   { color: #ff6a00; font-weight: 900; }
+.kw-txt-cyan   { color: var(--cyan); font-weight: 900; }
+.kw-txt-yellow { color: var(--yellow); font-weight: 900; }
+.kw-txt-purple { color: var(--purple); font-weight: 900; }
+.kw-txt-green  { color: var(--green); font-weight: 900; }
+
+@media (max-width: 520px) {
+  .attr-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .attr-plus-btn { min-height: 42px; font-size: 13px; }
+  .perk-row-btns button { min-width: 42px; min-height: 42px; font-size: 15px; }
 }

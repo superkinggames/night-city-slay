@@ -31,6 +31,8 @@ window.RenderViews = (function () {
     if (window.revealIntentsOverride === false) return false;
     if (!enemy) return false;
     if (enemy.status && enemy.status.PING) return true;
+    const tm = (typeof window.getTarotMods === "function") ? window.getTarotMods(st) : {};
+    if (st && st.turnNum === 1 && tm.obscureTurn1Intents > 0) return false;
     if (st && Array.isArray(st.cyberware)) {
       const hasOptics = st.cyberware.some(cw =>
         cw && (
@@ -381,7 +383,8 @@ window.RenderViews = (function () {
 
     const activeVeh = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActive(st) : null;
     const vMods = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActiveMods(st) : {};
-    const canRerollGigs = !!(vMods.gigReroll && !st.gigRerollUsed && st.gigPool && st.gigPool.length > 2);
+    const tmBoard = (typeof window.getTarotMods === "function") ? window.getTarotMods(st) : {};
+    const canRerollGigs = !!((vMods.gigReroll || tmBoard.freeReroll > 0) && !st.gigRerollUsed && st.gigPool && st.gigPool.length > 2);
 
     return (
       renderVHudHtml(st, now) +
@@ -513,6 +516,7 @@ window.RenderViews = (function () {
                 '<div class="meter-line hp-low">[' + bar + "]</div>" +
                 renderStatusPills(e.status, e.statusAt, "enemy-" + e.id, now) +
                 '<div class="enemy-intent-line ' + intentCls + " " + (isDisabled ? "disabled-intent" : "") + (!revealed ? " obscured-intent" : "") + '"' + (!revealed ? (' data-obscured-intent="1" data-intent-kind="' + escHtml(e.intentKind || "ATTACK") + '" data-intent-seed="' + (i * 3 + 1) + '"') : "") + '>' + escHtml(intentText) + "</div>" +
+                '<div class="enemy-row-fx" data-row-fx-for="' + escHtml(e.id) + '"></div>' +
               "</div>"
             );
           }).join("") +
@@ -528,12 +532,20 @@ window.RenderViews = (function () {
             const glitchCls = (c.glitchScramble || typeof c.tempCost === "number") ? "glitch-card" : "";
             const discounted = effCost < (c.cost || 0) ? " discounted-ram" : "";
             const cardUid = (c.uid || ("h_" + i)) + "_" + i;
+            const buffSt = (typeof window.getHandCardBuffState === "function") ? window.getHandCardBuffState(st, c) : null;
+            const buffCls = buffSt
+              ? (" card-buffed buff-tone-" + escHtml(buffSt.tone) + (buffSt.freshPulse ? " buff-fresh-pulse" : ""))
+              : "";
+            const buffPill = buffSt
+              ? ('<div class="card-buff-pill tone-' + escHtml(buffSt.tone) + '">▲ BUFFED: ' + escHtml(buffSt.badge) + "</div>")
+              : "";
             return (
-              '<div class="card ' + escHtml(c.type) + " " + glitchCls + " " + (effCost > st.ram ? "low-ram" : "") + '" onclick="playCard(' + i + ')">' +
+              '<div class="card ' + escHtml(c.type) + " " + glitchCls + buffCls + " " + (effCost > st.ram ? "low-ram" : "") + '" onclick="playCard(' + i + ')">' +
                 '<div class="card-hdr">' +
                   '<span class="card-hdr-left">' + renderCardTypeTag(c) + renderCardNameHtml(c, labelName, cardUid, !!c.glitchScramble) + "</span>" +
                   '<span class="ram-tag' + discounted + '">' + effCost + "R</span>" +
                 "</div>" +
+                buffPill +
                 '<div style="color:var(--muted);font-size:9px;">' + escHtml(c.desc) + "</div>" +
               "</div>"
             );
@@ -550,7 +562,7 @@ window.RenderViews = (function () {
       ? (
           '<div class="hub-tarot-card" style="margin-bottom:6px;border-color:var(--yellow);">' +
             '<div class="hub-tarot-sprite-36">' +
-              '<canvas id="canvas-victory-tarot" class="sprite-canvas" data-shop-sprite="' + escHtml(w.droppedTarot.spriteAsset || "") + '" data-shop-fallback="' + escHtml(w.droppedTarot.symbol || "[TAROT]") + '" data-shop-w="118"></canvas>' +
+              '<canvas id="canvas-victory-tarot" class="sprite-canvas" data-shop-sprite="' + escHtml(w.droppedTarot.spriteAsset || "") + '" data-shop-fallback="' + escHtml(w.droppedTarot.symbol || "[TAROT]") + '" data-shop-w="108"></canvas>' +
             "</div>" +
             '<div class="hub-shop-body">' +
               '<div class="hub-shop-title"><strong class="rarity-Iconic">MAJOR ARCANA DROP: ' + escHtml(w.droppedTarot.name) + "</strong></div>" +
@@ -562,7 +574,8 @@ window.RenderViews = (function () {
       : "";
 
     const vMods = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActiveMods(st) : {};
-    const canRerollDraft = !!(vMods.draftReroll && !st.draftRerollUsed);
+    const tmVic = (typeof window.getTarotMods === "function") ? window.getTarotMods(st) : {};
+    const canRerollDraft = !!((vMods.draftReroll || tmVic.freeReroll > 0) && !st.draftRerollUsed);
 
     return (
       '<div class="ascii-box green">' +

@@ -28,6 +28,11 @@ window.BgEngine = (function () {
     hackSurgeUntil: 0,
     hackSurgeExtraLines: 4,
     scrollOffset: 0,
+    mikoshiX: 0,
+    mikoshiY: 0,
+    mikoshiDx: 0.22,
+    mikoshiDy: 0.14,
+    mikoshiForPath: null,
     charScrollOffset: 0,
     glitchSeed: 1,
     tickCount: 0
@@ -91,6 +96,7 @@ window.BgEngine = (function () {
     state.splashPath = pickRandom(all, state.splashPath);
     state.splashKind = classifyPath(state.splashPath);
     state.lastPhase = null;
+    state.mikoshiForPath = null;
     state.damageGlitchUntil = 0;
     state.hackSurgeUntil = 0;
     requestAsset(state.splashPath);
@@ -212,6 +218,51 @@ window.BgEngine = (function () {
       ctx.fillStyle = "rgba(4, 6, 11, " + dimAlpha.toFixed(2) + ")";
       ctx.fillRect(0, dstY, dstW, dstH);
     }
+  }
+
+  function isMikoshiPath(relPath) {
+    return String(relPath || "").toLowerCase().indexOf("mikoshi") !== -1;
+  }
+
+  function rollMikoshiDirection(relPath) {
+    // 8 smooth drift directions (N, S, E, W, NE, NW, SE, SW) at gentle pace
+    const dirs = [
+      [ 0.24,  0.00], [-0.24,  0.00], [ 0.00,  0.22], [ 0.00, -0.22],
+      [ 0.20,  0.14], [-0.20,  0.14], [ 0.20, -0.14], [-0.20, -0.14]
+    ];
+    const d = dirs[Math.floor(Math.random() * dirs.length)];
+    state.mikoshiDx = d[0];
+    state.mikoshiDy = d[1];
+    state.mikoshiForPath = relPath;
+  }
+
+  // Mikoshi slow multi-direction wrap-around drift renderer
+  function renderMikoshiScroll(ctx, grid, W, H, offX, offY, scrimAlpha) {
+    const rows = grid.length;
+    const cols = Array.isArray(grid[0]) ? grid[0].length : 80;
+    const rowH = H / rows;
+    const colW = W / cols;
+
+    const rInt = Math.floor(offY);
+    const rFrac = offY - rInt;
+    const cInt = Math.floor(offX);
+    const cFrac = offX - cInt;
+
+    const rowShiftPx = -rFrac * rowH;
+    const colShiftPx = -cFrac * colW;
+
+    ctx.fillStyle = "#05060b";
+    ctx.fillRect(0, 0, W, H);
+
+    // Draw rows + 1 extra row/col margin so fractional wrap is seamless
+    for (let vr = 0; vr <= rows; vr++) {
+      const sr = ((vr + rInt) % rows + rows) % rows;
+      const dstY = vr * rowH + rowShiftPx;
+      paintHalfBlockRow(ctx, grid[sr], dstY, Math.ceil(rowH) + 1, cInt, cols + 1, W + colW, colShiftPx, 0);
+    }
+
+    ctx.fillStyle = "rgba(5, 7, 13, " + scrimAlpha.toFixed(2) + ")";
+    ctx.fillRect(0, 0, W, H);
   }
 
   // Standard / Ambient renderer (clean full-fit with subtle scanline shimmer)
@@ -352,6 +403,11 @@ window.BgEngine = (function () {
               renderHackerScroll(ctx, grid, dims.cw, dims.ch, state.scrollOffset, isSurging, scrim);
             } else if (state.activeKind === "glitch") {
               renderGlitchFreeform(ctx, grid, dims.cw, dims.ch, state.tickCount, state.glitchSeed, 1.0, scrim);
+            } else if (isMikoshiPath(state.activePath)) {
+              if (state.mikoshiForPath !== state.activePath) rollMikoshiDirection(state.activePath);
+              state.mikoshiX += state.mikoshiDx;
+              state.mikoshiY += state.mikoshiDy;
+              renderMikoshiScroll(ctx, grid, dims.cw, dims.ch, state.mikoshiX, state.mikoshiY, scrim);
             } else {
               renderStandard(ctx, grid, dims.cw, dims.ch, ts, scrim);
             }

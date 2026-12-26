@@ -107,73 +107,154 @@ window.CharModal = (function () {
     const tiers = Array.isArray(PD.STREET_CRED_TIERS) ? PD.STREET_CRED_TIERS : [];
     const tarots = Array.isArray(st.tarots) ? st.tarots : [];
     const activeVeh = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActive(st) : null;
-    const cwCount = Array.isArray(st.cyberware) ? st.cyberware.length : 0;
+    const cwList = Array.isArray(st.cyberware) ? st.cyberware : [];
+    const cwCount = cwList.length;
+    const cwPassives = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
+    const vMods = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActiveMods(st) : {};
+    const tm = (typeof window.getTarotMods === "function") ? window.getTarotMods(st) : {};
+
+    const totalStartBlk = Math.max(0, (stats.bonusStartBlock || 0) + (cwPassives.startBlock || 0) + (vMods.startBlock || 0));
+    const totalCritPct = Math.round((0.08 + (stats.bonusCritChance || 0) + (cwPassives.critChance || 0)) * 1000) / 10;
+    const totalCritDmgPct = Math.round((1.5 + (stats.bonusCritDmg || 0) + (cwPassives.critDmg || 0)) * 100);
+    const totalShopDisc = Math.round(((stats.vendorDiscount || 0) - (cwPassives.shopMarkup || 0)) * 100);
+    const cwCapUsed = cwList.reduce((sum, x) => sum + (x && x.capacity ? x.capacity : 0), 0);
+    const cwCapMax = (window.NCS_CYBERWARE && typeof window.NCS_CYBERWARE.getMaxCapacity === "function")
+      ? window.NCS_CYBERWARE.getMaxCapacity(st)
+      : (40 + ((st.level || 1) - 1) * 3 + (((p.attrs && p.attrs.tech) || 3) * 2) + (tm.cwCapBonus || 0));
+    const heatVal = st.heat || 0;
+    const heatStars = window.formatHeatStars ? window.formatHeatStars(heatVal) : ("★".repeat(heatVal) + "☆".repeat(5 - heatVal));
+
+    const statRows = [
+      {
+        label: "VITALITY // MAX HP",
+        val: st.hp + " / " + st.maxHp,
+        color: "var(--green)",
+        desc: "Your life pool in combat. Dropping below 30% triggers adrenaline BPM boost & low-HP audio bitcrush.",
+        how: "Raise BODY (+2 HP/pt), install Skeleton/Circulatory chrome at Viktor's, or equip King of Pentacles."
+      },
+      {
+        label: "CYBERDECK // MAX RAM",
+        val: st.maxRam + " RAM / TURN",
+        color: "var(--cyan)",
+        desc: "Energy refreshed every turn to fire Weapons, equip Clothing, and upload Quick Hacks.",
+        how: "Raise INTELLIGENCE (+1 RAM per 4 pts), install Cyberdecks / Ex-Disk chrome, or unlock Queen of Wands."
+      },
+      {
+        label: "COMBAT ARMOR // START BLOCK",
+        val: "+" + totalStartBlk + " BLK",
+        color: "#38bdf8",
+        desc: "Absorbs incoming enemy damage before it hits HP on Turn 1 of every encounter.",
+        how: "Raise TECHNICAL ABILITY (+1 Start BLK/2 pts), install Subdermal Armor / Carapace, or ride Armored Vehicles."
+      },
+      {
+        label: "OPTICS // CRIT CHANCE",
+        val: totalCritPct + "%",
+        color: "var(--yellow)",
+        desc: "Probability for Weapon attacks to strike critically (rings out with Crit Echo & triggers bleed/strip perks).",
+        how: "Raise REFLEXES (+0.5%/pt), invest in Focus/Deadeye perks, install Kiroshi Optics, or acquire The Sun / King of Swords."
+      },
+      {
+        label: "LETHALITY // CRIT DAMAGE",
+        val: totalCritDmgPct + "%",
+        color: "var(--amber)",
+        desc: "Total damage multiplier dealt whenever a Weapon or Quick Hack lands a Critical Hit (base 150%).",
+        how: "Raise COOL (+1.25%/pt), unlock Deadeye & Relic Spatial Mapping, or equip The Sun Tarot."
+      },
+      {
+        label: "FIXER LOGISTICS // SHOP RATE",
+        val: totalShopDisc >= 0 ? ("-" + totalShopDisc + "% OFF") : ("+" + Math.abs(totalShopDisc) + "% MARKUP"),
+        color: totalShopDisc >= 0 ? "var(--green)" : "var(--pink)",
+        desc: "Applies to Ripperdoc Cyberware, Misty's Tarots, Belt Meds, and Autofixer Vehicles.",
+        how: "Build Street Cred (up to -15% at SC 40+) or equip Knight of Pentacles (-10%). Watch High Priestess/World markups."
+      },
+      {
+        label: "CHROME LOAD // CYBERWARE",
+        val: cwCount + " IMPLANTS (" + cwCapUsed + "/" + cwCapMax + " CAP)",
+        color: "var(--purple)",
+        desc: "Installed body implants granting passive armor, RAM, crit, and kill triggers.",
+        how: "Level up Runner Level, raise TECHNICAL ABILITY, install Chrome Compressor, or equip Queen of Pentacles (+10 Cap)."
+      }
+    ];
 
     return (
       '<div class="char-tab-pane">' +
-        '<div class="prog-grid-2">' +
-          '<div class="prog-card">' +
-            '<div class="prog-card-hdr"><span>RUNNER LEVEL ' + st.level + ' / 60</span><span class="pill">' + escHtml(st.lifepath.toUpperCase()) + "</span></div>" +
-            cyberBar(lvlPct, xpCur + "/" + xpMax + " XP", "var(--cyan)") +
-            '<div class="prog-pts-row">' +
-              '<span class="pill">ATTR PTS: ' + (p.attrPoints || 0) + "</span>" +
-              '<span class="pill" style="color:var(--yellow);">PERK PTS: ' + (p.perkPoints || 0) + "</span>" +
-              (st.relicUnlocked ? ('<span class="pill" style="color:var(--pink);">RELIC PTS: ' + (p.relicPoints || 0) + "</span>") : "") +
-            "</div>" +
-            '<div class="prog-stat-pills">' +
-              '<span class="ms-chip hit">HP ' + st.hp + "/" + st.maxHp + "</span>" +
-              '<span class="ms-chip hit">RAM ' + st.maxRam + "</span>" +
-              '<span class="ms-chip">START BLK +' + (stats.bonusStartBlock || 0) + "</span>" +
-              '<span class="ms-chip">CRIT +' + (Math.round((stats.bonusCritChance || 0) * 1000) / 10) + "%</span>" +
-              '<span class="ms-chip">CRIT DMG +' + Math.round((stats.bonusCritDmg || 0) * 100) + "%</span>" +
-              '<span class="ms-chip">SHOP -' + Math.round((stats.vendorDiscount || 0) * 100) + "%</span>" +
-              '<span class="ms-chip">IMPLANTED: ' + cwCount + "</span>" +
-            "</div>" +
-            (activeVeh
-              ? ('<div class="prog-sub" style="margin-top:6px;padding-top:4px;border-top:1px dotted var(--border);">' +
-                  'ACTIVE RIDE: <strong class="' + rarityCls(activeVeh.rarity) + '">' + escHtml(activeVeh.name) + '</strong><br/>' +
-                  '<span style="color:var(--cyan);">' + escHtml(activeVeh.perk) + "</span>" +
-                "</div>")
-              : "") +
+        '<div class="prog-card ov-hero-card">' +
+          '<div class="prog-card-hdr">' +
+            '<span>RUNNER DOSSIER // LVL ' + st.level + " / 60</span>" +
+            '<span class="ov-hero-badges">' +
+              '<span class="pill">' + escHtml(st.lifepath.toUpperCase()) + "</span>" +
+              '<span class="pill heat-pill heat-lvl-' + Math.min(5, heatVal) + '">HEAT ' + heatStars + "</span>" +
+            "</span>" +
           "</div>" +
-          '<div class="prog-card">' +
-            '<div class="prog-card-hdr">' +
-              "<span>STREET CRED " + scLvl + " // " + escHtml((curTier && curTier.title ? curTier.title : "STREET NOBODY").toUpperCase()) + "</span>" +
-              '<span class="eddies-text">E$' + st.eddies + "</span>" +
-            "</div>" +
-            cyberBar(scPct, scCur + "/" + scMax + " SC", "var(--yellow)") +
-            '<div class="prog-tier-list">' +
-              tiers.map(t => {
-                const minV = t.minSc != null ? t.minSc : 1;
-                const maxV = t.maxSc != null ? t.maxSc : 50;
-                const cur = scLvl >= minV && scLvl <= maxV;
-                const unl = scLvl >= minV;
-                return (
-                  '<div class="prog-tier-row ' + (cur ? "is-current" : (unl ? "is-unlocked" : "is-locked")) + '">' +
-                    "<strong>SC " + minV + "–" + maxV + " • " + escHtml(t.title || "") + "</strong>" +
-                    '<span style="color:var(--muted);">' + escHtml(t.logistics || "") + "</span>" +
-                  "</div>"
-                );
-              }).join("") +
-            "</div>" +
+          cyberBar(lvlPct, xpCur + "/" + xpMax + " XP", "var(--cyan)") +
+          '<div class="ov-pts-banner">' +
+            '<span class="pill">ATTR PTS: <strong>' + (p.attrPoints || 0) + "</strong></span>" +
+            '<span class="pill" style="color:var(--yellow);">PERK PTS: <strong>' + (p.perkPoints || 0) + "</strong></span>" +
+            (st.relicUnlocked ? ('<span class="pill" style="color:var(--pink);">RELIC PTS: <strong>' + (p.relicPoints || 0) + "</strong></span>") : "") +
+            '<span class="eddies-text" style="margin-left:auto;">E$' + st.eddies + "</span>" +
+          "</div>" +
+          (activeVeh
+            ? ('<div class="ov-ride-bar">' +
+                '<span>ACTIVE RIDE: <strong class="' + rarityCls(activeVeh.rarity) + '">' + escHtml(activeVeh.name) + "</strong></span>" +
+                '<span style="color:var(--cyan);">' + escHtml(activeVeh.perk) + "</span>" +
+              "</div>")
+            : "") +
+        "</div>" +
+
+        '<div class="prog-card">' +
+          '<div class="prog-card-hdr"><span>COMBAT TELEMETRY // STAT BREAKDOWN</span><span class="pill">LIVE BUILD</span></div>' +
+          '<div class="ov-stat-stack">' +
+            statRows.map(sr => (
+              '<div class="ov-stat-row" style="border-left-color:' + sr.color + ';">' +
+                '<div class="ov-stat-top">' +
+                  '<span class="ov-stat-lbl">' + escHtml(sr.label) + "</span>" +
+                  '<strong class="ov-stat-val" style="color:' + sr.color + ';">' + escHtml(sr.val) + "</strong>" +
+                "</div>" +
+                '<div class="ov-stat-desc">' + escHtml(sr.desc) + "</div>" +
+                '<div class="ov-stat-how"><span>BOOST:</span> ' + escHtml(sr.how) + "</div>" +
+              "</div>"
+            )).join("") +
           "</div>" +
         "</div>" +
-        '<div class="prog-card" style="margin-top:4px;">' +
-          '<div class="prog-card-hdr"><span>MAJOR ARCANA TAROT RELICS (' + tarots.length + ')</span><span class="pill">18×36</span></div>' +
+
+        '<div class="prog-card">' +
+          '<div class="prog-card-hdr">' +
+            "<span>STREET CRED " + scLvl + " // " + escHtml((curTier && curTier.title ? curTier.title : "STREET NOBODY").toUpperCase()) + "</span>" +
+            '<span class="pill">SC LOGISTICS</span>' +
+          "</div>" +
+          cyberBar(scPct, scCur + "/" + scMax + " SC", "var(--yellow)") +
+          '<div class="prog-tier-list">' +
+            tiers.map(t => {
+              const minV = t.minSc != null ? t.minSc : 1;
+              const maxV = t.maxSc != null ? t.maxSc : 50;
+              const cur = scLvl >= minV && scLvl <= maxV;
+              const unl = scLvl >= minV;
+              return (
+                '<div class="prog-tier-row ' + (cur ? "is-current" : (unl ? "is-unlocked" : "is-locked")) + '">' +
+                  "<strong>SC " + minV + "–" + maxV + " • " + escHtml(t.title || "") + "</strong>" +
+                  '<span style="color:var(--muted);">' + escHtml(t.logistics || "") + "</span>" +
+                "</div>"
+              );
+            }).join("") +
+          "</div>" +
+        "</div>" +
+
+        '<div class="prog-card">' +
+          '<div class="prog-card-hdr"><span>TAROT RELICS (' + tarots.length + ' / 38)</span><span class="pill">36×18 ART</span></div>' +
           (tarots.length
             ? ('<div class="char-gear-list">' + tarots.map((tc, i) => (
                 '<div class="char-gear-chip">' +
                   '<div class="char-gear-sprite-wide">' +
-                    '<canvas id="canvas-char-tarot-' + i + '" class="sprite-canvas" data-shop-sprite="' + escHtml(tc.spriteAsset || "") + '" data-shop-fallback="' + escHtml(tc.symbol || "[T]") + '" data-shop-w="44"></canvas>' +
+                    '<canvas id="canvas-char-tarot-' + i + '" class="sprite-canvas" data-shop-sprite="' + escHtml(tc.spriteAsset || "") + '" data-shop-fallback="' + escHtml(tc.symbol || "[T]") + '" data-shop-w="72"></canvas>' +
                   "</div>" +
                   '<div class="char-gear-txt">' +
-                    '<strong class="rarity-Iconic">' + escHtml(tc.name) + "</strong>" +
+                    '<strong class="rarity-Iconic">' + escHtml(tc.name) + ' <span style="color:var(--muted);font-size:8px;">(' + escHtml(tc.arcana || "") + ")</span></strong>" +
                     '<span class="hub-tarot-buff">+ ' + escHtml(tc.buff) + "</span>" +
                     '<span class="hub-tarot-debuff">- ' + escHtml(tc.debuff) + "</span>" +
                   "</div>" +
                 "</div>"
               )).join("") + "</div>")
-            : '<div class="prog-sub">No Tarot cards yet. Defeat Elites/Bosses or visit Misty\'s Esoterica.</div>') +
+            : '<div class="prog-sub">No Tarot cards yet. Defeat Elites/Bosses or visit Misty\'s Esoterica (all 22 Major Arcana &amp; 16 Court Cards available).</div>') +
         "</div>" +
       "</div>"
     );
