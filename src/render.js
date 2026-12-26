@@ -565,7 +565,9 @@ function drawAllCanvases(now) {
       unitId: target ? ("enemy-" + target.id) : "enemy-0",
       status: target ? target.status : {},
       isDead: target ? target.hp <= 0 : false,
-      pureBlackAlpha: 0.75,
+      pureBlackAlpha: 0.24,
+      darkBgAlpha: 0.24,
+      darkBgMaxLuma: 30,
       shaders: resolveUnitDamageShaders(target, false)
     });
   }
@@ -610,6 +612,47 @@ function drawAllCanvases(now) {
       now: ts, unitId: "defeat-banner", isDead: true, headerGlitchTear: true
     });
   }
+}
+
+let lastSyncedBattleNonce = -1;
+
+function buildEffectiveAudioManifest(st) {
+  const baseAudio = (manifest && manifest.audio) ? manifest.audio : {};
+  const tracks = Object.assign({}, baseAudio.tracks || {});
+  const music = Object.assign({}, baseAudio.music || {});
+  // Retire fractured_victory permanently — always route Victory to Neon Victory
+  tracks.victory = "neon-victory_136B_Em_CAP8.json";
+  tracks.victory_boss = "neon-victory_136B_Em_CAP8.json";
+  music.victory = "neon-victory_136B_Em_CAP8.json";
+  music.victory_boss = "neon-victory_136B_Em_CAP8.json";
+
+  if (st && st.phase === "BATTLE" && st.battleTrackFile) {
+    ["combat", "combat_tyger", "combat_japantown", "combat_arasaka", "boss"].forEach(k => {
+      tracks[k] = st.battleTrackFile;
+      music[k] = st.battleTrackFile;
+    });
+  }
+  return Object.assign({}, manifest || {}, {
+    audio: Object.assign({}, baseAudio, { tracks: tracks, music: music })
+  });
+}
+
+function syncGameMusicForState(st) {
+  if (!window.GameMusic || !st) return;
+  const effMan = buildEffectiveAudioManifest(st);
+  const isNewBattle = st.phase === "BATTLE" && (st.battleNonce || 0) !== lastSyncedBattleNonce;
+  if (isNewBattle) {
+    lastSyncedBattleNonce = st.battleNonce || 0;
+    if (typeof window.GameMusic.configureFromManifest === "function") {
+      window.GameMusic.configureFromManifest(effMan);
+    }
+    const ms = typeof window.GameMusic.getStatus === "function" ? window.GameMusic.getStatus() : null;
+    if (ms && ms.procMode === "proc" && typeof window.GameMusic.rerollProcedural === "function") {
+      window.GameMusic.rerollProcedural();
+      return;
+    }
+  }
+  window.GameMusic.syncToState(st, effMan);
 }
 
 window.renderApp = function () {
@@ -688,7 +731,7 @@ window.renderApp = function () {
   renderLog();
   if (window.BgEngine) { window.BgEngine.syncPhase(st); window.BgEngine.tick(st, now); }
   drawAllCanvases(now);
-  if (window.GameMusic) window.GameMusic.syncToState(st, manifest);
+  if (window.GameMusic) syncGameMusicForState(st);
   if (typeof window.syncTopbarAudio === "function") window.syncTopbarAudio();
   if (window.SaveSystem && typeof window.SaveSystem.autoSave === "function") {
     window.SaveSystem.autoSave(st);

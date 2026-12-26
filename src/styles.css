@@ -1172,6 +1172,9 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
 .shell.phase-battle .ascii-box {
   background: rgba(8, 12, 21, 0.72);
 }
+.shell.phase-battle #enemy-box {
+  background: rgba(8, 12, 21, 0.22);
+}
 .shell.phase-battle .enemy-row {
   background: rgba(11, 17, 30, 0.74);
 }
@@ -1430,16 +1433,16 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   align-items: center;
 }
 .victory-card-art {
-  width: 50px;
-  height: 70px;
+  width: 52px;
+  height: auto;
   border: 1px solid rgba(0, 240, 255, 0.35);
-  background: rgba(5, 8, 16, 0.55);
+  background: rgba(5, 8, 16, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   flex-shrink: 0;
-  padding: 2px;
+  padding: 0;
 }
 .victory-card-art.rarity-Iconic {
   border-color: rgba(252, 238, 10, 0.65);
@@ -1452,9 +1455,9 @@ button.cyan-btn { border-color: var(--cyan); color: var(--cyan); }
   border-color: rgba(0, 255, 157, 0.5);
 }
 .victory-card-art canvas {
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
+  height: auto;
 }
 .victory-card-desc {
   font-size: 9px;

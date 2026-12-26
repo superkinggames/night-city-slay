@@ -101,7 +101,7 @@ window.ItemModal = (function () {
 
   function drawAssetToCanvas(canvasEl, relPath, fallbackText, forceWidth) {
     if (!canvasEl || !window.SpriteCanvas) return;
-    const isTransparentAsset = /^(weapons|splash)\//i.test(String(relPath || ""));
+    const isTransparentAsset = /^(weapons|clothes|quickhacks|splash)\//i.test(String(relPath || ""));
     const drawOpts = (uid) => {
       const o = { unitId: uid };
       if (forceWidth) o.forceWidth = forceWidth;

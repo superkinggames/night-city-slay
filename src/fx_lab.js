@@ -57,7 +57,6 @@ window.FxLab = (function () {
       { label: "JAPANTOWN RAID (155B)",    file: "japantown-raid_155B_Em_CAP8.json",    mode: "combat" },
       { label: "ARASAKA ECHO (88B)",       file: "arasaka-echo_88B_Bm_CAP8.json",       mode: "combat" },
       { label: "BLACKWALL SPIKE (145B)",   file: "blackwall-spike_145B_Dm_CAP8.json",   mode: "boss" },
-      { label: "FRACTURED VICTORY (150B)", file: "fractured_victory_150B_Am_CAP8.json", mode: "victory" },
       { label: "NEON VICTORY (136B)",      file: "neon-victory_136B_Em_CAP8.json",      mode: "victory" },
       { label: "STATIC DEFEAT (88B)",      file: "static_defeat_88B_Cm_CAP8.json",      mode: "flatline" }
     ];
@@ -68,7 +67,7 @@ window.FxLab = (function () {
       "</div>" +
 
       // SECTION 1: 7-TRACK 8-BIT SOUNDTRACK DECK
-      '<div class="fx-section-title">1. 10-TRACK 8-BIT SOUNDTRACK DECK (VOL: <span id="fxBgmVolLbl">' + Math.round(musStatus.volume * 100) + '%</span>)</div>' +
+      '<div class="fx-section-title">1. 9-TRACK 8-BIT SOUNDTRACK DECK (VOL: <span id="fxBgmVolLbl">' + Math.round(musStatus.volume * 100) + '%</span>)</div>' +
       '<div class="fx-audio-bar">' +
         '<button id="btnFxBgmMute" class="' + (musStatus.muted ? "danger" : "cyan-btn") + '">' + (musStatus.muted ? "BGM: MUTED" : "BGM: ON") + "</button>" +
         '<input id="rngFxBgmVol" type="range" min="0" max="100" step="2" value="' + Math.round(musStatus.volume * 100) + '" />' +

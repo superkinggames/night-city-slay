@@ -99,10 +99,28 @@ window.SpriteCanvas = (function () {
     if (key) delete parsedCache[key];
   }
 
-  function isExactPureBlack(col) {
-    if (!col || typeof col !== "string") return false;
+  function parseColorRgb(col) {
+    if (!col || typeof col !== "string") return null;
     const s = col.trim().toLowerCase().replace(/\s+/g, "");
-    return s === "#000000" || s === "#000" || s === "rgb(0,0,0)" || s === "rgba(0,0,0,1)" || s === "black";
+    if (s === "black") return [0, 0, 0];
+    if (s.charAt(0) === "#") {
+      const hex = s.slice(1);
+      if (hex.length === 3) {
+        return [parseInt(hex[0] + hex[0], 16), parseInt(hex[1] + hex[1], 16), parseInt(hex[2] + hex[2], 16)];
+      }
+      if (hex.length >= 6) {
+        return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
+      }
+      return null;
+    }
+    const m = /^rgba?\((\d+),(\d+),(\d+)/.exec(s);
+    if (m) return [parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)];
+    return null;
+  }
+
+  function isExactPureBlack(col) {
+    const rgb = parseColorRgb(col);
+    return !!(rgb && rgb[0] === 0 && rgb[1] === 0 && rgb[2] === 0);
   }
 
   function isTransparentVal(col) {
@@ -111,14 +129,34 @@ window.SpriteCanvas = (function () {
     return s === "transparent" || s === "rgba(0,0,0,0)";
   }
 
+  function computeDarkBgAlpha(col, baseAlpha, maxLuma) {
+    const rgb = parseColorRgb(col);
+    if (!rgb) return 1;
+    const r = rgb[0], g = rgb[1], b = rgb[2];
+    const maxC = Math.max(r, g, b);
+    const minC = Math.min(r, g, b);
+    const sat = maxC - minC;
+    const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+    const coreCut = Math.max(12, Math.round(maxLuma * 0.6));
+    if (luma <= coreCut && sat <= 16) return baseAlpha;
+    if (luma <= maxLuma && sat <= 20) {
+      const t = (luma - coreCut) / Math.max(1, maxLuma - coreCut);
+      return baseAlpha + (0.85 - baseAlpha) * t;
+    }
+    return 1;
+  }
+
   function draw(canvasId, grid, opts) {
     const canvas = typeof canvasId === "string" ? document.getElementById(canvasId) : canvasId;
     if (!canvas || !grid) return;
     const o = opts || {};
     const isDead = !!o.isDead;
     const transparentBg = !!o.transparentBg;
-    const hasBlackAlpha = typeof o.pureBlackAlpha === "number" && o.pureBlackAlpha < 1;
-    const pureBlackAlpha = hasBlackAlpha ? Math.max(0, Math.min(1, o.pureBlackAlpha)) : 1;
+    const hasDarkBgAlpha = typeof o.darkBgAlpha === "number" && o.darkBgAlpha < 1;
+    const darkBgAlpha = hasDarkBgAlpha ? Math.max(0, Math.min(1, o.darkBgAlpha)) : 1;
+    const darkBgMaxLuma = typeof o.darkBgMaxLuma === "number" ? o.darkBgMaxLuma : 28;
+    const hasBlackAlpha = hasDarkBgAlpha || (typeof o.pureBlackAlpha === "number" && o.pureBlackAlpha < 1);
+    const pureBlackAlpha = hasDarkBgAlpha ? darkBgAlpha : (hasBlackAlpha ? Math.max(0, Math.min(1, o.pureBlackAlpha)) : 1);
 
     const parent = canvas.parentElement;
     const availW = o.forceWidth || Math.max(40, (parent ? parent.clientWidth : 420) - 2);
@@ -162,6 +200,14 @@ window.SpriteCanvas = (function () {
           ctx.fillRect(rx, ry, rw, rh);
           ctx.globalAlpha = 1;
         }
+        return;
+      }
+      if (hasDarkBgAlpha) {
+        const a = computeDarkBgAlpha(col, darkBgAlpha, darkBgMaxLuma);
+        ctx.globalAlpha = a;
+        ctx.fillStyle = col;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.globalAlpha = 1;
         return;
       }
       if (hasBlackAlpha && isExactPureBlack(col)) {

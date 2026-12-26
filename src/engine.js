@@ -415,12 +415,55 @@ function startQuest(idx) {
   if (window.renderApp) window.renderApp();
 }
 
+function pickNextBattleTrack(st) {
+  const hasBossOrElite = Array.isArray(st.enemies) && st.enemies.some(e => e && (e.tier === "BOSS" || e.tier === "ELITE"));
+  const q = st.active && st.active.quest ? st.active.quest : {};
+  const fac = String(q.faction || "").toLowerCase();
+  const dist = String(st.district || q.district || "").toLowerCase();
+
+  const stdPool = [
+    "zero-breach_136B_Gm_CAP8.json",
+    "tyger-chrome_122B_Dm_CAP8.json",
+    "japantown-raid_155B_Em_CAP8.json",
+    "arasaka-echo_88B_Bm_CAP8.json"
+  ];
+  const fullPool = hasBossOrElite
+    ? ["blackwall-spike_145B_Dm_CAP8.json"].concat(stdPool)
+    : stdPool.concat(["blackwall-spike_145B_Dm_CAP8.json"]);
+
+  const prevBattle = window._lastBattleTrackFile || null;
+  const curPlaying = (window.GameMusic && typeof window.GameMusic.getStatus === "function")
+    ? (window.GameMusic.getStatus().currentFile || null)
+    : null;
+  const avoid = new Set([prevBattle, curPlaying].filter(Boolean));
+
+  // Prefer thematic track only when it wasn't just played on the previous battle
+  let preferred = null;
+  if (hasBossOrElite) preferred = "blackwall-spike_145B_Dm_CAP8.json";
+  else if (fac.indexOf("arasaka") !== -1) preferred = "arasaka-echo_88B_Bm_CAP8.json";
+  else if (dist.indexOf("japantown") !== -1) preferred = "japantown-raid_155B_Em_CAP8.json";
+  else if (fac.indexOf("tyger") !== -1) preferred = "tyger-chrome_122B_Dm_CAP8.json";
+
+  let chosen = null;
+  if (preferred && !avoid.has(preferred) && Math.random() < 0.65) {
+    chosen = preferred;
+  } else {
+    const fresh = fullPool.filter(t => !avoid.has(t));
+    const pool = fresh.length ? fresh : fullPool;
+    chosen = pool[Math.floor(Math.random() * pool.length)];
+  }
+  window._lastBattleTrackFile = chosen;
+  return chosen;
+}
+
 function setupBattle() {
   const st = window.state;
   const q = st.active.quest;
   st.battleIntroUntil = performance.now() + (500 + Math.floor(Math.random() * 301));
 
   st.enemies = window.EnemyAI ? window.EnemyAI.spawnEncounter(q, st.battleIdx, st.battleTotal) : [];
+  st.battleNonce = (st.battleNonce || 0) + 1;
+  st.battleTrackFile = pickNextBattleTrack(st);
 
   // First Battle Grace removed for tighter roguelike difficulty
   st.isFirstBattleGrace = false;

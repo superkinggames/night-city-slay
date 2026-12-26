@@ -584,7 +584,7 @@ window.RenderViews = (function () {
             const artSlot = sprPath
               ? (
                   '<div class="victory-card-art ' + getRarityClass(c.quality) + '">' +
-                    '<canvas class="sprite-canvas" data-shop-sprite="' + escHtml(sprPath) + '" data-shop-fallback="' + escHtml("[" + (c.type || "CARD") + "]") + '" data-shop-w="72"></canvas>' +
+                    '<canvas class="sprite-canvas" data-shop-sprite="' + escHtml(sprPath) + '" data-shop-fallback="' + escHtml("[" + (c.type || "CARD") + "]") + '" data-shop-w="88"></canvas>' +
                   "</div>"
                 )
               : "";

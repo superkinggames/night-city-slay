@@ -152,15 +152,35 @@
               st.tarots.map(tc => "<strong>" + (tc.symbol || tc.name) + "</strong>").join(" • ") +
             "</div>")
           : "";
-        gridEl.innerHTML = cwBlock + tarotBlock + st.deck.map(c =>
-          '<div class="card ' + c.type + '">' +
-            '<div class="card-hdr">' +
-              '<span class="card-hdr-left">' + typeTag(c) + nameHtml(c, c.name, "", false) + "</span>" +
-              '<span class="ram-tag">' + c.cost + "R</span>" +
-            "</div>" +
-            '<div style="font-size:9px;color:var(--muted);">' + c.desc + "</div>" +
-          "</div>"
-        ).join("");
+        const getRarityCls = RV.getRarityClass || (r => "rarity-" + (r || "Common"));
+        const escAttr = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+        gridEl.innerHTML = cwBlock + tarotBlock + st.deck.map(c => {
+          const sprPath = (window.NCS_CATALOG && typeof window.NCS_CATALOG.getCardSpriteAsset === "function")
+            ? window.NCS_CATALOG.getCardSpriteAsset(c)
+            : (c.spriteAsset || null);
+          const artSlot = sprPath
+            ? (
+                '<div class="victory-card-art ' + getRarityCls(c.quality) + '">' +
+                  '<canvas class="sprite-canvas" data-shop-sprite="' + escAttr(sprPath) + '" data-shop-fallback="' + escAttr("[" + (c.type || "CARD") + "]") + '" data-shop-w="88"></canvas>' +
+                "</div>"
+              )
+            : "";
+          return (
+            '<div class="card victory-card ' + c.type + '">' +
+              '<div class="card-hdr">' +
+                '<span class="card-hdr-left">' + typeTag(c) + nameHtml(c, c.name, "", false) + "</span>" +
+                '<span class="ram-tag">' + c.cost + "R</span>" +
+              "</div>" +
+              '<div class="victory-card-body">' +
+                artSlot +
+                '<div class="victory-card-desc">' + c.desc + "</div>" +
+              "</div>" +
+            "</div>"
+          );
+        }).join("");
+        if (window.ItemModal && typeof window.ItemModal.renderShopCanvases === "function") {
+          window.ItemModal.renderShopCanvases(gridEl);
+        }
       }
       const drawer = document.getElementById("drawer-deck");
       if (drawer) drawer.classList.add("open");
