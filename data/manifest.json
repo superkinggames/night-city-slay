@@ -365,5 +365,13 @@
       "backgrounds/headers/oldtv_frame_hub_location_header_80x14.json",
       "backgrounds/headers/router_texture_hub_location_header_80x14.json"
     ]
+  },
+  "map": {
+    "image": "map/Night_City_Map_2076_CEMK.webp",
+    "fallback": "map/Night_City_Map_2076_CEMK 3944 x 5175.jpg",
+    "bounds": [
+      3944,
+      5175
+    ]
   }
 }

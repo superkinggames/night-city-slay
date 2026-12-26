@@ -519,7 +519,121 @@ window.NCS_CATALOG = (() => {
     return 1;
   }
 
+
+  // --------------------------------------------------------------------------
+  // 8. 22x16 CARD SPRITE REGISTRY (Weapons, Clothing & Quick Hacks)
+  //    Non-iconic quality variants share their canonical base weapon sprite.
+  // --------------------------------------------------------------------------
+  const CARD_SPRITES = {
+    // Lifepath Starter Weapons
+    "arasaka unity": "weapons/firearms/unity_runner_v_emblem_22x16.json",
+    "militech saratoga": "weapons/firearms/saratoga_runner_v_emblem_22x16.json",
+    "street katana": "weapons/blades/katana_runner_v_emblem_22x16.json",
+    "punknife": "weapons/blades/punknife_runner_v_emblem_22x16.json",
+    "reinforced pipe": "weapons/blunt/reinforced_pipe_runner_v_emblem_22x16.json",
+    "neon baseball bat": "weapons/blunt/baseball_bat_runner_v_emblem_22x16.json",
+
+    // Standard / Non-Iconic Weapons (Shared across Common / Uncommon / Rare)
+    "lexington (common)": "weapons/firearms/lexington_runner_v_emblem_22x16.json",
+    "lexington (rare)": "weapons/firearms/lexington_runner_v_emblem_22x16.json",
+    "lexington": "weapons/firearms/lexington_runner_v_emblem_22x16.json",
+    "unity (common)": "weapons/firearms/unity_runner_v_emblem_22x16.json",
+    "unity (uncommon)": "weapons/firearms/unity_runner_v_emblem_22x16.json",
+    "nue (rare)": "weapons/firearms/nue_runner_v_emblem_22x16.json",
+    "nue": "weapons/firearms/nue_runner_v_emblem_22x16.json",
+    "m251s ajax": "weapons/firearms/m251s_ajax_runner_v_emblem_22x16.json",
+    "ajax": "weapons/firearms/ajax_runner_v_emblem_22x16.json",
+    "ds1 pulsar": "weapons/firearms/saratoga_runner_v_emblem_22x16.json",
+    "m2067 defender": "weapons/firearms/defender_runner_v_emblem_22x16.json",
+    "defender": "weapons/firearms/defender_runner_v_emblem_22x16.json",
+    "tactician shotgun": "weapons/firearms/tactician_runner_v_emblem_22x16.json",
+    "tactician": "weapons/firearms/tactician_runner_v_emblem_22x16.json",
+    "thermal katana": "weapons/blades/errata_runner_v_emblem_22x16.json",
+    "katana": "weapons/blades/katana_runner_v_emblem_22x16.json",
+    "tanto blade": "weapons/blades/knife_runner_v_emblem_22x16.json",
+    "kanabo club": "weapons/blunt/kanabo_runner_v_emblem_22x16.json",
+    "kanabo": "weapons/blunt/kanabo_runner_v_emblem_22x16.json",
+    "electric baton gamma": "weapons/blunt/electric_baton_gamma_iconic_runner_v_emblem_22x16.json",
+    "electric baton": "weapons/blunt/electric_baton_runner_v_emblem_22x16.json",
+
+    // Iconic Weapons
+    "fenrir": "weapons/firearms/fenrir_runner_v_emblem_22x16.json",
+    "psalm 11:6": "weapons/firearms/psalm_11_6_runner_v_emblem_22x16.json",
+    "buzzsaw": "weapons/firearms/buzzsaw_runner_v_emblem_22x16.json",
+    "kongou": "weapons/firearms/kongou_runner_v_emblem_22x16.json",
+    "satori": "weapons/blades/satori_runner_v_emblem_22x16.json",
+    "nehan": "weapons/blades/nehan_runner_v_emblem_22x16.json",
+    "scalpel": "weapons/blades/scalpel_runner_v_emblem_22x16.json",
+    "widow maker": "weapons/firearms/widow_maker_runner_v_emblem_22x16.json",
+    "malorian arms 3516": "weapons/firearms/malorian_arms_3516_runner_v_emblem_22x16.json",
+    "overwatch": "weapons/firearms/overwatch_runner_v_emblem_22x16.json",
+    "problem solver": "weapons/firearms/problem_solver_runner_v_emblem_22x16.json",
+    "lizzie": "weapons/firearms/lizzie_runner_v_emblem_22x16.json",
+    "cocktail stick": "weapons/blades/cocktail_stick_runner_v_emblem_22x16.json",
+    "tsumetogi": "weapons/blades/image_runner_v_emblem_22x16.json",
+    "errata": "weapons/blades/errata_runner_v_emblem_22x16.json",
+    "divided we stand": "weapons/firearms/divided_we_stand_runner_v_emblem_22x16.json",
+    "sasquatch's hammer": "weapons/blunt/sasquatch_s_hammer_runner_v_emblem_22x16.json",
+    "prototype: shingen mark v": "weapons/firearms/prototype_shingen_mark_v_runner_v_emblem_22x16.json",
+    "genjiroh": "weapons/firearms/genjiroh_runner_v_emblem_22x16.json",
+    "jinchu-maru": "weapons/blades/jinchu-maru_runner_v_emblem_22x16.json",
+    "coronation": "weapons/firearms/coronation_runner_v_emblem_22x16.json",
+    "comrade's hammer": "weapons/firearms/comrade_s_hammer_runner_v_emblem_22x16.json",
+    "yinglong": "weapons/firearms/yinglong_runner_v_emblem_22x16.json",
+    "cottonmouth": "weapons/blunt/cottonmouth_runner_v_emblem_22x16.json",
+    "sir john phallustiff": "weapons/blunt/sir_john_phallustiff_runner_v_emblem_22x16.json",
+    "guts": "weapons/firearms/guts_runner_v_emblem_22x16.json",
+    "mox": "weapons/firearms/mox_runner_v_emblem_22x16.json",
+
+    // All 12 Clothing Cards
+    "edgerunner jacket": "clothes/edgerunner_jacket_01_runner_v_emblem_22x16.json",
+    "militech combat boots": "clothes/militech_combat_boots_runner_v_emblem_22x16.json",
+    "kiroshi visor": "clothes/kiroshi_visor_01_runner_v_emblem_22x16.json",
+    "netrunner suit": "clothes/netrunner_suit_01_runner_v_emblem_22x16.json",
+    "arasaka tactical vest": "clothes/arasaka_tactical_vest_runner_v_emblem_22x16.json",
+    "reinforced exo-jacks": "clothes/reinforced_exo-jacks_runner_v_emblem_22x16.json",
+    "optical camo cloak": "clothes/optical_camo_cloak_runner_v_emblem_22x16.json",
+    "trauma synth-vest": "clothes/trauma_synth-vest_runner_v_emblem_22x16.json",
+    "semurai crystaljock bomber": "clothes/semurai_crystaljock_bomber_runner_v_emblem_22x16.json",
+    "johnny's aviators": "clothes/johnny_s_aviators_runner_v_emblem_22x16.json",
+    "silverhand's leather vest": "clothes/silverhand_s_leather_vest_runner_v_emblem_22x16.json",
+    "replica of johnny's samurai jacket": "clothes/replica_of_johnny_s_samurai_jacket_runner_v_emblem_22x16.json",
+
+    // All 17 Quick Hacks
+    "ping": "quickhacks/ping_runner_v_emblem_22x16.json",
+    "short circuit": "quickhacks/short_circuit_runner_v_emblem_22x16.json",
+    "overheat": "quickhacks/overheat_runner_v_emblem_22x16.json",
+    "reboot optics": "quickhacks/reboot_optics_runner_v_emblem_22x16.json",
+    "contagion": "quickhacks/contagion_runner_v_emblem_22x16.json",
+    "synapse burnout": "quickhacks/synapse_burnout_runner_v_emblem_22x16.json",
+    "cyberware malfunction": "quickhacks/cyberware_malfunction_runner_v_emblem_22x16.json",
+    "sonic shock": "quickhacks/sonic_shock_runner_v_emblem_22x16.json",
+    "memory wipe": "quickhacks/memory_wipe_runner_v_emblem_22x16.json",
+    "request backup": "quickhacks/request_backup_runner_v_emblem_22x16.json",
+    "bait": "quickhacks/bait_runner_v_emblem_22x16.json",
+    "detonate grenade": "quickhacks/detonate_grenade_runner_v_emblem_22x16.json",
+    "cripple movement": "quickhacks/cripple_movement_runner_v_emblem_22x16.json",
+    "weapon glitch": "quickhacks/weapon_glitch_runner_v_emblem_22x16.json",
+    "cyberpsychosis": "quickhacks/cyberpsychosis_runner_v_emblem_22x16.json",
+    "suicide": "quickhacks/suicide_runner_v_emblem_22x16.json",
+    "system collapse": "quickhacks/system_collapse_runner_v_emblem_22x16.json"
+  };
+
+  function getCardSpriteAsset(cardOrName) {
+    if (!cardOrName) return null;
+    if (typeof cardOrName === "object" && cardOrName.spriteAsset) return cardOrName.spriteAsset;
+    const rawName = (typeof cardOrName === "object") ? (cardOrName.name || "") : String(cardOrName);
+    const cleaned = rawName.replace(/\++\s*$/, "").trim().toLowerCase();
+    if (CARD_SPRITES[cleaned]) return CARD_SPRITES[cleaned];
+    // Strip trailing "(Common)" / "(Uncommon)" / "(Rare)" / "(Epic)" to share base weapon sprite across qualities
+    const baseOnly = cleaned.replace(/\s*\((common|uncommon|rare|epic|starter)\)\s*$/, "").trim();
+    if (CARD_SPRITES[baseOnly]) return CARD_SPRITES[baseOnly];
+    return null;
+  }
+
   return {
+    CARD_SPRITES,
+    getCardSpriteAsset,
     SHOCK_ARC_SCALING,
     getSweepTargetCount,
     LIFEPATHS,

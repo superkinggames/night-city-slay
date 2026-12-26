@@ -1,0 +1,132 @@
+// ============================================================================
+// NIGHT CITY SLAY // CANONICAL NIGHT CITY MAP COORDINATES (data/map_locations.js)
+// Exact normalized top-left coordinates (0.0 - 1.0) extracted from the
+// Night City 2076 CEMK 3944x5175 map & wiki marker dataset for all 65 quests.
+// Pure data module — consumed by src/board_map.js.
+// ============================================================================
+window.NCS_MAP_LOCATIONS = (function () {
+  const MAP_IMAGE_PRIMARY = "map/Night_City_Map_2076_CEMK.webp";
+  const MAP_IMAGE_FALLBACK = "map/Night_City_Map_2076_CEMK 3944 x 5175.jpg";
+  const BOUNDS = { w: 3944, h: 5175 };
+
+  const DISTRICTS = {
+    "Watson": { x: 0.455, y: 0.305, zoom: 2.45, label: "WATSON SECTOR" },
+    "Japantown": { x: 0.595, y: 0.415, zoom: 3.0, label: "JAPANTOWN SECTOR" },
+    "Westbrook": { x: 0.635, y: 0.455, zoom: 2.5, label: "WESTBROOK SECTOR" },
+    "City Center": { x: 0.435, y: 0.515, zoom: 3.0, label: "CITY CENTER // CORPO PLAZA" },
+    "Heywood": { x: 0.465, y: 0.635, zoom: 2.7, label: "HEYWOOD SECTOR" },
+    "Santo Domingo": { x: 0.695, y: 0.715, zoom: 2.5, label: "SANTO DOMINGO SECTOR" },
+    "Pacifica": { x: 0.355, y: 0.815, zoom: 2.8, label: "PACIFICA / DOGTOWN SECTOR" },
+    "Badlands": { x: 0.825, y: 0.745, zoom: 2.4, label: "BADLANDS PERIMETER" }
+  };
+
+  const QUESTS = {
+    "q1": { x: 0.5757, y: 0.4086, zoom: 4.6, landmark: "Scavenger Den", subDistrict: "Japantown" },
+    "q2": { x: 0.4409, y: 0.3683, zoom: 4.8, landmark: "Viktor's Clinic (Little China)", subDistrict: "Little China" },
+    "q3": { x: 0.5594, y: 0.2623, zoom: 4.8, landmark: "All Foods Factory", subDistrict: "Northside" },
+    "q4": { x: 0.3251, y: 0.3183, zoom: 4.6, landmark: "Konpeki Plaza", subDistrict: "Arasaka Waterfront" },
+    "g_pinewood": { x: 0.4757, y: 0.2905, zoom: 4.8, landmark: "Pinewood Street", subDistrict: "Kabuki" },
+    "g_hippo": { x: 0.4957, y: 0.2297, zoom: 4.8, landmark: "Clean Cut Clinic", subDistrict: "Northside" },
+    "g_cat": { x: 0.4097, y: 0.2818, zoom: 4.8, landmark: "Revere Courier Services", subDistrict: "Northside" },
+    "g_monster": { x: 0.5078, y: 0.3599, zoom: 4.8, landmark: "Ho-Oh Club", subDistrict: "Kabuki" },
+    "g_wife": { x: 0.642, y: 0.3312, zoom: 4.8, landmark: "Monokatana Workshop", subDistrict: "Japantown" },
+    "g_rite": { x: 0.4433, y: 0.1665, zoom: 4.8, landmark: "HeavenMed Clinic", subDistrict: "Northside" },
+    "g_keeps": { x: 0.3787, y: 0.3948, zoom: 4.8, landmark: "Kashuu Hanten Bar", subDistrict: "Little China" },
+    "g_charter1": { x: 0.5167, y: 0.3516, zoom: 4.8, landmark: "Charter Street", subDistrict: "Kabuki" },
+    "g_charter2": { x: 0.3994, y: 0.2628, zoom: 4.6, landmark: "Industrial Site", subDistrict: "Northside" },
+    "g_malley": { x: 0.5075, y: 0.3077, zoom: 4.8, landmark: "Malley Place Rooftop", subDistrict: "Kabuki" },
+    "g_olive": { x: 0.6094, y: 0.4627, zoom: 4.8, landmark: "Kabuki / Japantown Diner", subDistrict: "Westbrook" },
+    "g_death": { x: 0.724, y: 0.4134, zoom: 4.6, landmark: "Westbrook Penthouse", subDistrict: "North Oak" },
+    "g_sacrum": { x: 0.364, y: 0.1748, zoom: 4.6, landmark: "Northside Docks", subDistrict: "Northside" },
+    "g_dirtybiz": { x: 0.3747, y: 0.2362, zoom: 4.8, landmark: "Shipyard Way BD Studio", subDistrict: "Northside" },
+    "g_neighbors": { x: 0.4948, y: 0.2735, zoom: 4.8, landmark: "Kabuki Residence", subDistrict: "Kabuki" },
+    "g_america": { x: 0.5234, y: 0.268, zoom: 4.8, landmark: "Kabuki Port", subDistrict: "Kabuki" },
+    "g_shark": { x: 0.5075, y: 0.328, zoom: 4.8, landmark: "Aoba (Kabuki)", subDistrict: "Kabuki" },
+    "g_psy_mower": { x: 0.4938, y: 0.2775, zoom: 4.8, landmark: "Kabuki Market Alley", subDistrict: "Kabuki" },
+    "g_psy_demons": { x: 0.3792, y: 0.2286, zoom: 4.6, landmark: "Northside Overpass", subDistrict: "Northside" },
+    "g_psy_ticket": { x: 0.344, y: 0.1998, zoom: 4.6, landmark: "Northside Pier", subDistrict: "Northside" },
+    "g_psy_sixfeet": { x: 0.4719, y: 0.4111, zoom: 4.8, landmark: "Little China Railroad", subDistrict: "Little China" },
+    "g_psy_bodies": { x: 0.4558, y: 0.2412, zoom: 4.8, landmark: "Northside Alley", subDistrict: "Northside" },
+    "g_brat_kabuki": { x: 0.4881, y: 0.3355, zoom: 4.8, landmark: "Kabuki Rooftop Ring", subDistrict: "Kabuki" },
+    "g_oca_psalm": { x: 0.3835, y: 0.226, zoom: 4.8, landmark: "Richmond St. (Northside)", subDistrict: "Northside" },
+    "g_oca_buzzsaw": { x: 0.4141, y: 0.1585, zoom: 4.6, landmark: "Northside Docks", subDistrict: "Northside" },
+    "g_last_login": { x: 0.3777, y: 0.3581, zoom: 4.8, landmark: "Eisenhower St. Housing", subDistrict: "Little China" },
+    "g_scrolls": { x: 0.4419, y: 0.2555, zoom: 4.8, landmark: "Northside Warehouse", subDistrict: "Northside" },
+    "a2_m1": { x: 0.949, y: 0.7921, zoom: 4.2, landmark: "Municipal Landfill", subDistrict: "Badlands" },
+    "a2_m2": { x: 0.9417, y: 0.5866, zoom: 4.2, landmark: "Raffen Shiv Hideout", subDistrict: "Badlands" },
+    "a2_m3": { x: 0.6571, y: 0.9017, zoom: 4.4, landmark: "Satwave Power Plant", subDistrict: "Badlands" },
+    "a2_m4": { x: 0.8588, y: 0.9387, zoom: 4.2, landmark: "Regional Airport / Badlands", subDistrict: "Badlands" },
+    "a2_m5": { x: 0.578, y: 0.4359, zoom: 4.8, landmark: "Clouds (Megabuilding H8)", subDistrict: "Japantown" },
+    "a2_m6": { x: 0.7189, y: 0.6091, zoom: 4.6, landmark: "Electric Corp Powerplant", subDistrict: "Charter Hill" },
+    "a2_m7": { x: 0.3028, y: 0.797, zoom: 4.8, landmark: "Grand Imperial Mall", subDistrict: "Pacifica" },
+    "a2_m8": { x: 0.6401, y: 0.721, zoom: 4.6, landmark: "Arasaka Industrial Park", subDistrict: "Arroyo" },
+    "a2_m9": { x: 0.5963, y: 0.4255, zoom: 4.8, landmark: "Japantown Parade", subDistrict: "Japantown" },
+    "a2_m10": { x: 0.4934, y: 0.6591, zoom: 4.8, landmark: "Abandoned Apartment Building", subDistrict: "Vista del Rey" },
+    "a2_space": { x: 0.8199, y: 0.6349, zoom: 4.4, landmark: "Jackson Plains", subDistrict: "Santo Domingo" },
+    "a2_smallman": { x: 0.4864, y: 0.6643, zoom: 4.8, landmark: "El Coyote Cojo", subDistrict: "The Glen" },
+    "a2_prophet": { x: 0.4069, y: 0.2855, zoom: 4.8, landmark: "Old Factory (Northside)", subDistrict: "Watson" },
+    "a2_bigjapan": { x: 0.4593, y: 0.3963, zoom: 4.8, landmark: "Kabuki Favela", subDistrict: "Kabuki" },
+    "a2_warmer": { x: 0.6404, y: 0.4345, zoom: 4.8, landmark: "8ug8ear Apartment", subDistrict: "Japantown" },
+    "a2_chippin": { x: 0.4321, y: 0.1405, zoom: 4.6, landmark: "Ebunike Docks", subDistrict: "Northside" },
+    "a2_delamain": { x: 0.5322, y: 0.5487, zoom: 4.8, landmark: "Delamain Corp HQ", subDistrict: "Vista del Rey" },
+    "a2_hacker": { x: 0.7449, y: 0.6915, zoom: 4.6, landmark: "6th Street Hideout", subDistrict: "Rancho Coronado" },
+    "a2_riders": { x: 0.3894, y: 0.0577, zoom: 4.2, landmark: "Corp-Bud Cement Factory", subDistrict: "Badlands" },
+    "a2_friends": { x: 0.9267, y: 0.6066, zoom: 4.2, landmark: "Corp-Bud Railroad Station", subDistrict: "Badlands" },
+    "a2_queen": { x: 0.8364, y: 0.852, zoom: 4.2, landmark: "Nomad Camp", subDistrict: "Badlands" },
+    "a2_fortunate": { x: 0.4621, y: 0.307, zoom: 4.8, landmark: "NC Medical Center", subDistrict: "Little China" },
+    "a2_pisces": { x: 0.6513, y: 0.4132, zoom: 4.8, landmark: "Hiromi's Penthouse", subDistrict: "Japantown" },
+    "a2_clowns": { x: 0.5824, y: 0.414, zoom: 4.8, landmark: "Cherry Blossom Market", subDistrict: "Japantown" },
+    "a2_stadium": { x: 0.7738, y: 0.7435, zoom: 4.6, landmark: "Rancho Coronado", subDistrict: "Santo Domingo" },
+    "a2_twowrongs": { x: 0.4001, y: 0.7839, zoom: 4.8, landmark: "Pacifica Chapel", subDistrict: "Coastview" },
+    "a2_clampdown": { x: 0.6189, y: 0.5882, zoom: 4.6, landmark: "Night City Prison", subDistrict: "Arroyo" },
+    "a2_vdb_net": { x: 0.3744, y: 0.7807, zoom: 4.8, landmark: "Batty's Hotel Crypt", subDistrict: "Coastview" },
+    "a2_hoon": { x: 0.5244, y: 0.2773, zoom: 4.8, landmark: "Northside Warehouse", subDistrict: "Northside" },
+    "a2_boots": { x: 0.929, y: 0.8071, zoom: 4.2, landmark: "Badlands Landfill", subDistrict: "Badlands" },
+    "a2_sexwheels": { x: 0.6245, y: 0.6571, zoom: 4.6, landmark: "Arroyo Garage", subDistrict: "Arroyo" },
+    "a2_highwayman": { x: 0.7934, y: 0.817, zoom: 4.6, landmark: "Rancho Coronado Garage", subDistrict: "Rancho Coronado" },
+    "a2_murkman": { x: 0.8688, y: 0.9217, zoom: 4.2, landmark: "Raffen Tunnel Cave", subDistrict: "Badlands" },
+    "a2_glen": { x: 0.4308, y: 0.6614, zoom: 4.8, landmark: "The Glen Rooftop", subDistrict: "The Glen" },
+    "a2_beast": { x: 0.452, y: 0.5162, zoom: 4.6, landmark: "Night City Circuit", subDistrict: "Corpo Plaza" },
+    "a2_dogtown": { x: 0.3374, y: 0.8255, zoom: 4.6, landmark: "Dogtown Border / Docks", subDistrict: "Dogtown" }
+  };
+
+  function hashSeed(str) {
+    let h = 2166136261;
+    const s = String(str || "");
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) / 4294967295;
+  }
+
+  function resolveQuest(quest) {
+    if (!quest) return DISTRICTS.Watson;
+    if (quest.id && QUESTS[quest.id]) return QUESTS[quest.id];
+    const d = DISTRICTS[quest.district] || DISTRICTS.Watson;
+    const jx = (hashSeed(quest.name + ":x") - 0.5) * 0.08;
+    const jy = (hashSeed(quest.name + ":y") - 0.5) * 0.06;
+    return {
+      x: Math.max(0.06, Math.min(0.94, d.x + jx)),
+      y: Math.max(0.06, Math.min(0.94, d.y + jy)),
+      zoom: 4.5,
+      landmark: quest.location || quest.name || quest.district || "Night City",
+      subDistrict: quest.district || "Watson"
+    };
+  }
+
+  function resolveDistrict(districtName, act) {
+    if (districtName && DISTRICTS[districtName]) return DISTRICTS[districtName];
+    return (act || 1) >= 2 ? DISTRICTS.Badlands : DISTRICTS.Watson;
+  }
+
+  return {
+    MAP_IMAGE_PRIMARY,
+    MAP_IMAGE_FALLBACK,
+    BOUNDS,
+    DISTRICTS,
+    QUESTS,
+    resolveQuest,
+    resolveDistrict
+  };
+})();
