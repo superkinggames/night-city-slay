@@ -22,6 +22,7 @@
       </div>
       <button id="btnSfx" class="cyan-btn">SFX:ON</button>
       <button id="btnDeck">DECK</button>
+      <button id="btnSave" class="cyan-btn">SAVE</button>
       <button id="btnFxLab" class="primary">FX LAB</button>
     </div>
     <div class="topbar-group">
@@ -96,6 +97,16 @@
     </div>
   </div>
 
+  <div id="drawer-save" class="drawer">
+    <div class="drawer-box">
+      <div class="ascii-box-hdr">
+        <span>LOCAL SAVE // LOAD &amp; BACKUP</span>
+        <button id="btnCloseSave">X</button>
+      </div>
+      <div id="save-modal-body"></div>
+    </div>
+  </div>
+
   <div id="drawer-char" class="drawer">
     <div class="drawer-box char-cyber-modal">
       <canvas id="canvas-char-bg" class="modal-bg-canvas"></canvas>
@@ -128,6 +139,7 @@
   <script src="src/belt_items.js"></script>
   <script src="src/enemy_ai.js"></script>
   <script src="src/engine.js"></script>
+  <script src="src/save_system.js"></script>
 
   <!-- 3. Sprite Shaders, Action Overlays, Animation Choreography & Canvas -->
   <script src="src/sprite_fx.js"></script>
