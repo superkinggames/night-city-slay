@@ -137,6 +137,32 @@
         "amiga",
         "tracker"
       ]
+    },
+    {
+      "id": "victory_fanfare_drums",
+      "name": "Victory & Fanfare 8-Bit Drums",
+      "file": "victory_fanfare_drums.json",
+      "genre": "Victory / Fanfare",
+      "tags": [
+        "victory",
+        "fanfare",
+        "win",
+        "march",
+        "upbeat"
+      ]
+    },
+    {
+      "id": "defeat_flatline_drums",
+      "name": "Defeat & Flatline 8-Bit Drums",
+      "file": "defeat_flatline_drums.json",
+      "genre": "Defeat / Flatline",
+      "tags": [
+        "defeat",
+        "flatline",
+        "game over",
+        "funeral",
+        "minimal"
+      ]
     }
   ]
 }

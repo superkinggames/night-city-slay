@@ -1,0 +1,195 @@
+{
+  "bankId": "defeat_flatline_drums",
+  "name": "Defeat & Flatline 8-Bit Drums",
+  "genre": "Defeat / Flatline",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "def_drm_fading_pulse",
+      "name": "Flatline Fading Heartbeat (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3
+      ],
+      "snare": [],
+      "hats": [
+        8
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "def_drm_funeral_march",
+      "name": "Cyber-Funeral Slow March (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        8
+      ],
+      "snare": [
+        4,
+        7,
+        12
+      ],
+      "hats": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0
+        ],
+        "snare": [
+          4,
+          12
+        ]
+      }
+    },
+    {
+      "id": "def_drm_rain_static",
+      "name": "Dead Signal Rain Static (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        10
+      ],
+      "snare": [
+        8
+      ],
+      "hats": [
+        0,
+        3,
+        6,
+        8,
+        11,
+        14
+      ],
+      "cymbal": [],
+      "accents": {
+        "snare": [
+          8
+        ],
+        "hats": [
+          14
+        ]
+      }
+    },
+    {
+      "id": "def_drm_downtempo_collapse",
+      "name": "System Collapse Half-Time (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        6
+      ],
+      "snare": [
+        8
+      ],
+      "hats": [
+        0,
+        4,
+        8,
+        12,
+        14
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0
+        ],
+        "snare": [
+          8
+        ],
+        "cymbal": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "def_drm_gameover_impact",
+      "name": "Zeroed-Out Impact Hits (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8
+      ],
+      "snare": [
+        0,
+        8
+      ],
+      "hats": [],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0
+        ],
+        "snare": [
+          0
+        ],
+        "cymbal": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "def_drm_shutdown_fill",
+      "name": "1-Bar Power-Down Stutter Fill (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        7,
+        10,
+        14
+      ],
+      "snare": [
+        8,
+        11,
+        13,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        10
+      ],
+      "cymbal": [
+        0,
+        14
+      ],
+      "accents": {
+        "kick": [
+          0,
+          14
+        ],
+        "snare": [
+          8
+        ],
+        "cymbal": [
+          14
+        ]
+      }
+    }
+  ]
+}
