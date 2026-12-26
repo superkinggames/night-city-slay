@@ -1,0 +1,2885 @@
+{
+  "bankId": "victory_fanfare_8bit",
+  "name": "Victory & Fanfare 8-Bit Triumphs",
+  "genre": "Victory / Fanfare",
+  "bpmDefault": 142,
+  "tags": [
+    "victory",
+    "fanfare",
+    "win",
+    "loot",
+    "level-up",
+    "afterlife",
+    "heroic"
+  ],
+  "chords": [
+    {
+      "id": "vic_lead_gig_cleared",
+      "name": "Gig Cleared Heroic Fanfare (C - Ab - Bb - C)",
+      "instrument": "Lead",
+      "key": "C",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 19,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 20,
+          "pitch": "A#4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 23,
+          "pitch": "A#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 8,
+          "vel": 127
+        }
+      ]
+    },
+    {
+      "id": "vic_lead_afterlife_toast",
+      "name": "Afterlife Legend Triumph (C - G - Am - F)",
+      "instrument": "Lead",
+      "key": "C",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 4,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 12,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 14,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 120
+        },
+        {
+          "step": 20,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 22,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 28,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 30,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 32,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 36,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 38,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 40,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 44,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 46,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 52,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 56,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 60,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 4,
+          "vel": 127
+        }
+      ]
+    },
+    {
+      "id": "vic_lead_streetcred_up",
+      "name": "Street Cred Level-Up Brass Hook (C)",
+      "instrument": "Lead",
+      "key": "C",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 4,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 6,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 12,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 16,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 19,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 20,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 22,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 8,
+          "vel": 127
+        }
+      ]
+    },
+    {
+      "id": "vic_lead_boss_slain",
+      "name": "Cyberpsycho Down Victory Anthem (C - F - G - C)",
+      "instrument": "Lead",
+      "key": "C",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 3,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 8,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 16,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 20,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 22,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 28,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 120
+        },
+        {
+          "step": 32,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 36,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 38,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 40,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 44,
+          "pitch": "D4",
+          "octShift": 2,
+          "durSteps": 4,
+          "vel": 127
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 6,
+          "vel": 127
+        },
+        {
+          "step": 54,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 56,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 8,
+          "vel": 127
+        }
+      ]
+    },
+    {
+      "id": "vic_lead_eddies_stinger",
+      "name": "Eddies Payout Quick Stinger (C)",
+      "instrument": "Lead",
+      "key": "C",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 1,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 8,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 10,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 6,
+          "vel": 127
+        }
+      ]
+    },
+    {
+      "id": "vic_arp_sparkle_ascend",
+      "name": "8-Bit Victory Sparkle Ascent (C - F - G - C)",
+      "instrument": "Arp",
+      "key": "C",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 1,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 4,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 5,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 7,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 9,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 10,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 11,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 12,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 13,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 14,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 15,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 17,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 18,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 19,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 20,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 21,
+          "pitch": "D4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 22,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 23,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 25,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 27,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 28,
+          "pitch": "E4",
+          "octShift": 2,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 30,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 2,
+          "vel": 122
+        }
+      ]
+    },
+    {
+      "id": "vic_arp_b6_b7_hero",
+      "name": "Classic Console bVI-bVII-I Fanfare Arp (Ab - Bb - C)",
+      "instrument": "Arp",
+      "key": "C",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 1,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 2,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 3,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 4,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 5,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 6,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 7,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 8,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 9,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 11,
+          "pitch": "A#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 13,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 14,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 15,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 17,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 18,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 19,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 20,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 21,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 22,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 23,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 25,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 27,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 28,
+          "pitch": "E4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 29,
+          "pitch": "G4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 30,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 31,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        }
+      ]
+    },
+    {
+      "id": "vic_arp_loot_cascade",
+      "name": "Iconic Loot Drop Shimmer (Cmaj9)",
+      "instrument": "Arp",
+      "key": "C",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 1,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 3,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 4,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 5,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 7,
+          "pitch": "E4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 126
+        },
+        {
+          "step": 9,
+          "pitch": "E4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 11,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 12,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 13,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 14,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 15,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "vic_arp_neon_celebration",
+      "name": "Neon Skyline Celebration Roll (C - G - Am - F)",
+      "instrument": "Arp",
+      "key": "C",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 1,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 5,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 7,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 9,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 11,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 13,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 15,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 17,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 18,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 19,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 20,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 21,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 22,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 23,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 25,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 26,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 27,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 29,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 30,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 31,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 32,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 33,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 34,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 35,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 36,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 37,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 38,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 39,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 40,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 41,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 42,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 43,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 44,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 45,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 46,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 47,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 49,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 50,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 51,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 52,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 53,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 54,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 55,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 56,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 57,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 58,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 59,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 60,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 61,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 62,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 63,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 100
+        }
+      ]
+    },
+    {
+      "id": "vic_arp_breach_complete",
+      "name": "Daemon Upload Success Arp (C - G)",
+      "instrument": "Arp",
+      "key": "C",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 4,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 10,
+          "pitch": "B4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 12,
+          "pitch": "D4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 14,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 2,
+          "vel": 126
+        }
+      ]
+    },
+    {
+      "id": "vic_bass_heroic_march",
+      "name": "Heroic Victory Octave March (C - Ab - Bb - C)",
+      "instrument": "Bass",
+      "key": "C",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 10,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 14,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 18,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 20,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 22,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "vic_bass_pop_bounce",
+      "name": "Upbeat Synth-Victory Bounce (C - G - Am - F)",
+      "instrument": "Bass",
+      "key": "C",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 10,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 14,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 18,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 20,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 30,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 32,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 34,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 36,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 38,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 40,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 42,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 44,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 46,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 50,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 52,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 54,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 56,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 58,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 60,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 62,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "vic_bass_arcade_pump",
+      "name": "Arcade Clear Driving 8ths (C - F - G - C)",
+      "instrument": "Bass",
+      "key": "C",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 4,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 12,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 14,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 18,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 20,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 28,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 126
+        }
+      ]
+    },
+    {
+      "id": "vic_bass_legend_stride",
+      "name": "Night City Legend Stride Bass (C - Em - F - G)",
+      "instrument": "Bass",
+      "key": "C",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 120
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 6,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 118
+        },
+        {
+          "step": 12,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 112
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 120
+        },
+        {
+          "step": 19,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 24,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 118
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 112
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 35,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 38,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 40,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 120
+        },
+        {
+          "step": 44,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 114
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 51,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 54,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 56,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 60,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "vic_bass_fanfare_punch",
+      "name": "Fanfare Stinger Punch Bass (C)",
+      "instrument": "Bass",
+      "key": "C",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 126
+        }
+      ]
+    },
+    {
+      "id": "vic_pad_b6_b7_triumph",
+      "name": "Classic 8-Bit Triumph Brass (Ab - Bb - C)",
+      "instrument": "Pad",
+      "key": "C",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 104
+        },
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 100
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 106
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 102
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 98
+        },
+        {
+          "step": 20,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 108
+        },
+        {
+          "step": 20,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 104
+        },
+        {
+          "step": 20,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 100
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 114
+        },
+        {
+          "step": 24,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 110
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 106
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 8,
+          "vel": 102
+        }
+      ]
+    },
+    {
+      "id": "vic_pad_sunrise_chords",
+      "name": "Badlands Sunrise Major Pad (Cmaj7 - G6 - Am9 - Fmaj7)",
+      "instrument": "Pad",
+      "key": "C",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 32,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 32,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 96
+        },
+        {
+          "step": 48,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 48,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 84
+        }
+      ]
+    },
+    {
+      "id": "vic_pad_eddies_stabs",
+      "name": "Victory Brass Stabs (C - F - G - C)",
+      "instrument": "Pad",
+      "key": "C",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 110
+        },
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 106
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 102
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 4,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 110
+        },
+        {
+          "step": 8,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 106
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 102
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 12,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 112
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 108
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 104
+        },
+        {
+          "step": 20,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 20,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 20,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 116
+        },
+        {
+          "step": 24,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 112
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 108
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 8,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "vic_pad_hero_chorale",
+      "name": "Legend of Night City Chorale (C - Em - F - G)",
+      "instrument": "Pad",
+      "key": "C",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 96
+        },
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 98
+        },
+        {
+          "step": 32,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 102
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 98
+        },
+        {
+          "step": 48,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 16,
+          "vel": 94
+        }
+      ]
+    },
+    {
+      "id": "vic_pad_cyber_shimmer",
+      "name": "Cyber-Sparkle Lydian Swell (Cmaj7#11 - D/C)",
+      "instrument": "Pad",
+      "key": "C",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 0,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 16,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 16,
+          "vel": 84
+        }
+      ]
+    }
+  ]
+}

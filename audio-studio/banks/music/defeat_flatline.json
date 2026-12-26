@@ -1,0 +1,1576 @@
+{
+  "bankId": "defeat_flatline_8bit",
+  "name": "Defeat & Flatline 8-Bit Game Over",
+  "genre": "Defeat / Flatline",
+  "bpmDefault": 76,
+  "tags": [
+    "defeat",
+    "flatline",
+    "game over",
+    "tragic",
+    "relic",
+    "loss",
+    "dark"
+  ],
+  "chords": [
+    {
+      "id": "def_lead_flatline_drop",
+      "name": "Flatline Power-Down Descent (Cm)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 96
+        },
+        {
+          "step": 4,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 90
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 86
+        },
+        {
+          "step": 12,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 84
+        },
+        {
+          "step": 20,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 80
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 76
+        }
+      ]
+    },
+    {
+      "id": "def_lead_relic_fade",
+      "name": "Relic Signal Lost Elegy (Cm - Ab - Fm - G)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 6,
+          "vel": 90
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 82
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 8,
+          "vel": 86
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 6,
+          "vel": 88
+        },
+        {
+          "step": 22,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 24,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 86
+        },
+        {
+          "step": 38,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 40,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 82
+        },
+        {
+          "step": 44,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 84
+        },
+        {
+          "step": 54,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 10,
+          "vel": 76
+        }
+      ]
+    },
+    {
+      "id": "def_lead_zeroed_out",
+      "name": "Zeroed Out Game-Over Motif (Cm)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 92
+        },
+        {
+          "step": 8,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 12,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 84
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 20,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 86
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 78
+        }
+      ]
+    },
+    {
+      "id": "def_lead_static_lament",
+      "name": "Corpo Rain Static Lament (Cm Phrygian)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 86
+        },
+        {
+          "step": 10,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 84
+        },
+        {
+          "step": 22,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 26,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 84
+        },
+        {
+          "step": 42,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 78
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 80
+        },
+        {
+          "step": 56,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 72
+        }
+      ]
+    },
+    {
+      "id": "def_lead_biochip_fail",
+      "name": "Biochip Critical Failure Stinger (Cm)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 2,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 6,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 88
+        },
+        {
+          "step": 8,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 84
+        },
+        {
+          "step": 11,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 5,
+          "vel": 76
+        }
+      ]
+    },
+    {
+      "id": "def_arp_power_drain",
+      "name": "Power-Drain Descending Arp (Cm - Bdim)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 90
+        },
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 4,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 86
+        },
+        {
+          "step": 10,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 72
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 90
+        },
+        {
+          "step": 18,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 20,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 22,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 24,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 26,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 72
+        }
+      ]
+    },
+    {
+      "id": "def_arp_broken_clock",
+      "name": "Slow Flatline Pulse Arp (Cm - Fm - G7)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 82
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 76
+        },
+        {
+          "step": 8,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 74
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 70
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 82
+        },
+        {
+          "step": 20,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 76
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 74
+        },
+        {
+          "step": 28,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 70
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 82
+        },
+        {
+          "step": 36,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 76
+        },
+        {
+          "step": 40,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 74
+        },
+        {
+          "step": 44,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 70
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 84
+        },
+        {
+          "step": 52,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 56,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 76
+        },
+        {
+          "step": 60,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 70
+        }
+      ]
+    },
+    {
+      "id": "def_arp_ghost_teardrop",
+      "name": "Night City Teardrop Plucks (Cm - Ab - G)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 72
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 13,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 68
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 19,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 22,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 72
+        },
+        {
+          "step": 26,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 29,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 68
+        }
+      ]
+    },
+    {
+      "id": "def_arp_system_halt",
+      "name": "System Halt Stuttering Arp (Cm Dim)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 1,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 82
+        },
+        {
+          "step": 3,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 86
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 78
+        },
+        {
+          "step": 7,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 88
+        },
+        {
+          "step": 8,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 80
+        },
+        {
+          "step": 11,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 84
+        },
+        {
+          "step": 13,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 74
+        }
+      ]
+    },
+    {
+      "id": "def_arp_mikoshi_sink",
+      "name": "Sinking Into Mikoshi Cascade (Cm - Db - C)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 86
+        },
+        {
+          "step": 2,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 80
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 72
+        },
+        {
+          "step": 8,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 12,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 74
+        },
+        {
+          "step": 14,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 70
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 84
+        },
+        {
+          "step": 18,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 20,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 74
+        },
+        {
+          "step": 22,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 72
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 76
+        },
+        {
+          "step": 28,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 68
+        }
+      ]
+    },
+    {
+      "id": "def_bass_flatline_drone",
+      "name": "Flatline Low Sub-Drop (Cm - Bb - Ab - G)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 108
+        },
+        {
+          "step": 16,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 16,
+          "vel": 104
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 16,
+          "vel": 102
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 16,
+          "vel": 98
+        }
+      ]
+    },
+    {
+      "id": "def_bass_fading_heart",
+      "name": "Fading Heartbeat Monitor Bass (Cm)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 112
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 86
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 104
+        },
+        {
+          "step": 20,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 70
+        }
+      ]
+    },
+    {
+      "id": "def_bass_funeral_march",
+      "name": "Cyber-Funeral Heavy March (Cm - Fm - G)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 110
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 7,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 90
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 104
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 108
+        },
+        {
+          "step": 20,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 23,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 88
+        },
+        {
+          "step": 24,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 98
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 108
+        },
+        {
+          "step": 36,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 39,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 88
+        },
+        {
+          "step": 40,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 102
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 8,
+          "vel": 110
+        },
+        {
+          "step": 56,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 8,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "def_bass_chromatic_sink",
+      "name": "Chromatic Power-Down Bass (Cm - B - Bb - A)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 108
+        },
+        {
+          "step": 8,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 8,
+          "vel": 102
+        },
+        {
+          "step": 16,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 8,
+          "vel": 98
+        },
+        {
+          "step": 24,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 94
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 90
+        }
+      ]
+    },
+    {
+      "id": "def_bass_game_over_thud",
+      "name": "Game Over Final Sub Thud (Cm)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 116
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 104
+        },
+        {
+          "step": 8,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 92
+        }
+      ]
+    },
+    {
+      "id": "def_pad_flatline_requiem",
+      "name": "Flatline Requiem Chords (Cm - Ab - Fm7 - G7b9)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 72
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 48,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        }
+      ]
+    },
+    {
+      "id": "def_pad_power_off_swell",
+      "name": "System Shutdown Diminished Swell (Cm - Bdim7 - Fm - G)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 48,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        }
+      ]
+    },
+    {
+      "id": "def_pad_cold_morgue",
+      "name": "Trauma Team Too Late Pad (Cm9 - Fm9)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 78
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 74
+        },
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 32,
+          "vel": 70
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 76
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 72
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 68
+        }
+      ]
+    },
+    {
+      "id": "def_pad_relic_corrupt",
+      "name": "Relic Corruption Tritone Wall (Cm - F#dim - G)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 88
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 84
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 80
+        },
+        {
+          "step": 8,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 92
+        },
+        {
+          "step": 8,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 88
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 84
+        },
+        {
+          "step": 8,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 80
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 88
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 84
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 80
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 84
+        },
+        {
+          "step": 24,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 80
+        },
+        {
+          "step": 24,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 76
+        }
+      ]
+    },
+    {
+      "id": "def_pad_final_breath",
+      "name": "Final Breath Sparse Minor Hits (Cm - G7)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 88
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 84
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 80
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 8,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 74
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 70
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 84
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 80
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 76
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 74
+        },
+        {
+          "step": 24,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 70
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 66
+        }
+      ]
+    }
+  ]
+}

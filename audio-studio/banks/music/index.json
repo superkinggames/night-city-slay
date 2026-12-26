@@ -155,6 +155,34 @@
         "amiga",
         "tracker"
       ]
+    },
+    {
+      "id": "victory_fanfare_8bit",
+      "name": "Victory & Fanfare 8-Bit Triumphs",
+      "file": "victory_fanfare.json",
+      "genre": "Victory / Fanfare",
+      "tags": [
+        "victory",
+        "fanfare",
+        "win",
+        "loot",
+        "level-up",
+        "afterlife"
+      ]
+    },
+    {
+      "id": "defeat_flatline_8bit",
+      "name": "Defeat & Flatline 8-Bit Game Over",
+      "file": "defeat_flatline.json",
+      "genre": "Defeat / Flatline",
+      "tags": [
+        "defeat",
+        "flatline",
+        "game over",
+        "tragic",
+        "relic",
+        "loss"
+      ]
     }
   ]
 }
