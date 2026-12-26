@@ -780,7 +780,7 @@ window.NCS_ENEMIES = (() => {
       ]
     },
     {
-      id: "wraith_raider", name: "Wraith Raider", aliases: ["Raffen Raider", "Wraith Bruiser"], faction: "Wraiths", tier: "NORM", act: 2, augmented: false,
+      id: "wraith_raider", name: "Wraith Raider", aliases: ["Raffen Raider"], faction: "Wraiths", tier: "NORM", act: 2, augmented: false,
       hpBase: 94, hpMin: 80, hpMax: 108, armorBase: 20, armorMin: 16, armorMax: 24,
       xp: 38, eddies: 24, ascii: "{W_R} [Raff]",
       portraitAsset: "enemies/wraiths/portraits/wraith_m_unit_01_enemy_sprite_full-width_stacked_80x22.json",
@@ -1313,6 +1313,17 @@ window.NCS_ENEMIES = (() => {
         { weight: 45, name: "Sledgehammer Crush",     kind: "ATTACK", dmgMin: 18, dmgMax: 26, hits: 1, actionFx: "impact", sfxEvent: "enemy_attack" },
         { weight: 30, name: "Scrap Metal Guard",      kind: "DEFEND", armorMin: 16, armorMax: 24, counter: 5, sfxEvent: "enemy_armor_up" },
         { weight: 25, name: "Chem-Rage Surge",        kind: "BUFF", buffDmgMin: 4, buffDmgMax: 5, sfxEvent: "enemy_buff" }
+      ]
+    }    ,
+    {
+      id: "scav_ripper", name: "Scav Ripper", aliases: ["Scav Rippers"], faction: "Scavengers", tier: "ELITE", act: 1, augmented: true,
+      hpBase: 112, hpMin: 96, hpMax: 128, armorBase: 16, armorMin: 12, armorMax: 20,
+      xp: 58, eddies: 40, ascii: "[[x_X]] [Ripr]",
+      portraitAsset: "enemies/scavengers/portraits/scav_butcher_enemy_sprite_full-width_stacked_80x22.json",
+      actions: [
+        { weight: 45, name: "Bone-Saw Flurry",   kind: "ATTACK", dmgMin: 7, dmgMax: 11, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "weapon_edged" },
+        { weight: 30, name: "Stolen Stim Pack",  kind: "HEAL",   healMin: 10, healMax: 15, armorMin: 6, armorMax: 10, sfxEvent: "enemy_heal" },
+        { weight: 25, name: "Scrap Guard",       kind: "DEFEND", armorMin: 12, armorMax: 18, counter: 3, sfxEvent: "enemy_armor_up" }
       ]
     }
   ];

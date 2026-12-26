@@ -255,7 +255,7 @@ window.NCS_CATALOG = (() => {
     },
     {
       id: "q2", name: "2. The Ripperdoc", location: "Viktor's Clinic", district: "Watson",
-      faction: "Scavengers", battlesMin: 2, battlesMax: 3, elite: "Peter Upmann", boss: null,
+      faction: "Scavengers", battlesMin: 2, battlesMax: 3, elite: "Scav Butcher", boss: null,
       rewardEddies: 100, allHubsAllowed: true, pickCount: 3
     },
     {
@@ -286,28 +286,28 @@ window.NCS_CATALOG = (() => {
     { id: "g_keeps", name: "Gig: Playing for Keeps", location: "Kashuu Hanten Bar", district: "Watson", faction: "Tyger Claws", battlesMin: 3, battlesMax: 4, elite: null, boss: "Keisuke Kagawa", rewardEddies: 100 },
     { id: "g_charter1", name: "Assault in Progress, Charter St.", location: "Charter Street", district: "Watson", faction: "Tyger Claws", battlesMin: 2, battlesMax: 4, elite: "Tyger Claws Blitzer", boss: null, rewardItem: "Health Booster" },
     { id: "g_charter2", name: "Assault in Progress, Industrial Site", location: "Industrial Site", district: "Watson", faction: "Scavengers", secondaryFaction: "Tyger Claws", battlesMin: 3, battlesMax: 5, elite: "Tyger Claws Ozeki", boss: "Peter Upmann", rewardCard: "M251s Ajax" },
-    { id: "g_malley", name: "Assault in Progress, Malley Place", location: "Malley Place Rooftop", district: "Watson", faction: "Tyger Claws", battlesMin: 3, battlesMax: 5, elite: "Tyger Claws Blitzer", boss: null, rewardItem: "RAM Jolt" },
+    { id: "g_malley", name: "Assault in Progress, Malley Place", location: "Malley Place Rooftop", district: "Watson", faction: "Tyger Claws", battlesMin: 3, battlesMax: 5, elite: "Tyger Claws Netrunner", boss: null, rewardItem: "RAM Jolt" },
     { id: "g_olive", name: "Gig: Olive Branch", location: "Kabuki Diner", district: "Westbrook", faction: "Tyger Claws", battlesMin: 2, battlesMax: 3, elite: "Tyger Claws Blitzer", boss: null, rewardEddies: 120 },
     { id: "g_death", name: "Gig: Until Death Do Us Part", location: "Westbrook Penthouse", district: "Westbrook", faction: "Militech", battlesMin: 2, battlesMax: 4, elite: null, boss: null, rewardEddies: 110 },
 
     // 5 Act 1-Available Watson Quests Moved from Act 2
-    { id: "g_sacrum", name: "Sacrum Profanum / Losing My Religion", location: "Northside Docks", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 5, elite: "Othmar Brasi", boss: "Maelstrom Warehouse Leader", rewardCard: "Fenrir" },
-    { id: "g_dirtybiz", name: "Gig: Dirty Biz", location: "Shipyard Way BD Studio", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 5, elite: "Gottfrid & Fredrik Persson", boss: null, rewardEddies: 140 },
+    { id: "g_sacrum", name: "Sacrum Profanum / Losing My Religion", location: "Northside Docks", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 5, elite: "Maelstrom Berserker", boss: "Maelstrom Warehouse Leader", rewardCard: "Fenrir" },
+    { id: "g_dirtybiz", name: "Gig: Dirty Biz", location: "Shipyard Way BD Studio", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 5, elite: "Maelstrom Raven", boss: "Gottfrid & Fredrik Persson", rewardEddies: 140 },
     { id: "g_neighbors", name: "Gig: Troublesome Neighbors", location: "Kabuki Residence", district: "Watson", faction: "Tyger Claws", battlesMin: 3, battlesMax: 5, elite: "Kenji Sakura", boss: "Taki Kenmochi", rewardEddies: 130 },
     { id: "g_america", name: "Gig: Welcome To America", location: "Kabuki Port", district: "Watson", faction: "Militech", battlesMin: 3, battlesMax: 5, elite: "Militech Field Engineer", boss: "Rick Young", rewardCard: "Lexington (Rare)" },
-    { id: "g_shark", name: "Gig: Shark In The Water", location: "Aoba (Kabuki)", district: "Watson", faction: "Animals", secondaryFaction: "Tyger Claws", battlesMin: 3, battlesMax: 5, elite: "Blake Croyle", boss: "Marcus Ichida", rewardEddies: 140 },
+    { id: "g_shark", name: "Gig: Shark In The Water", location: "Aoba (Kabuki)", district: "Watson", faction: "Animals", battlesMin: 3, battlesMax: 5, elite: "Animals Ogre", boss: "Blake Croyle", rewardEddies: 140 },
 
     // 10 Curated Act 1 Watson Combat Encounters Added from Wiki (with Uploaded Portraits!)
-    { id: "g_psy_mower", name: "Cyberpsycho Sighting: Lt. Mower", location: "Kabuki Market Alley", district: "Watson", faction: "Militech", battlesMin: 1, battlesMax: 2, elite: "Cyberpsycho: Lt. Mower", boss: null, rewardEddies: 150 },
+    { id: "g_psy_mower", name: "Cyberpsycho Sighting: Lt. Mower", location: "Kabuki Market Alley", district: "Watson", faction: "Militech", battlesMin: 1, battlesMax: 2, elite: null, boss: "Cyberpsycho: Lt. Mower", rewardEddies: 150 },
     { id: "g_psy_demons", name: "Cyberpsycho Sighting: Demons of War", location: "Northside Overpass", district: "Watson", faction: "Militech", battlesMin: 1, battlesMax: 2, elite: null, boss: "Matt Liaw", rewardEddies: 140 },
     { id: "g_psy_ticket", name: "Cyberpsycho Sighting: Ticket to the Major Leagues", location: "Northside Pier", district: "Watson", faction: "Militech", battlesMin: 1, battlesMax: 2, elite: null, boss: "Alec Johnson", rewardEddies: 150 },
     { id: "g_psy_sixfeet", name: "Cyberpsycho Sighting: Six Feet Under", location: "Little China Railroad", district: "Watson", faction: "Maelstrom", battlesMin: 1, battlesMax: 2, elite: null, boss: "Lely Hein", rewardEddies: 140 },
     { id: "g_psy_bodies", name: "Cyberpsycho Sighting: Where the Bodies Hit the Floor", location: "Northside Alley", district: "Watson", faction: "Maelstrom", battlesMin: 1, battlesMax: 2, elite: null, boss: "Ellis Carter", rewardEddies: 140 },
     { id: "g_brat_kabuki", name: "Beat on the Brat: Kabuki", location: "Kabuki Rooftop Ring", district: "Watson", faction: "Unaffiliated", secondaryFaction: "Tyger Claws", battlesMin: 1, battlesMax: 1, elite: null, boss: "The Twins", rewardEddies: 150 },
-    { id: "g_oca_psalm", name: "Organized Crime: Just Say No", location: "Richmond St. (Northside)", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 4, elite: "Dum Dum", boss: "Tom Ayer", rewardCard: "Psalm 11:6" },
-    { id: "g_oca_buzzsaw", name: "Organized Crime: Vice Control", location: "Northside Docks", district: "Watson", faction: "Scavengers", battlesMin: 3, battlesMax: 4, elite: "Peter Upmann", boss: "Yelena Sidorova", rewardCard: "Buzzsaw" },
-    { id: "g_last_login", name: "Gig: Last Login", location: "Eisenhower St. Housing", district: "Watson", faction: "Scavengers", battlesMin: 2, battlesMax: 4, elite: "Peter Upmann", boss: null, rewardEddies: 120 },
-    { id: "g_scrolls", name: "Gig: Scrolls Before Swine", location: "Northside Warehouse", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 4, elite: "Othmar Brasi", boss: null, rewardEddies: 130 }
+    { id: "g_oca_psalm", name: "Organized Crime: Just Say No", location: "Richmond St. (Northside)", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 4, elite: "Maelstrom Berserker", boss: "Tom Ayer", rewardCard: "Psalm 11:6" },
+    { id: "g_oca_buzzsaw", name: "Organized Crime: Vice Control", location: "Northside Docks", district: "Watson", faction: "Scavengers", battlesMin: 3, battlesMax: 4, elite: "Scav Ripper", boss: "Yelena Sidorova", rewardCard: "Buzzsaw" },
+    { id: "g_last_login", name: "Gig: Last Login", location: "Eisenhower St. Housing", district: "Watson", faction: "Scavengers", battlesMin: 2, battlesMax: 4, elite: "Scav Butcher", boss: null, rewardEddies: 120 },
+    { id: "g_scrolls", name: "Gig: Scrolls Before Swine", location: "Northside Warehouse", district: "Watson", faction: "Maelstrom", battlesMin: 3, battlesMax: 4, elite: "Maelstrom Psycho", boss: null, rewardEddies: 130 }
   ];
 
   // --------------------------------------------------------------------------
@@ -333,7 +333,7 @@ window.NCS_CATALOG = (() => {
     },
     {
       id: "a2_m4", act: 2, name: "4. Life During Wartime", location: "Regional Airport", district: "Badlands",
-      faction: "Kang Tao", battlesMin: 4, battlesMax: 6, elite: "Wyvern Drone", boss: "Kang Tao AV Officer",
+      faction: "Kang Tao", battlesMin: 4, battlesMax: 6, elite: "Kang Tao Heavy Mech", boss: "Kang Tao AV Officer",
       rewardEddies: 220, rewardVehicle: "scorpions_apollo", pickCount: 2
     },
     {
@@ -345,7 +345,7 @@ window.NCS_CATALOG = (() => {
     },
     {
       id: "a2_m6", act: 2, name: "6. Disasterpiece", location: "Electric Corp Powerplant", district: "Westbrook",
-      faction: "Scavengers", battlesMin: 4, battlesMax: 6, elite: "Peter Upmann", boss: "Scav Powerplant Boss",
+      faction: "Scavengers", battlesMin: 4, battlesMax: 6, elite: "Scav Ripper", boss: "Scav Powerplant Boss",
       rewardEddies: 220, rewardCard: "Errata", pickCount: 1
     },
     {
@@ -355,7 +355,7 @@ window.NCS_CATALOG = (() => {
     },
     {
       id: "a2_m8", act: 2, name: "8. Gimme Danger", location: "Arasaka Industrial Park", district: "Westbrook",
-      faction: "Arasaka", battlesMin: 5, battlesMax: 7, elite: "Arasaka Juggernaut", boss: "Arasaka Strike Commander",
+      faction: "Arasaka", battlesMin: 5, battlesMax: 7, elite: "Arasaka Juggernaut", boss: "Arasaka Industrial Commander",
       rewardEddies: 280, rewardCard: "Prototype: Shingen Mark V", pickCount: 2
     },
     {
@@ -380,24 +380,24 @@ window.NCS_CATALOG = (() => {
     { id: "a2_warmer", act: 2, name: "Gig: Getting Warmer", location: "8ug8ear Apartment", district: "Westbrook", faction: "Tyger Claws", battlesMin: 3, battlesMax: 4, elite: "Tyger Claws Blitzer", boss: null, rewardEddies: 170 },
     { id: "a2_chippin", act: 2, name: "Chippin' In", location: "Ebunike Docks", district: "Watson", faction: "Maelstrom", battlesMin: 4, battlesMax: 6, elite: "Maelstrom Ironstormer", boss: "Jeremiah Grayson", rewardCards: ["Malorian Arms 3516", "Replica of Johnny's Samurai jacket"], rewardVehicle: "porsche_911_turbo" },
     { id: "a2_delamain", act: 2, name: "Don't Lose Your Mind", location: "Delamain Corp HQ", district: "Heywood", faction: "Unaffiliated", secondaryFaction: "Militech", battlesMin: 3, battlesMax: 5, elite: "Arasaka Robot (R-12)", boss: "Rogue Delamain Core", rewardVehicle: "delamain_no_21" },
-    { id: "a2_hacker", act: 2, name: "Gig: Hacking The Hacker", location: "6th Street Hideout", district: "Santo Domingo", faction: "6th Street", battlesMin: 3, battlesMax: 5, elite: "Lucius Thoran", boss: null, rewardEddies: 175 },
+    { id: "a2_hacker", act: 2, name: "Gig: Hacking The Hacker", location: "6th Street Hideout", district: "Santo Domingo", faction: "6th Street", battlesMin: 3, battlesMax: 5, elite: "6th Street Heavy Gunner", boss: "Lucius Thoran", rewardEddies: 175 },
     { id: "a2_riders", act: 2, name: "Riders on the Storm", location: "Corp-Bud Cement Factory", district: "Badlands", faction: "Wraiths", battlesMin: 4, battlesMax: 6, elite: "Wraiths Goliath", boss: "Wraith Camp Commander", rewardCards: ["Overwatch", "Problem Solver"] },
     { id: "a2_friends", act: 2, name: "With A Little Help From My Friends", location: "Corp-Bud Railroad Station", district: "Badlands", faction: "Militech", battlesMin: 4, battlesMax: 6, elite: "Militech Griffin", boss: "Militech Convoy Commander", rewardVehicle: "militech_basilisk" },
     { id: "a2_queen", act: 2, name: "Queen of the Highway", location: "Nomad Camp", district: "Badlands", faction: "Wraiths", battlesMin: 4, battlesMax: 6, elite: "Wraiths Goliath", boss: "Raffen Shiv Warlord", rewardEddies: 240 },
     { id: "a2_fortunate", act: 2, name: "Fortunate Son", location: "NC Medical Center", district: "Watson", faction: "NCPD", battlesMin: 2, battlesMax: 4, elite: "NCPD Tactical Officer", boss: null, rewardEddies: 175 },
     { id: "a2_pisces", act: 2, name: "Pisces", location: "Hiromi's Penthouse", district: "Westbrook", faction: "Tyger Claws", battlesMin: 3, battlesMax: 5, elite: "Maiko Maeda", boss: "Hiromi Sato", rewardCard: "Tsumetogi" },
     { id: "a2_clowns", act: 2, name: "Send In The Clowns", location: "Cherry Blossom Market", district: "Westbrook", faction: "Tyger Claws", battlesMin: 2, battlesMax: 4, elite: "Tyger Claws Blitzer", boss: null, rewardItem: "Ozob's Nose" },
-    { id: "a2_stadium", act: 2, name: "Stadium Love", location: "Rancho Coronado", district: "Santo Domingo", faction: "6th Street", battlesMin: 3, battlesMax: 5, elite: "Lucius Thoran", boss: "Captain Sherman", rewardCard: "Divided We Stand" },
+    { id: "a2_stadium", act: 2, name: "Stadium Love", location: "Rancho Coronado", district: "Santo Domingo", faction: "6th Street", battlesMin: 3, battlesMax: 5, elite: "6th Street Heavy Gunner", boss: "Captain Sherman", rewardCard: "Divided We Stand" },
     { id: "a2_twowrongs", act: 2, name: "Gig: Two Wrongs Makes Us Right", location: "Pacifica Chapel", district: "Pacifica", faction: "Animals", battlesMin: 3, battlesMax: 5, elite: "Animals Ogre", boss: null, rewardEddies: 185 },
-    { id: "a2_clampdown", act: 2, name: "Clampdown", location: "NC Prison", district: "Santo Domingo", faction: "NCPD", battlesMin: 4, battlesMax: 6, elite: "NCPD Tactical Officer", boss: "MaxTac Officer", rewardCard: "Coronation" },
+    { id: "a2_clampdown", act: 2, name: "Clampdown", location: "NC Prison", district: "Santo Domingo", faction: "NCPD", battlesMin: 4, battlesMax: 6, elite: "NCPD Tactical Officer", boss: "Prison Warden", rewardCard: "Coronation" },
     { id: "a2_vdb_net", act: 2, name: "Transmission: Pacifica Net", location: "Batty's Hotel Crypt", district: "Pacifica", faction: "Voodoo Boys", battlesMin: 3, battlesMax: 5, elite: "Voodoo Boys Netrunner", boss: "Placide", rewardEddies: 220, rewardCard: "Yinglong" },
-    { id: "a2_hoon", act: 2, name: "I'm in Love with My Car", location: "Northside Warehouse", district: "Watson", faction: "Maelstrom", battlesMin: 2, battlesMax: 4, elite: "Maelstrom Ironstormer", boss: null, rewardVehicle: "quadra_hoon" },
-    { id: "a2_boots", act: 2, name: "These Boots Are Made for Walkin'", location: "Badlands Landfill", district: "Badlands", faction: "Wraiths", battlesMin: 2, battlesMax: 3, elite: "Wraiths Goliath", boss: null, rewardVehicle: "thorton_rattler" },
-    { id: "a2_sexwheels", act: 2, name: "Gig: Life's Work / Sex on Wheels", location: "Arroyo Garage", district: "Santo Domingo", faction: "6th Street", battlesMin: 3, battlesMax: 4, elite: "Lucius Thoran", boss: null, rewardVehicle: "quadra_vtech" },
+    { id: "a2_hoon", act: 2, name: "I'm in Love with My Car", location: "Northside Warehouse", district: "Watson", faction: "Maelstrom", battlesMin: 2, battlesMax: 4, elite: "Maelstrom Berserker", boss: null, rewardVehicle: "quadra_hoon" },
+    { id: "a2_boots", act: 2, name: "These Boots Are Made for Walkin'", location: "Badlands Landfill", district: "Badlands", faction: "Wraiths", battlesMin: 2, battlesMax: 3, elite: "Wraith Bruiser", boss: null, rewardVehicle: "thorton_rattler" },
+    { id: "a2_sexwheels", act: 2, name: "Gig: Life's Work / Sex on Wheels", location: "Arroyo Garage", district: "Santo Domingo", faction: "6th Street", battlesMin: 3, battlesMax: 4, elite: "6th Street Veteran", boss: null, rewardVehicle: "quadra_vtech" },
     { id: "a2_highwayman", act: 2, name: "The Highwayman", location: "Rancho Coronado Garage", district: "Santo Domingo", faction: "Tyger Claws", battlesMin: 2, battlesMax: 4, elite: "Tyger Claws Blitzer", boss: null, rewardVehicle: "arch_itsumade" },
     { id: "a2_murkman", act: 2, name: "Murk Man Returns Again Once More Forever", location: "Raffen Tunnel Cave", district: "Badlands", faction: "Wraiths", battlesMin: 2, battlesMax: 4, elite: "Wraiths Goliath", boss: null, rewardVehicle: "caliburn_murkmobile" },
     { id: "a2_glen", act: 2, name: "Beat on the Brat: The Glen", location: "The Glen Rooftop", district: "Heywood", faction: "Valentinos", battlesMin: 1, battlesMax: 1, elite: null, boss: "Cesar Diego Ruiz", rewardVehicle: "villefort_vato" },
-    { id: "a2_beast", act: 2, name: "The Beast in Me", location: "Night City Circuit", district: "City Center", faction: "Militech", battlesMin: 3, battlesMax: 4, elite: "Militech Griffin", boss: "Peter Sampson", rewardVehicles: ["mackinaw_beast", "quadra_cthulhu"] },
+    { id: "a2_beast", act: 2, name: "The Beast in Me", location: "Night City Circuit", district: "City Center", faction: "Militech", battlesMin: 3, battlesMax: 4, elite: "Armored Racer", boss: "Peter Sampson", rewardVehicles: ["mackinaw_beast", "quadra_cthulhu"] },
     { id: "a2_dogtown", act: 2, name: "Baby Let Me Take You Home", location: "Santo Domingo Docks", district: "Santo Domingo", faction: "BARGHEST", secondaryFaction: "6th Street", battlesMin: 3, battlesMax: 5, elite: "BARGHEST Enforcer", boss: null, rewardVehicle: "herrera_weiler" }
   ];
 
