@@ -1,12 +1,12 @@
 {
   "bankId": "victory_fanfare_drums",
-  "name": "Victory & Fanfare 8-Bit Drums",
+  "name": "Dark Cyberpunk Victory 8-Bit Drums",
   "genre": "Victory / Fanfare",
   "timeSig": "4/4",
   "patterns": [
     {
-      "id": "vic_drm_fanfare_march",
-      "name": "Heroic Fanfare Snare March (16-step)",
+      "id": "vic_drm_cyber_triumph",
+      "name": "Dark Neon Victory Drive (16-step)",
       "length": 16,
       "kick": [
         0,
@@ -15,14 +15,8 @@
         12
       ],
       "snare": [
-        2,
-        3,
         4,
-        10,
-        11,
-        12,
-        14,
-        15
+        12
       ],
       "hats": [
         0,
@@ -37,6 +31,60 @@
       "cymbal": [
         0,
         8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ],
+        "cymbal": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "vic_drm_chrome_stomp",
+      "name": "Chrome Dominion Stomp March (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        6,
+        8,
+        12,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0,
+        4,
+        8,
+        12
       ],
       "accents": {
         "kick": [
@@ -48,69 +96,24 @@
           12
         ],
         "cymbal": [
-          0
-        ]
-      }
-    },
-    {
-      "id": "vic_drm_arcade_celebrate",
-      "name": "Arcade Victory Upbeat Groove (16-step)",
-      "length": 16,
-      "kick": [
-        0,
-        4,
-        8,
-        10,
-        12
-      ],
-      "snare": [
-        4,
-        12
-      ],
-      "hats": [
-        0,
-        2,
-        4,
-        6,
-        8,
-        10,
-        12,
-        14
-      ],
-      "cymbal": [
-        0
-      ],
-      "accents": {
-        "kick": [
           0,
           8
-        ],
-        "snare": [
-          4,
-          12
-        ],
-        "hats": [
-          2,
-          6,
-          10,
-          14
         ]
       }
     },
     {
-      "id": "vic_drm_afterlife_bounce",
-      "name": "Afterlife Payout Victory Bounce (16-step)",
+      "id": "vic_drm_edgerunner_break",
+      "name": "Edgerunner Victory Breakbeat (16-step)",
       "length": 16,
       "kick": [
         0,
-        3,
         6,
-        8,
-        14
+        10
       ],
       "snare": [
         4,
-        12
+        12,
+        15
       ],
       "hats": [
         0,
@@ -125,12 +128,12 @@
       ],
       "cymbal": [
         0,
-        8
+        10
       ],
       "accents": {
         "kick": [
           0,
-          8
+          10
         ],
         "snare": [
           4,
@@ -143,8 +146,8 @@
       }
     },
     {
-      "id": "vic_drm_boss_clear_drive",
-      "name": "Boss Cleared Double-Time Joy (16-step)",
+      "id": "vic_drm_blackwall_rush",
+      "name": "Blackwall Cleared 16th Surge (16-step)",
       "length": 16,
       "kick": [
         0,
@@ -178,9 +181,7 @@
       ],
       "cymbal": [
         0,
-        4,
-        8,
-        12
+        8
       ],
       "accents": {
         "kick": [
@@ -191,15 +192,17 @@
           4,
           12
         ],
-        "cymbal": [
-          0,
-          8
+        "hats": [
+          2,
+          6,
+          10,
+          14
         ]
       }
     },
     {
-      "id": "vic_drm_stinger_hits",
-      "name": "Victory Fanfare Accent Hits (16-step)",
+      "id": "vic_drm_zeroed_stinger",
+      "name": "Target Zeroed Fanfare Impact Hits (16-step)",
       "length": 16,
       "kick": [
         0,
@@ -209,15 +212,13 @@
         12
       ],
       "snare": [
-        0,
-        3,
-        6,
+        4,
         10,
         12
       ],
       "hats": [
         2,
-        5,
+        6,
         8,
         14
       ],
@@ -232,7 +233,7 @@
           12
         ],
         "snare": [
-          0,
+          4,
           12
         ],
         "cymbal": [
@@ -242,20 +243,21 @@
       }
     },
     {
-      "id": "vic_drm_triumph_roll_fill",
-      "name": "1-Bar Victory Snare & Crash Fill (16-step)",
+      "id": "vic_drm_cyber_roll_fill",
+      "name": "1-Bar Cyberpunk Victory Snare & Crash Fill (16-step)",
       "length": 16,
       "kick": [
         0,
         4,
         8,
+        10,
         12,
+        14,
         15
       ],
       "snare": [
         4,
         8,
-        9,
         10,
         11,
         12,
@@ -276,6 +278,11 @@
         15
       ],
       "accents": {
+        "kick": [
+          0,
+          12,
+          15
+        ],
         "snare": [
           4,
           12,
@@ -283,6 +290,7 @@
           15
         ],
         "cymbal": [
+          12,
           15
         ]
       }
