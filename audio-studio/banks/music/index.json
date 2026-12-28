@@ -158,16 +158,16 @@
     },
     {
       "id": "victory_fanfare_8bit",
-      "name": "Victory & Fanfare 8-Bit Triumphs",
+      "name": "Dark Cyberpunk Victory 8-Bit Triumphs",
       "file": "victory_fanfare.json",
       "genre": "Victory / Fanfare",
       "tags": [
         "victory",
+        "dark",
+        "cyberpunk",
         "fanfare",
-        "win",
-        "loot",
-        "level-up",
-        "afterlife"
+        "afterlife",
+        "neon"
       ]
     },
     {
@@ -182,6 +182,21 @@
         "tragic",
         "relic",
         "loss"
+      ]
+    },
+    {
+      "id": "dark_cyberpunk_raid_8bit",
+      "name": "Dark Cyberpunk Raid 8-Bit Assault & Breach",
+      "file": "dark_cyberpunk_raid.json",
+      "genre": "Dark Cyberpunk Raid",
+      "tags": [
+        "raid",
+        "assault",
+        "cyberpunk",
+        "dark",
+        "breach",
+        "tower",
+        "maxtac"
       ]
     }
   ]

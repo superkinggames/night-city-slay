@@ -1,0 +1,3131 @@
+{
+  "bankId": "dark_cyberpunk_raid_8bit",
+  "name": "Dark Cyberpunk Raid 8-Bit Assault & Breach",
+  "genre": "Dark Cyberpunk Raid",
+  "bpmDefault": 148,
+  "tags": [
+    "raid",
+    "assault",
+    "cyberpunk",
+    "dark",
+    "breach",
+    "tower",
+    "maxtac",
+    "combat"
+  ],
+  "chords": [
+    {
+      "id": "raid_lead_arasaka_breach",
+      "name": "Arasaka Tower Breach Hook (Fm Phrygian)",
+      "instrument": "Lead",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 3,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 4,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 8,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 11,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 12,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 14,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 19,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 20,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 24,
+          "pitch": "C#4",
+          "octShift": 2,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 26,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 28,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 30,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        }
+      ]
+    },
+    {
+      "id": "raid_lead_maxtac_intercept",
+      "name": "MaxTac AV Intercept Anthem (Fm - Db - Eb - C7)",
+      "instrument": "Lead",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 4,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 120
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 118
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 20,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 22,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 28,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 118
+        },
+        {
+          "step": 32,
+          "pitch": "A#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 36,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 38,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 40,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 120
+        },
+        {
+          "step": 44,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 51,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 52,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 56,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 60,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 126
+        }
+      ]
+    },
+    {
+      "id": "raid_lead_klaxon_lockdown",
+      "name": "Lockdown Klaxon Siren Lead (Fm Tritone)",
+      "instrument": "Lead",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 4,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 120
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 10,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 118
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 20,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 120
+        },
+        {
+          "step": 24,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 26,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 122
+        }
+      ]
+    },
+    {
+      "id": "raid_lead_sandevistan_blitz",
+      "name": "Sandevistan Blitz 16th Assault (Fm)",
+      "instrument": "Lead",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 1,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 2,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 4,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 5,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 6,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 8,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 9,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 10,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 11,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 14,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 17,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 18,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 19,
+          "pitch": "C#4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 20,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 21,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 24,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 25,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 26,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 27,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 28,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 30,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "raid_lead_vault_extraction",
+      "name": "Vault Extraction Countdown (Fm - Gb - Fm - E)",
+      "instrument": "Lead",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 11,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 19,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 22,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 24,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 28,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "raid_arp_breach_protocol",
+      "name": "Breach Protocol 16th Laser Arp (Fm)",
+      "instrument": "Arp",
+      "key": "Fm",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 1,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 3,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 4,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 5,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 6,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 7,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 9,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 10,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 11,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 12,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 13,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 14,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 15,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "raid_arp_konpeki_lockdown",
+      "name": "Konpeki Lockdown Escalation (Fm - Db - Bbm - C7)",
+      "instrument": "Arp",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 1,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 3,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 4,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 5,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 7,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 9,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 10,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 11,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 13,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 14,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 15,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 17,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 18,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 19,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 20,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 21,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 22,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 23,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 24,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 25,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 26,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 27,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 28,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 29,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 30,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 31,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 32,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 33,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 34,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 35,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 36,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 37,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 38,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 39,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 40,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 41,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 42,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 43,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 44,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 45,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 46,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 47,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 49,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 50,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 51,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 52,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 53,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 54,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 55,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 56,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 57,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 58,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 59,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 60,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 61,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 62,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 63,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        }
+      ]
+    },
+    {
+      "id": "raid_arp_turret_sweep",
+      "name": "Auto-Turret Gated Sweep (Fm Phrygian)",
+      "instrument": "Arp",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 3,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 10,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 14,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 16,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 18,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 19,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 22,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 24,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 26,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 30,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "raid_arp_blackwall_clock",
+      "name": "Blackwall Countdown 3-over-16 Pulse (Fm)",
+      "instrument": "Arp",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 3,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 9,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 12,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 15,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 19,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 22,
+          "pitch": "G#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 25,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 30,
+          "pitch": "C4",
+          "octShift": 2,
+          "durSteps": 2,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "raid_arp_mikoshi_descent",
+      "name": "Mikoshi Elevator Descent Arp (Fm - Eb - Db - C)",
+      "instrument": "Arp",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 1,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 2,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 3,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 4,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 5,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 6,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 7,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 8,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 9,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 10,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 11,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 12,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 13,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 15,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 17,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 18,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 19,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 20,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 21,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 22,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 23,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 25,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 26,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 27,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 28,
+          "pitch": "E4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 29,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 30,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 31,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "raid_bass_tactical_16th",
+      "name": "Tactical Assault 16th Saw Drive (Fm - Db - Eb - C)",
+      "instrument": "Bass",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 1,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 2,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 3,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 4,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 5,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 6,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 7,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 9,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 11,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 13,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 14,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 15,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 17,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 18,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 19,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 20,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 21,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 22,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 23,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 24,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 25,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 26,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 27,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 28,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 29,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 31,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 33,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 34,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 35,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 36,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 37,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 38,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 39,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 40,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 41,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 42,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 43,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 44,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 45,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 46,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 47,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 126
+        },
+        {
+          "step": 49,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 50,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 51,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 52,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 126
+        },
+        {
+          "step": 53,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 54,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 55,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 56,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 126
+        },
+        {
+          "step": 57,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 58,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 59,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 60,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 61,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 62,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 63,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 126
+        }
+      ]
+    },
+    {
+      "id": "raid_bass_breach_ram",
+      "name": "Hydraulic Breach-Ram Chug (Fm Phrygian)",
+      "instrument": "Bass",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 126
+        },
+        {
+          "step": 2,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 3,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 4,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 6,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 126
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 11,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 12,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 14,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 126
+        },
+        {
+          "step": 18,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 19,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 20,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 22,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 24,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 26,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 28,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 126
+        }
+      ]
+    },
+    {
+      "id": "raid_bass_convoy_chase",
+      "name": "Militech Convoy Octave Chase (Fm - Ab - Bb - C)",
+      "instrument": "Bass",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 2,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 4,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 6,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 8,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 10,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 12,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 16,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 18,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 20,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 22,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 126
+        },
+        {
+          "step": 26,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 28,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 30,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "raid_bass_lockdown_pulse",
+      "name": "Security Lockdown Sidechain Pulse (Fm)",
+      "instrument": "Bass",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 6,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 14,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 18,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 22,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 26,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 126
+        },
+        {
+          "step": 30,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "raid_bass_maxtac_stomp",
+      "name": "MaxTac Heavy Drop Sub (Fm - Gb - E)",
+      "instrument": "Bass",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 126
+        },
+        {
+          "step": 3,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 6,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 12,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 16,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 126
+        },
+        {
+          "step": 19,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 22,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 24,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 28,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "raid_pad_tower_siege",
+      "name": "Arasaka Tower Siege Brass (Fm - Db - Eb - C7)",
+      "instrument": "Pad",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 102
+        },
+        {
+          "step": 0,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 98
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 102
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 98
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 104
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 100
+        },
+        {
+          "step": 32,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 96
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 108
+        },
+        {
+          "step": 48,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 104
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 100
+        },
+        {
+          "step": 48,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 96
+        }
+      ]
+    },
+    {
+      "id": "raid_pad_red_alert",
+      "name": "Red Alert Gated Raid Stabs (Fm - Gb - C7)",
+      "instrument": "Pad",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 0,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 4,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 4,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 8,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 12,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 16,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 16,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 20,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 20,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 20,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 116
+        },
+        {
+          "step": 24,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 112
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 108
+        },
+        {
+          "step": 28,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 118
+        },
+        {
+          "step": 28,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 114
+        },
+        {
+          "step": 28,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 110
+        }
+      ]
+    },
+    {
+      "id": "raid_pad_stealth_infil",
+      "name": "Pre-Breach Infiltration Tension (Fm9 - Dbmaj7 - Bbm9 - Csus4)",
+      "instrument": "Pad",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 0,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 32,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 94
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 90
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 86
+        },
+        {
+          "step": 56,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 98
+        },
+        {
+          "step": 56,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 94
+        },
+        {
+          "step": 56,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 90
+        }
+      ]
+    },
+    {
+      "id": "raid_pad_armor_wall",
+      "name": "Heavy Exosuit Power-Fifths (F5 - Gb5 - Ab5 - C5)",
+      "instrument": "Pad",
+      "key": "Fm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 108
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 104
+        },
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 100
+        },
+        {
+          "step": 16,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 110
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 106
+        },
+        {
+          "step": 16,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 102
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 110
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 106
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 102
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 114
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 110
+        },
+        {
+          "step": 48,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 106
+        }
+      ]
+    },
+    {
+      "id": "raid_pad_extraction_swell",
+      "name": "Extraction Chopper Tension Swell (Fm - Bdim7 - C7b9)",
+      "instrument": "Pad",
+      "key": "Fm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 98
+        },
+        {
+          "step": 0,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 104
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 100
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 92
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 110
+        },
+        {
+          "step": 24,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 106
+        },
+        {
+          "step": 24,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 102
+        },
+        {
+          "step": 24,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 98
+        }
+      ]
+    }
+  ]
+}
