@@ -112,65 +112,81 @@ function pulseHandBuff(st, targetType) {
 }
 window.pulseHandBuff = pulseHandBuff;
 
-// Computes live buff state & badge for any card currently in V's Hand (for pulsing highlights)
+// Computes live buff state & badge ONLY for cards that can actually use each buff
 function getHandCardBuffState(st, card) {
   if (!st || !card) return null;
   const buffs = st.combatBuffs || {};
   const cw = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
+  const tm = getTarotMods(st);
+  const vm = getVehicleMods(st);
   const P = window.Progression;
   const pFlags = (st.prog && st.prog.combatFlags) ? st.prog.combatFlags : {};
   const labels = [];
   let tone = null;
 
+  const baseCost = (typeof card.tempCost === "number") ? card.tempCost : (card.cost || 0);
+  const canUseDiscount = baseCost > 0;
+  const canUseDmg = (card.dmg || 0) > 0;
+  const canCrit = canUseDmg && !(tm.noCrits > 0);
+
   if (card.type === "WEAPON") {
-    let bonusDmg = (buffs.nextWpnBonusDmg || 0) + (buffs.combatFirepower || 0) + (st.lastHackBuffsWpn || 0) + (buffs.tempBonusDmg || 0);
-    if (bonusDmg > 0) {
-      labels.push("+" + bonusDmg + " DMG");
-      tone = "gold";
-    }
-    const totCritB = (buffs.tempCritBonus || 0) + (buffs.nextWpnCritBonus || 0);
-    if (totCritB > 0) {
-      labels.push("+" + Math.round(totCritB * 100) + "% CRIT");
-      tone = "gold";
-    }
-    if (pFlags.playedClothingBeforeWpn) {
-      if (cw.clothingWpnDiscount > 0) {
-        labels.push("-" + cw.clothingWpnDiscount + "R");
+    if (canUseDmg) {
+      const bonusDmg = (buffs.nextWpnBonusDmg || 0) + (buffs.combatFirepower || 0) + (st.lastHackBuffsWpn || 0) + (buffs.tempBonusDmg || 0);
+      if (bonusDmg > 0) {
+        labels.push("+" + bonusDmg + " DMG");
         tone = "gold";
       }
-      if (P && P.getSkillRank(st, "shinobi") >= 20) {
-        labels.push("+15% CRIT");
-        tone = "gold";
-      }
-      if (P && P.getPerkRank(st, "bod_wrecking_ball") && card.weaponClass === "Blunt") {
+      if (pFlags.playedClothingBeforeWpn && P && P.getPerkRank(st, "bod_wrecking_ball") && card.weaponClass === "Blunt") {
         labels.push("+" + (P.getPerkRank(st, "bod_wrecking_ball") * 15) + "% DMG");
         tone = "gold";
       }
     }
-    if (cw.firstWpnDiscount > 0 && !pFlags.firstWeaponDoneTurn) {
-      labels.push("-" + cw.firstWpnDiscount + "R");
-      tone = tone || "gold";
+    if (canCrit) {
+      const totCritB = (buffs.tempCritBonus || 0) + (buffs.nextWpnCritBonus || 0) +
+        (pFlags.playedClothingBeforeWpn && P && P.getSkillRank(st, "shinobi") >= 20 ? 0.15 : 0);
+      if (totCritB > 0) {
+        labels.push("+" + Math.round(totCritB * 100) + "% CRIT");
+        tone = "gold";
+      }
+    }
+    if (canUseDiscount) {
+      let wpnDisc = 0;
+      if (pFlags.playedClothingBeforeWpn && cw.clothingWpnDiscount > 0) wpnDisc += cw.clothingWpnDiscount;
+      if (cw.firstWpnDiscount > 0 && !pFlags.firstWeaponDoneTurn) wpnDisc += cw.firstWpnDiscount;
+      if (P && card.weaponClass === "Firearms" && P.getPerkRank(st, "cool_run_n_gun") && !pFlags.firstFirearmDoneTurn) wpnDisc += 1;
+      const effDisc = Math.min(baseCost, wpnDisc);
+      if (effDisc > 0) {
+        labels.push(effDisc >= baseCost ? "0R" : ("-" + effDisc + "R"));
+        tone = tone || "gold";
+      }
     }
   } else if (card.type === "HACK") {
-    let hackDisc = (buffs.nextHackDiscount || 0) + (buffs.turnHackDiscount || 0);
-    if (P && P.getPerkRank(st, "int_queue_accel") && (pFlags.hacksThisTurn || 0) % 2 === 1) hackDisc += 1;
-    if (P && P.getPerkRank(st, "int_queue_mastery") && (pFlags.hacksThisTurn || 0) === 2) {
-      labels.push("0R FREE");
-      tone = "cyan";
-    } else if (cw.firstHackFree > 0 && !st.firstHackPlayedInCombat) {
-      labels.push("0R FREE");
-      tone = "cyan";
-    } else if (hackDisc > 0) {
-      labels.push("-" + hackDisc + "R");
-      tone = "cyan";
+    if (canUseDiscount) {
+      let hackDisc = (buffs.nextHackDiscount || 0) + (buffs.turnHackDiscount || 0);
+      if (P && P.getPerkRank(st, "int_queue_accel") && (pFlags.hacksThisTurn || 0) % 2 === 1) hackDisc += 1;
+      if (vm.firstHackDiscount > 0 && !st.firstHackPlayedInCombat) hackDisc += vm.firstHackDiscount;
+      if (P && P.getPerkRank(st, "int_queue_mastery") && (pFlags.hacksThisTurn || 0) === 2) {
+        labels.push("0R");
+        tone = "cyan";
+      } else if (cw.firstHackFree > 0 && !st.firstHackPlayedInCombat) {
+        labels.push("0R");
+        tone = "cyan";
+      } else if (hackDisc > 0) {
+        const effDisc = Math.min(baseCost, hackDisc);
+        labels.push(effDisc >= baseCost ? "0R" : ("-" + effDisc + "R"));
+        tone = "cyan";
+      }
     }
-    if ((buffs.nextHackBonusDmg || 0) + (buffs.combatFirepower || 0) > 0) {
-      labels.push("+" + ((buffs.nextHackBonusDmg || 0) + (buffs.combatFirepower || 0)) + " DMG");
-      tone = "cyan";
-    }
-    if (P && P.getPerkRank(st, "int_hack_queue") && (pFlags.hacksThisTurn || 0) >= 1) {
-      labels.push("+" + (P.getPerkRank(st, "int_hack_queue") * 15) + "% DMG");
-      tone = "cyan";
+    if (canUseDmg) {
+      const bonusHackDmg = (buffs.nextHackBonusDmg || 0) + (buffs.combatFirepower || 0);
+      if (bonusHackDmg > 0) {
+        labels.push("+" + bonusHackDmg + " DMG");
+        tone = "cyan";
+      }
+      if (P && P.getPerkRank(st, "int_hack_queue") && (pFlags.hacksThisTurn || 0) >= 1) {
+        labels.push("+" + (P.getPerkRank(st, "int_hack_queue") * 15) + "% DMG");
+        tone = "cyan";
+      }
     }
   }
 
@@ -185,6 +201,68 @@ function getHandCardBuffState(st, card) {
   };
 }
 window.getHandCardBuffState = getHandCardBuffState;
+
+// Hand Sort Modes: TYPE -> RARITY -> DMG -> BLK -> RAM -> NAME
+const HAND_SORT_MODES = ["TYPE", "RARITY", "DMG", "BLK", "RAM", "NAME"];
+
+function sortHandCards(st, modeOverride) {
+  const s = st || window.state;
+  if (!s || !Array.isArray(s.hand) || s.hand.length <= 1) return;
+  const mode = modeOverride !== undefined ? modeOverride : s.handSortMode;
+  if (!mode) return;
+
+  const typeOrder = { WEAPON: 1, HACK: 2, CLOTHING: 3 };
+  const rarOrder = { Iconic: 5, Epic: 4, Rare: 3, Uncommon: 2, Common: 1, Starter: 1 };
+  const dmgOf = c => (c && c.dmg) ? (c.dmg * (c.hits || 1)) : 0;
+  const blkOf = c => (c && c.block) ? c.block : 0;
+  const ramOf = c => (typeof cardEffectiveCost === "function") ? cardEffectiveCost(c) : (c.cost || 0);
+  const nameOf = c => String((c && c.name) || "").toLowerCase();
+
+  s.hand.sort((a, b) => {
+    if (mode === "TYPE") {
+      const td = (typeOrder[a.type] || 9) - (typeOrder[b.type] || 9);
+      if (td !== 0) return td;
+      const rd = (rarOrder[b.quality] || 1) - (rarOrder[a.quality] || 1);
+      if (rd !== 0) return rd;
+      return ramOf(a) - ramOf(b) || nameOf(a).localeCompare(nameOf(b));
+    }
+    if (mode === "RARITY") {
+      const rd = (rarOrder[b.quality] || 1) - (rarOrder[a.quality] || 1);
+      if (rd !== 0) return rd;
+      const td = (typeOrder[a.type] || 9) - (typeOrder[b.type] || 9);
+      return td !== 0 ? td : nameOf(a).localeCompare(nameOf(b));
+    }
+    if (mode === "DMG") {
+      const dd = dmgOf(b) - dmgOf(a);
+      if (dd !== 0) return dd;
+      return ramOf(a) - ramOf(b) || nameOf(a).localeCompare(nameOf(b));
+    }
+    if (mode === "BLK") {
+      const bd = blkOf(b) - blkOf(a);
+      if (bd !== 0) return bd;
+      return ramOf(a) - ramOf(b) || nameOf(a).localeCompare(nameOf(b));
+    }
+    if (mode === "RAM") {
+      const cd = ramOf(a) - ramOf(b);
+      if (cd !== 0) return cd;
+      const td = (typeOrder[a.type] || 9) - (typeOrder[b.type] || 9);
+      return td !== 0 ? td : nameOf(a).localeCompare(nameOf(b));
+    }
+    return nameOf(a).localeCompare(nameOf(b));
+  });
+}
+window.sortHandCards = sortHandCards;
+
+function cycleHandSort() {
+  const st = window.state;
+  if (!st || st.phase !== "BATTLE") return;
+  const curIdx = HAND_SORT_MODES.indexOf(st.handSortMode);
+  st.handSortMode = HAND_SORT_MODES[(curIdx + 1) % HAND_SORT_MODES.length];
+  sortHandCards(st, st.handSortMode);
+  if (window.GameAudio) window.GameAudio.playEvent("ui_tick", { gainScale: 0.65 });
+  if (window.renderApp) window.renderApp();
+}
+window.cycleHandSort = cycleHandSort;
 
 function getVehicleMods(st) {
   if (!st || !window.NCS_VEHICLES || typeof window.NCS_VEHICLES.getActiveMods !== "function") return {};
@@ -464,6 +542,7 @@ function makeState(lpKey, opts) {
     deck: origin.deck,
     drawPile: [],
     hand: [],
+    handSortMode: null,
     discardPile: [],
     mainIdx: 0,
     gigPool: [...SIDE_GIGS],
@@ -896,6 +975,7 @@ function drawCards(n) {
     }
     st.hand.push(st.drawPile.pop());
   }
+  if (st.handSortMode) sortHandCards(st, st.handSortMode);
 }
 
 function applyTurnRelicGlitch() {
@@ -1314,7 +1394,7 @@ function playCard(idx) {
 
     const vm = getVehicleMods(st);
     let critChance = 0.08 + (card.critBonus || 0) + (buffs.tempCritBonus || 0) + (buffs.nextWpnCritBonus || 0) + (pStats.bonusCritChance || 0) + (cw.critChance || 0) + (st.turnNum === 1 ? (vm.turn1Crit || 0) : 0);
-    buffs.nextWpnCritBonus = 0;
+    if ((card.dmg || 0) > 0 && !(tm.noCrits > 0)) buffs.nextWpnCritBonus = 0;
     if (card.weaponClass === "Firearms" && primaryEnemy && primaryEnemy.status && primaryEnemy.status.JAMMED) {
       critChance += 0.20;
     }
@@ -1669,9 +1749,12 @@ function playCard(idx) {
     emitBattleTicker("[+ARMOR] " + card.name.toUpperCase() + " -> +" + blk + " BLK", "purple");
 
   } else if (card.type === "HACK") {
-    st.firstHackPlayedInCombat = true;
-    if (buffs.nextHackDiscount > 0) buffs.nextHackDiscount = 0;
-    const consumeHackBonus = buffs.nextHackBonusDmg || 0;
+    const preDiscCost = (typeof card.tempCost === "number") ? card.tempCost : (card.cost || 0);
+    if (preDiscCost > 0) {
+      st.firstHackPlayedInCombat = true;
+      if (buffs.nextHackDiscount > 0) buffs.nextHackDiscount = 0;
+    }
+    const consumeHackBonus = ((card.dmg || 0) > 0 && buffs.nextHackBonusDmg > 0) ? buffs.nextHackBonusDmg : 0;
     if (tm.hackCastHeal > 0) {
       st.hp = Math.min(st.maxHp, st.hp + tm.hackCastHeal);
       logMsg(">> [KING OF CUPS] Quick Hack heal: +" + tm.hackCastHeal + " HP");

@@ -160,8 +160,15 @@ window.SpriteCanvas = (function () {
 
     const parent = canvas.parentElement;
     const availW = o.forceWidth || Math.max(40, (parent ? parent.clientWidth : 420) - 2);
-    const cellW = o.cellW || Math.max(2, Math.floor(availW / grid.cols));
-    const cellH = o.cellH || Math.max(4, Math.floor(cellW * 1.95));
+    let cellW = o.cellW || Math.max(2, Math.floor(availW / grid.cols));
+    let cellH = o.cellH || Math.max(4, Math.floor(cellW * 1.95));
+    if (o.maxHeight && o.maxHeight > 24 && !o.cellW && !o.cellH) {
+      const maxCellH = Math.max(4, Math.floor(o.maxHeight / Math.max(1, grid.rows)));
+      if (cellH > maxCellH) {
+        cellH = maxCellH;
+        cellW = Math.max(2, Math.round(cellH / 1.95));
+      }
+    }
 
     const targetW = grid.cols * cellW;
     const targetH = grid.rows * cellH;

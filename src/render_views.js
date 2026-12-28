@@ -549,7 +549,13 @@ window.RenderViews = (function () {
       "</div>" +
       renderVHudHtml(st, now) +
       '<div class="ascii-box cyan">' +
-        '<div class="ascii-box-hdr"><span>HAND [DRAW:' + st.drawPile.length + " DISC:" + st.discardPile.length + ']</span><button class="primary" onclick="endTurn()">END TURN</button></div>' +
+        '<div class="ascii-box-hdr hand-hdr">' +
+          "<span>HAND [D:" + st.drawPile.length + " X:" + st.discardPile.length + "]</span>" +
+          '<span class="hand-hdr-actions">' +
+            '<button type="button" class="cyan-btn hand-sort-btn" title="Sort Hand (cycles Type, Rarity, DMG, BLK, RAM, Name)" onclick="cycleHandSort()">SORT' + (st.handSortMode ? (":" + escHtml(st.handSortMode)) : "") + "</button>" +
+            '<button class="primary" onclick="endTurn()">END TURN</button>' +
+          "</span>" +
+        "</div>" +
         '<div class="card-grid">' +
           st.hand.map((c, i) => {
             const effCost = effCostFn(c);
@@ -561,20 +567,32 @@ window.RenderViews = (function () {
             const buffCls = buffSt
               ? (" card-buffed buff-tone-" + escHtml(buffSt.tone) + (buffSt.freshPulse ? " buff-fresh-pulse" : ""))
               : "";
-            const buffPill = buffSt
-              ? ('<div class="card-buff-pill tone-' + escHtml(buffSt.tone) + '">▲ BUFFED: ' + escHtml(buffSt.badge) + "</div>")
+            const buffBadge = buffSt
+              ? ('<span class="card-buff-inline tone-' + escHtml(buffSt.tone) + '">▲ ' + escHtml(buffSt.badge) + "</span>")
               : "";
+            const sprPath = (window.NCS_CATALOG && typeof window.NCS_CATALOG.getCardSpriteAsset === "function")
+              ? window.NCS_CATALOG.getCardSpriteAsset(c)
+              : (c.spriteAsset || null);
+            const artCol = sprPath
+              ? (
+                  '<div class="hand-card-art ' + getRarityClass(c.quality) + '">' +
+                    '<canvas class="sprite-canvas" data-shop-sprite="' + escHtml(sprPath) + '" data-shop-fallback="' + escHtml("[" + (c.type || "CARD") + "]") + '" data-shop-w="66"></canvas>' +
+                  "</div>"
+                )
+              : "";
+            const typeBtn = '<button type="button" class="type-tag type-inspect-btn type-' + escHtml(c.type || "WEAPON") + '" title="Tap to inspect card details" onclick="event.stopPropagation();if(window.InspectModal)window.InspectModal.openCard(\'hand\',' + i + ')">' + escHtml(formatCardTypeLabel(c.type)) + "</button>";
             return (
-              '<div class="card ' + escHtml(c.type) + " " + glitchCls + buffCls + " " + (effCost > st.ram ? "low-ram" : "") + '" data-inspect-card="hand" data-inspect-idx="' + i + '" onclick="if(window.InspectModal&&window.InspectModal.shouldSuppressClick())return;playCard(' + i + ')">' +
-                '<div class="card-hdr">' +
-                  '<span class="card-hdr-left">' + renderCardTypeTag(c) + renderCardNameHtml(c, labelName, cardUid, !!c.glitchScramble) + "</span>" +
-                  '<span class="card-hdr-right">' +
-                    '<button type="button" class="card-inspect-btn" title="Inspect live card math &amp; upgrade (or hold card)" onclick="event.stopPropagation();if(window.InspectModal)window.InspectModal.openCard(\'hand\',' + i + ')">?</button>' +
+              '<div class="card hand-card ' + (sprPath ? "has-art " : "") + escHtml(c.type) + " " + glitchCls + buffCls + " " + (effCost > st.ram ? "low-ram" : "") + '" data-inspect-card="hand" data-inspect-idx="' + i + '" onclick="if(window.InspectModal&&window.InspectModal.shouldSuppressClick())return;playCard(' + i + ')">' +
+                '<div class="hand-card-main">' +
+                  '<div class="hand-card-top">' +
+                    typeBtn +
                     '<span class="ram-tag' + discounted + '">' + effCost + "R</span>" +
-                  "</span>" +
+                    buffBadge +
+                  "</div>" +
+                  '<div class="hand-card-name">' + renderCardNameHtml(c, labelName, cardUid, !!c.glitchScramble) + "</div>" +
+                  '<div class="hand-card-desc">' + escHtml(c.desc) + "</div>" +
                 "</div>" +
-                buffPill +
-                '<div style="color:var(--muted);font-size:9px;">' + escHtml(c.desc) + "</div>" +
+                artCol +
               "</div>"
             );
           }).join("") +
@@ -629,15 +647,14 @@ window.RenderViews = (function () {
                   "</div>"
                 )
               : "";
+            const vTypeBtn = '<button type="button" class="type-tag type-inspect-btn type-' + escHtml(c.type || "WEAPON") + '" title="Tap to inspect card details" onclick="event.stopPropagation();if(window.InspectModal)window.InspectModal.openCard(\'draft\',' + i + ')">' + escHtml(formatCardTypeLabel(c.type)) + "</button>";
             return (
               '<div class="card victory-card ' + escHtml(c.type) + '" data-inspect-card="draft" data-inspect-idx="' + i + '" onclick="if(window.InspectModal&&window.InspectModal.shouldSuppressClick())return;claimCard(' + i + ')">' +
-                '<div class="card-hdr">' +
-                  '<span class="card-hdr-left">' + renderCardTypeTag(c) + renderCardNameHtml(c, c.name, "", false) + "</span>" +
-                  '<span class="card-hdr-right">' +
-                    '<button type="button" class="card-inspect-btn" title="Inspect card details &amp; upgrade (or hold card)" onclick="event.stopPropagation();if(window.InspectModal)window.InspectModal.openCard(\'draft\',' + i + ')">?</button>' +
-                    '<span class="ram-tag">' + c.cost + "R</span>" +
-                  "</span>" +
+                '<div class="hand-card-top">' +
+                  vTypeBtn +
+                  '<span class="ram-tag">' + c.cost + "R</span>" +
                 "</div>" +
+                '<div class="hand-card-name">' + renderCardNameHtml(c, c.name, "", false) + "</div>" +
                 '<div class="victory-card-body">' +
                   artSlot +
                   '<div class="victory-card-desc">' + escHtml(c.desc) + "</div>" +

@@ -560,11 +560,14 @@ function drawAllCanvases(now) {
     const visualFile = getActiveEnemyVisualFile(target, ts);
     if (visualFile && !assetCache[visualFile]) fetchAsset(visualFile).then(r => { if (r) drawAllCanvases(); });
     const eGrid = getGridOrStudio("enemy", visualFile, target ? target.name : "HOSTILE");
+    const enemySlotEl = document.getElementById("canvas-enemy").parentElement;
+    const slotMaxH = (enemySlotEl && enemySlotEl.clientHeight > 40) ? enemySlotEl.clientHeight : 220;
     window.SpriteCanvas.draw("canvas-enemy", eGrid, {
       now: ts,
       unitId: target ? ("enemy-" + target.id) : "enemy-0",
       status: target ? target.status : {},
       isDead: target ? target.hp <= 0 : false,
+      maxHeight: slotMaxH,
       pureBlackAlpha: 0.24,
       darkBgAlpha: 0.24,
       darkBgMaxLuma: 30,

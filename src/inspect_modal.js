@@ -177,7 +177,7 @@ window.InspectModal = (function () {
     const buffs = st.combatBuffs || {};
 
     if (card.type === "WEAPON") {
-      let flat = (buffs.tempBonusDmg || 0) + (buffs.nextWpnBonusDmg || 0) + (cw.allWpnDmg || 0) + (cw.wpnFlatDmg || 0) + (st.lastHackBuffsWpn || 0);
+      let flat = (buffs.tempBonusDmg || 0) + (buffs.nextWpnBonusDmg || 0) + (buffs.combatFirepower || 0) + (cw.allWpnDmg || 0) + (cw.wpnFlatDmg || 0) + (st.lastHackBuffsWpn || 0);
       if (st.turnNum === 1) flat += (cw.turn1Dmg || 0);
       if (card.weaponClass === "Firearms") flat += (cw.firearmsDmg || 0);
       if (card.weaponClass === "Edged" || card.weaponClass === "Blunt") flat += (cw.meleeDmg || 0);
@@ -195,7 +195,7 @@ window.InspectModal = (function () {
       const hits = card.hits || 1;
       const total = liveHit * hits;
 
-      let critCh = (tm.noCrits > 0) ? 0 : (0.08 + (card.critBonus || 0) + (buffs.tempCritBonus || 0) + (pStats.bonusCritChance || 0) + (cw.critChance || 0));
+      let critCh = (tm.noCrits > 0) ? 0 : (0.08 + (card.critBonus || 0) + (buffs.tempCritBonus || 0) + (buffs.nextWpnCritBonus || 0) + (pStats.bonusCritChance || 0) + (cw.critChance || 0));
       if (card.weaponClass === "Firearms") critCh += (cw.firearmsCrit || 0);
       if (card.weaponClass === "Edged") critCh += (cw.edgedCrit || 0);
       const critMult = 1.5 + (pStats.bonusCritDmg || 0) + (cw.critDmg || 0);
@@ -236,7 +236,7 @@ window.InspectModal = (function () {
     } else if (card.type === "HACK") {
       let hackMult = 1.0 + (cw.hackDmgMult || 0) + (tm.devilDmgMult || 0) + (card.aoe ? (tm.aoeMultiDmgMult || 0) : 0);
       if (card.dmg) {
-        const liveD = Math.max(1, Math.round((card.dmg + (cw.hackFlatDmg || 0)) * hackMult));
+        const liveD = Math.max(1, Math.round((card.dmg + (cw.hackFlatDmg || 0) + (buffs.nextHackBonusDmg || 0) + (buffs.combatFirepower || 0)) * hackMult));
         lines.push("LIVE DAEMON DMG: <strong style='color:var(--cyan);'>" + liveD + " DMG</strong>" + (card.status === "SHOCK" ? " (<strong>" + Math.round(liveD * 1.5) + "</strong> vs Machines/Augmented)" : ""));
       }
       lines.push("SCOPE: <strong>" + (card.aoe ? "ALL LIVING ENEMIES (AoE)" : "SINGLE TARGET") + "</strong>" + (card.exhaust ? " • <span style='color:var(--pink);'>EXHAUSTS</span>" : ""));
@@ -315,7 +315,7 @@ window.InspectModal = (function () {
           (card.subType || card.weaponClass
             ? ('<div class="item-modal-iconline">CLASS: <strong>' + escHtml(card.subType || card.weaponClass) + "</strong>" + (card.source ? (" • " + escHtml(card.source)) : "") + "</div>")
             : "") +
-          (buffSt ? ('<div class="card-buff-pill tone-' + escHtml(buffSt.tone) + '" style="margin-top:2px;">▲ ACTIVE BUFF: ' + escHtml(buffSt.badge) + "</div>") : "") +
+          (buffSt ? ('<div class="card-buff-pill tone-' + escHtml(buffSt.tone) + '" style="margin-top:2px;">▲ ' + escHtml(buffSt.badge) + "</div>") : "") +
         "</div>" +
       "</div>" +
 
@@ -471,7 +471,7 @@ window.InspectModal = (function () {
 
     document.addEventListener("pointerdown", e => {
       if (e.button && e.button !== 0) return;
-      if (e.target && e.target.closest && e.target.closest(".card-inspect-btn, .st-badge")) return;
+      if (e.target && e.target.closest && e.target.closest(".card-inspect-btn, .type-inspect-btn, .st-badge")) return;
       const cardEl = e.target && e.target.closest ? e.target.closest("[data-inspect-card]") : null;
       if (!cardEl) return;
       clearHold();
