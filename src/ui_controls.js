@@ -210,9 +210,35 @@
             chips.push('<span class="kw-chip kw-cyan">NEXT HACK -' + c.nextHackDiscount + "R</span>");
             notes.push('<span class="kw-txt-cyan">COST REDUCTION:</span> Pulses Quick Hacks in hand; next Hack costs -' + c.nextHackDiscount + " RAM.");
           }
-          if (/semurai/i.test(c.name || "")) {
-            chips.push('<span class="kw-chip kw-yellow">NEXT WPN +3 DMG</span>');
-            notes.push('<span class="kw-txt-yellow">WEAPON BUFF:</span> Pulses Weapons in hand; your next Weapon played gains +3 DMG.');
+          if (c.nextWpnBonusDmg || /semurai/i.test(c.name || "")) {
+            const wb = c.nextWpnBonusDmg || 3;
+            chips.push('<span class="kw-chip kw-yellow">NEXT WPN +' + wb + ' DMG</span>');
+            notes.push('<span class="kw-txt-yellow">WEAPON BUFF:</span> Pulses Weapons in hand; your next Weapon played gains +' + wb + ' DMG.');
+          }
+          if (c.nextWpnCritBonus) {
+            const cp = Math.round(c.nextWpnCritBonus * 100);
+            chips.push('<span class="kw-chip kw-yellow">NEXT CRIT +' + cp + '%</span>');
+            notes.push('<span class="kw-txt-yellow">CRIT SURGE:</span> Pulses Weapons in hand; your next Weapon gains +' + cp + '% Crit Chance.');
+          }
+          if (c.nextHackBonusDmg) {
+            chips.push('<span class="kw-chip kw-cyan">NEXT HACK +' + c.nextHackBonusDmg + ' DMG</span>');
+            notes.push('<span class="kw-txt-cyan">DAEMON SURGE:</span> Pulses Quick Hacks in hand; next Hack deals +' + c.nextHackBonusDmg + ' DMG.');
+          }
+          if (c.combatFirepower) {
+            chips.push('<span class="kw-chip kw-yellow">+' + c.combatFirepower + ' FIREPOWER</span>');
+            notes.push('<span class="kw-txt-yellow">FIREPOWER:</span> Grants +' + c.combatFirepower + ' bonus DMG to all attacks for the rest of combat.');
+          }
+          if (c.thornsDmg) {
+            chips.push('<span class="kw-chip kw-bleed">THORNS ' + c.thornsDmg + '</span>');
+            notes.push('<span class="kw-txt-burn">THORNS:</span> Reflects ' + c.thornsDmg + ' DMG back to enemies that attack V this turn.');
+          }
+          if (c.counterDmg) {
+            chips.push('<span class="kw-chip kw-bleed">COUNTER ' + c.counterDmg + '</span>');
+            notes.push('<span class="kw-txt-burn">COUNTER-ATTACK:</span> Retaliates for ' + c.counterDmg + ' DMG when struck this turn.');
+          }
+          if (c.cleanseDebuff) {
+            chips.push('<span class="kw-chip kw-green">CLEANSE ' + c.cleanseDebuff + '</span>');
+            notes.push('<span class="kw-txt-green">CLEANSE:</span> Purges ' + c.cleanseDebuff + ' active debuff stack(s) on V.');
           }
           if (c.retainBlock) {
             chips.push('<span class="kw-chip kw-blk">RETAIN BLK</span>');

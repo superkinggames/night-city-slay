@@ -125,6 +125,13 @@ window.FxLab = (function () {
         '<button id="btnFxTestCritDelay" class="primary">TEST CRIT DELAY SFX</button>' +
         '<button id="btnFxTestHandPulse" class="cyan-btn">TEST HAND BUFF PULSE</button>' +
         '<button id="btnFxTestRowSweep" class="danger">TEST ALL-ROW SWEEP FX</button>' +
+        '<button id="btnFxGive5Hacks" class="cyan-btn">ADD 5 NEW QUICK HACKS (17/17)</button>' +
+        '<button id="btnFxGiveExtWpn" class="primary">+ RANDOM EXTENDED WEAPON (172)</button>' +
+        '<button id="btnFxTestCardModal" class="cyan-btn">TEST CARD DETAIL MODAL</button>' +
+        '<button id="btnFxTestStatusModal" class="cyan-btn">TEST STATUS TOOLTIP MODAL</button>' +
+        '<button id="btnFxRerollOrigin" class="primary">🎲 REROLL NEW RUN ORIGIN</button>' +
+        '<button id="btnFxGiveEpicCloth" class="cyan-btn">+ RANDOM EPIC CLOTHING (28)</button>' +
+        '<button id="btnFxGiveEpicHack" class="cyan-btn">+ RANDOM EPIC QUICK HACK (17)</button>' +
       "</div>" +
 
       // SECTION 3: ACTION SPRITES & DIRECTIONAL MG/SMG SWEEPS (ANM-069)
@@ -699,6 +706,112 @@ window.FxLab = (function () {
           if (window.GameAudio) window.GameAudio.playWeaponCard({ weaponClass: "Firearms", hits: 3 }, true, false);
           if (window.renderApp) window.renderApp();
         }
+      };
+    }
+
+    const btnGive5Hacks = document.getElementById("btnFxGive5Hacks");
+    if (btnGive5Hacks) {
+      btnGive5Hacks.onclick = () => {
+        ensureBattleTarget();
+        const st = window.state;
+        const names = ["Cripple Movement", "Weapon Glitch", "Cyberpsychosis", "Suicide", "System Collapse"];
+        if (st && window.NCS_CATALOG && window.NCS_CATALOG.getQuestRewardCard) {
+          names.forEach((nm, idx) => {
+            const c = window.NCS_CATALOG.getQuestRewardCard(nm);
+            if (c) st.hand.unshift({ ...c, cost: 0, uid: "fx_qh_" + Date.now() + "_" + idx });
+          });
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Loaded all 5 new Control/Ultimate Quick Hacks at 0R into Hand!");
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+      };
+    }
+
+    const btnGiveExtWpn = document.getElementById("btnFxGiveExtWpn");
+    if (btnGiveExtWpn) {
+      btnGiveExtWpn.onclick = () => {
+        ensureBattleTarget();
+        const st = window.state;
+        const list = (window.NCS_WEAPONS && window.NCS_WEAPONS.LIST) ? window.NCS_WEAPONS.LIST : [];
+        if (st && list.length) {
+          const pick = list[Math.floor(Math.random() * list.length)];
+          st.hand.unshift({ ...pick, cost: 0, uid: "fx_extw_" + Date.now() });
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Added 0-cost [" + pick.name + "] (" + pick.quality + " " + pick.subType + ") to Hand!");
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+      };
+    }
+
+    const btnTestCardModal = document.getElementById("btnFxTestCardModal");
+    if (btnTestCardModal) {
+      btnTestCardModal.onclick = () => {
+        ensureBattleTarget();
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+        if (window.InspectModal) window.InspectModal.openCard("hand", 0);
+      };
+    }
+
+    const btnTestStatusModal = document.getElementById("btnFxTestStatusModal");
+    if (btnTestStatusModal) {
+      btnTestStatusModal.onclick = () => {
+        const tgt = ensureBattleTarget();
+        if (tgt && typeof applyStatusToUnit === "function") {
+          applyStatusToUnit(tgt, "SHOCK", 2, false);
+          applyStatusToUnit(tgt, "ROOT", 1, false);
+          applyStatusToUnit(tgt, "JAMMED", 1, false);
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+        if (tgt && window.InspectModal) window.InspectModal.openStatus("enemy-" + tgt.id, "SHOCK");
+      };
+    }
+
+    const btnRerollOrigin = document.getElementById("btnFxRerollOrigin");
+    if (btnRerollOrigin) {
+      btnRerollOrigin.onclick = () => {
+        const lp = (window.state && window.state.lifepath) || "Corpo";
+        closeDrawer();
+        if (typeof startRun === "function") startRun(lp);
+      };
+    }
+
+    const btnEpicCloth = document.getElementById("btnFxGiveEpicCloth");
+    if (btnEpicCloth) {
+      btnEpicCloth.onclick = () => {
+        ensureBattleTarget();
+        const st = window.state;
+        const pool = (window.NCS_CATALOG && window.NCS_CATALOG.REWARD_POOL || []).filter(c => c.type === "CLOTHING");
+        if (st && pool.length) {
+          const raw = pool[Math.floor(Math.random() * pool.length)];
+          const scaled = (raw.quality !== "Iconic" && window.NCS_CATALOG.scaleClothingToQuality)
+            ? window.NCS_CATALOG.scaleClothingToQuality(raw, "Epic")
+            : { ...raw };
+          st.hand.unshift({ ...scaled, cost: 0, uid: "fx_cloth_" + Date.now() });
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Added 0-cost [" + scaled.name + "] (" + scaled.quality + " Clothing) to Hand!");
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+      };
+    }
+
+    const btnEpicHack = document.getElementById("btnFxGiveEpicHack");
+    if (btnEpicHack) {
+      btnEpicHack.onclick = () => {
+        ensureBattleTarget();
+        const st = window.state;
+        const pool = (window.NCS_CATALOG && window.NCS_CATALOG.REWARD_POOL || []).filter(c => c.type === "HACK");
+        if (st && pool.length) {
+          const raw = pool[Math.floor(Math.random() * pool.length)];
+          const scaled = (raw.quality !== "Iconic" && window.NCS_CATALOG.scaleQuickHackToQuality)
+            ? window.NCS_CATALOG.scaleQuickHackToQuality(raw, "Epic")
+            : { ...raw };
+          st.hand.unshift({ ...scaled, cost: 0, uid: "fx_ehack_" + Date.now() });
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Added 0-cost [" + scaled.name + "] (" + scaled.quality + " Quick Hack) to Hand!");
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
       };
     }
 

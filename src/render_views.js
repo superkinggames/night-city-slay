@@ -122,8 +122,17 @@ window.RenderViews = (function () {
     return '<div class="ram-2077"><span>RAM</span>' + segs + "<strong>" + st.ram + "/" + st.maxRam + "</strong></div>";
   }
 
+  function getStatusVisualMeta(k) {
+    if (window.STATUS_EFFECTS && window.STATUS_EFFECTS[k]) return window.STATUS_EFFECTS[k];
+    if (window.InspectModal && window.InspectModal.STATUS_INFO && window.InspectModal.STATUS_INFO[k]) {
+      const m = window.InspectModal.STATUS_INFO[k];
+      return { hud: m.hud, color: m.color };
+    }
+    return { hud: "[" + k + "]", color: "#00f0ff" };
+  }
+
   function formatBadgeLabel(k, stacks, appliedAt, now) {
-    const meta = (window.STATUS_EFFECTS && window.STATUS_EFFECTS[k]) || { hud: "[" + k + "]" };
+    const meta = getStatusVisualMeta(k);
     const frames = meta.frames;
     if (frames && frames.length && appliedAt) {
       const elapsed = now - appliedAt;
@@ -144,12 +153,13 @@ window.RenderViews = (function () {
     return (
       '<div class="status-row">' +
       keys.map(k => {
-        const meta = (window.STATUS_EFFECTS && window.STATUS_EFFECTS[k]) || { hud: "[" + k + "]", color: "#00f0ff" };
+        const meta = getStatusVisualMeta(k);
         const badge = formatBadgeLabel(k, statusObj[k], statusAtMap && statusAtMap[k], ts);
         return (
-          '<span class="st-badge ' + (badge.intro ? "intro-active" : "") +
-          '" data-unit="' + escHtml(unitKey) + '" data-status="' + escHtml(k) +
-          '" style="color:' + meta.color + ';border-color:' + meta.color + ';">' +
+          '<span class="st-badge clickable-status ' + (badge.intro ? "intro-active" : "") +
+          '" role="button" tabindex="0" title="Tap to inspect ' + escHtml(k) + '" data-unit="' + escHtml(unitKey) + '" data-status="' + escHtml(k) +
+          '" onclick="event.stopPropagation();if(window.InspectModal)window.InspectModal.openStatus(\'' + escHtml(unitKey) + '\',\'' + escHtml(k) + '\')"' +
+          ' style="color:' + meta.color + ';border-color:' + meta.color + ';">' +
           escHtml(badge.text) + "</span>"
         );
       }).join("") +
@@ -202,7 +212,7 @@ window.RenderViews = (function () {
     }
     if (st.phase === "TITLE") {
       const sel = (st.selectedLifepath || "Corpo").toUpperCase();
-      return "╔═ NCS.OS // LIFEPATH DOSSIER: " + sel + " // 3 RAM • 0 ITEMS ═╗";
+      return "╔═ NCS.OS // LIFEPATH DOSSIER: " + sel + " // RANDOM ORIGIN • GEAR & PERKS ═╗";
     }
     const cleanQName = st.active
       ? ((window.NCS_CATALOG && window.NCS_CATALOG.formatQuestBoardTitle)
@@ -251,6 +261,11 @@ window.RenderViews = (function () {
       if (hDisc > 0) chips.push('<span class="buff-chip buff-ram">HACK -' + hDisc + "R</span>");
       if (b.retainBlock) chips.push('<span class="buff-chip buff-def">RETAIN BLK</span>');
       if (b.dodgeHalf) chips.push('<span class="buff-chip buff-def">CAMO 50%</span>');
+      if (b.combatFirepower > 0) chips.push('<span class="buff-chip buff-atk">+' + b.combatFirepower + " FIREPWR</span>");
+      if (b.nextWpnBonusDmg > 0) chips.push('<span class="buff-chip buff-atk">NEXT WPN +' + b.nextWpnBonusDmg + "</span>");
+      if (b.nextWpnCritBonus > 0) chips.push('<span class="buff-chip buff-atk">NEXT CRIT +' + Math.round(b.nextWpnCritBonus * 100) + "%</span>");
+      if (b.nextHackBonusDmg > 0) chips.push('<span class="buff-chip buff-ram">NEXT HACK +' + b.nextHackBonusDmg + "</span>");
+      if ((b.turnThornsDmg || 0) + (b.turnCounterDmg || 0) > 0) chips.push('<span class="buff-chip buff-def">THORNS/CTR ' + ((b.turnThornsDmg || 0) + (b.turnCounterDmg || 0)) + "</span>");
     }
     // Battle HUD Visibility: hide installed Cyberware chips on the Battle screen HUD
     if (st && st.phase !== "BATTLE" && Array.isArray(st.cyberware) && st.cyberware.length) {
@@ -339,7 +354,7 @@ window.RenderViews = (function () {
 
     return (
       '<div class="ascii-box cyan">' +
-        '<div class="ascii-box-hdr"><span>╔═SELECT LIFEPATH DOSSIER═╗</span><span class="pill">3 RAM • 0 ITEMS</span></div>' +
+        '<div class="ascii-box-hdr"><span>╔═SELECT LIFEPATH DOSSIER═╗</span><span class="pill">RANDOM ORIGIN • GEAR & PERKS</span></div>' +
         '<div class="lp-tabs">' +
           keys.map(k => {
             const d = window.TitleScreen ? window.TitleScreen.getDossier(k) : { tabCls: "lp-corpo" };
@@ -396,6 +411,16 @@ window.RenderViews = (function () {
             '<span class="pill">ACT ' + (st.act || 1) + "</span>" +
           "</span>" +
         "</div>" +
+        ((st.originRoll && (st.actContractsCleared || 0) === 0 && (st.act || 1) === 1)
+          ? ('<div class="board-origin-strip">' +
+              '<span><strong>ORIGIN ROLL:</strong> ' + escHtml((st.originRoll.attrsRolled || []).join(" ") || "CUSTOM") +
+              ((st.originRoll.perksRolled && st.originRoll.perksRolled.length) ? (' • <span style="color:var(--yellow);">PERK: ' + escHtml(st.originRoll.perksRolled.join(", ")) + "</span>") : "") +
+              "</span>" +
+              '<span style="color:var(--green);">' +
+                ((st.originRoll.beltItems && st.originRoll.beltItems.length) ? ("GEAR: " + escHtml(st.originRoll.beltItems.join(" + "))) : "") +
+              "</span>" +
+            "</div>")
+          : "") +
         (activeVeh
           ? ('<div class="board-ride-strip"><span>RIDE: <strong class="' + getRarityClass(activeVeh.rarity) + '">' + escHtml(activeVeh.name) + '</strong></span><span style="color:var(--muted);">' + escHtml(activeVeh.perk) + "</span></div>")
           : "") +
@@ -540,10 +565,13 @@ window.RenderViews = (function () {
               ? ('<div class="card-buff-pill tone-' + escHtml(buffSt.tone) + '">▲ BUFFED: ' + escHtml(buffSt.badge) + "</div>")
               : "";
             return (
-              '<div class="card ' + escHtml(c.type) + " " + glitchCls + buffCls + " " + (effCost > st.ram ? "low-ram" : "") + '" onclick="playCard(' + i + ')">' +
+              '<div class="card ' + escHtml(c.type) + " " + glitchCls + buffCls + " " + (effCost > st.ram ? "low-ram" : "") + '" data-inspect-card="hand" data-inspect-idx="' + i + '" onclick="if(window.InspectModal&&window.InspectModal.shouldSuppressClick())return;playCard(' + i + ')">' +
                 '<div class="card-hdr">' +
                   '<span class="card-hdr-left">' + renderCardTypeTag(c) + renderCardNameHtml(c, labelName, cardUid, !!c.glitchScramble) + "</span>" +
-                  '<span class="ram-tag' + discounted + '">' + effCost + "R</span>" +
+                  '<span class="card-hdr-right">' +
+                    '<button type="button" class="card-inspect-btn" title="Inspect live card math &amp; upgrade (or hold card)" onclick="event.stopPropagation();if(window.InspectModal)window.InspectModal.openCard(\'hand\',' + i + ')">?</button>' +
+                    '<span class="ram-tag' + discounted + '">' + effCost + "R</span>" +
+                  "</span>" +
                 "</div>" +
                 buffPill +
                 '<div style="color:var(--muted);font-size:9px;">' + escHtml(c.desc) + "</div>" +
@@ -602,10 +630,13 @@ window.RenderViews = (function () {
                 )
               : "";
             return (
-              '<div class="card victory-card ' + escHtml(c.type) + '" onclick="claimCard(' + i + ')">' +
+              '<div class="card victory-card ' + escHtml(c.type) + '" data-inspect-card="draft" data-inspect-idx="' + i + '" onclick="if(window.InspectModal&&window.InspectModal.shouldSuppressClick())return;claimCard(' + i + ')">' +
                 '<div class="card-hdr">' +
                   '<span class="card-hdr-left">' + renderCardTypeTag(c) + renderCardNameHtml(c, c.name, "", false) + "</span>" +
-                  '<span class="ram-tag">' + c.cost + "R</span>" +
+                  '<span class="card-hdr-right">' +
+                    '<button type="button" class="card-inspect-btn" title="Inspect card details &amp; upgrade (or hold card)" onclick="event.stopPropagation();if(window.InspectModal)window.InspectModal.openCard(\'draft\',' + i + ')">?</button>' +
+                    '<span class="ram-tag">' + c.cost + "R</span>" +
+                  "</span>" +
                 "</div>" +
                 '<div class="victory-card-body">' +
                   artSlot +

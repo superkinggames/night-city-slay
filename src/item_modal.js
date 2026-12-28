@@ -101,7 +101,7 @@ window.ItemModal = (function () {
 
   function drawAssetToCanvas(canvasEl, relPath, fallbackText, forceWidth) {
     if (!canvasEl || !window.SpriteCanvas) return;
-    const isTransparentAsset = /^(weapons|clothes|quickhacks|splash)\//i.test(String(relPath || ""));
+    const isTransparentAsset = /^(weapons|clothes|quickhacks|items|splash)\//i.test(String(relPath || ""));
     const drawOpts = (uid) => {
       const o = { unitId: uid };
       if (forceWidth) o.forceWidth = forceWidth;
@@ -233,7 +233,7 @@ window.ItemModal = (function () {
 
     drawer.classList.add("open");
     const cv = document.getElementById("canvas-modal-item");
-    if (cv) drawAssetToCanvas(cv, item.spriteAsset, buildItemFallbackArt(item), 96);
+    if (cv) drawAssetToCanvas(cv, item.spriteAsset, buildItemFallbackArt(item), 88);
   }
 
   function open(slotIdx) {
