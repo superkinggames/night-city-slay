@@ -25,6 +25,8 @@ window.HubServices = (() => {
         didRest: false,
         didLayLow: false,
         didUpgrade: false,
+        didDestroy: false,
+        aptTab: "upgrade",
         didTuneUp: false,
         didRemoveCyberware: false,
         didReading: false,
@@ -174,6 +176,8 @@ window.HubServices = (() => {
       didRest: false,
       didLayLow: false,
       didUpgrade: false,
+      didDestroy: false,
+      aptTab: "upgrade",
       didTuneUp: false,
       didRemoveCyberware: false,
       didReading: false,
@@ -376,6 +380,33 @@ window.HubServices = (() => {
   }
 
   // --- VIKTOR'S CLINIC (RIPPERDOC) ACTIONS ---
+  function setApartmentTab(st, tabKey) {
+    const sess = ensureHubSession(st);
+    if (!sess) return;
+    sess.aptTab = (tabKey === "destroy") ? "destroy" : "upgrade";
+    if (window.GameAudio) window.GameAudio.playEvent("ui_tick", { gainScale: 0.65 });
+    if (window.renderApp) window.renderApp();
+  }
+
+  function apartmentDestroyCard(st, deckIdx) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didDestroy || !Array.isArray(st.deck) || !st.deck[deckIdx]) return false;
+    if (st.deck.length <= 5) {
+      if (typeof window.logMsg === "function") {
+        window.logMsg(">> V'S APARTMENT: Cannot destroy — minimum deck size is 5 cards.");
+      }
+      return false;
+    }
+    const removed = st.deck.splice(deckIdx, 1)[0];
+    sess.didDestroy = true;
+    if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> V'S APARTMENT: Destroyed [" + removed.name + "] — permanently purged from Deck (" + st.deck.length + " cards left).");
+    }
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
   function viktorTuneUp(st) {
     const sess = ensureHubSession(st);
     if (!st || sess.didTuneUp) return;
@@ -897,6 +928,8 @@ window.HubServices = (() => {
     layLow,
     getCardUpgradePreview,
     apartmentUpgradeCard,
+    setApartmentTab,
+    apartmentDestroyCard,
     viktorTuneUp,
     viktorBuyCyberware,
     viktorRemoveCyberware,

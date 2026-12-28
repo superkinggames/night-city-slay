@@ -1328,6 +1328,10 @@ function playCard(idx) {
   const cost = cardEffectiveCost(card);
   if (cost > st.ram) return;
 
+  // Remove played card from hand BEFORE resolving effects/draws/sorts so
+  // sorting or drawing mid-play can never shift indices and splice the wrong card.
+  st.hand.splice(idx, 1);
+
   const ramBefore = st.ram;
   autoTarget();
   st.ram -= cost;
@@ -1937,13 +1941,13 @@ function playCard(idx) {
   if (P) P.onCardPlayedSkillXp(st, card, didCrit, logMsg);
   if (CR) CR.checkEmergencyRam(st, { logMsg: logMsg });
 
-  if (!returnToHand) {
-    const playedCard = st.hand.splice(idx, 1)[0];
-    if (playedCard && playedCard.exhaust) {
-      logMsg(">> [EXHAUST] " + playedCard.name + " purged from combat deck.");
-    } else if (playedCard) {
-      st.discardPile.push(playedCard);
-    }
+  if (returnToHand) {
+    st.hand.push(card);
+    if (st.handSortMode) sortHandCards(st, st.handSortMode);
+  } else if (card.exhaust) {
+    logMsg(">> [EXHAUST] " + card.name + " purged from combat deck.");
+  } else {
+    st.discardPile.push(card);
   }
   autoTarget();
   checkClear();
