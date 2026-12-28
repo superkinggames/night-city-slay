@@ -932,7 +932,14 @@ window.GameMusic = (() => {
   function resolveBattleProcContext(gameState) {
     const living = Array.isArray(gameState.enemies) ? gameState.enemies.filter(e => e && e.hp > 0) : [];
     const hasBossOrElite = living.some(e => e.tier === "BOSS" || e.tier === "ELITE");
-    if (hasBossOrElite) return { procCtx: "boss", hasBossOrElite: true };
+    const isAct3 = (gameState.act || 1) >= 3;
+    const isRaidDistrict = gameState.district === "Dogtown" || gameState.district === "Corpo Plaza";
+    if (hasBossOrElite) {
+      return { procCtx: (isAct3 ? "act3_raid" : "boss"), hasBossOrElite: true };
+    }
+    if (isAct3 && isRaidDistrict) {
+      return { procCtx: "act3_raid", hasBossOrElite: false };
+    }
     if (living.some(e => e.faction === "Voodoo Boys")) return { procCtx: "combat_voodoo", hasBossOrElite: false };
     if (living.some(e => e.faction === "Maelstrom")) return { procCtx: "combat_maelstrom", hasBossOrElite: false };
     if (living.some(e => e.faction === "Arasaka") || (gameState.active && gameState.active.quest && gameState.active.quest.id === "q4")) {
@@ -995,7 +1002,7 @@ window.GameMusic = (() => {
       state.bpmMultiplier = 1.0;
     }
 
-    // Determine procedural context key for HYBRID / PROC modes (all 14 music & 13 drum banks)
+    // Determine procedural context key for HYBRID / PROC modes (all 15 music & 14 drum banks)
     let procCtx = "board";
     let isHeroTrack = (gameState.phase === "SPLASH" || gameState.phase === "TITLE");
     let useProcVictory = false;

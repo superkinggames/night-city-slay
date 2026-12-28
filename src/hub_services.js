@@ -33,7 +33,15 @@ window.HubServices = (() => {
         didSellTarot: false,
         motelWeapons: [],
         motelBoughtCount: 0,
-        didSellWeapon: false
+        didSellWeapon: false,
+        afterlifeStock: [],
+        afterlifeBoughtCount: 0,
+        didAfterlifeDrink: false,
+        didEmbersPrep: false,
+        embersUpgradesLeft: 2,
+        blackMarketCards: [],
+        blackMarketBoughtCount: 0,
+        didStadiumSupply: false
       };
     }
     return st.hubSession;
@@ -57,6 +65,48 @@ window.HubServices = (() => {
     return Math.max(10, Math.round(baseCost * getPriceMultiplier(st)));
   }
 
+  function pickShuffled(arr, n) {
+    const a = (Array.isArray(arr) ? arr : []).slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a.slice(0, n || 1);
+  }
+
+  function priceForCard(c, mult) {
+    const base = { Common: 50, Starter: 50, Uncommon: 85, Rare: 135, Epic: 195, Iconic: 280 };
+    return Math.round((base[c && c.quality] || 110) * (mult || 1));
+  }
+
+  function rollAfterlifeStock(st) {
+    const cat = window.NCS_CATALOG;
+    if (!cat || !Array.isArray(cat.REWARD_POOL)) return [];
+    const pool = cat.REWARD_POOL;
+    const wpns = pickShuffled(pool.filter(c => c.type === "WEAPON" && (c.quality === "Rare" || c.quality === "Iconic")), 2);
+    const clothRaw = pickShuffled(pool.filter(c => c.type === "CLOTHING"), 2);
+    const clothes = clothRaw.map(c => (c.quality === "Iconic" || !cat.scaleClothingToQuality)
+      ? { ...c }
+      : cat.scaleClothingToQuality(c, Math.random() < 0.5 ? "Epic" : "Rare"));
+    return [...wpns, ...clothes].map(c => ({ ...c, shopPrice: priceForCard(c, 0.95) }));
+  }
+
+  function rollBlackMarketCards(st) {
+    const cat = window.NCS_CATALOG;
+    if (!cat || !Array.isArray(cat.REWARD_POOL)) return [];
+    const pool = cat.REWARD_POOL;
+    const wpns = pickShuffled(pool.filter(c => c.type === "WEAPON" && (c.quality === "Iconic" || c.quality === "Rare")), 2);
+    const clothRaw = pickShuffled(pool.filter(c => c.type === "CLOTHING"), 2);
+    const clothes = clothRaw.map(c => (c.quality === "Iconic" || !cat.scaleClothingToQuality)
+      ? { ...c }
+      : cat.scaleClothingToQuality(c, Math.random() < 0.65 ? "Epic" : "Rare"));
+    const hackRaw = pickShuffled(pool.filter(c => c.type === "HACK"), 2);
+    const hacks = hackRaw.map(c => (c.quality === "Iconic" || !cat.scaleQuickHackToQuality)
+      ? { ...c }
+      : cat.scaleQuickHackToQuality(c, Math.random() < 0.65 ? "Epic" : "Rare"));
+    return [...wpns, ...clothes, ...hacks].map(c => ({ ...c, shopPrice: priceForCard(c, 1.0) }));
+  }
+
   function initPostQuestHubs(st, opt) {
     const scStats = (window.Progression && window.Progression.getDerivedStats)
       ? window.Progression.getDerivedStats(st)
@@ -65,24 +115,39 @@ window.HubServices = (() => {
       ? window.NCS_VEHICLES.getActiveMods(st)
       : {};
 
-    const isAct2 = (st.act || 1) >= 2;
+    const actNum = st.act || 1;
+    const isAct3 = actNum >= 3;
+    const isAct2 = actNum === 2;
     const sunsetOnly = !!(opt && opt.quest && opt.quest.sunsetMotelOnly);
+    const embersPrep = !!(opt && opt.quest && opt.quest.embersPrep);
 
     if (sunsetOnly) {
       st.postHeistFree = false;
       st.hubs = ["Sunset Motel"];
       st.hubPicks = 1;
+    } else if (embersPrep) {
+      st.postHeistFree = true;
+      st.hubs = ["Embers", "Afterlife", "Dogtown Black Market", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
+      st.hubPicks = Math.max(3, (opt.quest && opt.quest.pickCount) || 3) + (vMods.extraMainHubPick || 0);
     } else if (opt && opt.kind === "MAIN") {
       st.postHeistFree = !!(opt.quest && (opt.quest.postHeistFree || opt.quest.allHubsAllowed));
-      st.hubs = isAct2
-        ? ["Sunset Motel", "V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"]
-        : ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
-      st.hubPicks = (st.postHeistFree ? st.hubs.length : ((opt.quest && opt.quest.pickCount) || 1)) + (vMods.extraMainHubPick || 0);
+      if (isAct3) {
+        st.hubs = ["Afterlife", "Dogtown Black Market", "Viktor's Clinic", "Misty's Esoterica", "The Garage", "Embers"];
+      } else if (isAct2) {
+        st.hubs = ["Sunset Motel", "V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
+      } else {
+        st.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
+      }
+      st.hubPicks = (st.postHeistFree ? Math.min(st.hubs.length, 4) : ((opt.quest && opt.quest.pickCount) || 1)) + (vMods.extraMainHubPick || 0);
     } else {
       st.postHeistFree = false;
-      st.hubs = isAct2
-        ? ["Sunset Motel", "Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"]
-        : ["Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"];
+      if (isAct3) {
+        st.hubs = ["Dogtown Black Market", "Afterlife", "Viktor's Clinic", "Misty's Esoterica", "The Garage", "V's Apartment"];
+      } else if (isAct2) {
+        st.hubs = ["Sunset Motel", "Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"];
+      } else {
+        st.hubs = ["Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"];
+      }
       st.hubPicks = 1 + (scStats.extraGigHubPicks || 0);
     }
     st.activeHub = st.hubs[0];
@@ -95,8 +160,16 @@ window.HubServices = (() => {
       mistyStock: window.NCS_TAROT ? window.NCS_TAROT.getMistyStock(st, 3) : [],
       garageStock: window.NCS_VEHICLES ? window.NCS_VEHICLES.getGarageStock(st, 3) : [],
       garageStockRolled: true,
-      motelWeapons: (window.NCS_CATALOG && window.NCS_CATALOG.rollWeaponStock) ? window.NCS_CATALOG.rollWeaponStock(4, st.act || 2) : [],
+      motelWeapons: (window.NCS_CATALOG && window.NCS_CATALOG.rollWeaponStock) ? window.NCS_CATALOG.rollWeaponStock(4, actNum) : [],
       motelBoughtCount: 0,
+      afterlifeStock: rollAfterlifeStock(st),
+      afterlifeBoughtCount: 0,
+      didAfterlifeDrink: false,
+      didEmbersPrep: false,
+      embersUpgradesLeft: 2,
+      blackMarketCards: rollBlackMarketCards(st),
+      blackMarketBoughtCount: 0,
+      didStadiumSupply: false,
       didSellWeapon: false,
       didRest: false,
       didLayLow: false,
@@ -141,6 +214,15 @@ window.HubServices = (() => {
     if (target === "The Garage" && !sess.garageStockRolled && window.NCS_VEHICLES) {
       sess.garageStock = window.NCS_VEHICLES.getGarageStock(st, 3);
       sess.garageStockRolled = true;
+    }
+    if (target === "Afterlife" && (!sess.afterlifeStock || !sess.afterlifeStock.length)) {
+      sess.afterlifeStock = rollAfterlifeStock(st);
+    }
+    if (target === "Dogtown Black Market" && (!sess.blackMarketCards || !sess.blackMarketCards.length)) {
+      sess.blackMarketCards = rollBlackMarketCards(st);
+    }
+    if (target === "Embers" && typeof sess.embersUpgradesLeft !== "number") {
+      sess.embersUpgradesLeft = 2;
     }
 
     if (window.GameAudio) window.GameAudio.playEvent("ui_select");
@@ -612,6 +694,155 @@ window.HubServices = (() => {
     return true;
   }
 
+  // --- ACT 3: AFTERLIFE (LEGEND HQ) ACTIONS ---
+  function afterlifeDrink(st) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didAfterlifeDrink) return false;
+    sess.didAfterlifeDrink = true;
+    let bonusTxt = "";
+    if (!st.afterlifeMhpBoosted) {
+      st.afterlifeMhpBoosted = true;
+      st.maxHp += 10;
+      bonusTxt = " & +10 Permanent Max HP";
+    } else if (window.BeltItems && Array.isArray(st.belt) && st.belt.includes(null)) {
+      window.BeltItems.addToBelt(st, "Black Lace", window.logMsg);
+      bonusTxt = " & free [Black Lace] on the house";
+    }
+    st.hp = st.maxHp;
+    if (window.GameAudio) window.GameAudio.playEvent("item_heal");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> AFTERLIFE: Ordered a Johnny Silverhand — Full HP (" + st.hp + "/" + st.maxHp + ")" + bonusTxt + "!");
+    }
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  function afterlifeBuyCard(st, stockIdx) {
+    const sess = ensureHubSession(st);
+    if (!st || !Array.isArray(sess.afterlifeStock) || !sess.afterlifeStock[stockIdx]) return false;
+    if ((sess.afterlifeBoughtCount || 0) >= 3) {
+      if (typeof window.logMsg === "function") window.logMsg(">> AFTERLIFE ARMORY: Max 3 Legend purchases per visit.");
+      return false;
+    }
+    const c = sess.afterlifeStock[stockIdx];
+    const price = getAdjustedPrice(st, c.shopPrice || 140);
+    if (st.eddies < price) {
+      if (typeof window.logMsg === "function") window.logMsg(">> AFTERLIFE: Need E$" + price + " for " + c.name + ".");
+      return false;
+    }
+    st.eddies -= price;
+    const bought = { ...c, uid: "aft_" + Date.now() };
+    delete bought.shopPrice;
+    st.deck.push(bought);
+    sess.afterlifeStock.splice(stockIdx, 1);
+    sess.afterlifeBoughtCount = (sess.afterlifeBoughtCount || 0) + 1;
+    if (window.GameAudio) window.GameAudio.playEvent("item_boost");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> AFTERLIFE ARMORY: Acquired [" + bought.name + "] (-E$" + price + ") (" + sess.afterlifeBoughtCount + "/3).");
+    }
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  // --- ACT 3: EMBERS (POINT OF NO RETURN PREP) ACTIONS ---
+  function embersFinalePrep(st) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didEmbersPrep) return false;
+    sess.didEmbersPrep = true;
+    let ramMsg = "";
+    if (!st.embersRamPrepDone) {
+      st.embersRamPrepDone = true;
+      st.maxRam = (st.maxRam || 3) + 1;
+      st.ram = st.maxRam;
+      ramMsg = " & +1 Permanent Max RAM (" + st.maxRam + "R)";
+    }
+    st.hp = st.maxHp;
+    if (window.GameAudio) window.GameAudio.playEvent("victory");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> EMBERS: Finale Neural Prep complete — Full HP" + ramMsg + "!");
+    }
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  function embersUpgradeCard(st, deckIdx) {
+    const sess = ensureHubSession(st);
+    if (!st || !st.deck || !st.deck[deckIdx]) return false;
+    const left = typeof sess.embersUpgradesLeft === "number" ? sess.embersUpgradesLeft : 2;
+    if (left <= 0 || st.deck[deckIdx].upgraded) return false;
+    const prevDid = sess.didUpgrade;
+    sess.didUpgrade = false;
+    apartmentUpgradeCard(st, deckIdx);
+    sess.embersUpgradesLeft = Math.max(0, left - 1);
+    sess.didUpgrade = prevDid || (sess.embersUpgradesLeft <= 0);
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  // --- ACT 3: DOGTOWN BLACK MARKET ACTIONS ---
+  function blackMarketBuyCard(st, stockIdx) {
+    const sess = ensureHubSession(st);
+    if (!st || !Array.isArray(sess.blackMarketCards) || !sess.blackMarketCards[stockIdx]) return false;
+    if ((sess.blackMarketBoughtCount || 0) >= 4) {
+      if (typeof window.logMsg === "function") window.logMsg(">> DOGTOWN BLACK MARKET: Max 4 contraband picks per visit.");
+      return false;
+    }
+    const c = sess.blackMarketCards[stockIdx];
+    const price = getAdjustedPrice(st, c.shopPrice || 150);
+    if (st.eddies < price) {
+      if (typeof window.logMsg === "function") window.logMsg(">> BLACK MARKET: Need E$" + price + " for " + c.name + ".");
+      return false;
+    }
+    st.eddies -= price;
+    const bought = { ...c, uid: "bm_" + Date.now() };
+    delete bought.shopPrice;
+    st.deck.push(bought);
+    sess.blackMarketCards.splice(stockIdx, 1);
+    sess.blackMarketBoughtCount = (sess.blackMarketBoughtCount || 0) + 1;
+    if (window.GameAudio) window.GameAudio.playEvent("item_boost");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> DOGTOWN BLACK MARKET: Smuggled [" + bought.name + "] (-E$" + price + ") (" + sess.blackMarketBoughtCount + "/4).");
+    }
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  function blackMarketBuyItem(st, itemName) {
+    return viktorBuyMed(st, itemName);
+  }
+
+  // --- ACT 3: DOGTOWN STADIUM SAFE ZONE ACTIONS ---
+  function stadiumRest(st) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didRest) return false;
+    sess.didRest = true;
+    const heal = Math.max(15, Math.round(st.maxHp * 0.50));
+    const before = st.hp;
+    st.hp = Math.min(st.maxHp, st.hp + heal);
+    if (window.GameAudio) window.GameAudio.playEvent("item_heal");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> DOGTOWN STADIUM: Field clinic recovery +" + (st.hp - before) + " HP (" + st.hp + "/" + st.maxHp + ").");
+    }
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
+  function stadiumSupply(st) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didStadiumSupply || !window.BeltItems) return false;
+    if (!Array.isArray(st.belt) || !st.belt.includes(null)) {
+      if (typeof window.logMsg === "function") window.logMsg(">> DOGTOWN STADIUM: Belt full — clear a slot first.");
+      return false;
+    }
+    sess.didStadiumSupply = true;
+    const pool = ["EMP Grenade", "Black Lace", "RAM Jolt", "Capacity Booster", "Ozob's Nose"];
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    window.BeltItems.addToBelt(st, pick, window.logMsg);
+    if (window.GameAudio) window.GameAudio.playEvent("item_boost");
+    if (window.renderApp) window.renderApp();
+    return true;
+  }
+
   // Explicit [LEAVE HUB] exit — marks hub visited, decrements hubPicks, and transitions cleanly
   function leaveCurrentHub(st, mainQuestCount) {
     if (!st) return;
@@ -681,6 +912,14 @@ window.HubServices = (() => {
     sunsetMotelRest,
     sunsetMotelBuyWeapon,
     sunsetMotelSellWeapon,
+    afterlifeDrink,
+    afterlifeBuyCard,
+    embersFinalePrep,
+    embersUpgradeCard,
+    blackMarketBuyCard,
+    blackMarketBuyItem,
+    stadiumRest,
+    stadiumSupply,
     leaveCurrentHub,
     skipRemainingHubs
   };

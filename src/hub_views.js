@@ -374,6 +374,187 @@ window.HubViews = (function () {
     );
   }
 
+  function renderShopCardWithArtRow(st, c, idx, buyFnName, canBuyMore, limitLabel) {
+    const cost = priceOf(st, c.shopPrice || 140);
+    const ok = canBuyMore && st.eddies >= cost;
+    const sprPath = (window.NCS_CATALOG && typeof window.NCS_CATALOG.getCardSpriteAsset === "function")
+      ? window.NCS_CATALOG.getCardSpriteAsset(c)
+      : (c.spriteAsset || null);
+    const artHtml = sprPath
+      ? (
+          '<div class="victory-card-art ' + rarityCls(c.quality) + '">' +
+            '<canvas class="sprite-canvas" data-shop-sprite="' + escHtml(sprPath) + '" data-shop-fallback="' + escHtml("[" + (c.type || "CARD") + "]") + '" data-shop-w="88"></canvas>' +
+          "</div>"
+        )
+      : "";
+    return (
+      '<div class="hub-card-row">' +
+        '<div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">' +
+          artHtml +
+          '<div class="hub-card-info">' +
+            '<span class="type-tag type-' + escHtml(c.type) + '">' + escHtml(c.type === "HACK" ? "HACK" : c.type) + "</span> " +
+            '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong> [" + (c.cost || 0) + "R]" +
+            '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
+          "</div>" +
+        "</div>" +
+        '<button type="button" class="primary" ' + (ok ? "" : "disabled") + ' onclick="window.HubServices.' + buyFnName + '(window.state,' + idx + ')">' +
+          (canBuyMore ? ("BUY " + eddiesSpan(cost, false)) : limitLabel) +
+        "</button>" +
+      "</div>"
+    );
+  }
+
+  // --- ACT 3: AFTERLIFE (LEGEND HQ) INTERIOR ---
+  function renderAfterlifeInterior(st, sess) {
+    const stock = Array.isArray(sess.afterlifeStock) ? sess.afterlifeStock : [];
+    const bought = sess.afterlifeBoughtCount || 0;
+    const canBuyMore = bought < 3;
+    const drinkDesc = st.afterlifeMhpBoosted
+      ? "Full HP Recovery + free [Black Lace] stim (if Belt slot free)."
+      : "Full HP Recovery + permanent +10 Max HP (First Legend Toast!).";
+
+    const buyRows = stock.length
+      ? stock.map((c, i) => renderShopCardWithArtRow(st, c, i, "afterlifeBuyCard", canBuyMore, "LIMIT (3/3)")).join("")
+      : '<div class="hub-empty-note">Afterlife Legend Armory stock cleared for this visit.</div>';
+
+    const sellValFn = (window.HubServices && window.HubServices.getCardSellValue) || (() => 20);
+    const canSell = !sess.didSellCard && Array.isArray(st.deck) && st.deck.length > 5;
+    const sellRows = (st.deck || []).slice(0, 8).map((c, idx) => (
+      '<div class="hub-card-row">' +
+        '<div class="hub-card-info">' +
+          '<span class="type-tag type-' + escHtml(c.type) + '">' + escHtml(c.type === "HACK" ? "HACK" : c.type) + "</span> " +
+          '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong>" +
+          '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
+        "</div>" +
+        '<button type="button" class="danger" ' + (canSell ? "" : "disabled") + ' onclick="window.HubServices.mistySellCard(window.state,' + idx + ')">' +
+          (sess.didSellCard ? "SOLD (1/1)" : ("SELL +" + eddiesSpan(sellValFn(c), false))) +
+        "</button>" +
+      "</div>"
+    )).join("");
+
+    return (
+      '<div class="hub-interior-panel">' +
+        '<div class="hub-service-row">' +
+          '<div><strong>CLAIRE&apos;S BAR // JOHNNY SILVERHAND</strong><div class="hub-card-desc">' + escHtml(drinkDesc) + "</div></div>" +
+          '<button type="button" class="primary" ' + (sess.didAfterlifeDrink ? "disabled" : "") + ' onclick="window.HubServices.afterlifeDrink(window.state)">' +
+            (sess.didAfterlifeDrink ? "TOASTED ✓" : "DRINK (FREE)") +
+          "</button>" +
+        "</div>" +
+        renderLayLowRow(st, sess) +
+        '<div class="hub-sub-hdr"><span>LEGEND ARMORY // RARE, EPIC &amp; ICONIC GEAR (' + bought + "/3 • " + eddiesSpan(st.eddies, true) + ")</span>" + renderPriceModifierPill(st) + "</div>" +
+        '<div class="hub-list">' + buyRows + "</div>" +
+        '<div class="hub-sub-hdr" style="margin-top:6px;"><span>FIXER TRADE-IN // SELL 1 CARD</span><span>' + (sess.didSellCard ? "0/1 LEFT" : "1/1 LEFT") + "</span></div>" +
+        '<div class="hub-list">' + sellRows + "</div>" +
+      "</div>"
+    );
+  }
+
+  // --- ACT 3: EMBERS (POINT OF NO RETURN PREP) INTERIOR ---
+  function renderEmbersInterior(st, sess) {
+    const upgLeft = typeof sess.embersUpgradesLeft === "number" ? sess.embersUpgradesLeft : 2;
+    const prepDesc = st.embersRamPrepDone
+      ? "Full HP Recovery before launching the Arasaka Tower assault."
+      : "Full HP Recovery + permanent +1 Max RAM (Point of No Return Finale Prep!).";
+
+    const upgradable = (st.deck || []).map((c, idx) => ({ c, idx })).filter(x => x.c && !x.c.upgraded);
+    const upgPreviewFn = (window.HubServices && window.HubServices.getCardUpgradePreview) || (() => "+UPGRADE");
+    const upgradeRows = upgradable.length
+      ? upgradable.map(({ c, idx }) => (
+          '<div class="hub-card-row">' +
+            '<div class="hub-card-info">' +
+              '<span class="type-tag type-' + escHtml(c.type) + '">' + escHtml(c.type === "HACK" ? "HACK" : c.type) + "</span> " +
+              '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong> " +
+              '<span class="pill" style="color:var(--green);">' + escHtml(upgPreviewFn(c)) + "</span>" +
+              '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
+            "</div>" +
+            '<button type="button" class="primary" ' + (upgLeft <= 0 ? "disabled" : "") + ' onclick="window.HubServices.embersUpgradeCard(window.state,' + idx + ')">' +
+              (upgLeft <= 0 ? "DONE" : "UPGRADE +") +
+            "</button>" +
+          "</div>"
+        )).join("")
+      : '<div class="hub-empty-note">Every card in your deck is already upgraded (+).</div>';
+
+    const relicRow = st.relicUnlocked
+      ? (
+          '<div class="hub-service-row">' +
+            '<div><strong>OMEGA BLOCKERS // STABILIZE RELIC</strong><div class="hub-card-desc">Drop active Relic Glitch Tier by 1 before Mikoshi (Current: T' + (st.glitchTier || 0) + ").</div></div>" +
+            '<button type="button" class="cyan-btn" ' + (sess.didStabilize || (st.glitchTier || 0) <= 0 ? "disabled" : "") + ' onclick="window.HubServices.mistyStabilizeRelic(window.state)">' +
+              (sess.didStabilize ? "STABILIZED ✓" : "STABILIZE") +
+            "</button>" +
+          "</div>"
+        )
+      : "";
+
+    return (
+      '<div class="hub-interior-panel">' +
+        '<div class="hub-service-row" style="border-color:var(--yellow);">' +
+          '<div><strong style="color:var(--yellow);">EMBERS // POINT OF NO RETURN PREP</strong><div class="hub-card-desc">' + escHtml(prepDesc) + "</div></div>" +
+          '<button type="button" class="primary" ' + (sess.didEmbersPrep ? "disabled" : "") + ' onclick="window.HubServices.embersFinalePrep(window.state)">' +
+            (sess.didEmbersPrep ? "READY ✓" : "PREPARE (FREE)") +
+          "</button>" +
+        "</div>" +
+        relicRow +
+        renderLayLowRow(st, sess) +
+        '<div class="hub-sub-hdr"><span>FINALE WORKBENCH // UPGRADE UP TO 2 CARDS</span><span>' + upgLeft + " / 2 LEFT</span></div>" +
+        '<div class="hub-list">' + upgradeRows + "</div>" +
+      "</div>"
+    );
+  }
+
+  // --- ACT 3: DOGTOWN BLACK MARKET INTERIOR ---
+  function renderBlackMarketInterior(st, sess) {
+    const stock = Array.isArray(sess.blackMarketCards) ? sess.blackMarketCards : [];
+    const bought = sess.blackMarketBoughtCount || 0;
+    const canBuyMore = bought < 4;
+    const beltFull = Array.isArray(st.belt) && !st.belt.includes(null);
+
+    const buyRows = stock.length
+      ? stock.map((c, i) => renderShopCardWithArtRow(st, c, i, "blackMarketBuyCard", canBuyMore, "LIMIT (4/4)")).join("")
+      : '<div class="hub-empty-note">Contraband shipment sold out for this visit.</div>';
+
+    const bmItems = [
+      { id: "ozobs_nose", base: 95, lbl: "OZOB'S NOSE" },
+      { id: "black_lace", base: 65, lbl: "BLACK LACE" },
+      { id: "capacity_booster", base: 80, lbl: "+1 MAX RAM" },
+      { id: "emp_grenade", base: 55, lbl: "EMP GRENADE" },
+      { id: "ram_jolt", base: 55, lbl: "RAM JOLT" }
+    ];
+
+    return (
+      '<div class="hub-interior-panel">' +
+        '<div class="hub-service-row">' +
+          '<div><strong>STADIUM CONTRABAND // BELT GEAR</strong><div class="hub-card-desc">' + (beltFull ? "Belt full — consume a slot before buying." : "Military-grade stims, boosters &amp; iconic throwables.") + "</div></div>" +
+          '<div class="hub-inline-btns">' +
+            bmItems.map(it => {
+              const p = priceOf(st, it.base);
+              return '<button type="button" class="cyan-btn" ' + (beltFull || st.eddies < p ? "disabled" : "") + ' onclick="window.HubServices.blackMarketBuyItem(window.state,\'' + it.id + '\')">' + it.lbl + " " + eddiesSpan(p, false) + "</button>";
+            }).join("") +
+          "</div>" +
+        "</div>" +
+        '<div class="hub-sub-hdr"><span>BLACK MARKET VAULT // WEAPONS, EPIC APPAREL &amp; HACKS (' + bought + "/4 • " + eddiesSpan(st.eddies, true) + ")</span>" + renderPriceModifierPill(st) + "</div>" +
+        '<div class="hub-list">' + buyRows + "</div>" +
+      "</div>"
+    );
+  }
+
+  // --- ACT 3: DOGTOWN STADIUM SAFE ZONE INTERIOR ---
+  function renderStadiumInterior(st, sess) {
+    const beltFull = Array.isArray(st.belt) && !st.belt.includes(null);
+    return (
+      '<div class="hub-interior-panel">' +
+        '<div class="hub-service-row">' +
+          '<div><strong>STADIUM FIELD MEDIC</strong><div class="hub-card-desc">Recover +50% Max HP (' + st.hp + "/" + st.maxHp + " HP).</div></div>" +
+          '<button type="button" class="primary" ' + (sess.didRest ? "disabled" : "") + ' onclick="window.HubServices.stadiumRest(window.state)">' + (sess.didRest ? "HEALED ✓" : "HEAL (FREE)") + "</button>" +
+        "</div>" +
+        '<div class="hub-service-row">' +
+          '<div><strong>BARGHEST SUPPLY CRATE</strong><div class="hub-card-desc">' + (beltFull ? "Belt full — free a slot first." : "Loot 1 random tactical Belt consumable (free).") + "</div></div>" +
+          '<button type="button" class="cyan-btn" ' + (sess.didStadiumSupply || beltFull ? "disabled" : "") + ' onclick="window.HubServices.stadiumSupply(window.state)">' + (sess.didStadiumSupply ? "LOOTED ✓" : "LOOT CRATE") + "</button>" +
+        "</div>" +
+        renderLayLowRow(st, sess) +
+      "</div>"
+    );
+  }
+
   function renderHubHtml(st, manifest, now, vHudHtml) {
     const sess = window.HubServices ? window.HubServices.ensureHubSession(st) : { inside: null };
     const insideHub = sess && sess.inside ? sess.inside : null;
@@ -388,6 +569,10 @@ window.HubViews = (function () {
       else if (insideHub === "Viktor's Clinic") interiorHtml = renderViktorInterior(st, sess);
       else if (insideHub === "The Garage") interiorHtml = renderGarageInterior(st, sess);
       else if (insideHub === "Sunset Motel") interiorHtml = renderSunsetMotelInterior(st, sess);
+      else if (insideHub === "Afterlife") interiorHtml = renderAfterlifeInterior(st, sess);
+      else if (insideHub === "Embers") interiorHtml = renderEmbersInterior(st, sess);
+      else if (insideHub === "Dogtown Black Market") interiorHtml = renderBlackMarketInterior(st, sess);
+      else if (insideHub === "Dogtown Stadium") interiorHtml = renderStadiumInterior(st, sess);
       else interiorHtml = renderMistyInterior(st, sess);
 
       return (

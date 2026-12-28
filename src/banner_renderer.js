@@ -140,13 +140,43 @@ window.BannerRenderer = (function () {
       shadow: "#081c24",
       accent: "#00ff9d",
       mode: "bars"
+    },
+    dogtown: {
+      bg: "#110706",
+      texChars: ["/", "▓", "░", "!", "+"],
+      texColors: ["#3d1410", "#592212", "#263d14"],
+      grad: ["#ff5500", "#fcee0a", "#ff0055"],
+      shadow: "#2b0906",
+      accent: "#ffaa00",
+      mode: "sparks"
+    },
+    afterlife: {
+      bg: "#080614",
+      texChars: ["|", "░", "▒", "·", "═"],
+      texColors: ["#122e40", "#2f144a", "#19455c"],
+      grad: ["#00f0ff", "#b829ff", "#fcee0a"],
+      shadow: "#140826",
+      accent: "#00f0ff",
+      mode: "bars"
+    },
+    embers: {
+      bg: "#10080c",
+      texChars: ["·", "°", "░", ":", "─"],
+      texColors: ["#3b2410", "#4d1a2e", "#664016"],
+      grad: ["#fcee0a", "#ffaa00", "#ff66b2"],
+      shadow: "#261210",
+      accent: "#fcee0a",
+      mode: "drift"
     }
   };
 
   function pickTheme(district, subText) {
     const d = String(district || "Watson").trim().toLowerCase();
     const s = String(subText || "").trim().toLowerCase();
+    if (s.indexOf("afterlife") !== -1) return THEMES.afterlife;
+    if (s.indexOf("embers") !== -1) return THEMES.embers;
     if (s.indexOf("garage") !== -1) return THEMES.garage;
+    if (d.indexOf("dogtown") !== -1 || s.indexOf("dogtown") !== -1 || s.indexOf("black market") !== -1 || s.indexOf("sapphire") !== -1 || s.indexOf("cynosure") !== -1) return THEMES.dogtown;
     if (THEMES[d]) return THEMES[d];
     if (d.indexOf("japan") !== -1) return THEMES.japantown;
     if (d.indexOf("west") !== -1) return THEMES.westbrook;
