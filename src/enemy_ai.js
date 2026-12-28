@@ -86,6 +86,7 @@ window.EnemyAI = (() => {
       faction: tpl.faction,
       tier: tpl.tier,
       augmented: !!tpl.augmented,
+      isMachine: !!tpl.isMachine,
       portraitAsset: tpl.portraitAsset || null,
       spriteVariant: slotIdx,
       portraitVariant: portraitIdx,
@@ -153,7 +154,8 @@ window.EnemyAI = (() => {
     const diffScale = (typeof window.getDifficultyScaling === "function" && window.state)
       ? window.getDifficultyScaling(window.state)
       : { hpMult: 1.0, dmgMult: 1.0, depth: 0, heat: 0, tacticalRamp: false };
-    const supportPool = normPoolSecondary.length ? normPoolSecondary : normPoolPrimary;
+    const preferPrimaryEscorts = !!(isBoss && q.secondaryFaction === "Unaffiliated" && normPoolPrimary.length);
+    const supportPool = (preferPrimaryEscorts || !normPoolSecondary.length) ? normPoolPrimary : normPoolSecondary;
     let extraCount;
     if (actNum <= 1) {
       if (isBoss) {
@@ -168,6 +170,10 @@ window.EnemyAI = (() => {
       } else {
         extraCount = Math.random() < (diffScale.tacticalRamp ? 0.65 : 0.45) ? 2 : 1; // Stage 3+: 2-3 regular enemies
       }
+    } else if (actNum >= 3) {
+      extraCount = isBoss
+        ? (q.finalCampaignBoss ? 3 : 2)
+        : (isElite ? 2 : (Math.random() < 0.60 ? 2 : 1));
     } else {
       extraCount = isBoss
         ? 3

@@ -63,7 +63,7 @@ window.FxLab = (function () {
 
     body.innerHTML =
       '<div style="font-size:9px;color:var(--muted);margin-bottom:6px;">' +
-        "Test all 9 curated tracks + 14 procedural banks, Interactive Hubs (118 Cyberware + 38 Tarot sprites), Machine Immunity, Quality-Scaled Sweep Cleave (ANM-069), Static Portrait Wear (ANM-057), Level-Up Pulse (ANM-071), and " + audioStatus.cueCount + " SFX cues." +
+        "Test all 9 curated tracks + 15 procedural banks, Interactive Hubs (118 Cyberware + 38 Tarot sprites), Machine Immunity, Quality-Scaled Sweep Cleave (ANM-069), Static Portrait Wear (ANM-057), Level-Up Pulse (ANM-071), and " + audioStatus.cueCount + " SFX cues." +
       "</div>" +
 
       // SECTION 1: 7-TRACK 8-BIT SOUNDTRACK DECK
@@ -117,6 +117,8 @@ window.FxLab = (function () {
         '<button id="btnFxBgDmgGlitch" class="danger">BG: V DAMAGE GLITCH (ANM-079)</button>' +
         '<button id="btnFxPreviewSplash" class="cyan-btn">PREVIEW 80x86 SPLASH</button>' +
         '<button id="btnFxJumpAct2" class="primary">JUMP TO ACT 2 (OPEN NIGHT CITY)</button>' +
+        '<button id="btnFxJumpAct3" class="primary">JUMP TO ACT 3 (DOGTOWN + ARASAKA)</button>' +
+        '<button id="btnFxGiveRasetsu" class="primary">+ TSUNAMI RASETSU (TWIN-PIERCE)</button>' +
         '<button id="btnFxAddHeat" class="danger">+1 HEAT ★ (WANTED)</button>' +
         '<button id="btnFxResetHeat" class="cyan-btn">RESET HEAT (0★)</button>' +
         '<button id="btnFxAddDepth" class="cyan-btn">+1 ACT DEPTH (GIG)</button>' +
@@ -215,6 +217,10 @@ window.FxLab = (function () {
         '<button data-hub-enter="Misty\'s Esoterica" class="primary">ENTER: MISTY&apos;S ESOTERICA (38 TAROT)</button>' +
         '<button data-hub-enter="The Garage" class="primary">ENTER: THE GARAGE (22 VEHICLES)</button>' +
         '<button data-hub-enter="Sunset Motel" class="primary">ENTER: SUNSET MOTEL (ACT 2 GUN STORE)</button>' +
+        '<button data-hub-enter="Afterlife" class="primary">ENTER: AFTERLIFE (ACT 3 HQ)</button>' +
+        '<button data-hub-enter="Embers" class="primary">ENTER: EMBERS (FINALE PREP)</button>' +
+        '<button data-hub-enter="Dogtown Black Market" class="primary">ENTER: DOGTOWN BLACK MARKET</button>' +
+        '<button data-hub-enter="Dogtown Stadium" class="cyan-btn">ENTER: DOGTOWN STADIUM</button>' +
         '<button id="btnTestLogoFlash">REPLAY LOGO -&gt; PORTRAIT</button>' +
         '<button id="btnTestTitleBoot">REPLAY TITLE BIOS BOOT</button>' +
         '<button id="btnHeaderTearNow" class="cyan-btn">ALL HEADERS GLITCH TEAR</button>' +
@@ -236,6 +242,8 @@ window.FxLab = (function () {
           "NCPD Beat Cop", "NCPD Tactical Officer", "MaxTac Officer",
           "BARGHEST Soldier", "BARGHEST Enforcer", "Colonel Kurt Hansen",
           "Kang Tao AV Officer", "Kang Tao Security Robot", "Arasaka Strike Commander",
+          "Chimera", "Cerberus", "Adam Smasher", "Arasaka Elite Spec-Ops",
+          "Animals Bouncer", "Arasaka Guard", "Wraith Raider", "Scav Thug",
           "Militech Minotaur Mech", "Wraiths Goliath", "Valentinos Sanguinario"
         ].map(nm => '<button data-spawn-unit="' + nm.replace(/"/g, "&quot;") + '" class="cyan-btn">⚔ ' + nm.replace(" / Tactical Squad", "") + "</button>").join("") +
       "</div>";
@@ -577,6 +585,32 @@ window.FxLab = (function () {
         if (!window.state && typeof makeState === "function") window.state = makeState("Corpo", { skipSplash: true });
         if (typeof startAct2 === "function") startAct2();
         closeDrawer();
+      };
+    }
+
+    const btnJumpAct3 = document.getElementById("btnFxJumpAct3");
+    if (btnJumpAct3) {
+      btnJumpAct3.onclick = () => {
+        if (!window.state && typeof makeState === "function") window.state = makeState("Corpo", { skipSplash: true });
+        if (typeof startAct3 === "function") startAct3();
+        closeDrawer();
+      };
+    }
+
+    const btnGiveRasetsu = document.getElementById("btnFxGiveRasetsu");
+    if (btnGiveRasetsu) {
+      btnGiveRasetsu.onclick = () => {
+        ensureBattleTarget();
+        const st = window.state;
+        const ras = (window.NCS_CATALOG && window.NCS_CATALOG.getQuestRewardCard)
+          ? window.NCS_CATALOG.getQuestRewardCard("Tsunami Rasetsu")
+          : null;
+        if (st && ras) {
+          st.hand.unshift({ ...ras, cost: 0, uid: "fx_rasetsu_" + Date.now() });
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Added 0-cost [Tsunami Rasetsu] (25 DMG Twin-Pierce Rail-Beam) to Hand!");
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
       };
     }
 
@@ -1071,7 +1105,7 @@ window.FxLab = (function () {
         const hubName = btn.getAttribute("data-hub-enter");
         const cur = window.state;
         if (!cur) return;
-        cur.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage", "Sunset Motel"];
+        cur.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage", "Sunset Motel", "Afterlife", "Embers", "Dogtown Black Market", "Dogtown Stadium"];
         cur.hubPicks = 3;
         cur.hubsUsed = [];
         cur.phase = "HUB";

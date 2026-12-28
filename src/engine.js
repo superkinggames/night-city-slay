@@ -42,11 +42,14 @@ const MAIN_QUESTS      = CAT.MAIN_QUESTS      || [];
 const SIDE_GIGS        = CAT.SIDE_GIGS        || [];
 const ACT2_MAIN_QUESTS = CAT.ACT2_MAIN_QUESTS || [];
 const ACT2_SIDE_GIGS   = CAT.ACT2_SIDE_GIGS   || [];
+const ACT3_MAIN_QUESTS = CAT.ACT3_MAIN_QUESTS || [];
+const ACT3_SIDE_GIGS   = CAT.ACT3_SIDE_GIGS   || [];
 
 function getActMainQuests(act) {
   if (window.NCS_CATALOG && typeof window.NCS_CATALOG.getMainQuests === "function") {
     return window.NCS_CATALOG.getMainQuests(act);
   }
+  if (act === 3) return ACT3_MAIN_QUESTS;
   return (act === 2) ? ACT2_MAIN_QUESTS : MAIN_QUESTS;
 }
 
@@ -636,6 +639,40 @@ function startAct2() {
   if (window.GameMusic) window.GameMusic.syncToState(st);
   if (window.renderApp) window.renderApp();
 }
+window.startAct2 = startAct2;
+
+function startAct3() {
+  const st = window.state;
+  if (!st) return;
+  st.act = 3;
+  st.actContractsCleared = 0;
+  st.heat = Math.max(0, (st.heat || 0) - 2); // Slipped past NCPD perimeter into Dogtown (-2★ Heat)
+  st.mainIdx = 0;
+  st.active = null;
+  st.victory = null;
+  st.district = "Dogtown";
+  st.location = "Gig Board";
+  st.gigPool = [...(window.NCS_CATALOG && window.NCS_CATALOG.getSideGigs ? window.NCS_CATALOG.getSideGigs(3) : ACT3_SIDE_GIGS)];
+  st.hp = st.maxHp; // Full recovery entering Act 3 Endgame
+
+  if (!st.relicUnlocked) {
+    st.relicUnlocked = true;
+    const relicCw = window.NCS_CYBERWARE && window.NCS_CYBERWARE.get("relic_biochip");
+    if (relicCw && !st.cyberware.some(x => x.id === "relic_biochip")) {
+      st.cyberware.push({ ...relicCw });
+      if (window.CombatRules) window.CombatRules.syncPassiveVitals(st);
+    }
+  }
+
+  rollOptions();
+  st.phase = "BOARD";
+  logMsg(">> ══ ACT 3: DOGTOWN & ARASAKA TOWER ENDGAME ══ Afterlife, Embers & Dogtown Black Market open!");
+  if (window.GameAudio) window.GameAudio.playEvent("victory");
+  if (window.BgEngine) window.BgEngine.syncPhase(st);
+  if (window.GameMusic) window.GameMusic.syncToState(st);
+  if (window.renderApp) window.renderApp();
+}
+window.startAct3 = startAct3;
 
 function rerollGigBoard() {
   const st = window.state;
@@ -1262,11 +1299,18 @@ function playCard(idx) {
     //  - Shotguns (blastAdjacent): Target + 1 unit immediately above & below
     //  - Sweep (SMGs/ARs/LMGs): Bottom-Up sweep from Target upward (targetIdx -> 0)
     const isShotgunBlast = !!(card.blastAdjacent || /shotgun/i.test(card.name || ""));
-    const targets = (isShotgunBlast && CR && typeof CR.resolveAdjacentTargets === "function")
-      ? CR.resolveAdjacentTargets(st.enemies, st.targetIdx)
-      : ((card.bulletSweep && CR)
-          ? CR.resolveSweepTargets(st.enemies, st.targetIdx, card.quality || "Common")
-          : (primaryEnemy ? [primaryEnemy] : []));
+    const isTwinPierce = !!(card.twinPierce || /rasetsu/i.test(card.name || ""));
+    let targets;
+    if (isShotgunBlast && CR && typeof CR.resolveAdjacentTargets === "function") {
+      targets = CR.resolveAdjacentTargets(st.enemies, st.targetIdx);
+    } else if (isTwinPierce && primaryEnemy) {
+      const secondary = (st.enemies || []).find(o => o && o !== primaryEnemy && o.hp > 0);
+      targets = secondary ? [primaryEnemy, secondary] : [primaryEnemy];
+    } else if (card.bulletSweep && CR) {
+      targets = CR.resolveSweepTargets(st.enemies, st.targetIdx, card.quality || "Common");
+    } else {
+      targets = primaryEnemy ? [primaryEnemy] : [];
+    }
 
     const vm = getVehicleMods(st);
     let critChance = 0.08 + (card.critBonus || 0) + (buffs.tempCritBonus || 0) + (buffs.nextWpnCritBonus || 0) + (pStats.bonusCritChance || 0) + (cw.critChance || 0) + (st.turnNum === 1 ? (vm.turn1Crit || 0) : 0);
@@ -1525,7 +1569,7 @@ function playCard(idx) {
     pFlags.playedClothingBeforeWpn = false;
 
     const tgtLabel = targets.length > 1
-      ? ((isShotgunBlast ? "BLAST x" : "SWEEP x") + targets.length + " FOES")
+      ? ((isShotgunBlast ? "BLAST x" : (isTwinPierce ? "RAIL-PIERCE x" : "SWEEP x")) + targets.length + " FOES")
       : (primaryEnemy ? primaryEnemy.name.toUpperCase() : "TARGET");
     const strikeLine = (isCrit ? "[*X*] CRIT!! " : "[===>] ") + card.name.toUpperCase() + " -> " + tgtLabel + " -" + displayHitDmg + ((card.hits || 1) > 1 ? ("x" + card.hits) : "") + " DMG";
     logMsg(strikeLine);

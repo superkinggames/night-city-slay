@@ -218,7 +218,7 @@ window.RenderViews = (function () {
       ? ((window.NCS_CATALOG && window.NCS_CATALOG.formatQuestBoardTitle)
           ? window.NCS_CATALOG.formatQuestBoardTitle(st.active.quest)
           : st.active.quest.name)
-      : ("ACT " + (st.act || 1) + " • MAIN " + st.mainIdx + "/" + ((st.act || 1) >= 2 ? 10 : 4));
+      : ("ACT " + (st.act || 1) + " • MAIN " + st.mainIdx + "/" + ((st.act || 1) >= 3 ? 5 : ((st.act || 1) === 2 ? 10 : 4)));
     const stage = st.phase === "BATTLE" ? ("STAGE " + st.battleIdx + "/" + st.battleTotal) : st.phase;
     const heatTag = (st.heat && st.heat > 0) ? (" // HEAT " + (window.formatHeatStars ? window.formatHeatStars(st.heat) : (st.heat + "★"))) : "";
     return "╔═ " + (st.district || "WATSON").toUpperCase() + " // " + st.lifepath.toUpperCase() + " // " + cleanQName + " // " + stage + heatTag + " ═╗";
@@ -671,26 +671,50 @@ window.RenderViews = (function () {
 
   function renderActDoneHtml(st) {
     const sc = (st.prog && st.prog.streetCred) ? st.prog.streetCred : 1;
-    const isAct1 = (st.act || 1) === 1;
-    if (isAct1) {
+    const actNum = st.act || 1;
+    const statsLine =
+      "LIFEPATH: <strong>" + escHtml(st.lifepath.toUpperCase()) + "</strong> // LEVEL: <strong>" + st.level +
+      "</strong> // SC: <strong>" + sc + "</strong> // EDDIES: <strong>" + eddiesSpan(st.eddies, false) +
+      "</strong> // DECK: <strong>" + st.deck.length + "</strong>";
+
+    if (actNum === 1) {
       return (
         '<div class="ascii-box green">' +
           '<div class="ascii-box-hdr"><span>╔═ACT 1 COMPLETE // WATSON CLEARED═╗</span><button onclick="rebootToTitle()">NEW RUN</button></div>' +
           '<div style="padding:8px;font-size:10px;color:var(--text);line-height:1.5;">' +
-            "LIFEPATH: <strong>" + escHtml(st.lifepath.toUpperCase()) + "</strong> // LEVEL: <strong>" + st.level + "</strong> // SC: <strong>" + sc + "</strong> // EDDIES: <strong>" + eddiesSpan(st.eddies, false) + "</strong> // DECK: <strong>" + st.deck.length + "</strong><br/>" +
+            statsLine + "<br/>" +
             '<span style="color:var(--cyan);">The lockdown is lifted. Badlands, Westbrook, Heywood, Santo Domingo, Pacifica, Sunset Motel &amp; 10 Act 2 Main Missions are now open.</span>' +
           "</div>" +
           '<button type="button" class="jack-in-btn" onclick="startAct2()">[ CONTINUE TO ACT 2 // OPEN NIGHT CITY ]</button>' +
         "</div>"
       );
     }
+    if (actNum === 2) {
+      return (
+        '<div class="ascii-box green">' +
+          '<div class="ascii-box-hdr"><span>╔═ACT 2 COMPLETE // ENTER DOGTOWN &amp; EMBERS═╗</span><button onclick="rebootToTitle()">NEW RUN</button></div>' +
+          '<div style="padding:8px;font-size:10px;color:var(--text);line-height:1.5;">' +
+            statsLine + "<br/>" +
+            '<span style="color:var(--yellow);">Night City is yours — now breach the Dogtown combat zone (Chimera, Kurt Hansen, Cerberus), prep at Afterlife &amp; Embers, and storm Arasaka Tower to face Adam Smasher.</span>' +
+          "</div>" +
+          '<button type="button" class="jack-in-btn" onclick="startAct3()">[ CONTINUE TO ACT 3 // DOGTOWN &amp; ARASAKA TOWER ]</button>' +
+        "</div>"
+      );
+    }
+    const cwCnt = Array.isArray(st.cyberware) ? st.cyberware.length : 0;
+    const tarCnt = Array.isArray(st.tarots) ? st.tarots.length : 0;
+    const activeVeh = window.NCS_VEHICLES ? window.NCS_VEHICLES.getActive(st) : null;
     return (
       '<div class="ascii-box green">' +
-        '<div class="ascii-box-hdr"><span>╔═ACT 2 COMPLETE // READY FOR EMBERS═╗</span><button class="primary" onclick="rebootToTitle()">NEW RUN</button></div>' +
-        '<div style="padding:8px;font-size:10px;color:var(--text);line-height:1.5;">' +
-          "LIFEPATH: <strong>" + escHtml(st.lifepath.toUpperCase()) + "</strong> // LEVEL: <strong>" + st.level + "</strong> // SC: <strong>" + sc + "</strong> // EDDIES: <strong>" + eddiesSpan(st.eddies, false) + "</strong> // DECK: <strong>" + st.deck.length + "</strong><br/>" +
-          '<span style="color:var(--yellow);">You conquered Night City across Acts 1 &amp; 2. Meet Hanako at Embers (Act 3 coming next!).</span>' +
+        '<div class="ascii-box-hdr"><span>╔═NIGHT CITY LEGEND // CAMPAIGN COMPLETE═╗</span><button class="primary" onclick="rebootToTitle()">NEW LEGEND RUN</button></div>' +
+        '<div style="padding:9px;font-size:10px;color:var(--text);line-height:1.55;">' +
+          statsLine + "<br/>" +
+          "CHROME INSTALLED: <strong>" + cwCnt + "</strong> // TAROT RELICS: <strong>" + tarCnt + "</strong>" +
+          (activeVeh ? (' // RIDE: <strong class="' + getRarityClass(activeVeh.rarity) + '">' + escHtml(activeVeh.name) + "</strong>") : "") + "<br/><br/>" +
+          '<span style="color:var(--yellow);font-weight:900;">ADAM SMASHER FLATLINED. MIKOSHI BREACHED.</span><br/>' +
+          '<span style="color:var(--cyan);">You conquered Acts 1, 2 &amp; 3 — from Watson Scavs to Dogtown&apos;s Chimera &amp; Cerberus to the top of Arasaka Tower. Claire just added your drink to the Afterlife menu.</span>' +
         "</div>" +
+        '<button type="button" class="jack-in-btn" onclick="rebootToTitle()">[ START NEW LEGEND RUN ]</button>' +
       "</div>"
     );
   }
