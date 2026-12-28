@@ -21,6 +21,7 @@ window.NCS_ENEMIES = (() => {
     // ========================================================================
     {
       id: "scav_thug", name: "Scav Thug", faction: "Scavengers", tier: "NORM", act: 1, augmented: false,
+      portraitAsset: "enemies/scavengers/portraits/scavenger_rat_enemy_sprite_side-by-side_56x20.json",
       hpBase: 38, hpMin: 32, hpMax: 45, armorBase: 0, armorMin: 0, armorMax: 3,
       xp: 15, eddies: 8, ascii: "(x_o) [Scav]",
       actions: [
@@ -33,7 +34,7 @@ window.NCS_ENEMIES = (() => {
       id: "scav_butcher", name: "Scav Butcher", faction: "Scavengers", tier: "NORM", act: 1, augmented: false,
       hpBase: 43, hpMin: 36, hpMax: 50, armorBase: 0, armorMin: 0, armorMax: 4,
       xp: 18, eddies: 9, ascii: "c(x_x)o [Scav]",
-      portraitAsset: "enemies/scavengers/portraits/scav_butcher_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/scavengers/portraits/scavenger_vulture_enemy_sprite_side-by-side_56x20.json",
       actions: [
         { weight: 40, name: "Cleaver Slash",   kind: "ATTACK", dmgMin: 7, dmgMax: 10, hits: 1, status: "BLEED", statusStacks: 1, actionFx: "blood", sfxEvent: "weapon_edged" },
         { weight: 30, name: "Harvest Organs",  kind: "ATTACK", dmgMin: 8, dmgMax: 11, hits: 1, stealEddiesMin: 3, stealEddiesMax: 7, actionFx: "blood", sfxEvent: "weapon_edged" },
@@ -92,7 +93,7 @@ window.NCS_ENEMIES = (() => {
       id: "maelstrom_grunt", name: "Maelstrom Grunt", faction: "Maelstrom", tier: "NORM", act: 1, augmented: true,
       hpBase: 47, hpMin: 39, hpMax: 56, armorBase: 9, armorMin: 7, armorMax: 11,
       xp: 20, eddies: 11, ascii: "(o_O) [Mael]",
-      portraitAsset: "enemies/maelstrom/portraits/maelstrom_goon_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/maelstrom/portraits/maelstrom_goon_enemy_sprite_side-by-side_56x20.json",
       actions: [
         { weight: 45, name: "Submachine Burst", kind: "ATTACK", dmgMin: 2, dmgMax: 4, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
         { weight: 30, name: "Chrome Plating",   kind: "DEFEND", armorMin: 6, armorMax: 10, sfxEvent: "enemy_armor_up" },
@@ -125,7 +126,7 @@ window.NCS_ENEMIES = (() => {
       id: "maelstrom_psycho", name: "Maelstrom Psycho", aliases: ["Maelstrom Maniac"], faction: "Maelstrom", tier: "NORM", act: 1, augmented: true,
       hpBase: 52, hpMin: 44, hpMax: 60, armorBase: 11, armorMin: 9, armorMax: 14,
       xp: 22, eddies: 12, ascii: "(o.o.o) [Mael]",
-      portraitAsset: "enemies/maelstrom/portraits/maelstrom_maniac_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/maelstrom/portraits/maelstrom_fiend_enemy_sprite_side-by-side_56x20.json",
       actions: [
         { weight: 40, name: "Berserk Frenzy", kind: "ATTACK", dmgMin: 2, dmgMax: 4, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
         { weight: 30, name: "Overheat Blast", kind: "DAEMON", dmgMin: 4, dmgMax: 8, hits: 1, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_daemon_cast" },
@@ -193,6 +194,7 @@ window.NCS_ENEMIES = (() => {
     // ========================================================================
     {
       id: "tyger_thug", name: "Tyger Claws Thug", faction: "Tyger Claws", tier: "NORM", act: 1, augmented: false,
+      portraitAsset: "enemies/tyger_claws/portraits/tyger_claws_thug_enemy_sprite_side-by-side_56x20.json",
       hpBase: 45, hpMin: 38, hpMax: 52, armorBase: 7, armorMin: 4, armorMax: 9,
       xp: 19, eddies: 10, ascii: ">[o_o]< [Tygr]",
       actions: [
@@ -203,6 +205,7 @@ window.NCS_ENEMIES = (() => {
     },
     {
       id: "tyger_racketeer", name: "Tyger Claws Racketeer", faction: "Tyger Claws", tier: "NORM", act: 1, augmented: false,
+      portraitAsset: "enemies/tyger_claws/portraits/tyger_claws_fang_enemy_sprite_side-by-side_56x20.json",
       hpBase: 50, hpMin: 42, hpMax: 57, armorBase: 9, armorMin: 7, armorMax: 11,
       xp: 22, eddies: 13, ascii: "/[o_o]\\ [Rack]",
       actions: [
@@ -283,6 +286,7 @@ window.NCS_ENEMIES = (() => {
     // ========================================================================
     {
       id: "militech_trooper", name: "Militech Trooper", faction: "Militech", tier: "NORM", act: 1, augmented: false,
+      portraitAsset: "enemies/militech/portraits/militech_infantry_scout_enemy_sprite_side-by-side_56x20.json",
       hpBase: 54, hpMin: 45, hpMax: 63, armorBase: 16, armorMin: 14, armorMax: 20,
       xp: 25, eddies: 15, ascii: "[===] [Mil]",
       actions: [
@@ -354,7 +358,7 @@ window.NCS_ENEMIES = (() => {
       id: "arasaka_guard", name: "Arasaka Guard", faction: "Arasaka", tier: "NORM", act: 1, augmented: false,
       hpBase: 58, hpMin: 50, hpMax: 68, armorBase: 18, armorMin: 15, armorMax: 21,
       xp: 28, eddies: 18, ascii: "[o_o] [Aras]",
-      portraitAsset: "enemies/arasaka/portraits/arasaka_guard_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/arasaka/portraits/arasaka_guard_enemy_sprite_side-by-side_56x20.json",
       actions: [
         { weight: 45, name: "Masamune Burst", kind: "ATTACK", dmgMin: 3, dmgMax: 6, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
         { weight: 35, name: "Ballistic Vest", kind: "DEFEND", armorMin: 11, armorMax: 16, sfxEvent: "enemy_armor_up" },
@@ -409,7 +413,7 @@ window.NCS_ENEMIES = (() => {
       id: "arasaka_specops", name: "Arasaka Elite Spec-Ops", faction: "Arasaka", tier: "NORM", act: 3, augmented: true,
       hpBase: 135, hpMin: 114, hpMax: 156, armorBase: 38, armorMin: 30, armorMax: 45,
       xp: 55, eddies: 35, ascii: "-(o_o)- [Aras]",
-      portraitAsset: "enemies/arasaka/portraits/arasaka_ranger_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/arasaka/portraits/arasaka_elite_spec-ops_enemy_sprite_full-width_stacked_80x22.json",
       actions: [
         { weight: 45, name: "High-Frequency Blade", kind: "ATTACK", dmgMin: 22, dmgMax: 32, hits: 1, status: "BLEED", statusStacks: 3, actionFx: "blood", sfxEvent: "weapon_edged" },
         { weight: 35, name: "Tactical Smoke",       kind: "DEFEND", armorMin: 18, armorMax: 27, sfxEvent: "enemy_armor_up" },
@@ -466,6 +470,7 @@ window.NCS_ENEMIES = (() => {
     },
     {
       id: "animals_bouncer", name: "Animals Bouncer", faction: "Animals", tier: "NORM", act: 2, augmented: true,
+      portraitAsset: "enemies/animals/portraits/animals_bouncer_enemy_sprite_side-by-side_56x20.json",
       hpBase: 112, hpMin: 96, hpMax: 129, armorBase: 18, armorMin: 14, armorMax: 22,
       xp: 40, eddies: 22, ascii: "( O_O ) [Anim]",
       actions: [
@@ -783,7 +788,7 @@ window.NCS_ENEMIES = (() => {
       id: "wraith_raider", name: "Wraith Raider", aliases: ["Raffen Raider"], faction: "Wraiths", tier: "NORM", act: 2, augmented: false,
       hpBase: 94, hpMin: 80, hpMax: 108, armorBase: 20, armorMin: 16, armorMax: 24,
       xp: 38, eddies: 24, ascii: "{W_R} [Raff]",
-      portraitAsset: "enemies/wraiths/portraits/wraith_m_unit_01_enemy_sprite_full-width_stacked_80x22.json",
+      portraitAsset: "enemies/wraiths/portraits/wraiths_marauder_enemy_sprite_side-by-side_56x20.json",
       actions: [
         { weight: 45, name: "Badlands Carbine", kind: "ATTACK", dmgMin: 7, dmgMax: 11, hits: 2, actionFx: "bullet", sfxEvent: "weapon_smg" },
         { weight: 30, name: "Scrap Plating",    kind: "DEFEND", armorMin: 14, armorMax: 22, sfxEvent: "enemy_armor_up" },
@@ -1325,7 +1330,35 @@ window.NCS_ENEMIES = (() => {
         { weight: 30, name: "Stolen Stim Pack",  kind: "HEAL",   healMin: 10, healMax: 15, armorMin: 6, armorMax: 10, sfxEvent: "enemy_heal" },
         { weight: 25, name: "Scrap Guard",       kind: "DEFEND", armorMin: 12, armorMax: 18, counter: 3, sfxEvent: "enemy_armor_up" }
       ]
+    },
+    // === ACT 3 / DOGTOWN MEGA-BOSSES (Build v23) ===
+    {
+      id: "chimera", name: "Chimera", aliases: ["Militech Chimera", "Chimera Tank"],
+      faction: "Unaffiliated", tier: "BOSS", act: 3, augmented: true, isMachine: true,
+      portraitAsset: "enemies/unaffiliated/chimera_enemy_sprite_full-width_stacked_80x22.json",
+      hpBase: 255, hpMin: 240, hpMax: 270, armorBase: 42, armorMin: 36, armorMax: 48, xp: 340, eddies: 240,
+      actions: [
+        { weight: 28, name: "Twin Autocannon Sweep", kind: "ATTACK", dmgMin: 6, dmgMax: 9, hits: 3, actionFx: "bullet", sfxEvent: "weapon_smg" },
+        { weight: 24, name: "Thermal Laser Beam", kind: "ATTACK", dmgMin: 16, dmgMax: 22, hits: 1, piercing: true, status: "BURN", statusStacks: 2, actionFx: "explode", sfxEvent: "enemy_attack" },
+        { weight: 18, name: "Micro-Missile Barrage", kind: "ATTACK", dmgMin: 14, dmgMax: 19, hits: 1, actionFx: "explode", sfxEvent: "item_frag" },
+        { weight: 16, name: "Reactive Armor Matrix", kind: "DEFEND", armorMin: 22, armorMax: 30, counter: 6, sfxEvent: "enemy_armor_up" },
+        { weight: 14, name: "Core Overdrive", kind: "BUFF", buffDmgMin: 3, buffDmgMax: 5, armorMin: 12, armorMax: 16, sfxEvent: "enemy_buff" }
+      ]
+    },
+    {
+      id: "cerberus", name: "Cerberus", aliases: ["Militech Cerberus", "Cynosure Cerberus"],
+      faction: "Militech", tier: "BOSS", act: 3, augmented: true, isMachine: true,
+      portraitAsset: "enemies/militech/portraits/cerberus_enemy_sprite_full-width_stacked_80x22.json",
+      hpBase: 240, hpMin: 225, hpMax: 255, armorBase: 36, armorMin: 30, armorMax: 42, xp: 330, eddies: 230,
+      actions: [
+        { weight: 28, name: "Blackwall Tendril Pierce", kind: "DAEMON", dmgMin: 15, dmgMax: 20, hits: 1, piercing: true, status: "MALFUNCTION", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
+        { weight: 24, name: "Hydraulic Rip-Claws", kind: "ATTACK", dmgMin: 9, dmgMax: 13, hits: 2, status: "BLEED", statusStacks: 2, actionFx: "blood", sfxEvent: "enemy_attack" },
+        { weight: 18, name: "Cynosure EMP Pulse", kind: "DAEMON", dmgMin: 10, dmgMax: 14, hits: 1, stripArmor: 10, discardCard: 1, status: "SHOCK", statusStacks: 2, actionFx: "shock", sfxEvent: "enemy_daemon_cast" },
+        { weight: 16, name: "Blackwall Armor Lock", kind: "DEFEND", armorMin: 20, armorMax: 28, counter: 5, sfxEvent: "enemy_armor_up" },
+        { weight: 14, name: "Self-Repair Nanites", kind: "HEAL", healMin: 18, healMax: 26, sfxEvent: "enemy_heal" }
+      ]
     }
+
   ];
 
   function getByName(name) {

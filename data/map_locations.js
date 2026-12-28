@@ -17,7 +17,9 @@ window.NCS_MAP_LOCATIONS = (function () {
     "Heywood": { x: 0.465, y: 0.635, zoom: 2.7, label: "HEYWOOD SECTOR" },
     "Santo Domingo": { x: 0.695, y: 0.715, zoom: 2.5, label: "SANTO DOMINGO SECTOR" },
     "Pacifica": { x: 0.355, y: 0.815, zoom: 2.8, label: "PACIFICA / DOGTOWN SECTOR" },
-    "Badlands": { x: 0.825, y: 0.745, zoom: 2.4, label: "BADLANDS PERIMETER" }
+    "Badlands": { x: 0.825, y: 0.745, zoom: 2.4, label: "BADLANDS PERIMETER" },
+    "Corpo Plaza": { x: 0.435, y: 0.515, zoom: 3.1, label: "CORPO PLAZA // ARASAKA TOWER" },
+    "Dogtown": { x: 0.345, y: 0.845, zoom: 3.2, label: "DOGTOWN // COMBAT ZONE" }
   };
 
   const QUESTS = {
@@ -87,7 +89,20 @@ window.NCS_MAP_LOCATIONS = (function () {
     "a2_murkman": { x: 0.8688, y: 0.9217, zoom: 4.2, landmark: "Raffen Tunnel Cave", subDistrict: "Badlands" },
     "a2_glen": { x: 0.4308, y: 0.6614, zoom: 4.8, landmark: "The Glen Rooftop", subDistrict: "The Glen" },
     "a2_beast": { x: 0.452, y: 0.5162, zoom: 4.6, landmark: "Night City Circuit", subDistrict: "Corpo Plaza" },
-    "a2_dogtown": { x: 0.3374, y: 0.8255, zoom: 4.6, landmark: "Dogtown Border / Docks", subDistrict: "Dogtown" }
+    "a2_dogtown": { x: 0.3374, y: 0.8255, zoom: 4.6, landmark: "Dogtown Border / Docks", subDistrict: "Dogtown" },
+    "a3_m1": { x: 0.352, y: 0.848, zoom: 4.8, landmark: "Dogtown EBM Petrochem Stadium", subDistrict: "Dogtown" },
+    "a3_m2": { x: 0.332, y: 0.862, zoom: 4.8, landmark: "Heavy Hearts / Black Sapphire", subDistrict: "Dogtown" },
+    "a3_m3": { x: 0.318, y: 0.884, zoom: 4.8, landmark: "Militech Cynosure Facility", subDistrict: "Dogtown" },
+    "a3_m4": { x: 0.448, y: 0.585, zoom: 4.8, landmark: "Embers // City Center", subDistrict: "Corpo Plaza" },
+    "a3_m5": { x: 0.432, y: 0.508, zoom: 5.0, landmark: "Arasaka Tower // Mikoshi Core", subDistrict: "Corpo Plaza" },
+    "a3_g1": { x: 0.358, y: 0.854, zoom: 4.8, landmark: "Dogtown Stadium Core", subDistrict: "Dogtown" },
+    "a3_g2": { x: 0.215, y: 0.655, zoom: 4.6, landmark: "NCX Orbital Spaceport", subDistrict: "Morro Rock" },
+    "a3_g3": { x: 0.342, y: 0.835, zoom: 4.8, landmark: "Dogtown Convoy Highway", subDistrict: "Dogtown" },
+    "a3_g4": { x: 0.365, y: 0.872, zoom: 4.8, landmark: "Dogtown Longshore Stacks", subDistrict: "Dogtown" },
+    "a3_g5": { x: 0.336, y: 0.842, zoom: 4.8, landmark: "Dogtown Police Precinct", subDistrict: "Dogtown" },
+    "a3_g6": { x: 0.326, y: 0.870, zoom: 4.8, landmark: "Terra Cognita Museum", subDistrict: "Dogtown" },
+    "a3_g7": { x: 0.350, y: 0.858, zoom: 4.8, landmark: "Dogtown Black Market Vault", subDistrict: "Dogtown" },
+    "a3_g8": { x: 0.438, y: 0.518, zoom: 4.8, landmark: "Corpo Plaza Datacenter", subDistrict: "Corpo Plaza" }
   };
 
   function hashSeed(str) {
@@ -117,6 +132,7 @@ window.NCS_MAP_LOCATIONS = (function () {
 
   function resolveDistrict(districtName, act) {
     if (districtName && DISTRICTS[districtName]) return DISTRICTS[districtName];
+    if ((act || 1) >= 3) return DISTRICTS.Dogtown;
     return (act || 1) >= 2 ? DISTRICTS.Badlands : DISTRICTS.Watson;
   }
 

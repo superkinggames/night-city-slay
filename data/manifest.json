@@ -16,7 +16,11 @@
   },
   "districts": {
     "Watson": "ui/watson_top_header_logo_80x12.html",
-    "Japantown": "ui/japantown_top_header_logo_80x12.html"
+    "Japantown": "ui/japantown_top_header_logo_80x12.html",
+    "Pacifica": "hubs/pacifica_hub_location_header_80x14.json",
+    "Corpo Plaza": "hubs/corpo_plaza_logo_hub_location_header_80x14.json",
+    "City Center": "hubs/corpo_plaza_logo_hub_location_header_80x14.json",
+    "Dogtown": "hubs/dogtown_hub_location_header_80x14.json"
   },
   "hubs": {
     "V's Apartment": {
@@ -43,6 +47,26 @@
       "header": "hubs/sunset_motel02_hub_location_header_80x14.json",
       "sprite": "hubs/sunset_motel_hub_location_scene_enemy_sprite_full-width_stacked_80x22.json",
       "desc": "Act 2 Badlands Safehouse \u2014 Rest & Mobile Gun Store."
+    },
+    "Afterlife": {
+      "header": "hubs/afterlife_hub_location_header_80x14.json",
+      "sprite": "hubs/afterlife_hub_location_sprite_80x22.json",
+      "desc": "Act 3 Legend HQ \u2014 Silverhand Drink (+10 MHP & Full Heal), Rogue's Intel (-2\u2605 Heat) & Legend Armory."
+    },
+    "Embers": {
+      "header": "hubs/embers_hub_location_header_80x14.json",
+      "sprite": "hubs/embers_hub_location_sprite_80x22.json",
+      "desc": "Point of No Return \u2014 Full Heal, +1 Max RAM Finale Prep, Dual Workbench Upgrade & Relic Stabilizer."
+    },
+    "Dogtown Black Market": {
+      "header": "hubs/blackmarket_hub_location_header_80x14.json",
+      "sprite": "hubs/dogtown_blackmarket_hub_location_sprite_80x22.json",
+      "desc": "Dogtown Stadium Black Market \u2014 Rare/Iconic Weapons, Apparel, Ultimate Quick Hacks & Chrome."
+    },
+    "Dogtown Stadium": {
+      "header": "hubs/dogtown_hub_location_header_80x14.json",
+      "sprite": "hubs/dogtown_stadium_hub_location_sprite_80x22.json",
+      "desc": "Dogtown Safe Zone \u2014 Recovery, Heat Cooling & BARGHEST Supply."
     }
   },
   "audio": {
@@ -201,7 +225,9 @@
       "enemies/scavengers/portraits/scav_m_unit_04_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/scavengers/portraits/scav_m_unit_05_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/scavengers/portraits/scav_f_unit_06_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/scavengers/portraits/scav_m_unit_07_enemy_sprite_full-width_stacked_80x22.json"
+      "enemies/scavengers/portraits/scav_m_unit_07_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/scavengers/portraits/scavenger_rat_enemy_sprite_side-by-side_56x20.json",
+      "enemies/scavengers/portraits/scavenger_vulture_enemy_sprite_side-by-side_56x20.json"
     ],
     "Maelstrom": [
       "enemies/maelstrom/portraits/maelstrom_01_enemy_sprite_full-width_stacked_80x22.json",
@@ -214,7 +240,9 @@
       "enemies/maelstrom/portraits/maestrom_m_unit_12_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/maelstrom/portraits/maestrom_m_unit_13_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/maelstrom/portraits/maestrom_m_unit_14_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/maelstrom/portraits/maestrom_m_unit_15_enemy_sprite_full-width_stacked_80x22.json"
+      "enemies/maelstrom/portraits/maestrom_m_unit_15_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/maelstrom/portraits/maelstrom_fiend_enemy_sprite_side-by-side_56x20.json",
+      "enemies/maelstrom/portraits/maelstrom_goon_enemy_sprite_side-by-side_56x20.json"
     ],
     "Tyger Claws": [
       "enemies/tyger_claws/portraits/tyger_portrait_f_01_enemy_sprite_full-width_stacked_80x22.json",
@@ -225,13 +253,17 @@
       "enemies/tyger_claws/portraits/tyger_clows_elite_10_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/tyger_claws/portraits/tyger_claw_m_unit_11_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/tyger_claws/portraits/tyger_claws_m_unit_12_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/tyger_claws/portraits/tyger_claws_f_unit_13_enemy_sprite_full-width_stacked_80x22.json"
+      "enemies/tyger_claws/portraits/tyger_claws_f_unit_13_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/tyger_claws/portraits/tyger_claws_fang_enemy_sprite_side-by-side_56x20.json",
+      "enemies/tyger_claws/portraits/tyger_claws_thug_enemy_sprite_side-by-side_56x20.json"
     ],
     "Militech": [
       "enemies/militech/portraits/militech_m_unit_01_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/militech/portraits/militech_m_unit_02_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/militech/portraits/militech_m_unit_03_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/militech/portraits/security_turret_01_enemy_sprite_full-width_stacked_80x22.json"
+      "enemies/militech/portraits/security_turret_01_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/militech/portraits/cerberus_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/militech/portraits/militech_infantry_scout_enemy_sprite_side-by-side_56x20.json"
     ],
     "Arasaka": [
       "enemies/arasaka/portraits/arasaka_unit_01_enemy_sprite_full-width_stacked_80x22.json",
@@ -243,7 +275,9 @@
       "enemies/arasaka/portraits/arasaka_soldier_10_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/arasaka/portraits/arasaka_soldier_11_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/arasaka/portraits/arasaka_soldier_12_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/arasaka/portraits/arasaka_unit_10_enemy_sprite_full-width_stacked_80x22.json"
+      "enemies/arasaka/portraits/arasaka_unit_10_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/arasaka/portraits/arasaka_elite_spec-ops_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/arasaka/portraits/arasaka_guard_enemy_sprite_side-by-side_56x20.json"
     ],
     "6th Street": [
       "enemies/6th_street/portraits/6th_street_m_unit_01_enemy_sprite_full-width_stacked_80x22.json",
@@ -258,7 +292,8 @@
       "enemies/animals/portraits/animals_f_unit_01_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/animals/portraits/animals_m_elite_unit_02_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/animals/portraits/animals_jackhammer_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/animals/portraits/animals_ogre_enemy_sprite_full-width_stacked_80x22.json"
+      "enemies/animals/portraits/animals_ogre_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/animals/portraits/animals_bouncer_enemy_sprite_side-by-side_56x20.json"
     ],
     "Kang Tao": [
       "enemies/kang_tao/portraits/kang_tao_m_unit_01_enemy_sprite_full-width_stacked_80x22.json",
@@ -284,11 +319,13 @@
       "enemies/wraiths/portraits/wraith_f_unit_01_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/wraiths/portraits/wraiths_hunter_enemy_sprite_full-width_stacked_80x22.json",
       "enemies/wraiths/portraits/wraiths_devil_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/wraiths/portraits/wraiths_goliath_enemy_sprite_full-width_stacked_80x22.json"
+      "enemies/wraiths/portraits/wraiths_goliath_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/wraiths/portraits/wraiths_marauder_enemy_sprite_side-by-side_56x20.json"
     ],
     "Unaffiliated": [
       "enemies/unaffiliated/the_twins_enemy_sprite_full-width_stacked_80x22.json",
-      "enemies/unaffiliated/rogue_delamain_core_enemy_sprite_full-width_stacked_80x22.json"
+      "enemies/unaffiliated/rogue_delamain_core_enemy_sprite_full-width_stacked_80x22.json",
+      "enemies/unaffiliated/chimera_enemy_sprite_full-width_stacked_80x22.json"
     ],
     "Voodoo Boys": [
       "enemies/voodoo_boys/portraits/voodoo_boys_malfini_enemy_sprite_full-width_stacked_80x22.json",

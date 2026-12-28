@@ -435,6 +435,55 @@ window.NCS_CATALOG = (() => {
   const ACT2_VEHICLE_QUESTS = ACT2_SIDE_GIGS.filter(q => q.rewardVehicle || q.rewardVehicles);
 
   // --------------------------------------------------------------------------
+  // 6B. FULL ACT 3 CAMPAIGN — DOGTOWN & ARASAKA TOWER ENDGAME (5 MAIN + 8 GIGS)
+  // --------------------------------------------------------------------------
+  const ACT3_MAIN_QUESTS = [
+    {
+      id: "a3_m1", act: 3, name: "1. Dog Eat Dog", location: "Dogtown Stadium", district: "Dogtown",
+      faction: "BARGHEST", secondaryFaction: "Unaffiliated", battlesMin: 4, battlesMax: 5,
+      elite: "BARGHEST Enforcer", boss: "Chimera",
+      rewardEddies: 320, rewardCard: "Hawk", allHubsAllowed: true, pickCount: 2
+    },
+    {
+      id: "a3_m2", act: 3, name: "2. You Know My Name", location: "Black Sapphire", district: "Dogtown",
+      faction: "BARGHEST", battlesMin: 4, battlesMax: 6,
+      elite: "BARGHEST Enforcer", boss: "Colonel Kurt Hansen",
+      rewardEddies: 380, rewardCards: ["Tsunami Rasetsu", "Bald Eagle"], pickCount: 2
+    },
+    {
+      id: "a3_m3", act: 3, name: "3. Somewhat Damaged", location: "Cynosure Facility", district: "Dogtown",
+      faction: "Militech", battlesMin: 4, battlesMax: 6,
+      elite: "Militech Minotaur Mech", boss: "Cerberus",
+      rewardEddies: 420, rewardCards: ["Erebus", "Crowbar (Iconic)"], pickCount: 2
+    },
+    {
+      id: "a3_m4", act: 3, name: "4. Nocturne Op55N1", location: "Embers", district: "Corpo Plaza",
+      faction: "Arasaka", secondaryFaction: "NCPD", battlesMin: 4, battlesMax: 6,
+      elite: "Arasaka Elite Spec-Ops", boss: "MaxTac Officer",
+      rewardEddies: 450, rewardCard: "Pride", allHubsAllowed: true, embersPrep: true, pickCount: 3
+    },
+    {
+      id: "a3_m5", act: 3, name: "5. (Don't Fear) The Reaper", location: "Arasaka Tower", district: "Corpo Plaza",
+      faction: "Arasaka", battlesMin: 5, battlesMax: 7,
+      elite: "Arasaka Juggernaut", boss: "Adam Smasher",
+      rewardEddies: 600, rewardCards: ["Ba Xing Chong", "Caretaker's Spade"],
+      allHubsAllowed: true, pickCount: 3, finalCampaignBoss: true
+    }
+  ];
+
+  const ACT3_SIDE_GIGS = [
+    { id: "a3_g1", act: 3, name: "Firestarter", location: "Dogtown Stadium Core", district: "Dogtown", faction: "BARGHEST", battlesMin: 3, battlesMax: 5, elite: "BARGHEST Enforcer", boss: null, rewardCard: "Fang", rewardEddies: 240 },
+    { id: "a3_g2", act: 3, name: "The Killing Moon", location: "NCX Orbital Spaceport", district: "Pacifica", faction: "Militech", battlesMin: 4, battlesMax: 6, elite: "Militech Minotaur Mech", boss: "Militech Convoy Commander", rewardCard: "Pariah", rewardEddies: 280 },
+    { id: "a3_g3", act: 3, name: "Black Steel in the Hour of Chaos", location: "Dogtown Convoy Highway", district: "Dogtown", faction: "NCPD", secondaryFaction: "BARGHEST", battlesMin: 3, battlesMax: 5, elite: "NCPD Tactical Officer", boss: "MaxTac Officer", rewardCard: "MaxTac Tactical Rig", rewardEddies: 260 },
+    { id: "a3_g4", act: 3, name: "Birds with Broken Wings", location: "Dogtown Stacks", district: "Dogtown", faction: "BARGHEST", battlesMin: 3, battlesMax: 4, elite: "BARGHEST Enforcer", boss: null, rewardCard: "NDI Osprey", rewardEddies: 220 },
+    { id: "a3_g5", act: 3, name: "Gig: Waiting for Dodger", location: "Dogtown Police Precinct", district: "Dogtown", faction: "BARGHEST", battlesMin: 3, battlesMax: 4, elite: "BARGHEST Enforcer", boss: null, rewardCard: "Volkodav", rewardEddies: 210 },
+    { id: "a3_g6", act: 3, name: "Gig: Spy in the Jungle", location: "Terra Cognita Museum", district: "Dogtown", faction: "Scavengers", secondaryFaction: "BARGHEST", battlesMin: 3, battlesMax: 5, elite: "Scav Ripper", boss: "Scav Powerplant Boss", rewardCards: ["Rook", "Pizdets"], rewardEddies: 230 },
+    { id: "a3_g7", act: 3, name: "Gig: Roads to Redemption", location: "Dogtown Black Market Vault", district: "Dogtown", faction: "BARGHEST", battlesMin: 3, battlesMax: 5, elite: "BARGHEST Enforcer", boss: null, rewardCard: "Hercules 3AX", rewardEddies: 250 },
+    { id: "a3_g8", act: 3, name: "Arasaka Counter-Intel Raid", location: "Corpo Plaza Datacenter", district: "Corpo Plaza", faction: "Arasaka", battlesMin: 3, battlesMax: 5, elite: "Arasaka Elite Spec-Ops", boss: "Arasaka Strike Commander", rewardCard: "Yorinobu's Corporate Coat", rewardEddies: 270 }
+  ];
+
+
+  // --------------------------------------------------------------------------
   // 7. LOOKUP & DRAFT ROLL HELPERS
   // --------------------------------------------------------------------------
   function listBeltItemNames() {
@@ -676,11 +725,15 @@ window.NCS_CATALOG = (() => {
   }
 
   function getMainQuests(act) {
-    return (act === 2) ? ACT2_MAIN_QUESTS : MAIN_QUESTS;
+    if (act === 3) return ACT3_MAIN_QUESTS;
+    if (act === 2) return ACT2_MAIN_QUESTS;
+    return MAIN_QUESTS;
   }
 
   function getSideGigs(act) {
-    return (act === 2) ? ACT2_SIDE_GIGS : SIDE_GIGS;
+    if (act === 3) return ACT3_SIDE_GIGS;
+    if (act === 2) return ACT2_SIDE_GIGS;
+    return SIDE_GIGS;
   }
 
   function rollWeaponStock(count, act) {
@@ -791,6 +844,7 @@ window.NCS_CATALOG = (() => {
     "sir john phallustiff": "weapons/blunt/sir_john_phallustiff_runner_v_emblem_22x16.json",
     "guts": "weapons/firearms/guts_runner_v_emblem_22x16.json",
     "mox": "weapons/firearms/mox_runner_v_emblem_22x16.json",
+    "tsunami rasetsu": "weapons/firearms/tsunami_rasetsu_runner_v_emblem_22x16.json",
 
     // All 12 Clothing Cards
     "edgerunner jacket": "clothes/edgerunner_jacket_01_runner_v_emblem_22x16.json",
@@ -805,23 +859,23 @@ window.NCS_CATALOG = (() => {
     "johnny's aviators": "clothes/johnny_s_aviators_runner_v_emblem_22x16.json",
     "silverhand's leather vest": "clothes/silverhand_s_leather_vest_runner_v_emblem_22x16.json",
     "replica of johnny's samurai jacket": "clothes/replica_of_johnny_s_samurai_jacket_runner_v_emblem_22x16.json",
-    // 16 New Expanded Apparel Cards (mapped cleanly to closest uploaded 22x16 clothes sprites until bespoke art uploaded)
-    "nomad duster": "clothes/edgerunner_jacket_01_runner_v_emblem_22x16.json",
-    "maelstrom chrome vest": "clothes/arasaka_tactical_vest_runner_v_emblem_22x16.json",
-    "tyger claw oni mask": "clothes/kiroshi_visor_01_runner_v_emblem_22x16.json",
-    "kevlar cargo pants": "clothes/reinforced_exo-jacks_runner_v_emblem_22x16.json",
-    "badlands dust-goggles": "clothes/johnny_s_aviators_runner_v_emblem_22x16.json",
-    "6th street flak harness": "clothes/arasaka_tactical_vest_runner_v_emblem_22x16.json",
-    "wraiths spiked jacket": "clothes/silverhand_s_leather_vest_runner_v_emblem_22x16.json",
-    "voodoo boys net-hood": "clothes/netrunner_suit_01_runner_v_emblem_22x16.json",
-    "valentinos gold blazer": "clothes/semurai_crystaljock_bomber_runner_v_emblem_22x16.json",
-    "arasaka cyber-mesh shirt": "clothes/netrunner_suit_01_runner_v_emblem_22x16.json",
-    "militech exo-greaves": "clothes/militech_combat_boots_runner_v_emblem_22x16.json",
-    "kang tao smart-weave suit": "clothes/netrunner_suit_01_runner_v_emblem_22x16.json",
-    "david's edgerunner jacket": "clothes/edgerunner_jacket_01_runner_v_emblem_22x16.json",
-    "maxtac tactical rig": "clothes/arasaka_tactical_vest_runner_v_emblem_22x16.json",
-    "yorinobu's corporate coat": "clothes/replica_of_johnny_s_samurai_jacket_runner_v_emblem_22x16.json",
-    "mox neon corset": "clothes/trauma_synth-vest_runner_v_emblem_22x16.json",
+    // 16 Bespoke Expanded Apparel Cards (28 / 28 unique uploaded 22x16 sprites)
+    "nomad duster": "clothes/nomad_duster_runner_v_emblem_22x16.json",
+    "maelstrom chrome vest": "clothes/maelstrom_chrome_vest_runner_v_emblem_22x16.json",
+    "tyger claw oni mask": "clothes/tyger_claw_oni_mask_runner_v_emblem_22x16.json",
+    "kevlar cargo pants": "clothes/kevlar_cargo_pants_runner_v_emblem_22x16.json",
+    "badlands dust-goggles": "clothes/badlands_dust-goggles_runner_v_emblem_22x16.json",
+    "6th street flak harness": "clothes/6th_street_flak_harness_runner_v_emblem_22x16.json",
+    "wraiths spiked jacket": "clothes/wraiths_spiked_jacket_runner_v_emblem_22x16.json",
+    "voodoo boys net-hood": "clothes/voodoo_boys_net-hood_runner_v_emblem_22x16.json",
+    "valentinos gold blazer": "clothes/valentinos_gold_blazer_runner_v_emblem_22x16.json",
+    "arasaka cyber-mesh shirt": "clothes/arasaka_cyber-mesh_shirt_runner_v_emblem_22x16.json",
+    "militech exo-greaves": "clothes/militech_exo-greaves_runner_v_emblem_22x16.json",
+    "kang tao smart-weave suit": "clothes/kang_tao_smart-weave_suit_runner_v_emblem_22x16.json",
+    "david's edgerunner jacket": "clothes/david_s_edgerunner_jacket_runner_v_emblem_22x16.json",
+    "maxtac tactical rig": "clothes/maxtac_tactical_rig_runner_v_emblem_22x16.json",
+    "yorinobu's corporate coat": "clothes/yorinobu_s_corporate_coat_runner_v_emblem_22x16.json",
+    "mox neon corset": "clothes/mox_neon_corset_runner_v_emblem_22x16.json",
 
     // All 17 Quick Hacks
     "ping": "quickhacks/ping_runner_v_emblem_22x16.json",
@@ -873,6 +927,8 @@ window.NCS_CATALOG = (() => {
     ACT2_MAIN_QUESTS,
     ACT2_SIDE_GIGS,
     ACT2_VEHICLE_QUESTS,
+    ACT3_MAIN_QUESTS,
+    ACT3_SIDE_GIGS,
     getMainQuests,
     getSideGigs,
     rollWeaponStock,
