@@ -140,15 +140,15 @@
     },
     {
       "id": "victory_fanfare_drums",
-      "name": "Victory & Fanfare 8-Bit Drums",
+      "name": "Dark Cyberpunk Victory 8-Bit Drums",
       "file": "victory_fanfare_drums.json",
       "genre": "Victory / Fanfare",
       "tags": [
         "victory",
-        "fanfare",
-        "win",
-        "march",
-        "upbeat"
+        "dark",
+        "cyberpunk",
+        "stomp",
+        "breakbeat"
       ]
     },
     {
@@ -162,6 +162,20 @@
         "game over",
         "funeral",
         "minimal"
+      ]
+    },
+    {
+      "id": "dark_cyberpunk_raid_drums",
+      "name": "Dark Cyberpunk Raid 8-Bit Assault Drums",
+      "file": "dark_cyberpunk_raid_drums.json",
+      "genre": "Dark Cyberpunk Raid",
+      "tags": [
+        "raid",
+        "assault",
+        "cyberpunk",
+        "breach",
+        "maxtac",
+        "combat"
       ]
     }
   ]

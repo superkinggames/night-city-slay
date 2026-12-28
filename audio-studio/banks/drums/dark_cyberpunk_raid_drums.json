@@ -1,0 +1,318 @@
+{
+  "bankId": "dark_cyberpunk_raid_drums",
+  "name": "Dark Cyberpunk Raid 8-Bit Assault Drums",
+  "genre": "Dark Cyberpunk Raid",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "raid_drm_tower_assault",
+      "name": "Arasaka Tower Assault Drive (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        10,
+        12,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ],
+        "cymbal": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "raid_drm_breach_sprint",
+      "name": "Breach-and-Clear 16th Sprint (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        2,
+        6,
+        8,
+        10,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "accents": {
+        "kick": [
+          0,
+          8
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "raid_drm_maxtac_gunfire",
+      "name": "MaxTac Double-Kick Firefight (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        1,
+        4,
+        6,
+        8,
+        9,
+        10,
+        14,
+        15
+      ],
+      "snare": [
+        4,
+        12,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          8
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "cymbal": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "raid_drm_tactical_break",
+      "name": "Tactical Stealth-to-Combat Break (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        6,
+        10
+      ],
+      "snare": [
+        4,
+        12,
+        14
+      ],
+      "hats": [
+        0,
+        1,
+        2,
+        4,
+        6,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        10
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          10,
+          15
+        ]
+      }
+    },
+    {
+      "id": "raid_drm_lockdown_stomp",
+      "name": "Lockdown Heavy Cyber-Stomp (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        3,
+        4,
+        6,
+        8,
+        10,
+        11,
+        12,
+        14
+      ],
+      "cymbal": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "cymbal": [
+          0,
+          8
+        ]
+      }
+    },
+    {
+      "id": "raid_drm_breach_fill",
+      "name": "1-Bar Breach Charge Snare & Crash Fill (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        2,
+        4,
+        8,
+        10,
+        12,
+        14,
+        15
+      ],
+      "snare": [
+        4,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8
+      ],
+      "cymbal": [
+        0,
+        8,
+        12,
+        14,
+        15
+      ],
+      "accents": {
+        "kick": [
+          0,
+          12,
+          15
+        ],
+        "snare": [
+          4,
+          12,
+          14,
+          15
+        ],
+        "cymbal": [
+          12,
+          15
+        ]
+      }
+    }
+  ]
+}
