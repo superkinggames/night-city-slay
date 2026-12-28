@@ -45,7 +45,7 @@ window.NCS_CATALOG = (() => {
   const BASE_DECK = [
     { name: "Edgerunner Jacket", type: "CLOTHING", quality: "Common", cost: 1, block: 5, draw: 1, vfx: "shield", desc: "+5 BLK & Draw 1 card." },
     { name: "Edgerunner Jacket", type: "CLOTHING", quality: "Common", cost: 1, block: 5, draw: 1, vfx: "shield", desc: "+5 BLK & Draw 1 card." },
-    { name: "Militech Combat Boots", type: "CLOTHING", quality: "Common", cost: 1, block: 5, vfx: "shield", desc: "+5 BLK (Tactical Boots)." },
+    { name: "Militech Combat Boots", type: "CLOTHING", slot: "Footwear", quality: "Common", cost: 1, block: 5, thornsDmg: 3, vfx: "shield", desc: "+5 BLK & reflect 3 Thorns DMG to attackers." },
     { name: "Kiroshi Visor", type: "CLOTHING", quality: "Common", cost: 0, block: 2, draw: 1, vfx: "shield", desc: "0R: +2 BLK & Draw 1 card." },
     { name: "Ping", type: "HACK", quality: "Common", cost: 0, aoe: true, status: "PING", stacks: 1, draw: 1, vfx: "hack", desc: "0R: Reveal all enemy intents & Draw 1." },
     { name: "Short Circuit", type: "HACK", quality: "Common", cost: 1, dmg: 7, status: "SHOCK", stacks: 1, actionFx: "shock", vfx: "shock", desc: "7 Shock DMG (+50% vs Machines) & 1 SHOCK." },
@@ -193,26 +193,57 @@ window.NCS_CATALOG = (() => {
     { name: "Kanabo Club", type: "WEAPON", weaponClass: "Blunt", quality: "Uncommon", cost: 2, dmg: 12, hits: 1, block: 3, heavy: true, actionFx: "impact", vfx: "bash", desc: "12 heavy Blunt DMG & +3 BLK." },
     { name: "Electric Baton Gamma", type: "WEAPON", weaponClass: "Blunt", quality: "Rare", cost: 1, dmg: 7, hits: 1, status: "SHOCK", stacks: 2, actionFx: "shock", vfx: "shock", desc: "7 Blunt DMG & 2 SHOCK (+50% vs Machines)." },
 
-    // Clothing Cards (All 12 from CP - MDS)
-    { name: "Netrunner Suit", type: "CLOTHING", quality: "Uncommon", cost: 1, block: 4, nextHackDiscount: 1, vfx: "shield", desc: "+4 BLK; next Quick Hack costs -1 RAM." },
-    { name: "Arasaka Tactical Vest", type: "CLOTHING", quality: "Rare", cost: 2, block: 12, retainBlock: true, vfx: "shield", desc: "+12 BLK & Retain unused Block next turn." },
-    { name: "Reinforced Exo-Jacks", type: "CLOTHING", quality: "Uncommon", cost: 1, block: 6, nextTurnRam: 1, vfx: "shield", desc: "+6 BLK & +1 RAM next turn." },
-    { name: "Optical Camo Cloak", type: "CLOTHING", quality: "Rare", cost: 2, block: 10, dodgeHalf: true, vfx: "shield", desc: "+10 BLK; enemy attacks deal 50% less DMG this turn." },
-    { name: "Trauma Synth-Vest", type: "CLOTHING", quality: "Uncommon", cost: 1, block: 7, healBelowHalf: 4, vfx: "shield", desc: "+7 BLK; if HP < 50%, heal +4 HP." },
-    { name: "SEMURAI crystaljock bomber", type: "CLOTHING", quality: "Rare", cost: 1, block: 8, vfx: "shield", desc: "+8 BLK; next Weapon played deals +3 DMG." },
-    { name: "Johnny's Aviators", type: "CLOTHING", quality: "Iconic", cost: 1, block: 6, draw: 1, vfx: "shield", desc: "+6 BLK & Draw 1 (Iconic Shade)." },
-    { name: "Silverhand's Leather Vest", type: "CLOTHING", quality: "Iconic", cost: 2, block: 10, retainBlock: true, vfx: "shield", desc: "+10 BLK & Retain unused Block." },
-    { name: "Replica of Johnny's Samurai jacket", type: "CLOTHING", quality: "Iconic", cost: 2, block: 12, nextTurnRam: 1, vfx: "shield", desc: "+12 BLK & +1 RAM next turn." },
+    // Clothing Cards (All 28 from CP - MDS — supports 5-Tier Quality Scaling Common -> Epic + Iconic)
+    // Original 12 Apparel Items (fully wired incl. Thorns, Firepower, Counter-Attack)
+    { name: "Edgerunner Jacket", type: "CLOTHING", slot: "Outerwear", quality: "Common", cost: 1, block: 5, draw: 1, vfx: "shield", desc: "+5 BLK & Draw 1 card.", upgradeDesc: "+8 BLK & Draw 1 card." },
+    { name: "Militech Combat Boots", type: "CLOTHING", slot: "Footwear", quality: "Common", cost: 1, block: 5, thornsDmg: 3, vfx: "shield", desc: "+5 BLK & reflect 3 Thorns DMG to attackers.", upgradeDesc: "+7 BLK & reflect 5 Thorns DMG." },
+    { name: "Kiroshi Visor", type: "CLOTHING", slot: "Headwear", quality: "Common", cost: 0, block: 2, draw: 1, vfx: "shield", desc: "0R: +2 BLK & Draw 1 card.", upgradeDesc: "0R: +4 BLK & Draw 1 card." },
+    { name: "Netrunner Suit", type: "CLOTHING", slot: "Innerwear", quality: "Uncommon", cost: 1, block: 4, nextHackDiscount: 1, vfx: "shield", desc: "+4 BLK; next Quick Hack costs -1 RAM.", upgradeDesc: "+6 BLK; next Quick Hack costs -2 RAM." },
+    { name: "Arasaka Tactical Vest", type: "CLOTHING", slot: "Outerwear", quality: "Rare", cost: 2, block: 12, retainBlock: true, vfx: "shield", desc: "+12 BLK & Retain unused Block next turn.", upgradeDesc: "+16 BLK & Retain unused Block." },
+    { name: "Reinforced Exo-Jacks", type: "CLOTHING", slot: "Footwear", quality: "Uncommon", cost: 1, block: 6, nextTurnRam: 1, vfx: "shield", desc: "+6 BLK & +1 RAM next turn.", upgradeDesc: "+9 BLK & +1 RAM next turn." },
+    { name: "Optical Camo Cloak", type: "CLOTHING", slot: "Outerwear", quality: "Rare", cost: 2, block: 10, dodgeHalf: true, vfx: "shield", desc: "+10 BLK; enemy attacks deal 50% less DMG this turn.", upgradeDesc: "+14 BLK & 50% Dodge." },
+    { name: "Trauma Synth-Vest", type: "CLOTHING", slot: "Outerwear", quality: "Uncommon", cost: 1, block: 7, healBelowHalf: 4, vfx: "shield", desc: "+7 BLK; if HP < 50%, heal +4 HP.", upgradeDesc: "+10 BLK; heal +6 HP below 50%." },
+    { name: "SEMURAI crystaljock bomber", type: "CLOTHING", slot: "Outerwear", quality: "Rare", cost: 1, block: 8, nextWpnBonusDmg: 3, vfx: "shield", desc: "+8 BLK; next Weapon played deals +3 DMG.", upgradeDesc: "+11 BLK; next Weapon +4 DMG." },
+    { name: "Johnny's Aviators", type: "CLOTHING", slot: "Headwear", quality: "Iconic", cost: 1, block: 6, combatFirepower: 1, draw: 1, vfx: "shield", desc: "+6 BLK, Draw 1 & +1 Firepower (+1 DMG all combat).", upgradeDesc: "+8 BLK & +2 Firepower." },
+    { name: "Silverhand's Leather Vest", type: "CLOTHING", slot: "Outerwear", quality: "Iconic", cost: 2, block: 10, retainBlock: true, counterDmg: 8, vfx: "shield", desc: "+10 BLK, Retain Block & Counter-Attack 8 DMG when struck.", upgradeDesc: "+14 BLK & Counter-Attack 12 DMG." },
+    { name: "Replica of Johnny's Samurai jacket", type: "CLOTHING", slot: "Outerwear", quality: "Iconic", cost: 2, block: 12, combatFirepower: 1, nextTurnRam: 1, vfx: "shield", desc: "+12 BLK, +1 Firepower & +1 RAM next turn.", upgradeDesc: "+16 BLK, +2 Firepower & +1 RAM next turn." },
 
-    // Quick Hacks (Full CP - MDS suite)
-    { name: "Contagion", type: "HACK", quality: "Rare", cost: 2, aoe: true, dmg: 3, status: "CONTAGION", stacks: 3, actionFx: "shock", vfx: "contagion", desc: "All foes: 3 DMG & 3 CONTAGION (spreads on kill)." },
-    { name: "Synapse Burnout", type: "HACK", quality: "Rare", cost: 2, dmg: 12, refundOnKill: 2, actionFx: "shock", vfx: "hack", desc: "12 Neural DMG; refund +2 RAM on kill." },
-    { name: "Cyberware Malfunction", type: "HACK", quality: "Uncommon", cost: 1, stripArmor: 10, status: "MALFUNCTION", stacks: 2, actionFx: "shock", vfx: "shock", desc: "Strip 10 ARM & apply 2 MALFUNCTION." },
-    { name: "Sonic Shock", type: "HACK", quality: "Uncommon", cost: 1, cancelBuff: true, stripArmor: 4, vfx: "hack", desc: "Silence enemy Buff/Heal & Strip 4 ARM." },
-    { name: "Memory Wipe", type: "HACK", quality: "Rare", cost: 2, cancelIntent: true, draw: 1, vfx: "hack", desc: "Cancel target enemy's current intent & Draw 1." },
-    { name: "Request Backup", type: "HACK", quality: "Uncommon", cost: 1, cancelIntent: true, nextTurnRam: 2, vfx: "hack", desc: "Disrupt enemy comms (cancel intent) & +2 RAM next turn." },
-    { name: "Bait", type: "HACK", quality: "Common", cost: 0, stripArmor: 4, draw: 1, vfx: "hack", desc: "0R: Strip 4 ARM & Draw 1 card." },
-    { name: "Detonate Grenade", type: "HACK", quality: "Iconic", cost: 3, aoe: true, dmg: 22, nextHackDiscount: 2, actionFx: "explode", vfx: "burn", desc: "22 AoE DMG to all foes; next Quick Hack -2 RAM." },
+    // 16 New Expanded Night City Apparel Cards (Build v22)
+    { name: "Nomad Duster", type: "CLOTHING", slot: "Outerwear", quality: "Common", cost: 1, block: 5, cleanseDebuff: 1, vfx: "shield", desc: "+5 BLK & cleanse 1 debuff stack on V.", upgradeDesc: "+8 BLK, cleanse 2 debuffs & Draw 1." },
+    { name: "Maelstrom Chrome Vest", type: "CLOTHING", slot: "Outerwear", quality: "Common", cost: 1, block: 6, thornsDmg: 4, vfx: "shield", desc: "+6 BLK & reflect 4 Thorns DMG to attackers.", upgradeDesc: "+9 BLK & reflect 6 Thorns DMG." },
+    { name: "Tyger Claw Oni Mask", type: "CLOTHING", slot: "Headwear", quality: "Common", cost: 1, block: 3, nextWpnCritBonus: 0.15, vfx: "shield", desc: "+3 BLK; next Weapon gains +15% Crit Chance.", upgradeDesc: "+5 BLK; next Weapon gains +25% Crit." },
+    { name: "Kevlar Cargo Pants", type: "CLOTHING", slot: "Legs", quality: "Common", cost: 1, block: 5, retainBlock: true, vfx: "shield", desc: "+5 BLK & Retain unused Block next turn.", upgradeDesc: "+8 BLK, Retain Block & Draw 1." },
+    { name: "Badlands Dust-Goggles", type: "CLOTHING", slot: "Face", quality: "Common", cost: 0, block: 2, draw: 1, cleanseDebuff: 1, vfx: "shield", desc: "0R: +2 BLK, Draw 1 & cleanse 1 debuff.", upgradeDesc: "0R: +4 BLK, Draw 1 & cleanse 2 debuffs." },
+    { name: "6th Street Flak Harness", type: "CLOTHING", slot: "Outerwear", quality: "Common", cost: 2, block: 9, thornsDmg: 2, retainBlock: true, vfx: "shield", desc: "+9 BLK, Retain Block & reflect 2 Thorns DMG.", upgradeDesc: "+13 BLK, Retain Block & 4 Thorns." },
+    { name: "Wraiths Spiked Jacket", type: "CLOTHING", slot: "Outerwear", quality: "Uncommon", cost: 1, block: 6, combatFirepower: 1, thornsDmg: 3, vfx: "shield", desc: "+6 BLK, +1 Firepower & reflect 3 Thorns DMG.", upgradeDesc: "+9 BLK, +2 Firepower & 5 Thorns." },
+    { name: "Voodoo Boys Net-Hood", type: "CLOTHING", slot: "Headwear", quality: "Uncommon", cost: 1, block: 4, nextHackDiscount: 1, nextHackBonusDmg: 3, vfx: "shield", desc: "+4 BLK; next Quick Hack costs -1R & deals +3 DMG.", upgradeDesc: "+6 BLK; next Hack -1R & +6 DMG." },
+    { name: "Valentinos Gold Blazer", type: "CLOTHING", slot: "Outerwear", quality: "Uncommon", cost: 1, block: 7, nextWpnCritBonus: 0.20, draw: 1, vfx: "shield", desc: "+7 BLK, Draw 1 & next Weapon +20% Crit.", upgradeDesc: "+10 BLK, Draw 1 & +30% Crit." },
+    { name: "Arasaka Cyber-Mesh Shirt", type: "CLOTHING", slot: "Innerwear", quality: "Uncommon", cost: 1, block: 5, nextTurnRam: 1, cleanseDebuff: 1, vfx: "shield", desc: "+5 BLK, +1 RAM next turn & cleanse 1 debuff.", upgradeDesc: "+8 BLK, +1 RAM & cleanse 2 debuffs." },
+    { name: "Militech Exo-Greaves", type: "CLOTHING", slot: "Legs", quality: "Uncommon", cost: 2, block: 9, counterDmg: 5, vfx: "shield", desc: "+9 BLK & Counter-Attack 5 DMG when struck.", upgradeDesc: "+13 BLK & Counter-Attack 8 DMG." },
+    { name: "Kang Tao Smart-Weave Suit", type: "CLOTHING", slot: "Innerwear", quality: "Rare", cost: 1, block: 7, nextWpnBonusDmg: 3, nextHackDiscount: 1, vfx: "shield", desc: "+7 BLK; next Weapon +3 DMG & next Hack -1R.", upgradeDesc: "+10 BLK; next Weapon +5 DMG & Hack -1R." },
+    { name: "David's Edgerunner Jacket", type: "CLOTHING", slot: "Outerwear", quality: "Iconic", cost: 2, block: 12, nextTurnRam: 1, draw: 2, vfx: "shield", desc: "+12 BLK, Draw 2 cards & +1 RAM next turn.", upgradeDesc: "+16 BLK, Draw 2 & +2 RAM next turn." },
+    { name: "MaxTac Tactical Rig", type: "CLOTHING", slot: "Outerwear", quality: "Iconic", cost: 2, block: 16, retainBlock: true, thornsDmg: 6, vfx: "shield", desc: "+16 BLK, Retain Block & reflect 6 Thorns DMG.", upgradeDesc: "+20 BLK, Retain Block & 9 Thorns." },
+    { name: "Yorinobu's Corporate Coat", type: "CLOTHING", slot: "Outerwear", quality: "Iconic", cost: 1, block: 10, nextTurnRam: 1, nextHackDiscount: 2, vfx: "shield", desc: "+10 BLK, +1 RAM next turn & next Hack -2R.", upgradeDesc: "+14 BLK, +1 RAM & next Hack -3R." },
+    { name: "Mox Neon Corset", type: "CLOTHING", slot: "Innerwear", quality: "Iconic", cost: 1, block: 8, nextWpnBonusDmg: 4, nextWpnCritBonus: 0.25, vfx: "shield", desc: "+8 BLK; next Weapon gains +4 DMG & +25% Crit.", upgradeDesc: "+11 BLK; next Weapon +6 DMG & +35% Crit." },
+
+    // Quick Hacks (All 17 CP - MDS Programs — scaled across Common / Uncommon / Rare / Epic + Iconic!)
+    { name: "Short Circuit", type: "HACK", quality: "Common", cost: 1, dmg: 7, status: "SHOCK", stacks: 1, actionFx: "shock", vfx: "shock", desc: "7 Shock DMG (+50% vs Machines) & 1 SHOCK.", upgradeDesc: "10 Shock DMG & 2 SHOCK." },
+    { name: "Overheat", type: "HACK", quality: "Common", cost: 1, dmg: 3, status: "BURN", stacks: 3, actionFx: "explode", vfx: "burn", desc: "3 DMG & apply 3 BURN.", upgradeDesc: "6 DMG & apply 5 BURN." },
+    { name: "Reboot Optics", type: "HACK", quality: "Common", cost: 1, status: "BLIND", stacks: 1, actionFx: "shock", vfx: "hack", desc: "Apply BLIND (-50% enemy attack DMG).", upgradeDesc: "Apply 2 BLIND & Strip 4 ARM." },
+    { name: "Ping", type: "HACK", quality: "Common", cost: 0, aoe: true, status: "PING", stacks: 1, draw: 1, vfx: "hack", desc: "0R: Reveal all enemy intents & Draw 1.", upgradeDesc: "0R: Reveal all intents, Draw 2 & next Hack -1R." },
+    { name: "Contagion", type: "HACK", quality: "Rare", cost: 2, aoe: true, dmg: 3, status: "CONTAGION", stacks: 3, actionFx: "shock", vfx: "contagion", desc: "All foes: 3 DMG & 3 CONTAGION (spreads on kill).", upgradeDesc: "All foes: 5 DMG & 5 CONTAGION." },
+    { name: "Synapse Burnout", type: "HACK", quality: "Rare", cost: 2, dmg: 12, refundOnKill: 2, actionFx: "shock", vfx: "hack", desc: "12 Neural DMG; refund +2 RAM on kill.", upgradeDesc: "16 Neural DMG; refund +3 RAM on kill." },
+    { name: "Cyberware Malfunction", type: "HACK", quality: "Uncommon", cost: 1, stripArmor: 10, status: "MALFUNCTION", stacks: 2, actionFx: "shock", vfx: "shock", desc: "Strip 10 ARM & apply 2 MALFUNCTION.", upgradeDesc: "Strip 16 ARM & apply 3 MALFUNCTION." },
+    { name: "Sonic Shock", type: "HACK", quality: "Uncommon", cost: 1, cancelBuff: true, stripArmor: 4, vfx: "hack", desc: "Silence enemy Buff/Heal & Strip 4 ARM.", upgradeDesc: "0R: Silence Buff/Heal & Strip 8 ARM." },
+    { name: "Memory Wipe", type: "HACK", quality: "Rare", cost: 2, cancelIntent: true, draw: 1, vfx: "hack", desc: "Cancel target enemy's current intent & Draw 1.", upgradeDesc: "1R: Cancel intent & Draw 2." },
+    { name: "Request Backup", type: "HACK", quality: "Uncommon", cost: 1, cancelIntent: true, nextTurnRam: 2, vfx: "hack", desc: "Disrupt enemy comms (cancel intent) & +2 RAM next turn.", upgradeDesc: "Cancel intent & +3 RAM next turn." },
+    { name: "Cripple Movement", type: "HACK", quality: "Common", cost: 1, status: "ROOT", stacks: 1, cancelMelee: true, rootKillHeal: 6, rootKillRam: 1, actionFx: "shock", vfx: "hack", desc: "Root target (cancels melee/charge); killing rooted foe heals +6 HP & +1 RAM.", upgradeDesc: "Also strips 4 ARM; heals 10 HP on kill." },
+    { name: "Weapon Glitch", type: "HACK", quality: "Uncommon", cost: 1, status: "JAMMED", stacks: 1, jamAtkPenalty: 4, actionFx: "shock", vfx: "shock", desc: "Jam weapon (-4 ATK & disables multi-hit); Firearms gain +20% Crit vs target.", upgradeDesc: "Jams for 2 turns; weapon explodes for 8 DMG." },
+    { name: "Bait", type: "HACK", quality: "Common", cost: 0, stripArmor: 4, draw: 1, vfx: "hack", desc: "0R: Strip 4 ARM & Draw 1 card.", upgradeDesc: "Strip 8 ARM & Draw 1 card." },
+    { name: "Detonate Grenade", type: "HACK", quality: "Iconic", cost: 3, aoe: true, dmg: 22, nextHackDiscount: 2, actionFx: "explode", vfx: "burn", desc: "22 AoE DMG to all foes; next Quick Hack -2 RAM.", upgradeDesc: "30 AoE DMG; next Quick Hack costs 0 RAM." },
+    { name: "Cyberpsychosis", type: "HACK", quality: "Iconic", cost: 3, status: "PSYCHOSIS", stacks: 2, psychosisMult: 1.4, actionFx: "shock", vfx: "hack", desc: "Force enemy to attack its own allies at +40% DMG for 2 turns (or self if alone).", upgradeDesc: "+75% DMG; if alone hits self twice." },
+    { name: "Suicide", type: "HACK", quality: "Iconic", cost: 3, suicideHack: true, bossDmg: 45, healPct: 0.15, actionFx: "explode", vfx: "burn", desc: "Non-Boss shoots self for 2x its attack DMG (45 DMG to Boss); Heal 15% Max HP.", upgradeDesc: "Heal 25% Max HP; 60 DMG to Boss." },
+    { name: "System Collapse", type: "HACK", quality: "Iconic", cost: 4, collapseThreshold: 0.45, bossDmg: 40, cancelIntent: true, exhaust: true, actionFx: "shock", vfx: "shock", desc: "Silently neutralize non-Boss below 45% HP (or 40 DMG & Stun Boss); Exhausts.", upgradeDesc: "Threshold 60% HP; 55 DMG to Boss." },
 
     // Iconic Weapons (Boss / Elite Restricted Random Pool + Quest Rewards)
     { name: "Fenrir", type: "WEAPON", weaponClass: "Firearms", quality: "Iconic", cost: 1, dmg: 4, hits: 3, status: "SHOCK", stacks: 2, bulletSweep: "smg", actionFx: "bullet", vfx: "shock", desc: "3x4 SMG sweep; apply 2 SHOCK." },
@@ -425,45 +456,221 @@ window.NCS_CATALOG = (() => {
     return partial ? { ...partial } : null;
   }
 
+  // Merge all 172 uploaded CP - MDS weapons from data/weapons_catalog.js into REWARD_POOL
+  (function mergeExtendedWeapons() {
+    if (!window.NCS_WEAPONS || !Array.isArray(window.NCS_WEAPONS.LIST)) return;
+    const existing = new Set(REWARD_POOL.map(c => String(c.name || "").toLowerCase()));
+    window.NCS_WEAPONS.LIST.forEach(w => {
+      const low = String(w.name || "").toLowerCase();
+      if (!existing.has(low)) {
+        REWARD_POOL.push({ ...w });
+        existing.add(low);
+      } else {
+        const match = REWARD_POOL.find(c => String(c.name || "").toLowerCase() === low);
+        if (match) {
+          if (!match.spriteAsset && w.spriteAsset) match.spriteAsset = w.spriteAsset;
+          if (!match.upgradeDesc && w.upgradeDesc) match.upgradeDesc = w.upgradeDesc;
+          if (!match.subType && w.subType) match.subType = w.subType;
+          if (!match.source && w.source) match.source = w.source;
+          if (!match.actTier && w.actTier) match.actTier = w.actTier;
+        }
+      }
+    });
+  })();
+
+  // --------------------------------------------------------------------------
+  // QUALITY TIER SCALING ENGINE (Build v22): Clothing & Quick Hack Tiers
+  // Scales non-Iconic Clothing & Quick Hacks cleanly across Common -> Epic so
+  // Victory drafts never feel stuck on Common!
+  // --------------------------------------------------------------------------
+  const QUALITY_RANK = { Common: 1, Uncommon: 2, Rare: 3, Epic: 4, Iconic: 5 };
+
+  function stripQualitySuffix(name) {
+    return String(name || "").replace(/\s*\((Common|Uncommon|Rare|Epic)\)\s*$/i, "").trim();
+  }
+
+  function scaleClothingToQuality(baseCard, targetQuality) {
+    if (!baseCard || baseCard.quality === "Iconic") return { ...baseCard };
+    const baseR = QUALITY_RANK[baseCard.quality || "Common"] || 1;
+    const tgtR = Math.max(baseR, Math.min(4, QUALITY_RANK[targetQuality] || baseR));
+    const tiers = ["", "Common", "Uncommon", "Rare", "Epic"];
+    const finalQ = tiers[tgtR];
+    const delta = tgtR - baseR;
+    const out = { ...baseCard, quality: finalQ };
+    if (delta <= 0) return out;
+
+    const cleanName = stripQualitySuffix(baseCard.name);
+    out.name = cleanName + " (" + finalQ + ")";
+    out.block = (out.block || 0) + delta * 2;
+
+    const extras = [];
+    if (out.thornsDmg) { out.thornsDmg += delta; extras.push("Reflect " + out.thornsDmg + " Thorns"); }
+    if (out.counterDmg) { out.counterDmg += delta * 2; extras.push("Counter " + out.counterDmg + " DMG"); }
+    if (out.healBelowHalf) { out.healBelowHalf += delta * 2; extras.push("Heal +" + out.healBelowHalf + " HP <50%"); }
+    if (out.nextWpnBonusDmg) { out.nextWpnBonusDmg += delta; extras.push("Next Wpn +" + out.nextWpnBonusDmg + " DMG"); }
+    if (out.nextWpnCritBonus) { out.nextWpnCritBonus = Number((out.nextWpnCritBonus + delta * 0.05).toFixed(2)); extras.push("Next Wpn +" + Math.round(out.nextWpnCritBonus * 100) + "% Crit"); }
+    if (out.nextHackBonusDmg) { out.nextHackBonusDmg += delta * 2; extras.push("Next Hack +" + out.nextHackBonusDmg + " DMG"); }
+    if (out.cleanseDebuff) { out.cleanseDebuff += (delta >= 2 ? 1 : 0); extras.push("Cleanse " + out.cleanseDebuff); }
+    if (out.combatFirepower) { out.combatFirepower += (delta >= 2 ? 1 : 0); extras.push("+" + out.combatFirepower + " Firepower"); }
+    if (out.nextHackDiscount) extras.push("Next Hack -" + out.nextHackDiscount + "R");
+    if (out.nextTurnRam) extras.push("+" + out.nextTurnRam + " RAM next turn");
+    if (out.retainBlock) extras.push("Retain BLK");
+    if (out.dodgeHalf) extras.push("50% Dodge");
+
+    // Rare & Epic Clothing bonus tactical riders
+    if (tgtR >= 3 && !out.draw && !out.retainBlock && !out.dodgeHalf) {
+      out.draw = 1;
+    }
+    if (tgtR >= 4 && !out.retainBlock && !out.nextTurnRam) {
+      out.retainBlock = true;
+      extras.push("Retain BLK");
+    }
+    if (out.draw) extras.push("Draw " + out.draw);
+
+    out.desc = (out.cost === 0 ? "0R: " : "") + "+" + out.block + " BLK" + (extras.length ? ("; " + extras.join(" & ") + ".") : ".");
+    return out;
+  }
+
+  function scaleQuickHackToQuality(baseCard, targetQuality) {
+    if (!baseCard || baseCard.quality === "Iconic") return { ...baseCard };
+    const baseR = QUALITY_RANK[baseCard.quality || "Common"] || 1;
+    const tgtR = Math.max(baseR, Math.min(4, QUALITY_RANK[targetQuality] || baseR));
+    const tiers = ["", "Common", "Uncommon", "Rare", "Epic"];
+    const finalQ = tiers[tgtR];
+    const delta = tgtR - baseR;
+    const out = { ...baseCard, quality: finalQ };
+    if (delta <= 0) return out;
+
+    const cleanName = stripQualitySuffix(baseCard.name);
+    out.name = cleanName + " (" + finalQ + ")";
+
+    if (out.dmg) out.dmg += delta * (out.aoe ? 2 : 3);
+    if (out.stacks) out.stacks += (delta >= 2 ? 2 : 1);
+    if (out.stripArmor) out.stripArmor += delta * 3;
+    if (out.jamAtkPenalty) out.jamAtkPenalty += delta;
+    if (out.refundOnKill && delta >= 1) out.refundOnKill += 1;
+    if (out.nextTurnRam && delta >= 2) out.nextTurnRam += 1;
+    if (tgtR >= 3 && !out.draw && (cleanName === "Ping" || cleanName === "Bait" || cleanName === "Memory Wipe")) {
+      out.draw = (out.draw || 0) + 1;
+    }
+    if (tgtR >= 4 && !out.nextHackDiscount && out.cost >= 1) {
+      out.nextHackDiscount = 1;
+    }
+
+    const parts = [];
+    if (out.aoe) parts.push("All foes");
+    if (out.dmg) parts.push(out.dmg + " DMG");
+    if (out.stripArmor) parts.push("Strip " + out.stripArmor + " ARM");
+    if (out.status) parts.push("+" + (out.stacks || 1) + " " + out.status);
+    if (out.cancelIntent) parts.push("Cancel Intent");
+    if (out.cancelBuff) parts.push("Silence Buff");
+    if (out.cancelMelee) parts.push("Cancel Melee (+6HP/+1R kill)");
+    if (out.jamAtkPenalty) parts.push("-" + out.jamAtkPenalty + " ATK & +20% Gun Crit");
+    if (out.refundOnKill) parts.push("+" + out.refundOnKill + "R on kill");
+    if (out.nextTurnRam) parts.push("+" + out.nextTurnRam + " RAM next turn");
+    if (out.nextHackDiscount) parts.push("Next Hack -" + out.nextHackDiscount + "R");
+    if (out.draw) parts.push("Draw " + out.draw);
+    out.desc = (out.cost === 0 ? "0R: " : "") + parts.join(" • ") + ".";
+    return out;
+  }
+
+  function rollDynamicQuality(opts) {
+    const o = opts || {};
+    const curAct = o.act || (window.state && window.state.act) || 1;
+    const isBoss = !!o.isBoss;
+    const allowIconic = !!o.allowIconic;
+    const preferRare = !!o.preferRare;
+    const heatRareBonus = Math.max(0, Number(o.heatRareBonus) || 0);
+    const stage = (window.state && window.state.battleIdx) || 1;
+
+    // Base rarity weights ensure healthy Uncommon / Rare / Epic variety even in Act 1!
+    let wCom = (isBoss || allowIconic) ? 0.04 : (curAct >= 2 ? 0.10 : Math.max(0.10, 0.28 - stage * 0.04));
+    let wUnc = (isBoss || allowIconic) ? 0.22 : 0.38;
+    let wRar = (isBoss || allowIconic) ? 0.42 : (0.26 + (preferRare ? 0.12 : 0) + heatRareBonus * 0.6);
+    let wEpi = (isBoss || allowIconic) ? 0.32 : (0.08 + (curAct >= 2 ? 0.10 : 0) + (preferRare ? 0.10 : 0) + heatRareBonus * 0.5);
+
+    const total = wCom + wUnc + wRar + wEpi;
+    let r = Math.random() * total;
+    if ((r -= wCom) <= 0) return "Common";
+    if ((r -= wUnc) <= 0) return "Uncommon";
+    if ((r -= wRar) <= 0) return "Rare";
+    return "Epic";
+  }
+
   function rollDraftCards(count, opts) {
     const o = opts || {};
     const allowIconic = !!o.allowIconic;
     const isBoss = !!o.isBoss;
-    const preferRare = !!o.preferRare;
-    const heatRareBonus = Math.max(0, Number(o.heatRareBonus) || 0);
-    const rareChance = Math.min(0.85, (preferRare ? 0.45 : 0.0) + heatRareBonus);
+    const curAct = o.act || (window.state && window.state.act) || 1;
     const n = count || 3;
 
-    // Iconic Weapons Drop Restriction: 0% on Normal fights; halved weight & max 1 on Boss/Elite
-    const nonIconic = REWARD_POOL.filter(c => c.quality !== "Iconic");
-    const iconics = allowIconic ? REWARD_POOL.filter(c => c.quality === "Iconic") : [];
-    const picked = [];
-    const usedNames = new Set();
+    const actAllowed = REWARD_POOL.filter(c => !c.actTier || c.actTier <= curAct || (isBoss && c.actTier <= curAct + 1));
+    const nonIconicByType = {
+      WEAPON:   actAllowed.filter(c => c.type === "WEAPON" && c.quality !== "Iconic"),
+      HACK:     actAllowed.filter(c => c.type === "HACK" && c.quality !== "Iconic"),
+      CLOTHING: actAllowed.filter(c => c.type === "CLOTHING" && c.quality !== "Iconic")
+    };
+    const iconicByType = {
+      WEAPON:   actAllowed.filter(c => c.type === "WEAPON" && c.quality === "Iconic"),
+      HACK:     actAllowed.filter(c => c.type === "HACK" && c.quality === "Iconic"),
+      CLOTHING: actAllowed.filter(c => c.type === "CLOTHING" && c.quality === "Iconic")
+    };
 
+    // Guaranteed 3-Category Variety (Weapon + Quick Hack + Clothing) shuffled cleanly!
+    const slotTypes = ["WEAPON", "HACK", "CLOTHING"];
+    for (let i = slotTypes.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = slotTypes[i]; slotTypes[i] = slotTypes[j]; slotTypes[j] = tmp;
+    }
+
+    const picked = [];
+    const usedBaseNames = new Set();
     let iconicAllowedLeft = allowIconic ? 1 : 0;
-    const iconicChance = allowIconic ? (isBoss ? 0.22 : 0.12) : 0;
+    const iconicChance = allowIconic ? (isBoss ? 0.30 : 0.18) : 0;
 
     for (let i = 0; i < n; i++) {
-      let pool = nonIconic.filter(c => !usedNames.has(c.name));
-      if (iconicAllowedLeft > 0 && iconics.length && Math.random() < iconicChance) {
-        const icAvail = iconics.filter(c => !usedNames.has(c.name));
+      const wantType = slotTypes[i % slotTypes.length];
+      if (iconicAllowedLeft > 0 && iconicByType[wantType] && iconicByType[wantType].length && Math.random() < iconicChance) {
+        const icAvail = iconicByType[wantType].filter(c => !usedBaseNames.has(stripQualitySuffix(c.name).toLowerCase()));
         if (icAvail.length) {
-          const pick = icAvail[Math.floor(Math.random() * icAvail.length)];
-          picked.push({ ...pick });
-          usedNames.add(pick.name);
+          const icPick = { ...icAvail[Math.floor(Math.random() * icAvail.length)] };
+          picked.push(icPick);
+          usedBaseNames.add(stripQualitySuffix(icPick.name).toLowerCase());
           iconicAllowedLeft--;
           continue;
         }
       }
-      if (rareChance > 0 && Math.random() < rareChance) {
-        const rares = pool.filter(c => c.quality === "Rare" || c.quality === "Epic");
-        if (rares.length) pool = rares;
-      }
-      if (!pool.length) pool = REWARD_POOL.filter(c => !usedNames.has(c.name));
+
+      const targetQ = rollDynamicQuality(o);
+      let pool = (nonIconicByType[wantType] || []).filter(c => !usedBaseNames.has(stripQualitySuffix(c.name).toLowerCase()));
+      if (!pool.length) pool = actAllowed.filter(c => c.quality !== "Iconic" && !usedBaseNames.has(stripQualitySuffix(c.name).toLowerCase()));
       if (!pool.length) break;
-      const pick = pool[Math.floor(Math.random() * pool.length)];
-      picked.push({ ...pick });
-      usedNames.add(pick.name);
+
+      if (wantType === "WEAPON") {
+        const matchedQ = pool.filter(c => c.quality === targetQ || (targetQ === "Epic" && c.quality === "Rare"));
+        const wPool = matchedQ.length ? matchedQ : pool;
+        const chosen = { ...wPool[Math.floor(Math.random() * wPool.length)] };
+        picked.push(chosen);
+        usedBaseNames.add(stripQualitySuffix(chosen.name).toLowerCase());
+      } else if (wantType === "HACK") {
+        // Pick from all 13 non-iconic Quick Hacks and scale up to rolled targetQ (Uncommon/Rare/Epic)!
+        const maxRank = QUALITY_RANK[targetQ] || 2;
+        const eligible = pool.filter(c => (QUALITY_RANK[c.quality || "Common"] || 1) <= maxRank);
+        const hPool = eligible.length ? eligible : pool;
+        const base = hPool[Math.floor(Math.random() * hPool.length)];
+        const scaled = scaleQuickHackToQuality(base, targetQ);
+        picked.push(scaled);
+        usedBaseNames.add(stripQualitySuffix(base.name).toLowerCase());
+      } else {
+        // Pick from all 21 non-iconic Clothing cards and scale up to rolled targetQ (Common/Uncommon/Rare/Epic)!
+        const maxRank = QUALITY_RANK[targetQ] || 2;
+        const eligible = pool.filter(c => (QUALITY_RANK[c.quality || "Common"] || 1) <= maxRank);
+        const cPool = eligible.length ? eligible : pool;
+        const base = cPool[Math.floor(Math.random() * cPool.length)];
+        const scaled = scaleClothingToQuality(base, targetQ);
+        picked.push(scaled);
+        usedBaseNames.add(stripQualitySuffix(base.name).toLowerCase());
+      }
     }
     return picked;
   }
@@ -598,6 +805,23 @@ window.NCS_CATALOG = (() => {
     "johnny's aviators": "clothes/johnny_s_aviators_runner_v_emblem_22x16.json",
     "silverhand's leather vest": "clothes/silverhand_s_leather_vest_runner_v_emblem_22x16.json",
     "replica of johnny's samurai jacket": "clothes/replica_of_johnny_s_samurai_jacket_runner_v_emblem_22x16.json",
+    // 16 New Expanded Apparel Cards (mapped cleanly to closest uploaded 22x16 clothes sprites until bespoke art uploaded)
+    "nomad duster": "clothes/edgerunner_jacket_01_runner_v_emblem_22x16.json",
+    "maelstrom chrome vest": "clothes/arasaka_tactical_vest_runner_v_emblem_22x16.json",
+    "tyger claw oni mask": "clothes/kiroshi_visor_01_runner_v_emblem_22x16.json",
+    "kevlar cargo pants": "clothes/reinforced_exo-jacks_runner_v_emblem_22x16.json",
+    "badlands dust-goggles": "clothes/johnny_s_aviators_runner_v_emblem_22x16.json",
+    "6th street flak harness": "clothes/arasaka_tactical_vest_runner_v_emblem_22x16.json",
+    "wraiths spiked jacket": "clothes/silverhand_s_leather_vest_runner_v_emblem_22x16.json",
+    "voodoo boys net-hood": "clothes/netrunner_suit_01_runner_v_emblem_22x16.json",
+    "valentinos gold blazer": "clothes/semurai_crystaljock_bomber_runner_v_emblem_22x16.json",
+    "arasaka cyber-mesh shirt": "clothes/netrunner_suit_01_runner_v_emblem_22x16.json",
+    "militech exo-greaves": "clothes/militech_combat_boots_runner_v_emblem_22x16.json",
+    "kang tao smart-weave suit": "clothes/netrunner_suit_01_runner_v_emblem_22x16.json",
+    "david's edgerunner jacket": "clothes/edgerunner_jacket_01_runner_v_emblem_22x16.json",
+    "maxtac tactical rig": "clothes/arasaka_tactical_vest_runner_v_emblem_22x16.json",
+    "yorinobu's corporate coat": "clothes/replica_of_johnny_s_samurai_jacket_runner_v_emblem_22x16.json",
+    "mox neon corset": "clothes/trauma_synth-vest_runner_v_emblem_22x16.json",
 
     // All 17 Quick Hacks
     "ping": "quickhacks/ping_runner_v_emblem_22x16.json",
@@ -628,6 +852,10 @@ window.NCS_CATALOG = (() => {
     // Strip trailing "(Common)" / "(Uncommon)" / "(Rare)" / "(Epic)" to share base weapon sprite across qualities
     const baseOnly = cleaned.replace(/\s*\((common|uncommon|rare|epic|starter)\)\s*$/, "").trim();
     if (CARD_SPRITES[baseOnly]) return CARD_SPRITES[baseOnly];
+    if (window.NCS_WEAPONS && typeof window.NCS_WEAPONS.get === "function") {
+      const wHit = window.NCS_WEAPONS.get(rawName) || window.NCS_WEAPONS.get(baseOnly);
+      if (wHit && wHit.spriteAsset) return wHit.spriteAsset;
+    }
     return null;
   }
 
@@ -651,6 +879,8 @@ window.NCS_CATALOG = (() => {
     listBeltItemNames,
     getBeltItem,
     getQuestRewardCard,
+    scaleClothingToQuality,
+    scaleQuickHackToQuality,
     rollDraftCards,
     formatQuestBoardTitle,
     formatBattleRange
