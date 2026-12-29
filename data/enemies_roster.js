@@ -642,7 +642,7 @@ window.NCS_ENEMIES = (() => {
       ]
     },
     {
-      id: "captain_sherman", name: "Captain Sherman", faction: "6th Street", tier: "BOSS", act: 2, augmented: true,
+      id: "captain_sherman", name: "6th Street Gang Leader", aliases: ["Captain Sherman"], faction: "6th Street", tier: "BOSS", act: 2, augmented: true,
       hpBase: 275, hpMin: 245, hpMax: 305, armorBase: 48, armorMin: 40, armorMax: 56,
       xp: 125, eddies: 105, ascii: "[6★6] [Shrm]",
       portraitAsset: "enemies/6th_street/portraits/captain_sherman_enemy_sprite_full-width_stacked_80x22.json",
