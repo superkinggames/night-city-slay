@@ -277,6 +277,11 @@ window.CharModal = (function () {
           '<span class="pill">ATTR PTS: ' + (p.attrPoints || 0) + ' | PERK PTS: ' + (p.perkPoints || 0) + "</span>" +
           '<button type="button" class="cyan-btn" onclick="if(window.Progression){window.Progression.respecAllPerks(window.state);window.CharModal.render();if(window.renderApp)window.renderApp();}">FREE PERK RESPEC</button>' +
         "</div>" +
+        '<div class="prog-sub" style="margin:-2px 0 6px;color:var(--cyan);">RATE: +2 AP / LEVEL • +1 PP EVERY 2 LEVELS' +
+          ((P && typeof P.getNextPerkPointLevel === "function" && P.getNextPerkPointLevel(st))
+            ? (' <span style="color:var(--yellow);">(NEXT PP: LVL ' + P.getNextPerkPointLevel(st) + ")</span>")
+            : "") +
+        "</div>" +
         '<div class="attr-strip">' +
           attrKeys.map(a => {
             const k = a.id;

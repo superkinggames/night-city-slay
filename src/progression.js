@@ -7,7 +7,7 @@
 window.Progression = (() => {
   function D() {
     return window.NCS_PROGRESSION_DATA || {
-      CAPS: { maxLevel: 60, maxStreetCred: 50, maxAttribute: 20, baseAttribute: 3, startingAttrPoints: 7, maxPassiveRank: 60, maxRelicPoints: 15 },
+      CAPS: { maxLevel: 60, maxStreetCred: 50, maxAttribute: 20, baseAttribute: 3, startingAttrPoints: 7, startingPerkPoints: 1, attrPointsPerLevel: 2, perkPointsEveryNLevels: 2, maxPassiveRank: 60, maxRelicPoints: 15 },
       STREET_CRED_TIERS: [{ minSc: 1, maxSc: 50, title: "Street Nobody", discount: 0, logistics: "", extraBeltSlots: 0, extraGigHubPicks: 0 }],
       ATTRIBUTES: [],
       PERKS: [],
@@ -51,7 +51,7 @@ window.Progression = (() => {
       streetCredXp: 0,
       streetCredNext: xpForNextStreetCred(1),
       attrPoints: caps.startingAttrPoints || 7,
-      perkPoints: 2, // 2 starter perk points so players can test Perks immediately at Level 1
+      perkPoints: (caps.startingPerkPoints != null ? caps.startingPerkPoints : 1),
       relicPoints: 0,
       relicPointsTotal: 0,
       attrs: attrs,
@@ -200,23 +200,68 @@ window.Progression = (() => {
   // --------------------------------------------------------------------------
   // XP, STREET CRED, PASSIVE SKILLS & RELIC POINT AWARDS
   // --------------------------------------------------------------------------
+  function getRemainingAttrRoom(p) {
+    if (!p || !p.attrs) return 0;
+    const maxA = (D().CAPS && D().CAPS.maxAttribute) || 20;
+    const keys = ["body", "reflexes", "tech", "intelligence", "cool"];
+    const maxTotal = keys.length * maxA;
+    const curTotal = keys.reduce((sum, k) => sum + Math.min(maxA, p.attrs[k] || 0), 0);
+    return Math.max(0, maxTotal - curTotal - (p.attrPoints || 0));
+  }
+
+  function getRemainingPerkRoom(p) {
+    if (!p) return 0;
+    const perks = D().PERKS || [];
+    const maxRanks = perks.reduce((sum, pk) => sum + (pk.maxRank || 1), 0);
+    const spent = Object.keys(p.perks || {}).reduce((sum, k) => sum + (p.perks[k] || 0), 0);
+    return Math.max(0, maxRanks - spent - (p.perkPoints || 0));
+  }
+
+  function getNextPerkPointLevel(st) {
+    const p = ensure(st);
+    const caps = D().CAPS;
+    const every = Math.max(1, caps.perkPointsEveryNLevels || 2);
+    const curLvl = (p && p.level) || 1;
+    if (curLvl >= (caps.maxLevel || 60)) return null;
+    const nextLvl = Math.floor(curLvl / every) * every + every;
+    return nextLvl <= (caps.maxLevel || 60) ? nextLvl : null;
+  }
+
   function awardXp(st, amount, logFn) {
     const p = ensure(st);
     if (!p || !amount || amount <= 0) return 0;
     const caps = D().CAPS;
+    const apPerLvl = caps.attrPointsPerLevel != null ? caps.attrPointsPerLevel : 2;
+    const ppEvery = Math.max(1, caps.perkPointsEveryNLevels || 2);
     p.xp += Math.round(amount);
     let levelsGained = 0;
+    let apGained = 0;
+    let ppGained = 0;
     while (p.level < caps.maxLevel && p.xp >= p.xpNext) {
       p.xp -= p.xpNext;
       p.level++;
       p.xpNext = xpForNextLevel(p.level);
-      p.attrPoints += 1;
-      p.perkPoints += 1;
+      const apAdd = Math.min(getRemainingAttrRoom(p), apPerLvl);
+      if (apAdd > 0) {
+        p.attrPoints += apAdd;
+        apGained += apAdd;
+      }
+      if (p.level % ppEvery === 0) {
+        const ppAdd = Math.min(getRemainingPerkRoom(p), 1);
+        if (ppAdd > 0) {
+          p.perkPoints += ppAdd;
+          ppGained += ppAdd;
+        }
+      }
       levelsGained++;
     }
     syncPlayerVitals(st);
     if (levelsGained > 0 && logFn) {
-      logFn(">> LEVEL UP! LVL " + p.level + " (+" + levelsGained + " Attr Pt, +" + levelsGained + " Perk Pt — Click V Avatar!)");
+      const parts = [];
+      if (apGained > 0) parts.push("+" + apGained + " Attr Pt" + (apGained === 1 ? "" : "s"));
+      if (ppGained > 0) parts.push("+" + ppGained + " Perk Pt" + (ppGained === 1 ? "" : "s"));
+      const gainStr = parts.length ? (" (" + parts.join(", ") + " — Click V Avatar!)") : "";
+      logFn(">> LEVEL UP! LVL " + p.level + gainStr);
     }
     return levelsGained;
   }
@@ -262,7 +307,7 @@ window.Progression = (() => {
         const ms = def.milestones.find(m => m.rank === s.rank);
         if (ms && !s.claimed[ms.rank]) {
           s.claimed[ms.rank] = true;
-          if (ms.perkPt) p.perkPoints += 1;
+          if (ms.perkPt && getRemainingPerkRoom(p) > 0) p.perkPoints += 1;
           if (logFn) logFn(">> SKILL MILESTONE [" + def.name.toUpperCase() + " R" + s.rank + "]: " + ms.desc);
         }
       }
@@ -500,6 +545,7 @@ window.Progression = (() => {
     getSkillRank,
     getDerivedStats,
     syncPlayerVitals,
+    getNextPerkPointLevel,
     awardXp,
     awardStreetCred,
     awardSkillXp,

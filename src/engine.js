@@ -332,13 +332,14 @@ function rollOriginLoadout(key, lp, prog) {
   summary.hpDelta = hpDelta;
   summary.eddies = startEddies;
 
-  // 2. Starting Attributes & Rookie Perk Variance (keeps 1-2 manual attrPts + 1 perkPt!)
+  // 2. Starting Attributes & Rookie Perk Variance (uses exact progression.js keys!)
   const attrPoolByLp = {
-    Corpo:        ["intel", "intel", "cool", "tech", "reflex", "body"],
-    "Street Kid": ["reflex", "reflex", "cool", "body", "intel", "tech"],
-    Nomad:        ["body", "body", "tech", "reflex", "cool", "intel"]
+    Corpo:        ["intelligence", "intelligence", "cool", "tech", "reflexes", "body"],
+    "Street Kid": ["reflexes", "reflexes", "cool", "body", "intelligence", "tech"],
+    Nomad:        ["body", "body", "tech", "reflexes", "cool", "intelligence"]
   };
-  const weightedAttrs = attrPoolByLp[key] || ["body", "reflex", "tech", "intel", "cool"];
+  const allAttrKeys = ["body", "reflexes", "tech", "intelligence", "cool"];
+  const weightedAttrs = attrPoolByLp[key] || allAttrKeys;
   if (prog && prog.attrs) {
     // Auto-roll 4-5 background attribute points with lifepath bias + wildcard variance
     const totalAutoPts = 4 + (Math.random() < 0.45 ? 1 : 0);
@@ -346,40 +347,34 @@ function rollOriginLoadout(key, lp, prog) {
     const bonusOriginPts = 2; // Extra flavor variance so runs feel distinct right away
     let ptsToDistribute = Math.min(totalAutoPts, Math.max(2, spendable - 1) + bonusOriginPts);
     const consumedFromPool = Math.max(0, Math.min(spendable - 1, ptsToDistribute - bonusOriginPts));
-    prog.attrPoints = Math.max(1, spendable - consumedFromPool);
+    prog.attrPoints = Math.max(2, spendable - consumedFromPool);
 
     const addedMap = {};
     for (let i = 0; i < ptsToDistribute; i++) {
       const k = (i === ptsToDistribute - 1)
-        ? pickOne(["body", "reflex", "tech", "intel", "cool"])
+        ? pickOne(allAttrKeys)
         : pickOne(weightedAttrs);
       if (k && (prog.attrs[k] || 3) < 20) {
         prog.attrs[k] = (prog.attrs[k] || 3) + 1;
         addedMap[k] = (addedMap[k] || 0) + 1;
       }
     }
-    const shortLbl = { body: "BOD", reflex: "REF", tech: "TECH", intel: "INT", cool: "COOL" };
+    const shortLbl = { body: "BOD", reflexes: "REF", tech: "TECH", intelligence: "INT", cool: "COOL" };
     Object.keys(addedMap).forEach(k => summary.attrsRolled.push("+" + addedMap[k] + " " + (shortLbl[k] || k.toUpperCase())));
 
-    // Grant 1-2 random unlocked Rookie Perks (refundable via Free Perk Respec!) + 1 unspent perkPoint
+    // Invest starter Perk Point into 1 random unlocked Rookie Perk (refundable anytime via Free Perk Respec!)
     const PD = window.NCS_PROGRESSION_DATA;
     if (PD && Array.isArray(PD.PERKS)) {
       prog.perks = prog.perks || {};
       const eligible = PD.PERKS.filter(pk =>
         pk && (pk.req || 4) <= ((prog.attrs && prog.attrs[pk.attr]) || 3) && !prog.perks[pk.id]
       );
-      const wantPerks = Math.random() < 0.45 ? 2 : 1;
-      const usedAttrs = new Set();
-      for (let pIdx = 0; pIdx < wantPerks; pIdx++) {
-        const fresh = eligible.filter(pk => !prog.perks[pk.id] && (!usedAttrs.has(pk.attr) || eligible.length <= 2));
-        const chosenPk = pickOne(fresh);
-        if (chosenPk) {
-          prog.perks[chosenPk.id] = 1;
-          usedAttrs.add(chosenPk.attr);
-          summary.perksRolled.push(chosenPk.name);
-        }
+      const chosenPk = pickOne(eligible);
+      if (chosenPk && (prog.perkPoints || 0) > 0) {
+        prog.perks[chosenPk.id] = 1;
+        prog.perkPoints = Math.max(0, (prog.perkPoints || 1) - 1);
+        summary.perksRolled.push(chosenPk.name);
       }
-      prog.perkPoints = Math.max(1, prog.perkPoints || 0);
     }
   }
 
