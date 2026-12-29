@@ -14,8 +14,11 @@ window.NCS_PROGRESSION_DATA = (() => {
     maxLevel: 60,           // Phantom Liberty cap (50 Base / 60 PL)
     maxStreetCred: 50,
     maxAttribute: 20,
-    baseAttribute: 3,       // Each of 5 attributes starts at 3 (15 total)
-    startingAttrPoints: 7,  // 7 starting points to allocate (22 total at L1)
+    baseAttribute: 3,         // Each of 5 attributes starts at 3 (15 total)
+    startingAttrPoints: 7,    // 7 starting points to allocate (22 total at L1)
+    startingPerkPoints: 1,    // 1 starting perk point (funded into 1 origin Rookie perk)
+    attrPointsPerLevel: 2,    // +2 Attribute Points every level up
+    perkPointsEveryNLevels: 2,// +1 Perk Point every 2 levels (even levels: 2, 4, 6, ...)
     maxPassiveRank: 60,
     maxRelicPoints: 15,
     perkTierThresholds: [4, 9, 15, 20]
