@@ -334,7 +334,7 @@ window.HubServices = (() => {
 
   function apartmentUpgradeCard(st, deckIdx) {
     const sess = ensureHubSession(st);
-    if (!st || sess.didUpgrade || !st.deck || !st.deck[deckIdx]) return;
+    if (!st || sess.didUpgrade || sess.didDestroy || !st.deck || !st.deck[deckIdx]) return;
     const c = st.deck[deckIdx];
     if (c.upgraded) return;
 
@@ -390,7 +390,7 @@ window.HubServices = (() => {
 
   function apartmentDestroyCard(st, deckIdx) {
     const sess = ensureHubSession(st);
-    if (!st || sess.didDestroy || !Array.isArray(st.deck) || !st.deck[deckIdx]) return false;
+    if (!st || sess.didDestroy || sess.didUpgrade || !Array.isArray(st.deck) || !st.deck[deckIdx]) return false;
     if (st.deck.length <= 5) {
       if (typeof window.logMsg === "function") {
         window.logMsg(">> V'S APARTMENT: Cannot destroy — minimum deck size is 5 cards.");
@@ -802,10 +802,13 @@ window.HubServices = (() => {
     const left = typeof sess.embersUpgradesLeft === "number" ? sess.embersUpgradesLeft : 2;
     if (left <= 0 || st.deck[deckIdx].upgraded) return false;
     const prevDid = sess.didUpgrade;
+    const prevDest = sess.didDestroy;
     sess.didUpgrade = false;
+    sess.didDestroy = false;
     apartmentUpgradeCard(st, deckIdx);
     sess.embersUpgradesLeft = Math.max(0, left - 1);
     sess.didUpgrade = prevDid || (sess.embersUpgradesLeft <= 0);
+    sess.didDestroy = prevDest;
     if (window.renderApp) window.renderApp();
     return true;
   }

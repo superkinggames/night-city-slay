@@ -52,7 +52,7 @@ window.HubViews = (function () {
     return parts.length ? ('<span class="pill">' + parts.join(" • ") + "</span>") : "";
   }
 
-  function renderLayLowRow(st, sess) {
+  function renderLayLowRow(st, sess, opts) {
     const heat = Math.max(0, Math.min(5, (st && st.heat) || 0));
     const stars = window.formatHeatStars ? window.formatHeatStars(heat) : ("★".repeat(heat) + "☆".repeat(5 - heat));
     const sc = (typeof window.getDifficultyScaling === "function") ? window.getDifficultyScaling(st) : { hpMult: 1, dmgMult: 1, eddiesBonus: 0, rareBonus: 0 };
@@ -60,10 +60,11 @@ window.HubViews = (function () {
       ? ("Current Heat: " + stars + " (Foes +" + Math.round((sc.hpMult - 1) * 100) + "% HP/+" + Math.round((sc.dmgMult - 1) * 100) + "% DMG • +" + Math.round(sc.eddiesBonus * 100) + "% E$). Drop 2★ to cool off.")
       : ("Current Heat: " + stars + " — Streets are quiet. No heat to shed.");
     const disabled = sess.didLayLow || heat <= 0;
+    const pulseCls = (opts && opts.pulse) ? " apt-laylow-pulse" : "";
     return (
       '<div class="hub-service-row">' +
         '<div><strong>LAY LOW // COOL NIGHT CITY HEAT</strong><div class="hub-card-desc">' + escHtml(desc) + "</div></div>" +
-        '<button type="button" class="cyan-btn" ' + (disabled ? "disabled" : "") + ' onclick="window.HubServices.layLow(window.state)">' +
+        '<button type="button" class="cyan-btn' + pulseCls + '" ' + (disabled ? "disabled" : "") + ' onclick="window.HubServices.layLow(window.state)">' +
           (sess.didLayLow ? "COOLED ✓" : (heat > 0 ? "LAY LOW (-2★)" : "HEAT: 0★")) +
         "</button>" +
       "</div>"
@@ -77,39 +78,97 @@ window.HubViews = (function () {
       ? "Recover +30% Max HP + [THE HERMIT] +5 Max HP"
       : "Recover +30% Max HP (" + st.hp + "/" + st.maxHp + " HP)";
 
-    const upgradable = (st.deck || [])
-      .map((c, idx) => ({ c, idx }))
-      .filter(x => x.c && !x.c.upgraded);
-
+    const deckList = Array.isArray(st.deck) ? st.deck : [];
+    const canDestroyMore = deckList.length > 5;
+    const usedWorkbench = !!(sess.didUpgrade || sess.didDestroy);
+    const statusLabel = sess.didUpgrade ? "UPGRADED ✓" : (sess.didDestroy ? "DESTROYED ✓" : "1 FREE");
     const upgPreviewFn = (window.HubServices && window.HubServices.getCardUpgradePreview) || (() => "+UPGRADE");
-    const upgradeRows = upgradable.length
-      ? upgradable.map(({ c, idx }) => {
-          const bonusTxt = upgPreviewFn(c);
+
+    const cardRows = deckList.length
+      ? deckList.map((c, idx) => {
+          const isUpgraded = !!c.upgraded;
+          const upgDisabled = usedWorkbench || isUpgraded;
+          const destDisabled = usedWorkbench || !canDestroyMore;
+          const upgLbl = isUpgraded ? "MAX +" : (usedWorkbench ? "USED" : "UPGRADE +");
+          const destLbl = usedWorkbench ? "USED" : (canDestroyMore ? "DESTROY" : "MIN 5");
+          const badgeHtml = isUpgraded
+            ? '<span class="pill" style="color:var(--cyan);">UPGRADED</span>'
+            : '<span class="pill" style="color:var(--green);">' + escHtml(upgPreviewFn(c)) + "</span>";
           return (
             '<div class="hub-card-row">' +
               '<div class="hub-card-info">' +
                 '<span class="type-tag type-' + escHtml(c.type) + '">' + escHtml(c.type === "HACK" ? "HACK" : c.type) + "</span> " +
                 '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong> " +
-                '<span class="pill" style="color:var(--green);">' + escHtml(bonusTxt) + "</span>" +
+                '<span class="pill" style="color:var(--yellow);">' + (c.cost || 0) + "R</span> " +
+                badgeHtml +
                 '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
               "</div>" +
-              '<button type="button" class="primary" ' + (sess.didUpgrade ? "disabled" : "") + ' onclick="window.HubServices.apartmentUpgradeCard(window.state,' + idx + ')">' + (sess.didUpgrade ? "DONE" : "UPGRADE +") + "</button>" +
+              '<div class="hub-inline-btns" style="flex-shrink:0;">' +
+                '<button type="button" class="primary" ' + (upgDisabled ? "disabled" : "") + ' onclick="window.HubServices.apartmentUpgradeCard(window.state,' + idx + ')">' + upgLbl + "</button>" +
+                '<button type="button" class="danger" ' + (destDisabled ? "disabled" : "") + ' onclick="window.HubServices.apartmentDestroyCard(window.state,' + idx + ')">' + destLbl + "</button>" +
+              "</div>" +
             "</div>"
           );
         }).join("")
-      : '<div class="hub-empty-note">All cards in your deck are already upgraded (+).</div>';
+      : '<div class="hub-empty-note">No cards available in deck.</div>';
 
     return (
       '<div class="hub-interior-panel">' +
         '<div class="hub-service-row">' +
           '<div><strong>SLEEP &amp; RECOVERY</strong><div class="hub-card-desc">' + escHtml(restDesc) + "</div></div>" +
-          '<button type="button" class="primary" ' + (sess.didRest ? "disabled" : "") + ' onclick="window.HubServices.apartmentRest(window.state)">' + (sess.didRest ? "RESTED ✓" : "REST (FREE)") + "</button>" +
+          '<button type="button" class="primary apt-rest-pulse" ' + (sess.didRest ? "disabled" : "") + ' onclick="window.HubServices.apartmentRest(window.state)">' + (sess.didRest ? "RESTED ✓" : "REST (FREE)") + "</button>" +
         "</div>" +
-        renderLayLowRow(st, sess) +
-        '<div class="hub-sub-hdr"><span>WORKBENCH // UPGRADE 1 CARD (+2 DMG / +3 BLK / +1 STACK)</span><span>' + (sess.didUpgrade ? "USED" : "1 FREE") + "</span></div>" +
-        '<div class="hub-list">' + upgradeRows + "</div>" +
+        renderLayLowRow(st, sess, { pulse: true }) +
+        '<div class="hub-sub-hdr"><span>WORKBENCH // UPGRADE OR DESTROY 1 CARD (DECK: ' + deckList.length + ' • MIN 5)</span><span>' + statusLabel + "</span></div>" +
+        '<div class="hub-list">' + cardRows + "</div>" +
       "</div>"
     );
+  }
+
+  function highlightViktorSwapButtons(html) {
+    if (!html) return "";
+    return String(html).replace(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi, (match, attrs, inner) => {
+      const plain = String(inner || "").replace(/<[^>]+>/g, " ");
+      if (!/\bswap\b/i.test(plain)) return match;
+      if (/\bviktor-swap-flash\b/.test(attrs)) return match;
+      if (/\bclass\s*=\s*"([^"]*)"/i.test(attrs)) {
+        const nextAttrs = attrs.replace(/\bclass\s*=\s*"([^"]*)"/i, 'class="$1 viktor-swap-flash"');
+        return "<button" + nextAttrs + ">" + inner + "</button>";
+      }
+      if (/\bclass\s*=\s*'([^']*)'/i.test(attrs)) {
+        const nextAttrs = attrs.replace(/\bclass\s*=\s*'([^']*)'/i, "class='$1 viktor-swap-flash'");
+        return "<button" + nextAttrs + ">" + inner + "</button>";
+      }
+      return '<button class="viktor-swap-flash"' + attrs + ">" + inner + "</button>";
+    });
+  }
+
+  function syncViktorSwapFlash(root) {
+    if (typeof document === "undefined") return;
+    const scope = (root && typeof root.querySelectorAll === "function") ? root : document;
+    scope.querySelectorAll(".viktor-cw-wrap button").forEach(btn => {
+      const isSwap = /\bswap\b/i.test(btn.textContent || "");
+      btn.classList.toggle("viktor-swap-flash", isSwap);
+    });
+  }
+
+  if (window.CyberwareScreen && typeof window.CyberwareScreen.mount === "function" && !window.CyberwareScreen._swapFlashWrapped) {
+    const origMount = window.CyberwareScreen.mount;
+    window.CyberwareScreen.mount = function (root) {
+      const res = origMount.apply(this, arguments);
+      syncViktorSwapFlash(root);
+      return res;
+    };
+    window.CyberwareScreen._swapFlashWrapped = true;
+  }
+
+  if (typeof document !== "undefined" && !window._viktorSwapFlashListenerAttached) {
+    document.addEventListener("click", ev => {
+      if (ev && ev.target && ev.target.closest && ev.target.closest(".viktor-cw-wrap")) {
+        setTimeout(() => syncViktorSwapFlash(document), 0);
+      }
+    });
+    window._viktorSwapFlashListenerAttached = true;
   }
 
   // --- VIKTOR'S CLINIC (RIPPERDOC) INTERIOR ---
@@ -117,9 +176,10 @@ window.HubViews = (function () {
     const maxDocPrice = priceOf(st, 40);
     const bouncePrice = priceOf(st, 45);
     const beltFull = Array.isArray(st.belt) && !st.belt.includes(null);
-    const cwScreenHtml = (window.CyberwareScreen && typeof window.CyberwareScreen.renderHtml === "function")
+    const rawCwHtml = (window.CyberwareScreen && typeof window.CyberwareScreen.renderHtml === "function")
       ? window.CyberwareScreen.renderHtml(st, { mode: "viktor", sess: sess })
       : '<div class="hub-empty-note">Cyberware Screen module not loaded.</div>';
+    const cwScreenHtml = '<div class="viktor-cw-wrap">' + highlightViktorSwapButtons(rawCwHtml) + "</div>";
 
     return (
       '<div class="hub-interior-panel">' +
