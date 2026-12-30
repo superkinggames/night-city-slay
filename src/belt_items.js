@@ -16,8 +16,16 @@ window.BeltItems = (() => {
       tempCritBonus: 0,
       turnHackDiscount: 0,
       nextHackDiscount: 0,
+      turnAllCardDiscount: 0,
+      nextHackZeroCost: false,
+      nextHackDmgMult: 0,
+      nextHackExtraStrip: 0,
+      noBeltBlockTurn: false,
       nextTurnRamBonus: 0,
+      ramPerTurn: 0,
+      ramPerTurnTurns: 0,
       nextTurnDrawPenalty: 0,
+      pendingEndTurnDiscard: 0,
       dodgeHalf: false,
       retainBlock: false,
       regenPerTurn: 0,
@@ -41,7 +49,7 @@ window.BeltItems = (() => {
     const label = item ? item.name : itemName;
     const slot = st.belt.findIndex(x => x === null || x === undefined);
     if (slot === -1) {
-      if (logFn) logFn(">> BELT FULL (4/4) — Could not stash " + label + ".");
+      if (logFn) logFn(">> BELT FULL (" + st.belt.length + "/" + st.belt.length + ") — Could not stash " + label + ".");
       return -1;
     }
     st.belt[slot] = label;
@@ -72,7 +80,7 @@ window.BeltItems = (() => {
     if (inCombat && ramCost > st.ram) {
       return { ok: false, reason: "Need " + ramCost + " RAM.", item: item, ramCost: ramCost };
     }
-    if (inCombat && item.effect && item.effect.aoeDmg && (!st.enemies || !st.enemies.some(e => e.hp > 0))) {
+    if (inCombat && item.effect && (item.effect.aoeDmg || item.effect.aoeStatusAll) && (!st.enemies || !st.enemies.some(e => e.hp > 0))) {
       return { ok: false, reason: "No living hostiles.", item: item, ramCost: ramCost };
     }
     return { ok: true, reason: "", item: item, ramCost: ramCost };
@@ -105,14 +113,14 @@ window.BeltItems = (() => {
     }
 
     // Trigger ANM-049 Belt Item Activation FX on V Avatar / Enemy
-    if (fx.aoeDmg && inCombat) {
+    if ((fx.aoeDmg || fx.aoeStatusAll) && inCombat) {
       if (window.fireVfx) window.fireVfx("enemy-vfx", "enemy-box", item.vfxType || "burn", !!fx.comicFlash);
     } else {
       if (window.fireVfx) window.fireVfx("v-vfx", "v-box", item.vfxType || "itemHeal", false);
       if (window.SpriteAnim) {
-        const animPattern = (fx.gainRam || fx.combatMaxRam || fx.turnHackDiscount)
+        const animPattern = (fx.gainRam || fx.combatMaxRam || fx.turnHackDiscount || fx.turnAllCardDiscount || fx.nextHackZeroCost || fx.ramPerTurn)
           ? "item_ram"
-          : (fx.tempBonusDmg || fx.tempCritBonus ? "item_boost" : "item_heal");
+          : (fx.tempBonusDmg || fx.tempCritBonus || fx.drawCards ? "item_boost" : "item_heal");
         window.SpriteAnim.triggerCast("player-v", animPattern, { duration: 750, cryptic: false });
       }
     }
@@ -165,6 +173,93 @@ window.BeltItems = (() => {
       buffs.turnHackDiscount += fx.turnHackDiscount;
       notes.push("Hacks -" + fx.turnHackDiscount + " RAM (1T)");
     }
+    if (fx.turnAllCardDiscount && inCombat) {
+      buffs.turnAllCardDiscount = (buffs.turnAllCardDiscount || 0) + fx.turnAllCardDiscount;
+      notes.push("All Cards -" + fx.turnAllCardDiscount + " RAM (1T)");
+    }
+    if (fx.ramPerTurn && fx.ramPerTurnTurns && inCombat) {
+      buffs.ramPerTurn = Math.max(buffs.ramPerTurn || 0, fx.ramPerTurn);
+      buffs.ramPerTurnTurns = (buffs.ramPerTurnTurns || 0) + fx.ramPerTurnTurns;
+      notes.push("+" + fx.ramPerTurn + " RAM next " + fx.ramPerTurnTurns + "T");
+    }
+    if (fx.nextHackZeroCost && inCombat) {
+      buffs.nextHackZeroCost = true;
+      if (fx.nextHackDmgMult) buffs.nextHackDmgMult = (buffs.nextHackDmgMult || 0) + fx.nextHackDmgMult;
+      if (fx.nextHackExtraStrip) buffs.nextHackExtraStrip = (buffs.nextHackExtraStrip || 0) + fx.nextHackExtraStrip;
+      notes.push("Next Hack: 0R, +" + Math.round((fx.nextHackDmgMult || 0) * 100) + "% DMG, +" + (fx.nextHackExtraStrip || 0) + " ARM Strip");
+    }
+
+    // 5B. Cleanse & Defensive Block (MaxDoc Mk.2 / Detoxifier Ampoule)
+    if (fx.cleanseCount && st.playerStatus) {
+      let rem = fx.cleanseCount;
+      const cleansed = [];
+      Object.keys(st.playerStatus).filter(k => k !== "GLITCH" && st.playerStatus[k] > 0).forEach(k => {
+        if (rem <= 0) return;
+        const take = Math.min(rem, st.playerStatus[k]);
+        st.playerStatus[k] -= take;
+        rem -= take;
+        if (st.playerStatus[k] <= 0) delete st.playerStatus[k];
+        cleansed.push(take + " " + k);
+      });
+      if (cleansed.length) notes.push("Cleansed " + cleansed.join(", "));
+    }
+    if (Array.isArray(fx.cleanseStatuses) && st.playerStatus) {
+      const removed = [];
+      fx.cleanseStatuses.forEach(k => {
+        if (st.playerStatus[k] > 0) {
+          removed.push(st.playerStatus[k] + " " + k);
+          delete st.playerStatus[k];
+        }
+      });
+      notes.push(removed.length ? ("Cleansed " + removed.join(", ")) : "Status Clear");
+    }
+    if (fx.noBeltBlockTurn && inCombat) {
+      buffs.noBeltBlockTurn = true;
+      notes.push("Tradeoff: No Belt BLK this turn");
+    }
+    if (fx.gainBlock && inCombat) {
+      if (buffs.noBeltBlockTurn) {
+        notes.push("BLK blocked (Memory Boost)");
+      } else {
+        st.block = (st.block || 0) + fx.gainBlock;
+        notes.push("+" + fx.gainBlock + " BLK");
+      }
+    }
+
+    // 5C. Hand Cycling & Card Draw (Stamina Booster / Synaptic Vial / Glitter / Militech Tactical Shard / Flashbang)
+    if (fx.discardUpTo && inCombat && Array.isArray(st.hand) && st.hand.length) {
+      const toDrop = Math.min(fx.discardUpTo, st.hand.length);
+      const dropped = [];
+      for (let d = 0; d < toDrop; d++) {
+        // Discard highest-cost cards first to maximize tactical hand cycling
+        let dropIdx = 0;
+        let maxC = -1;
+        st.hand.forEach((c, ci) => {
+          const cc = (c && typeof c.cost === "number") ? c.cost : 0;
+          if (cc > maxC) { maxC = cc; dropIdx = ci; }
+        });
+        const cardOut = st.hand.splice(dropIdx, 1)[0];
+        if (cardOut) {
+          if (Array.isArray(st.discardPile)) st.discardPile.push(cardOut);
+          dropped.push(cardOut.name);
+        }
+      }
+      if (dropped.length) notes.push("Cycled " + dropped.length + " card" + (dropped.length === 1 ? "" : "s"));
+    }
+    if (fx.drawCards && inCombat) {
+      const drawFn = h.drawCards || window.drawCards;
+      if (typeof drawFn === "function") {
+        drawFn(fx.drawCards);
+        notes.push("Draw " + fx.drawCards);
+      }
+    }
+    if (fx.pingAllEnemies && inCombat && Array.isArray(st.enemies)) {
+      const living = st.enemies.filter(e => e && e.hp > 0);
+      living.forEach(e => {
+        if (h.applyStatusToUnit) h.applyStatusToUnit(e, "PING", 1, false);
+      });
+      if (living.length) notes.push("PING All (x" + living.length + ")");
+    }
 
     // 6. Currency / Quest Card Redemption (Militech Credchip)
     if (fx.eddies) {
@@ -211,6 +306,18 @@ window.BeltItems = (() => {
       });
       notes.push(fx.aoeDmg + " Blast DMG (x" + blastTargets.length + " adj)" + (fx.aoeStatus ? " +" + (fx.aoeStacks || 1) + " " + fx.aoeStatus : ""));
     }
+    if (fx.aoeStatusAll && inCombat && Array.isArray(st.enemies)) {
+      const living = st.enemies.filter(e => e && e.hp > 0);
+      living.forEach(enemy => {
+        if (h.applyStatusToUnit) {
+          h.applyStatusToUnit(enemy, fx.aoeStatusAll, fx.aoeStacks || 1, false);
+        }
+        if (window.ActionOverlays && item.actionFx) {
+          window.ActionOverlays.trigger("enemy-" + enemy.id, item.actionFx, { duration: 480 });
+        }
+      });
+      if (living.length) notes.push("+" + (fx.aoeStacks || 1) + " " + fx.aoeStatusAll + " All (x" + living.length + ")");
+    }
 
     // 8. Immediate & Delayed Tradeoffs
     if (fx.stripSelfBlock && inCombat) {
@@ -235,6 +342,15 @@ window.BeltItems = (() => {
       buffs.pendingSelfBurnDmg += fx.selfBurnDmgEndTurn;
       notes.push("Tradeoff: -" + fx.selfBurnDmgEndTurn + " Burn HP at turn end");
     }
+    if (fx.selfHpLoss && inCombat) {
+      st.hp = Math.max(1, st.hp - fx.selfHpLoss);
+      if (window.BgEngine) window.BgEngine.triggerDamageGlitch(700);
+      notes.push("Overload: -" + fx.selfHpLoss + " HP");
+    }
+    if (fx.endTurnRandomDiscard && inCombat) {
+      buffs.pendingEndTurnDiscard = (buffs.pendingEndTurnDiscard || 0) + fx.endTurnRandomDiscard;
+      notes.push("Tradeoff: Discard " + fx.endTurnRandomDiscard + " at turn end");
+    }
 
     log(">> [BELT] " + item.icon + " " + item.name + ": " + notes.join(" | "));
 
@@ -255,6 +371,11 @@ window.BeltItems = (() => {
     buffs.tempBonusDmg = 0;
     buffs.tempCritBonus = 0;
     buffs.turnHackDiscount = 0;
+    buffs.turnAllCardDiscount = 0;
+    buffs.nextHackZeroCost = false;
+    buffs.nextHackDmgMult = 0;
+    buffs.nextHackExtraStrip = 0;
+    buffs.noBeltBlockTurn = false;
     buffs.dodgeHalf = false;
 
     // Apply turn-start regen (Bounce Back Mk.1)
@@ -270,8 +391,17 @@ window.BeltItems = (() => {
       }
     }
 
+    // Multi-turn RAM supply (Memory Boost Shard)
+    let sustainedRam = 0;
+    if ((buffs.ramPerTurnTurns || 0) > 0 && (buffs.ramPerTurn || 0) > 0) {
+      sustainedRam = buffs.ramPerTurn;
+      buffs.ramPerTurnTurns--;
+      if (buffs.ramPerTurnTurns <= 0) buffs.ramPerTurn = 0;
+      log("[+R2T] MEMORY BOOST SHARD: +" + sustainedRam + " RAM (" + buffs.ramPerTurnTurns + "T left)");
+    }
+
     // Consume next-turn RAM bonus and draw penalty
-    const extraRam = buffs.nextTurnRamBonus || 0;
+    const extraRam = (buffs.nextTurnRamBonus || 0) + sustainedRam;
     buffs.nextTurnRamBonus = 0;
     const drawPenalty = buffs.nextTurnDrawPenalty || 0;
     buffs.nextTurnDrawPenalty = 0;
@@ -293,13 +423,30 @@ window.BeltItems = (() => {
       if (window.GameAudio) window.GameAudio.playEvent("status_burn");
     }
 
-    // Self-Status from Black Lace (+2 BLEED)
+    // End-turn random discard (Synaptic Accelerator Vial)
+    if ((buffs.pendingEndTurnDiscard || 0) > 0) {
+      const dropCnt = buffs.pendingEndTurnDiscard;
+      buffs.pendingEndTurnDiscard = 0;
+      if (Array.isArray(st.hand) && st.hand.length) {
+        for (let i = 0; i < dropCnt && st.hand.length; i++) {
+          const rIdx = Math.floor(Math.random() * st.hand.length);
+          const dropped = st.hand.splice(rIdx, 1)[0];
+          if (dropped) {
+            if (Array.isArray(st.discardPile)) st.discardPile.push(dropped);
+            log("[>>3] SYNAPTIC CRASH: Discarded [" + dropped.name + "]");
+          }
+        }
+      }
+    }
+
+    // Self-Status from Black Lace (+2 BLEED) / Glitter (+2 BURN)
     if (buffs.pendingSelfStatus && buffs.pendingSelfStatus.length) {
       const list = buffs.pendingSelfStatus.slice();
       buffs.pendingSelfStatus = [];
       list.forEach(s => {
         if (h.applyStatusToUnit) h.applyStatusToUnit(st, s.key, s.stacks, true);
-        log("[!BL!] BLACK LACE CRASH: +" + s.stacks + " self " + s.key);
+        const tag = s.key === "BURN" ? "[*GL*] STIM OVERHEAT" : "[!BL!] STIM CRASH";
+        log(tag + ": +" + s.stacks + " self " + s.key);
       });
     }
   }

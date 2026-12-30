@@ -578,7 +578,7 @@ window.HubServices = (() => {
     sess.didReading = true;
     st.eddies += 15;
     if (window.BeltItems && Array.isArray(st.belt) && st.belt.includes(null)) {
-      const pool = ["MaxDoc Mk.1", "Bounce Back Mk.1", "Tyrosine Injector", "RAM Jolt"];
+      const pool = ["MaxDoc Mk.1", "Bounce Back Mk.1", "Tyrosine Injector", "RAM Jolt", "Stamina Booster", "Detoxifier Ampoule", "Memory Boost Shard", "Synaptic Accelerator Vial", "Flashbang Grenade"];
       window.BeltItems.addToBelt(st, pool[Math.floor(Math.random() * pool.length)], window.logMsg);
     }
     if (window.GameAudio) window.GameAudio.playEvent("victory");
@@ -922,7 +922,7 @@ window.HubServices = (() => {
       return false;
     }
     sess.didStadiumSupply = true;
-    const pool = ["EMP Grenade", "Black Lace", "RAM Jolt", "Capacity Booster", "Ozob's Nose"];
+    const pool = ["EMP Grenade", "Black Lace", "RAM Jolt", "Capacity Booster", "Ozob's Nose", "Glitter", "Overclock Cell", "ICE-Breaker Daemon Shard", "Militech Tactical Shard", "BioHaz Grenade", "Char Incendiary Grenade", "Synaptic Accelerator Vial", "MaxDoc Mk.2"];
     const pick = pool[Math.floor(Math.random() * pool.length)];
     window.BeltItems.addToBelt(st, pick, window.logMsg);
     if (window.GameAudio) window.GameAudio.playEvent("item_boost");

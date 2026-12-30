@@ -174,6 +174,10 @@ window.HubViews = (function () {
   function renderViktorInterior(st, sess) {
     const maxDocPrice = priceOf(st, 40);
     const bouncePrice = priceOf(st, 45);
+    const detoxPrice = priceOf(st, 45);
+    const maxDoc2Price = priceOf(st, 75);
+    const staminaPrice = priceOf(st, 40);
+    const memBoostPrice = priceOf(st, 55);
     const beltFull = Array.isArray(st.belt) && !st.belt.includes(null);
     const rerollCost = (window.HubServices && typeof window.HubServices.getViktorRerollCost === "function")
       ? window.HubServices.getViktorRerollCost(st)
@@ -195,6 +199,10 @@ window.HubViews = (function () {
           '<div class="hub-inline-btns">' +
             '<button type="button" class="cyan-btn" ' + (beltFull || st.eddies < maxDocPrice ? "disabled" : "") + ' onclick="window.HubServices.viktorBuyMed(window.state,\'MaxDoc Mk.1\')">MAXDOC ' + eddiesSpan(maxDocPrice, false) + "</button>" +
             '<button type="button" class="cyan-btn" ' + (beltFull || st.eddies < bouncePrice ? "disabled" : "") + ' onclick="window.HubServices.viktorBuyMed(window.state,\'Bounce Back Mk.1\')">BOUNCE ' + eddiesSpan(bouncePrice, false) + "</button>" +
+            '<button type="button" class="cyan-btn" ' + (beltFull || st.eddies < detoxPrice ? "disabled" : "") + ' onclick="window.HubServices.viktorBuyMed(window.state,\'Detoxifier Ampoule\')">DETOX ' + eddiesSpan(detoxPrice, false) + "</button>" +
+            '<button type="button" class="cyan-btn" ' + (beltFull || st.eddies < maxDoc2Price ? "disabled" : "") + ' onclick="window.HubServices.viktorBuyMed(window.state,\'MaxDoc Mk.2\')">MAXDOC MK.2 ' + eddiesSpan(maxDoc2Price, false) + "</button>" +
+            '<button type="button" class="cyan-btn" ' + (beltFull || st.eddies < staminaPrice ? "disabled" : "") + ' onclick="window.HubServices.viktorBuyMed(window.state,\'Stamina Booster\')">DRAW +2 ' + eddiesSpan(staminaPrice, false) + "</button>" +
+            '<button type="button" class="cyan-btn" ' + (beltFull || st.eddies < memBoostPrice ? "disabled" : "") + ' onclick="window.HubServices.viktorBuyMed(window.state,\'Memory Boost Shard\')">MEM BOOST ' + eddiesSpan(memBoostPrice, false) + "</button>" +
           "</div>" +
         "</div>" +
         '<div class="hub-service-row">' +
@@ -589,9 +597,16 @@ window.HubViews = (function () {
 
     const bmItems = [
       { id: "ozobs_nose", base: 95, lbl: "OZOB'S NOSE" },
+      { id: "glitter", base: 75, lbl: "GLITTER" },
+      { id: "overclock_cell", base: 85, lbl: "OVERCLOCK (+3R)" },
+      { id: "ice_breaker_daemon_shard", base: 80, lbl: "ICE-BREAKER" },
+      { id: "militech_tactical_shard", base: 70, lbl: "TACTICAL SHARD" },
+      { id: "synaptic_accelerator_vial", base: 60, lbl: "SYNAPTIC (+3 DRW)" },
+      { id: "biohaz_grenade", base: 65, lbl: "BIOHAZ GREN" },
+      { id: "char_incendiary_grenade", base: 50, lbl: "CHAR INCEND" },
+      { id: "flashbang_grenade", base: 40, lbl: "FLASHBANG" },
       { id: "black_lace", base: 65, lbl: "BLACK LACE" },
       { id: "capacity_booster", base: 80, lbl: "+1 MAX RAM" },
-      { id: "emp_grenade", base: 55, lbl: "EMP GRENADE" },
       { id: "ram_jolt", base: 55, lbl: "RAM JOLT" }
     ];
 

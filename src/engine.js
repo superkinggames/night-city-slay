@@ -150,7 +150,7 @@ function getHandCardBuffState(st, card) {
       }
     }
     if (canUseDiscount) {
-      let wpnDisc = 0;
+      let wpnDisc = (buffs.turnAllCardDiscount || 0);
       if (pFlags.playedClothingBeforeWpn && cw.clothingWpnDiscount > 0) wpnDisc += cw.clothingWpnDiscount;
       if (cw.firstWpnDiscount > 0 && !pFlags.firstWeaponDoneTurn) wpnDisc += cw.firstWpnDiscount;
       if (P && card.weaponClass === "Firearms" && P.getPerkRank(st, "cool_run_n_gun") && !pFlags.firstFirearmDoneTurn) wpnDisc += 1;
@@ -160,12 +160,21 @@ function getHandCardBuffState(st, card) {
         tone = tone || "gold";
       }
     }
+  } else if (card.type === "CLOTHING") {
+    if (canUseDiscount && (buffs.turnAllCardDiscount || 0) > 0) {
+      const effDisc = Math.min(baseCost, buffs.turnAllCardDiscount);
+      labels.push(effDisc >= baseCost ? "0R" : ("-" + effDisc + "R"));
+      tone = "cyan";
+    }
   } else if (card.type === "HACK") {
     if (canUseDiscount) {
-      let hackDisc = (buffs.nextHackDiscount || 0) + (buffs.turnHackDiscount || 0);
+      let hackDisc = (buffs.nextHackDiscount || 0) + (buffs.turnHackDiscount || 0) + (buffs.turnAllCardDiscount || 0);
       if (P && P.getPerkRank(st, "int_queue_accel") && (pFlags.hacksThisTurn || 0) % 2 === 1) hackDisc += 1;
       if (vm.firstHackDiscount > 0 && !st.firstHackPlayedInCombat) hackDisc += vm.firstHackDiscount;
-      if (P && P.getPerkRank(st, "int_queue_mastery") && (pFlags.hacksThisTurn || 0) === 2) {
+      if (buffs.nextHackZeroCost) {
+        labels.push("0R");
+        tone = "cyan";
+      } else if (P && P.getPerkRank(st, "int_queue_mastery") && (pFlags.hacksThisTurn || 0) === 2) {
         labels.push("0R");
         tone = "cyan";
       } else if (cw.firstHackFree > 0 && !st.firstHackPlayedInCombat) {
@@ -183,10 +192,17 @@ function getHandCardBuffState(st, card) {
         labels.push("+" + bonusHackDmg + " DMG");
         tone = "cyan";
       }
+      if ((buffs.nextHackDmgMult || 0) > 0) {
+        labels.push("+" + Math.round(buffs.nextHackDmgMult * 100) + "% DMG");
+        tone = "cyan";
+      }
       if (P && P.getPerkRank(st, "int_hack_queue") && (pFlags.hacksThisTurn || 0) >= 1) {
         labels.push("+" + (P.getPerkRank(st, "int_hack_queue") * 15) + "% DMG");
         tone = "cyan";
       }
+    } else if ((buffs.nextHackExtraStrip || 0) > 0) {
+      labels.push("+" + buffs.nextHackExtraStrip + " ARM STRIP");
+      tone = "cyan";
     }
   }
 
@@ -381,7 +397,9 @@ function rollOriginLoadout(key, lp, prog) {
   // 3. Starting Belt Items (1-2 Random Common/Uncommon Consumables)
   const starterBeltPool = [
     "MaxDoc Mk.1", "Bounce Back Mk.1", "Frag Grenade", "EMP Grenade",
-    "Breach Shard", "Tyrosine Injector", "Health Booster", "RAM Jolt"
+    "Breach Shard", "Tyrosine Injector", "Health Booster", "RAM Jolt",
+    "Stamina Booster", "Detoxifier Ampoule", "Flashbang Grenade",
+    "Char Incendiary Grenade", "Memory Boost Shard"
   ];
   const belt = [null, null, null, null];
   const beltCount = Math.random() < 0.55 ? 2 : 1;
@@ -1152,11 +1170,13 @@ function cardEffectiveCost(c) {
   const f = (st.prog && st.prog.combatFlags) ? st.prog.combatFlags : {};
   const cw = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
 
+  const buffs = st.combatBuffs || {};
+  const allDisc = buffs.turnAllCardDiscount || 0;
   if (c.type === "HACK") {
+    if (buffs.nextHackZeroCost) return 0;
     if (cw.firstHackFree > 0 && !st.firstHackPlayedInCombat) return 0;
     if (P && P.getPerkRank(st, "int_queue_mastery") && f.hacksThisTurn === 2) return 0;
-    const buffs = st.combatBuffs || {};
-    let disc = (buffs.turnHackDiscount || 0) + (buffs.nextHackDiscount || 0);
+    let disc = (buffs.turnHackDiscount || 0) + (buffs.nextHackDiscount || 0) + allDisc;
     if (P && P.getPerkRank(st, "int_queue_accel") && f.hacksThisTurn % 2 === 1) disc += 1;
     if (cw.covertDiscount > 0 && (c.name === "Ping" || c.name === "Bait" || c.name === "Sonic Shock" || c.name === "Memory Wipe" || c.name === "Request Backup")) {
       disc += cw.covertDiscount;
@@ -1165,11 +1185,13 @@ function cardEffectiveCost(c) {
     if (vm.firstHackDiscount > 0 && !st.firstHackPlayedInCombat) disc += vm.firstHackDiscount;
     base = Math.max(0, base - disc);
   } else if (c.type === "WEAPON") {
-    let disc = 0;
+    let disc = allDisc;
     if (P && c.weaponClass === "Firearms" && P.getPerkRank(st, "cool_run_n_gun") && !f.firstFirearmDoneTurn) disc += 1;
     if (cw.firstWpnDiscount > 0 && !f.firstWeaponDoneTurn) disc += cw.firstWpnDiscount;
     if (cw.clothingWpnDiscount > 0 && f.playedClothingBeforeWpn) disc += cw.clothingWpnDiscount;
     base = Math.max(0, base - disc);
+  } else if (allDisc > 0) {
+    base = Math.max(0, base - allDisc);
   }
   return base;
 }
@@ -1208,6 +1230,7 @@ function useBeltSlot(slotIdx) {
   const enemySnap = Array.isArray(st.enemies) ? st.enemies.map(e => ({ e: e, hp: e.hp, arm: e.armor })) : [];
   const ok = window.BeltItems.useSlot(st, slotIdx, {
     logMsg: logMsg,
+    drawCards: drawCards,
     hitEnemy: hitEnemy,
     applyStatusToUnit: applyStatusToUnit,
     tryShockChainArc: tryShockChainArc,
@@ -1220,6 +1243,7 @@ function useBeltSlot(slotIdx) {
   if (ok) {
     const cw = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
     const tm = getTarotMods(st);
+    const buffs = window.BeltItems ? window.BeltItems.ensureCombatBuffs(st) : (st.combatBuffs || {});
     const healedAmt = Math.max(0, st.hp - hpBeforeUse);
     if (healedAmt > 0) {
       let healMod = 0;
@@ -1237,20 +1261,28 @@ function useBeltSlot(slotIdx) {
         if (dealt > 0) hitRows.push({ enemy: s.e, dmg: dealt });
       });
       if (hitRows.length) {
-        const fxKind = itemDef.actionFx === "shock" ? "shock" : "blast";
+        const fxKind = itemDef.vfxType === "contagion" ? "contagion" : (itemDef.actionFx === "shock" ? "shock" : "blast");
         triggerEnemyRowFx(hitRows, { kind: fxKind, label: itemDef.name.toUpperCase() });
+      } else if (itemDef.effect && itemDef.effect.aoeStatusAll && Array.isArray(st.enemies)) {
+        const living = st.enemies.filter(e => e && e.hp > 0);
+        triggerEnemyRowFx(living.map(e => ({ enemy: e, dmg: null })), { kind: "shock", label: itemDef.name.toUpperCase(), tagText: "+" + itemDef.effect.aoeStatusAll });
       }
+    } else if (itemDef && itemDef.effect && itemDef.effect.pingAllEnemies && Array.isArray(st.enemies)) {
+      const living = st.enemies.filter(e => e && e.hp > 0);
+      triggerEnemyRowFx(living.map(e => ({ enemy: e, dmg: null })), { kind: "ping", label: itemDef.name.toUpperCase(), tagText: "+PING" });
     }
-    if (itemDef && (itemDef.id === "black_lace" || itemDef.id === "tyrosine_injector")) {
+    if (itemDef && itemDef.id === "glitter") {
+      pulseHandBuff(st, "ALL");
+    } else if (itemDef && (itemDef.id === "black_lace" || itemDef.id === "tyrosine_injector" || itemDef.id === "synaptic_accelerator_vial")) {
       pulseHandBuff(st, "WEAPON");
-    } else if (itemDef && itemDef.id === "breach_shard") {
+    } else if (itemDef && (itemDef.id === "breach_shard" || itemDef.id === "ice_breaker_daemon_shard")) {
       pulseHandBuff(st, "HACK");
     }
-    if (cw.beltBlock > 0 && st.phase === "BATTLE") st.block += cw.beltBlock;
+    if (cw.beltBlock > 0 && st.phase === "BATTLE" && !buffs.noBeltBlockTurn) st.block += cw.beltBlock;
     if (itemDef) emitBattleTicker("[BELT] " + itemDef.icon + " " + itemDef.name.toUpperCase() + " ACTIVATED!", "green");
     if (window.Progression) {
       window.Progression.awardSkillXp(st, "engineer", 10, logMsg);
-      if (window.Progression.getPerkRank(st, "tech_field_medic") && st.phase === "BATTLE") {
+      if (window.Progression.getPerkRank(st, "tech_field_medic") && st.phase === "BATTLE" && !buffs.noBeltBlockTurn) {
         st.block += 4;
         logMsg(">> [FIELD MEDIC] +4 BLK from Belt Item!");
       }
@@ -1750,9 +1782,17 @@ function playCard(idx) {
 
   } else if (card.type === "HACK") {
     const preDiscCost = (typeof card.tempCost === "number") ? card.tempCost : (card.cost || 0);
+    const iceBreakerMult = buffs.nextHackDmgMult || 0;
+    const iceBreakerStrip = buffs.nextHackExtraStrip || 0;
+    const usedIceBreaker = !!(buffs.nextHackZeroCost || iceBreakerMult > 0 || iceBreakerStrip > 0);
     if (preDiscCost > 0) {
       st.firstHackPlayedInCombat = true;
       if (buffs.nextHackDiscount > 0) buffs.nextHackDiscount = 0;
+    }
+    if (usedIceBreaker) {
+      buffs.nextHackZeroCost = false;
+      buffs.nextHackDmgMult = 0;
+      buffs.nextHackExtraStrip = 0;
     }
     const consumeHackBonus = ((card.dmg || 0) > 0 && buffs.nextHackBonusDmg > 0) ? buffs.nextHackBonusDmg : 0;
     if (tm.hackCastHeal > 0) {
@@ -1776,7 +1816,7 @@ function playCard(idx) {
     if (window.GameMusic) window.GameMusic.triggerNetHackSweep();
     if (window.BgEngine) window.BgEngine.triggerHackSurge(1500);
 
-    let hackMult = 1.0 + (cw.hackDmgMult || 0);
+    let hackMult = 1.0 + (cw.hackDmgMult || 0) + iceBreakerMult;
     if (P) {
       if (P.getPerkRank(st, "int_overclock")) hackMult += P.getPerkRank(st, "int_overclock") * 0.10;
       if (P.getPerkRank(st, "int_hack_queue") && pFlags.hacksThisTurn >= 1) hackMult += P.getPerkRank(st, "int_hack_queue") * 0.15;
@@ -1796,7 +1836,8 @@ function playCard(idx) {
     hackTargets.forEach(e => {
       const wasAlive = e.hp > 0;
       const eUid = "enemy-" + e.id;
-      if (card.stripArmor) e.armor = Math.max(0, e.armor - card.stripArmor);
+      const totalHackStrip = (card.stripArmor || 0) + iceBreakerStrip;
+      if (totalHackStrip > 0) e.armor = Math.max(0, e.armor - totalHackStrip);
       let d = card.dmg ? (card.dmg + (cw.hackFlatDmg || 0) + (buffs.nextHackBonusDmg || 0) + (buffs.combatFirepower || 0)) : 0;
       if (d > 0) {
         let em = hackMult;
@@ -2236,6 +2277,22 @@ function checkClear() {
       if (gainedLvls > 0) {
         st.levelUpPulseUntil = performance.now() + 10000;
         emitBattleTicker("[▲▲▲] LEVEL UP! LVL " + st.level + " — CLICK V AVATAR!", "yellow");
+      }
+    }
+
+    // Combat Belt Consumable Salvage Drop (22% Normal / 35% Elite-Boss when Belt has an open slot)
+    if (window.BeltItems && window.NCS_CATALOG && Array.isArray(window.NCS_CATALOG.BELT_ITEMS) && Array.isArray(st.belt) && st.belt.includes(null)) {
+      const dropChance = (hasBoss || hasElite) ? 0.35 : 0.22;
+      if (Math.random() < dropChance) {
+        const allowRareDrop = hasBoss || hasElite || (st.act || 1) >= 2;
+        const lootPool = window.NCS_CATALOG.BELT_ITEMS.filter(it =>
+          it && it.category !== "Quest / Currency" && it.rarity !== "Iconic" &&
+          (allowRareDrop || it.rarity !== "Rare")
+        );
+        if (lootPool.length) {
+          const dropIt = lootPool[Math.floor(Math.random() * lootPool.length)];
+          window.BeltItems.addToBelt(st, dropIt.name, logMsg);
+        }
       }
     }
 
