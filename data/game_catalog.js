@@ -54,7 +54,7 @@ window.NCS_CATALOG = (() => {
   ];
 
   // --------------------------------------------------------------------------
-  // 2. ALL 13 BELT ITEMS (Non-Deck Consumables — 1 RAM default in combat)
+  // 2. ALL 25 BELT ITEMS (Non-Deck Consumables — 1 RAM default in combat)
   // --------------------------------------------------------------------------
   const BELT_ITEMS = [
     {
@@ -173,6 +173,115 @@ window.NCS_CATALOG = (() => {
       effect: { aoeDmg: 24, aoeStatus: "BURN", aoeStacks: 2, comicFlash: true, selfSplashDmg: 4 },
       desc: "Deal 24 Explosive DMG & 2 BURN to target + 1 above & below.",
       tradeoff: "Costs 1 RAM in combat; deals 4 splash DMG to V."
+    },
+    // --- 12 EXPANDED BELT ITEMS (Card Draw, RAM Fuel, Cleanse, Upgraded Meds & Throwables) ---
+    {
+      id: "stamina_booster", name: "Stamina Booster", category: "Combat Booster", rarity: "Common",
+      cost: 40, ramCost: 0, inCombatOnly: true, icon: "[+DRW]",
+      spriteAsset: "items/stamina_booster_runner_v_emblem_22x16.json",
+      sfxEvent: "item_boost", vfxType: "itemBoost",
+      effect: { drawCards: 2 },
+      desc: "Immediately Draw 2 cards (0 RAM in combat).",
+      tradeoff: "Single-use; exhausts on play."
+    },
+    {
+      id: "synaptic_accelerator_vial", name: "Synaptic Accelerator Vial", category: "Combat Stim", rarity: "Uncommon",
+      cost: 60, ramCost: 1, inCombatOnly: true, icon: "[>>3]",
+      spriteAsset: "items/synaptic_accelerator_vial_runner_v_emblem_22x16.json",
+      sfxEvent: "item_boost", vfxType: "itemBoost",
+      effect: { drawCards: 3, tempCritBonus: 0.10, endTurnRandomDiscard: 1 },
+      desc: "Draw 3 cards & gain +10% Crit Chance for 1 turn.",
+      tradeoff: "Discard 1 random card at end of turn; costs 1 RAM in combat."
+    },
+    {
+      id: "glitter", name: "Glitter", category: "Combat Stim", rarity: "Rare",
+      cost: 75, ramCost: 1, inCombatOnly: true, icon: "[*GL*]",
+      spriteAsset: "items/glitter_runner_v_emblem_22x16.json",
+      sfxEvent: "item_boost", vfxType: "itemRam",
+      effect: { drawCards: 3, turnAllCardDiscount: 1, selfStatusEndTurn: { key: "BURN", stacks: 2 }, nextTurnDrawPenalty: 1 },
+      desc: "Draw 3 cards & all cards cost -1 RAM for the rest of this turn.",
+      tradeoff: "Inflicts 2 BURN on self at turn end & -1 Draw next turn; costs 1 RAM."
+    },
+    {
+      id: "militech_tactical_shard", name: "Militech Tactical Shard", category: "Data Shard", rarity: "Rare",
+      cost: 70, ramCost: 1, inCombatOnly: true, icon: "[0xDR]",
+      spriteAsset: "items/militech_tactical_shard_runner_v_emblem_22x16.json",
+      sfxEvent: "hack_cast", vfxType: "itemRam",
+      effect: { discardUpTo: 2, drawCards: 3, pingAllEnemies: true },
+      desc: "Discard up to 2 cards from hand, Draw 3 fresh cards & Ping all enemies.",
+      tradeoff: "Exhausts permanently after single use; costs 1 RAM in combat."
+    },
+    {
+      id: "overclock_cell", name: "Overclock Cell", category: "Combat Booster", rarity: "Rare",
+      cost: 85, ramCost: 0, inCombatOnly: true, icon: "[+3R!]",
+      spriteAsset: "items/overclock_cell_runner_v_emblem_22x16.json",
+      sfxEvent: "item_boost", vfxType: "itemRam",
+      effect: { gainRam: 3, selfHpLoss: 6 },
+      desc: "Immediately gain +3 RAM for the current turn (0 RAM activation).",
+      tradeoff: "Lose 6 HP (neural overload) immediately on activation."
+    },
+    {
+      id: "memory_boost_shard", name: "Memory Boost Shard", category: "Data Shard", rarity: "Uncommon",
+      cost: 55, ramCost: 0, inCombatOnly: true, icon: "[+R2T]",
+      spriteAsset: "items/memory_boost_shard_runner_v_emblem_22x16.json",
+      sfxEvent: "hack_cast", vfxType: "itemRam",
+      effect: { gainRam: 1, ramPerTurn: 1, ramPerTurnTurns: 2, noBeltBlockTurn: true },
+      desc: "Gain +1 RAM now & +1 RAM at the start of your next 2 turns (0 RAM).",
+      tradeoff: "Cannot gain Block from Belt Items this turn; single-use."
+    },
+    {
+      id: "ice_breaker_daemon_shard", name: "ICE-Breaker Daemon Shard", category: "Data Shard", rarity: "Rare",
+      cost: 80, ramCost: 1, inCombatOnly: true, icon: "[0x0R]",
+      spriteAsset: "items/ice-breaker_daemon_shard_runner_v_emblem_22x16.json",
+      sfxEvent: "hack_cast", vfxType: "itemRam",
+      effect: { nextHackZeroCost: true, nextHackDmgMult: 0.50, nextHackExtraStrip: 4 },
+      desc: "Next Quick Hack played this turn costs 0 RAM, +50% DMG & strips +4 ARM.",
+      tradeoff: "Exhausts permanently after single use; costs 1 RAM in combat."
+    },
+    {
+      id: "maxdoc_mk2", name: "MaxDoc Mk.2", category: "Medical Inhaler", rarity: "Uncommon",
+      cost: 75, ramCost: 1, inCombatOnly: false, icon: "[++HP]",
+      spriteAsset: "items/maxdoc_mk-2_runner_v_emblem_22x16.json",
+      sfxEvent: "item_heal", vfxType: "itemHeal",
+      effect: { heal: 35, cleanseCount: 1 },
+      desc: "Immediately restore 35 HP & cleanse 1 debuff stack (combat or map).",
+      tradeoff: "Costs 1 RAM in combat (0 RAM with Health Freak)."
+    },
+    {
+      id: "detoxifier_ampoule", name: "Detoxifier Ampoule", category: "Medical Inhaler", rarity: "Common",
+      cost: 45, ramCost: 1, inCombatOnly: true, icon: "[CLNS]",
+      spriteAsset: "items/detoxifier_ampoule_runner_v_emblem_22x16.json",
+      sfxEvent: "item_heal", vfxType: "itemHeal",
+      effect: { cleanseStatuses: ["BURN", "BLEED", "CONTAGION", "BLIND"], gainBlock: 6 },
+      desc: "Cleanse all Burn, Bleed, Contagion & Blind debuffs on V & gain +6 BLK.",
+      tradeoff: "Does not restore HP; costs 1 RAM in combat (0 RAM with Health Freak)."
+    },
+    {
+      id: "char_incendiary_grenade", name: "Char Incendiary Grenade", category: "Throwable", rarity: "Uncommon",
+      cost: 50, ramCost: 1, inCombatOnly: true, icon: "[^*^]",
+      spriteAsset: "items/char_incendiary_grenade_runner_v_emblem_22x16.json",
+      sfxEvent: "item_frag", vfxType: "burn", actionFx: "explode",
+      effect: { aoeDmg: 10, aoeStatus: "BURN", aoeStacks: 3, comicFlash: true },
+      desc: "Deal 10 Thermal DMG & apply 3 BURN to target + 1 unit above & below.",
+      tradeoff: "Lower upfront burst than Frag; costs 1 RAM in combat."
+    },
+    {
+      id: "biohaz_grenade", name: "BioHaz Grenade", category: "Throwable", rarity: "Rare",
+      cost: 65, ramCost: 1, inCombatOnly: true, icon: "[☣*☣]",
+      spriteAsset: "items/biohaz_grenade_runner_v_emblem_22x16.json",
+      sfxEvent: "item_frag", vfxType: "contagion", actionFx: "explode",
+      effect: { aoeDmg: 8, aoeStatus: "CONTAGION", aoeStacks: 3, comicFlash: true },
+      desc: "Deal 8 Bio DMG & apply 3 CONTAGION to target ±1 adjacent (spreads on kill).",
+      tradeoff: "Mechs/Bots/Drones immune to Contagion; costs 1 RAM in combat."
+    },
+    {
+      id: "flashbang_grenade", name: "Flashbang Grenade", category: "Throwable", rarity: "Common",
+      cost: 40, ramCost: 1, inCombatOnly: true, icon: "[X*X]",
+      spriteAsset: "items/flashbang_grenade_runner_v_emblem_22x16.json",
+      sfxEvent: "item_emp", vfxType: "shock", actionFx: "shock",
+      effect: { aoeStatusAll: "BLIND", aoeStacks: 1, drawCards: 1 },
+      desc: "Apply 1 BLIND (-50% enemy attack DMG) to ALL living enemies & Draw 1 card.",
+      tradeoff: "Deals 0 direct DMG; costs 1 RAM in combat."
     }
   ];
 
