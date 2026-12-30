@@ -1,208 +1,301 @@
 {
-  "bankId": "victory_fanfare_8bit",
-  "name": "Dark Cyberpunk Victory 8-Bit Triumphs",
-  "genre": "Victory / Fanfare",
-  "bpmDefault": 138,
+  "bankId": "dark_cyberpunk_techno_8bit",
+  "name": "Dark Cyberpunk Techno 8-Bit Peak-Time & Acid",
+  "genre": "Dark Cyberpunk Techno",
+  "bpmDefault": 134,
   "tags": [
-    "victory",
+    "techno",
     "dark",
     "cyberpunk",
-    "fanfare",
-    "afterlife",
-    "neon",
-    "edgerunner"
+    "acid",
+    "warehouse",
+    "berlin",
+    "hypnotic"
   ],
   "chords": [
     {
-      "id": "vic_lead_chrome_dominion",
-      "name": "Chrome Dominion Fanfare (Em - C - D - E5)",
+      "id": "dct_lead_megablock_hypno",
+      "name": "Megablock Hypnotic Lead (Dm Phrygian)",
       "instrument": "Lead",
-      "key": "Em",
+      "key": "Dm",
       "bars": 2,
       "notes": [
         {
           "step": 0,
-          "pitch": "E4",
-          "octShift": 0,
-          "durSteps": 2,
-          "vel": 120
-        },
-        {
-          "step": 2,
-          "pitch": "G4",
-          "octShift": 0,
-          "durSteps": 2,
-          "vel": 116
-        },
-        {
-          "step": 4,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 2,
-          "vel": 122
-        },
-        {
-          "step": 6,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 4,
-          "vel": 126
-        },
-        {
-          "step": 10,
           "pitch": "D4",
           "octShift": 1,
           "durSteps": 2,
-          "vel": 116
+          "vel": 118
         },
         {
-          "step": 12,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 4,
-          "vel": 122
-        },
-        {
-          "step": 16,
-          "pitch": "C4",
-          "octShift": 1,
-          "durSteps": 3,
-          "vel": 122
-        },
-        {
-          "step": 19,
-          "pitch": "C4",
+          "step": 3,
+          "pitch": "D#4",
           "octShift": 1,
           "durSteps": 1,
           "vel": 112
         },
         {
-          "step": 20,
+          "step": 6,
           "pitch": "D4",
           "octShift": 1,
-          "durSteps": 3,
-          "vel": 124
+          "durSteps": 2,
+          "vel": 116
         },
         {
-          "step": 23,
-          "pitch": "D4",
-          "octShift": 1,
-          "durSteps": 1,
+          "step": 10,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
           "vel": 114
         },
         {
-          "step": 24,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 8,
-          "vel": 127
-        }
-      ]
-    },
-    {
-      "id": "vic_lead_afterlife_reign",
-      "name": "Afterlife Legend Reign (Em - C - Am - B7)",
-      "instrument": "Lead",
-      "key": "Em",
-      "bars": 4,
-      "notes": [
+          "step": 13,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
         {
-          "step": 0,
-          "pitch": "B4",
+          "step": 14,
+          "pitch": "A4",
           "octShift": 0,
           "durSteps": 2,
           "vel": 116
         },
         {
-          "step": 2,
-          "pitch": "E4",
+          "step": 16,
+          "pitch": "D4",
           "octShift": 1,
           "durSteps": 2,
           "vel": 120
         },
         {
-          "step": 4,
-          "pitch": "G4",
+          "step": 19,
+          "pitch": "F4",
           "octShift": 1,
-          "durSteps": 4,
-          "vel": 124
+          "durSteps": 1,
+          "vel": 116
         },
         {
-          "step": 8,
-          "pitch": "F#4",
-          "octShift": 1,
-          "durSteps": 4,
-          "vel": 118
-        },
-        {
-          "step": 12,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 4,
-          "vel": 120
-        },
-        {
-          "step": 16,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 4,
-          "vel": 122
-        },
-        {
-          "step": 20,
+          "step": 22,
           "pitch": "E4",
           "octShift": 1,
           "durSteps": 2,
           "vel": 114
         },
         {
-          "step": 22,
-          "pitch": "G4",
+          "step": 26,
+          "pitch": "D#4",
           "octShift": 1,
           "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 29,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 30,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "dct_lead_acid_303_scream",
+      "name": "Acid 303 Warehouse Scream (Dm)",
+      "instrument": "Lead",
+      "key": "Dm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 2,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 3,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 6,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 12,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 14,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 18,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 19,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 22,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 24,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 28,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 122
+        }
+      ]
+    },
+    {
+      "id": "dct_lead_neon_tunnel",
+      "name": "Underpass Neon Tunnel Call (Dm - Eb - C)",
+      "instrument": "Lead",
+      "key": "Dm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 116
+        },
+        {
+          "step": 6,
+          "pitch": "A#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 8,
+          "pitch": "A4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 114
+        },
+        {
+          "step": 14,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 1,
+          "durSteps": 6,
           "vel": 118
         },
         {
           "step": 24,
-          "pitch": "B4",
+          "pitch": "F4",
           "octShift": 1,
           "durSteps": 4,
-          "vel": 126
+          "vel": 112
         },
         {
           "step": 28,
-          "pitch": "G4",
+          "pitch": "D#4",
           "octShift": 1,
           "durSteps": 4,
-          "vel": 118
-        },
-        {
-          "step": 32,
-          "pitch": "A4",
-          "octShift": 1,
-          "durSteps": 4,
-          "vel": 124
-        },
-        {
-          "step": 36,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 2,
           "vel": 116
         },
         {
-          "step": 38,
-          "pitch": "F#4",
+          "step": 32,
+          "pitch": "D4",
           "octShift": 1,
-          "durSteps": 2,
-          "vel": 118
+          "durSteps": 6,
+          "vel": 120
         },
         {
           "step": 40,
-          "pitch": "E4",
-          "octShift": 1,
+          "pitch": "A4",
+          "octShift": 0,
           "durSteps": 4,
-          "vel": 122
+          "vel": 114
         },
         {
           "step": 44,
@@ -213,230 +306,93 @@
         },
         {
           "step": 48,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 3,
-          "vel": 120
-        },
-        {
-          "step": 51,
-          "pitch": "D#4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 114
-        },
-        {
-          "step": 52,
-          "pitch": "F#4",
-          "octShift": 1,
-          "durSteps": 4,
-          "vel": 124
-        },
-        {
-          "step": 56,
           "pitch": "D#4",
           "octShift": 1,
           "durSteps": 4,
           "vel": 122
         },
         {
-          "step": 60,
-          "pitch": "E4",
+          "step": 54,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 56,
+          "pitch": "C#4",
           "octShift": 1,
           "durSteps": 4,
-          "vel": 127
+          "vel": 120
+        },
+        {
+          "step": 60,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 116
         }
       ]
     },
     {
-      "id": "vic_lead_blackwall_breach",
-      "name": "Blackwall Breach Cleared (Em Phrygian)",
+      "id": "dct_lead_rave_hoover",
+      "name": "Cyber-Hoover Strobe Riff (Dm)",
       "instrument": "Lead",
-      "key": "Em",
+      "key": "Dm",
       "bars": 2,
       "notes": [
         {
           "step": 0,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 2,
-          "vel": 122
-        },
-        {
-          "step": 2,
-          "pitch": "F4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 114
-        },
-        {
-          "step": 3,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 116
-        },
-        {
-          "step": 4,
-          "pitch": "B4",
+          "pitch": "D4",
           "octShift": 0,
-          "durSteps": 2,
-          "vel": 118
-        },
-        {
-          "step": 6,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 2,
-          "vel": 122
-        },
-        {
-          "step": 8,
-          "pitch": "G4",
-          "octShift": 1,
           "durSteps": 3,
-          "vel": 124
-        },
-        {
-          "step": 11,
-          "pitch": "F#4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 114
-        },
-        {
-          "step": 12,
-          "pitch": "F4",
-          "octShift": 1,
-          "durSteps": 4,
           "vel": 122
         },
-        {
-          "step": 16,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 2,
-          "vel": 122
-        },
-        {
-          "step": 18,
-          "pitch": "A4",
-          "octShift": 1,
-          "durSteps": 2,
-          "vel": 124
-        },
-        {
-          "step": 20,
-          "pitch": "B4",
-          "octShift": 1,
-          "durSteps": 4,
-          "vel": 126
-        },
-        {
-          "step": 24,
-          "pitch": "E4",
-          "octShift": 2,
-          "durSteps": 8,
-          "vel": 127
-        }
-      ]
-    },
-    {
-      "id": "vic_lead_target_zeroed",
-      "name": "Target Zeroed Bounty Sting (Em)",
-      "instrument": "Lead",
-      "key": "Em",
-      "bars": 1,
-      "notes": [
         {
           "step": 0,
-          "pitch": "E4",
+          "pitch": "A4",
           "octShift": 0,
-          "durSteps": 1,
-          "vel": 120
+          "durSteps": 3,
+          "vel": 118
         },
         {
-          "step": 1,
-          "pitch": "G4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 116
-        },
-        {
-          "step": 2,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 3,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 124
-        },
-        {
-          "step": 4,
+          "step": 6,
           "pitch": "D#4",
-          "octShift": 1,
+          "octShift": 0,
           "durSteps": 2,
           "vel": 120
         },
         {
           "step": 6,
-          "pitch": "B4",
+          "pitch": "A#4",
           "octShift": 0,
           "durSteps": 2,
-          "vel": 118
-        },
-        {
-          "step": 8,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 2,
-          "vel": 124
+          "vel": 116
         },
         {
           "step": 10,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 6,
-          "vel": 127
-        }
-      ]
-    },
-    {
-      "id": "vic_lead_neon_survivor",
-      "name": "Neon Rain Survivor Anthem (Em - G - D - C)",
-      "instrument": "Lead",
-      "key": "Em",
-      "bars": 4,
-      "notes": [
-        {
-          "step": 0,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 6,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
           "vel": 118
         },
         {
-          "step": 6,
-          "pitch": "F#4",
-          "octShift": 1,
+          "step": 10,
+          "pitch": "A4",
+          "octShift": 0,
           "durSteps": 2,
           "vel": 114
         },
         {
-          "step": 8,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 6,
-          "vel": 122
+          "step": 14,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
         },
         {
           "step": 14,
-          "pitch": "B4",
+          "pitch": "G4",
           "octShift": 0,
           "durSteps": 2,
           "vel": 112
@@ -444,267 +400,672 @@
         {
           "step": 16,
           "pitch": "D4",
-          "octShift": 1,
-          "durSteps": 6,
-          "vel": 120
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 16,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 118
         },
         {
           "step": 22,
-          "pitch": "E4",
-          "octShift": 1,
+          "pitch": "F4",
+          "octShift": 0,
           "durSteps": 2,
-          "vel": 116
+          "vel": 122
         },
         {
-          "step": 24,
-          "pitch": "G4",
+          "step": 22,
+          "pitch": "C4",
           "octShift": 1,
-          "durSteps": 8,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 26,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 3,
           "vel": 124
         },
         {
-          "step": 32,
-          "pitch": "F#4",
+          "step": 26,
+          "pitch": "D#4",
           "octShift": 1,
-          "durSteps": 6,
-          "vel": 122
+          "durSteps": 3,
+          "vel": 120
         },
         {
-          "step": 38,
-          "pitch": "E4",
+          "step": 30,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 30,
+          "pitch": "D4",
           "octShift": 1,
           "durSteps": 2,
           "vel": 116
-        },
-        {
-          "step": 40,
-          "pitch": "D4",
-          "octShift": 1,
-          "durSteps": 6,
-          "vel": 120
-        },
-        {
-          "step": 46,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 2,
-          "vel": 114
-        },
-        {
-          "step": 48,
-          "pitch": "C4",
-          "octShift": 1,
-          "durSteps": 4,
-          "vel": 120
-        },
-        {
-          "step": 52,
-          "pitch": "D4",
-          "octShift": 1,
-          "durSteps": 4,
-          "vel": 122
-        },
-        {
-          "step": 56,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 8,
-          "vel": 126
         }
       ]
     },
     {
-      "id": "vic_arp_neon_surge",
-      "name": "Neon Triumph 16th Surge (Em - C - D - Em)",
-      "instrument": "Arp",
-      "key": "Em",
+      "id": "dct_lead_bunker_signal",
+      "name": "Bunker 3AM Minimal Signal (Dm)",
+      "instrument": "Lead",
+      "key": "Dm",
       "bars": 2,
       "notes": [
         {
-          "step": 0,
-          "pitch": "E4",
-          "octShift": 0,
+          "step": 2,
+          "pitch": "D4",
+          "octShift": 1,
           "durSteps": 1,
           "vel": 116
-        },
-        {
-          "step": 1,
-          "pitch": "G4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 104
-        },
-        {
-          "step": 2,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 110
-        },
-        {
-          "step": 3,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
-          "step": 4,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 114
-        },
-        {
-          "step": 5,
-          "pitch": "B4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
-          "step": 6,
-          "pitch": "E4",
-          "octShift": 2,
-          "durSteps": 1,
-          "vel": 122
         },
         {
           "step": 7,
-          "pitch": "B4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 110
-        },
-        {
-          "step": 8,
-          "pitch": "C4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 116
-        },
-        {
-          "step": 9,
-          "pitch": "E4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 104
-        },
-        {
-          "step": 10,
-          "pitch": "G4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 110
-        },
-        {
-          "step": 11,
-          "pitch": "C4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
-          "step": 12,
-          "pitch": "D4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
-          "step": 13,
-          "pitch": "F#4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 14,
           "pitch": "A4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 114
+          "vel": 110
+        },
+        {
+          "step": 10,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 118
         },
         {
           "step": 15,
           "pitch": "D4",
           "octShift": 1,
           "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 18,
+          "pitch": "F4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 23,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 26,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 2,
           "vel": 120
         },
         {
-          "step": 16,
-          "pitch": "C4",
+          "step": 30,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        }
+      ]
+    },
+    {
+      "id": "dct_arp_berlin_16",
+      "name": "Berlin-Night City 16th Hypno Arp (Dm)",
+      "instrument": "Arp",
+      "key": "Dm",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 1,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 2,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 3,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 4,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 5,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 6,
+          "pitch": "D#4",
           "octShift": 1,
           "durSteps": 1,
           "vel": 118
         },
         {
-          "step": 17,
+          "step": 7,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 8,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 9,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 11,
           "pitch": "G4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 106
         },
         {
-          "step": 18,
-          "pitch": "E4",
+          "step": 12,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 13,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 14,
+          "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 110
         },
         {
-          "step": 19,
+          "step": 15,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "dct_arp_modular_3_16",
+      "name": "Modular 3-Step Polyrhythm Sequence (Dm)",
+      "instrument": "Arp",
+      "key": "Dm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 1,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 2,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 3,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 4,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 5,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 7,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 8,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 9,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 10,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 11,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 12,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 13,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 14,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 15,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 17,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 18,
           "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 19,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 20,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 21,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 22,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 23,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 25,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 26,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 27,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 28,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 29,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 30,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 31,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        }
+      ]
+    },
+    {
+      "id": "dct_arp_tb303_runner",
+      "name": "TB-303 Acid Runner Sequence (Dm - Eb)",
+      "instrument": "Arp",
+      "key": "Dm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 1,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 90
+        },
+        {
+          "step": 2,
+          "pitch": "D4",
           "octShift": 1,
           "durSteps": 1,
           "vel": 116
         },
         {
-          "step": 20,
-          "pitch": "D4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 120
-        },
-        {
-          "step": 21,
-          "pitch": "A4",
+          "step": 3,
+          "pitch": "F4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 108
+          "vel": 106
         },
         {
-          "step": 22,
-          "pitch": "F#4",
+          "step": 4,
+          "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 112
+          "vel": 94
         },
         {
-          "step": 23,
+          "step": 5,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 7,
           "pitch": "D4",
-          "octShift": 1,
+          "octShift": 0,
           "durSteps": 1,
-          "vel": 120
+          "vel": 92
         },
         {
-          "step": 24,
-          "pitch": "E4",
-          "octShift": 1,
+          "step": 8,
+          "pitch": "D4",
+          "octShift": 0,
           "durSteps": 1,
-          "vel": 122
+          "vel": 118
         },
         {
-          "step": 25,
-          "pitch": "B4",
+          "step": 9,
+          "pitch": "D#4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 110
         },
         {
-          "step": 26,
+          "step": 10,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 11,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 13,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 14,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 15,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 17,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 18,
+          "pitch": "D#4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 19,
           "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 20,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 21,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 22,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 23,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 24,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 25,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 26,
+          "pitch": "F4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 114
@@ -712,119 +1073,105 @@
         {
           "step": 27,
           "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 28,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 2,
-          "vel": 124
-        },
-        {
-          "step": 30,
-          "pitch": "B4",
-          "octShift": 1,
-          "durSteps": 2,
-          "vel": 126
-        }
-      ]
-    },
-    {
-      "id": "vic_arp_ice_shattered",
-      "name": "ICE Shattered Shimmer Arp (Em9 - Cmaj7)",
-      "instrument": "Arp",
-      "key": "Em",
-      "bars": 2,
-      "notes": [
-        {
-          "step": 0,
-          "pitch": "E4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 114
-        },
-        {
-          "step": 1,
-          "pitch": "F#4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 2,
-          "pitch": "G4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 3,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 114
-        },
-        {
-          "step": 4,
-          "pitch": "D4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 116
-        },
-        {
-          "step": 5,
-          "pitch": "F#4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
-          "step": 6,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 7,
-          "pitch": "F#4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 8,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 114
-        },
-        {
-          "step": 9,
-          "pitch": "B4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 104
         },
         {
-          "step": 10,
-          "pitch": "G4",
+          "step": 28,
+          "pitch": "D#4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 108
+          "vel": 118
+        },
+        {
+          "step": 29,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 31,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 112
+        }
+      ]
+    },
+    {
+      "id": "dct_arp_cyber_gated",
+      "name": "Cyber-Bunker Gated Pulse Arp (Dm9)",
+      "instrument": "Arp",
+      "key": "Dm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 1,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 2,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 3,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 5,
+          "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": 1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 7,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 9,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 10,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
         },
         {
           "step": 11,
-          "pitch": "F#4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 12,
           "pitch": "G4",
           "octShift": 0,
           "durSteps": 1,
@@ -832,895 +1179,562 @@
         },
         {
           "step": 13,
-          "pitch": "B4",
+          "pitch": "C#4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 108
+          "vel": 106
         },
         {
           "step": 14,
-          "pitch": "D4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 116
-        },
-        {
-          "step": 15,
-          "pitch": "E4",
-          "octShift": 1,
+          "pitch": "A4",
+          "octShift": 0,
           "durSteps": 1,
           "vel": 120
         },
         {
-          "step": 16,
-          "pitch": "C4",
+          "step": 15,
+          "pitch": "E4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 114
+          "vel": 112
         },
         {
           "step": 17,
-          "pitch": "E4",
+          "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 104
         },
         {
           "step": 18,
-          "pitch": "G4",
+          "pitch": "F4",
           "octShift": 0,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 19,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 114
-        },
-        {
-          "step": 20,
-          "pitch": "D4",
-          "octShift": 1,
           "durSteps": 1,
           "vel": 118
         },
         {
-          "step": 21,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 120
-        },
-        {
-          "step": 22,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 23,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 24,
-          "pitch": "B4",
+          "step": 19,
+          "pitch": "A4",
           "octShift": 0,
-          "durSteps": 1,
-          "vel": 116
-        },
-        {
-          "step": 25,
-          "pitch": "D#4",
-          "octShift": 1,
           "durSteps": 1,
           "vel": 110
         },
         {
-          "step": 26,
-          "pitch": "F#4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 116
-        },
-        {
-          "step": 27,
-          "pitch": "B4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 124
-        },
-        {
-          "step": 28,
-          "pitch": "F#4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 114
-        },
-        {
-          "step": 29,
-          "pitch": "D#4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 112
-        },
-        {
-          "step": 30,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 116
-        },
-        {
-          "step": 31,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 124
-        }
-      ]
-    },
-    {
-      "id": "vic_arp_cyber_coronation",
-      "name": "Cyber-Coronation Power Arp (Em - G - A - B7)",
-      "instrument": "Arp",
-      "key": "Em",
-      "bars": 2,
-      "notes": [
-        {
-          "step": 0,
-          "pitch": "E4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
-          "step": 1,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 2,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 3,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 4,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
-          "step": 5,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 6,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 7,
-          "pitch": "B4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 8,
-          "pitch": "G4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
-          "step": 9,
-          "pitch": "D4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 10,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 11,
-          "pitch": "B4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 12,
-          "pitch": "D4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
-          "step": 13,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 14,
-          "pitch": "B4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 15,
-          "pitch": "D4",
-          "octShift": 2,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 16,
-          "pitch": "A4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
-          "step": 17,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 18,
-          "pitch": "A4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 19,
-          "pitch": "C4",
-          "octShift": 2,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 20,
-          "pitch": "E4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
           "step": 21,
-          "pitch": "A4",
+          "pitch": "C4",
           "octShift": 1,
           "durSteps": 1,
-          "vel": 102
+          "vel": 106
         },
         {
           "step": 22,
-          "pitch": "C4",
-          "octShift": 2,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 23,
-          "pitch": "E4",
-          "octShift": 2,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 24,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
-          "step": 25,
-          "pitch": "D#4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 26,
-          "pitch": "F#4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 27,
-          "pitch": "B4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 28,
-          "pitch": "F#4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
-          "step": 29,
-          "pitch": "D#4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 30,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 102
-        },
-        {
-          "step": 31,
-          "pitch": "F#4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 102
-        }
-      ]
-    },
-    {
-      "id": "vic_arp_bounty_upload",
-      "name": "Bounty Payout Data Stream (Em7)",
-      "instrument": "Arp",
-      "key": "Em",
-      "bars": 1,
-      "notes": [
-        {
-          "step": 0,
           "pitch": "E4",
           "octShift": 1,
-          "durSteps": 1,
-          "vel": 116
-        },
-        {
-          "step": 2,
-          "pitch": "B4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 114
-        },
-        {
-          "step": 3,
-          "pitch": "G4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 5,
-          "pitch": "D4",
-          "octShift": 2,
-          "durSteps": 1,
-          "vel": 118
-        },
-        {
-          "step": 6,
-          "pitch": "E4",
-          "octShift": 2,
           "durSteps": 1,
           "vel": 122
         },
         {
-          "step": 8,
-          "pitch": "B4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 114
-        },
-        {
-          "step": 10,
-          "pitch": "G4",
+          "step": 23,
+          "pitch": "D4",
           "octShift": 1,
           "durSteps": 1,
           "vel": 112
         },
         {
-          "step": 12,
-          "pitch": "F#4",
-          "octShift": 1,
+          "step": 25,
+          "pitch": "A#4",
+          "octShift": 0,
           "durSteps": 1,
-          "vel": 116
+          "vel": 108
         },
         {
-          "step": 14,
+          "step": 26,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 27,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 29,
           "pitch": "E4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
           "octShift": 1,
-          "durSteps": 2,
-          "vel": 124
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 31,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
         }
       ]
     },
     {
-      "id": "vic_arp_rooftop_pulse",
-      "name": "Night City Rooftop Pulse (Em - C - D - B)",
+      "id": "dct_arp_detroit_sci_fi",
+      "name": "Dark Detroit Sci-Fi Pluck Arp (Dm - Bb - Gm - A)",
       "instrument": "Arp",
-      "key": "Em",
+      "key": "Dm",
       "bars": 4,
       "notes": [
         {
           "step": 0,
-          "pitch": "E4",
+          "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 114
+          "vel": 98
         },
         {
           "step": 1,
-          "pitch": "G4",
+          "pitch": "F4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 2,
-          "pitch": "B4",
+          "pitch": "A4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 98
+          "vel": 114
         },
         {
           "step": 3,
-          "pitch": "E4",
+          "pitch": "C4",
           "octShift": 1,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 4,
-          "pitch": "E4",
+          "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 114
+          "vel": 98
         },
         {
           "step": 5,
-          "pitch": "G4",
+          "pitch": "F4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 6,
-          "pitch": "B4",
+          "pitch": "A4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 98
+          "vel": 114
         },
         {
           "step": 7,
-          "pitch": "E4",
+          "pitch": "C4",
           "octShift": 1,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 8,
-          "pitch": "E4",
+          "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 114
+          "vel": 98
         },
         {
           "step": 9,
-          "pitch": "G4",
+          "pitch": "F4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 10,
-          "pitch": "B4",
+          "pitch": "A4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 98
+          "vel": 114
         },
         {
           "step": 11,
-          "pitch": "E4",
+          "pitch": "C4",
           "octShift": 1,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 12,
-          "pitch": "E4",
+          "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 114
+          "vel": 98
         },
         {
           "step": 13,
-          "pitch": "G4",
+          "pitch": "F4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 14,
-          "pitch": "B4",
+          "pitch": "A4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 98
+          "vel": 114
         },
         {
           "step": 15,
-          "pitch": "E4",
+          "pitch": "C4",
           "octShift": 1,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 16,
-          "pitch": "C4",
-          "octShift": 0,
+          "pitch": "A#4",
+          "octShift": -1,
           "durSteps": 1,
-          "vel": 114
+          "vel": 98
         },
         {
           "step": 17,
-          "pitch": "E4",
+          "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 18,
-          "pitch": "G4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 19,
-          "pitch": "C4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 20,
-          "pitch": "C4",
+          "pitch": "F4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 114
         },
         {
+          "step": 19,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 20,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
           "step": 21,
-          "pitch": "E4",
+          "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 22,
-          "pitch": "G4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 23,
-          "pitch": "C4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 24,
-          "pitch": "C4",
+          "pitch": "F4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 114
         },
         {
+          "step": 23,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 24,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
           "step": 25,
-          "pitch": "E4",
+          "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 26,
-          "pitch": "G4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 27,
-          "pitch": "C4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 28,
-          "pitch": "C4",
+          "pitch": "F4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 114
         },
         {
+          "step": 27,
+          "pitch": "A4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 28,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
           "step": 29,
-          "pitch": "E4",
+          "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 30,
-          "pitch": "G4",
+          "pitch": "F4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 98
+          "vel": 114
         },
         {
           "step": 31,
-          "pitch": "C4",
-          "octShift": 1,
+          "pitch": "A4",
+          "octShift": 0,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 32,
-          "pitch": "D4",
-          "octShift": 0,
+          "pitch": "G4",
+          "octShift": -1,
           "durSteps": 1,
-          "vel": 114
+          "vel": 98
         },
         {
           "step": 33,
-          "pitch": "F#4",
-          "octShift": 0,
+          "pitch": "A#4",
+          "octShift": -1,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 34,
-          "pitch": "A4",
+          "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 98
+          "vel": 114
         },
         {
           "step": 35,
-          "pitch": "D4",
-          "octShift": 1,
+          "pitch": "F4",
+          "octShift": 0,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 36,
-          "pitch": "D4",
-          "octShift": 0,
+          "pitch": "G4",
+          "octShift": -1,
           "durSteps": 1,
-          "vel": 114
+          "vel": 98
         },
         {
           "step": 37,
-          "pitch": "F#4",
-          "octShift": 0,
+          "pitch": "A#4",
+          "octShift": -1,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 38,
-          "pitch": "A4",
+          "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 98
+          "vel": 114
         },
         {
           "step": 39,
-          "pitch": "D4",
-          "octShift": 1,
+          "pitch": "F4",
+          "octShift": 0,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 40,
-          "pitch": "D4",
-          "octShift": 0,
+          "pitch": "G4",
+          "octShift": -1,
           "durSteps": 1,
-          "vel": 114
+          "vel": 98
         },
         {
           "step": 41,
-          "pitch": "F#4",
-          "octShift": 0,
+          "pitch": "A#4",
+          "octShift": -1,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 42,
-          "pitch": "A4",
-          "octShift": 0,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 43,
-          "pitch": "D4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 44,
           "pitch": "D4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 114
         },
         {
-          "step": 45,
-          "pitch": "F#4",
+          "step": 43,
+          "pitch": "F4",
           "octShift": 0,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 44,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 45,
+          "pitch": "A#4",
+          "octShift": -1,
           "durSteps": 1,
           "vel": 98
         },
         {
           "step": 46,
-          "pitch": "A4",
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 47,
+          "pitch": "F4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 98
         },
         {
-          "step": 47,
-          "pitch": "D4",
-          "octShift": 1,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
           "step": 48,
-          "pitch": "B4",
+          "pitch": "A4",
           "octShift": -1,
           "durSteps": 1,
-          "vel": 116
+          "vel": 100
         },
         {
           "step": 49,
-          "pitch": "D#4",
+          "pitch": "C#4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 100
         },
         {
           "step": 50,
-          "pitch": "F#4",
+          "pitch": "E4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 100
+          "vel": 116
         },
         {
           "step": 51,
-          "pitch": "B4",
+          "pitch": "G4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 100
         },
         {
           "step": 52,
-          "pitch": "B4",
+          "pitch": "A4",
           "octShift": -1,
           "durSteps": 1,
-          "vel": 116
+          "vel": 100
         },
         {
           "step": 53,
-          "pitch": "D#4",
+          "pitch": "C#4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 100
         },
         {
           "step": 54,
-          "pitch": "F#4",
+          "pitch": "E4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 100
+          "vel": 116
         },
         {
           "step": 55,
-          "pitch": "B4",
+          "pitch": "G4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 100
         },
         {
           "step": 56,
-          "pitch": "B4",
+          "pitch": "A4",
           "octShift": -1,
           "durSteps": 1,
-          "vel": 116
+          "vel": 100
         },
         {
           "step": 57,
-          "pitch": "D#4",
+          "pitch": "C#4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 100
         },
         {
           "step": 58,
-          "pitch": "F#4",
+          "pitch": "E4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 100
+          "vel": 116
         },
         {
           "step": 59,
-          "pitch": "B4",
+          "pitch": "G4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 100
         },
         {
           "step": 60,
-          "pitch": "B4",
+          "pitch": "A4",
           "octShift": -1,
           "durSteps": 1,
-          "vel": 116
+          "vel": 100
         },
         {
           "step": 61,
-          "pitch": "D#4",
+          "pitch": "C#4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 100
         },
         {
           "step": 62,
-          "pitch": "F#4",
+          "pitch": "E4",
           "octShift": 0,
           "durSteps": 1,
-          "vel": 100
+          "vel": 116
         },
         {
           "step": 63,
-          "pitch": "B4",
+          "pitch": "G4",
           "octShift": 0,
           "durSteps": 1,
           "vel": 100
@@ -1728,631 +1742,265 @@
       ]
     },
     {
-      "id": "vic_bass_chrome_march",
-      "name": "Chrome Dominion Octave Drive (Em - C - D - Em)",
+      "id": "dct_bass_rumble_16",
+      "name": "Warehouse Sub-Rumble 16th Roll (Dm)",
       "instrument": "Bass",
-      "key": "Em",
+      "key": "Dm",
       "bars": 2,
       "notes": [
         {
           "step": 0,
-          "pitch": "E4",
+          "pitch": "D4",
           "octShift": -2,
-          "durSteps": 2,
-          "vel": 124
+          "durSteps": 1,
+          "vel": 86
+        },
+        {
+          "step": 1,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
         },
         {
           "step": 2,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 2,
-          "vel": 108
-        },
-        {
-          "step": 4,
-          "pitch": "E4",
+          "pitch": "D4",
           "octShift": -2,
-          "durSteps": 2,
-          "vel": 120
-        },
-        {
-          "step": 6,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 2,
-          "vel": 114
-        },
-        {
-          "step": 8,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 2,
+          "durSteps": 1,
           "vel": 122
         },
         {
-          "step": 10,
-          "pitch": "G4",
+          "step": 3,
+          "pitch": "D4",
           "octShift": -2,
-          "durSteps": 2,
-          "vel": 114
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 4,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 86
+        },
+        {
+          "step": 5,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 7,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 8,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 86
+        },
+        {
+          "step": 9,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 11,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
         },
         {
           "step": 12,
-          "pitch": "F#4",
+          "pitch": "D4",
           "octShift": -2,
-          "durSteps": 2,
-          "vel": 118
+          "durSteps": 1,
+          "vel": 86
+        },
+        {
+          "step": 13,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
         },
         {
           "step": 14,
           "pitch": "D4",
           "octShift": -2,
-          "durSteps": 2,
-          "vel": 116
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 15,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
         },
         {
           "step": 16,
-          "pitch": "C4",
+          "pitch": "D4",
           "octShift": -2,
-          "durSteps": 2,
-          "vel": 124
+          "durSteps": 1,
+          "vel": 86
+        },
+        {
+          "step": 17,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
         },
         {
           "step": 18,
-          "pitch": "C4",
-          "octShift": -1,
-          "durSteps": 2,
-          "vel": 108
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 19,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
         },
         {
           "step": 20,
           "pitch": "D4",
           "octShift": -2,
-          "durSteps": 2,
-          "vel": 124
+          "durSteps": 1,
+          "vel": 86
+        },
+        {
+          "step": 21,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
         },
         {
           "step": 22,
           "pitch": "D4",
-          "octShift": -1,
-          "durSteps": 2,
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 23,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
           "vel": 110
         },
         {
           "step": 24,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 4,
-          "vel": 126
-        },
-        {
-          "step": 28,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 2,
-          "vel": 116
-        },
-        {
-          "step": 30,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 2,
-          "vel": 126
-        }
-      ]
-    },
-    {
-      "id": "vic_bass_edgerunner_glory",
-      "name": "Edgerunner Glory 16th Saw (Em - C - Am - B)",
-      "instrument": "Bass",
-      "key": "Em",
-      "bars": 4,
-      "notes": [
-        {
-          "step": 0,
-          "pitch": "E4",
+          "pitch": "D#4",
           "octShift": -2,
           "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 1,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 2,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 3,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 4,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 5,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 6,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 7,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 8,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 9,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 10,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 11,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 12,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 13,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 14,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 15,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 16,
-          "pitch": "C4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 17,
-          "pitch": "C4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 18,
-          "pitch": "C4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 19,
-          "pitch": "C4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 20,
-          "pitch": "C4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 21,
-          "pitch": "C4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 22,
-          "pitch": "C4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 23,
-          "pitch": "C4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 24,
-          "pitch": "C4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 122
+          "vel": 88
         },
         {
           "step": 25,
-          "pitch": "C4",
+          "pitch": "D#4",
           "octShift": -2,
           "durSteps": 1,
-          "vel": 96
+          "vel": 112
         },
         {
           "step": 26,
-          "pitch": "C4",
+          "pitch": "D#4",
           "octShift": -2,
           "durSteps": 1,
-          "vel": 108
+          "vel": 124
         },
         {
           "step": 27,
-          "pitch": "C4",
+          "pitch": "D#4",
           "octShift": -2,
           "durSteps": 1,
-          "vel": 96
+          "vel": 112
         },
         {
           "step": 28,
           "pitch": "C4",
           "octShift": -2,
           "durSteps": 1,
-          "vel": 122
+          "vel": 88
         },
         {
           "step": 29,
           "pitch": "C4",
           "octShift": -2,
           "durSteps": 1,
-          "vel": 96
+          "vel": 112
         },
         {
           "step": 30,
           "pitch": "C4",
           "octShift": -2,
           "durSteps": 1,
-          "vel": 108
+          "vel": 124
         },
         {
           "step": 31,
           "pitch": "C4",
           "octShift": -2,
           "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 32,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 33,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 34,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 35,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 36,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 37,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 38,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 39,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 40,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 41,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 42,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 43,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 44,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 122
-        },
-        {
-          "step": 45,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 46,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 108
-        },
-        {
-          "step": 47,
-          "pitch": "A4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 96
-        },
-        {
-          "step": 48,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 124
-        },
-        {
-          "step": 49,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 50,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 110
-        },
-        {
-          "step": 51,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 52,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 124
-        },
-        {
-          "step": 53,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 54,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 110
-        },
-        {
-          "step": 55,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 56,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 124
-        },
-        {
-          "step": 57,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 58,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 110
-        },
-        {
-          "step": 59,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 60,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 124
-        },
-        {
-          "step": 61,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 98
-        },
-        {
-          "step": 62,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 110
-        },
-        {
-          "step": 63,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 1,
-          "vel": 98
+          "vel": 112
         }
       ]
     },
     {
-      "id": "vic_bass_boss_trophy",
-      "name": "Cyberpsycho Slain Heavy Stomp (Em - F - G - E)",
+      "id": "dct_bass_offbeat_drive",
+      "name": "Peak-Time Off-Beat Techno Pump (Dm - Eb - C)",
       "instrument": "Bass",
-      "key": "Em",
+      "key": "Dm",
       "bars": 2,
       "notes": [
         {
-          "step": 0,
-          "pitch": "E4",
+          "step": 2,
+          "pitch": "D4",
           "octShift": -2,
-          "durSteps": 3,
-          "vel": 126
+          "durSteps": 2,
+          "vel": 124
         },
         {
-          "step": 3,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 110
-        },
-        {
-          "step": 4,
-          "pitch": "E4",
+          "step": 6,
+          "pitch": "D4",
           "octShift": -2,
           "durSteps": 2,
           "vel": 120
         },
         {
-          "step": 6,
-          "pitch": "G4",
+          "step": 10,
+          "pitch": "D4",
           "octShift": -2,
           "durSteps": 2,
-          "vel": 118
-        },
-        {
-          "step": 8,
-          "pitch": "F4",
-          "octShift": -2,
-          "durSteps": 3,
           "vel": 124
-        },
-        {
-          "step": 11,
-          "pitch": "F4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 112
-        },
-        {
-          "step": 12,
-          "pitch": "G4",
-          "octShift": -2,
-          "durSteps": 2,
-          "vel": 122
         },
         {
           "step": 14,
@@ -2360,762 +2008,1380 @@
           "octShift": -2,
           "durSteps": 2,
           "vel": 118
-        },
-        {
-          "step": 16,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 2,
-          "vel": 124
         },
         {
           "step": 18,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 2,
-          "vel": 112
-        },
-        {
-          "step": 20,
-          "pitch": "G4",
+          "pitch": "D#4",
           "octShift": -2,
           "durSteps": 2,
-          "vel": 122
+          "vel": 124
         },
         {
           "step": 22,
-          "pitch": "A4",
+          "pitch": "D#4",
           "octShift": -2,
           "durSteps": 2,
           "vel": 120
         },
         {
-          "step": 24,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 4,
-          "vel": 126
-        },
-        {
-          "step": 28,
-          "pitch": "D#4",
+          "step": 26,
+          "pitch": "C4",
           "octShift": -2,
           "durSteps": 2,
-          "vel": 122
+          "vel": 124
         },
         {
           "step": 30,
-          "pitch": "E4",
+          "pitch": "C#4",
           "octShift": -2,
           "durSteps": 2,
-          "vel": 126
+          "vel": 122
         }
       ]
     },
     {
-      "id": "vic_bass_afterlife_swagger",
-      "name": "Afterlife Legend Syncopated Sub (Em - D - C - B)",
+      "id": "dct_bass_acid_sub",
+      "name": "Acid Techno Syncopated Sub (Dm)",
       "instrument": "Bass",
-      "key": "Em",
+      "key": "Dm",
       "bars": 2,
       "notes": [
         {
-          "step": 0,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 3,
-          "vel": 124
-        },
-        {
-          "step": 3,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 1,
-          "vel": 110
-        },
-        {
-          "step": 6,
-          "pitch": "G4",
-          "octShift": -2,
-          "durSteps": 2,
-          "vel": 118
-        },
-        {
-          "step": 8,
+          "step": 1,
           "pitch": "D4",
           "octShift": -2,
-          "durSteps": 3,
+          "durSteps": 2,
           "vel": 122
         },
         {
-          "step": 11,
+          "step": 3,
           "pitch": "D4",
-          "octShift": -1,
+          "octShift": -2,
           "durSteps": 1,
-          "vel": 108
+          "vel": 112
         },
         {
-          "step": 14,
-          "pitch": "F#4",
-          "octShift": -2,
+          "step": 6,
+          "pitch": "D4",
+          "octShift": -1,
           "durSteps": 2,
           "vel": 116
         },
         {
-          "step": 16,
-          "pitch": "C4",
-          "octShift": -2,
-          "durSteps": 3,
-          "vel": 124
-        },
-        {
-          "step": 19,
-          "pitch": "C4",
-          "octShift": -1,
-          "durSteps": 1,
-          "vel": 110
-        },
-        {
-          "step": 22,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 2,
-          "vel": 118
-        },
-        {
-          "step": 24,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 3,
-          "vel": 124
-        },
-        {
-          "step": 27,
-          "pitch": "B4",
-          "octShift": -2,
-          "durSteps": 1,
-          "vel": 112
-        },
-        {
-          "step": 28,
-          "pitch": "D#4",
-          "octShift": -2,
-          "durSteps": 2,
-          "vel": 120
-        },
-        {
-          "step": 30,
-          "pitch": "F#4",
+          "step": 9,
+          "pitch": "D4",
           "octShift": -2,
           "durSteps": 2,
           "vel": 122
-        }
-      ]
-    },
-    {
-      "id": "vic_bass_zeroed_stinger",
-      "name": "Target Zeroed Sub Drop Sting (Em)",
-      "instrument": "Bass",
-      "key": "Em",
-      "bars": 1,
-      "notes": [
-        {
-          "step": 0,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 2,
-          "vel": 126
         },
         {
-          "step": 3,
-          "pitch": "E4",
+          "step": 11,
+          "pitch": "F4",
           "octShift": -2,
           "durSteps": 1,
           "vel": 114
         },
         {
-          "step": 4,
-          "pitch": "C4",
+          "step": 14,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 17,
+          "pitch": "D4",
           "octShift": -2,
           "durSteps": 2,
           "vel": 122
         },
         {
-          "step": 6,
+          "step": 19,
           "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 25,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 27,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 29,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "dct_bass_hypnotic_3step",
+      "name": "Hypnotic 3-Step Techno Sub Loop (Dm)",
+      "instrument": "Bass",
+      "key": "Dm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 3,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 9,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 12,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 15,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 19,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 25,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 28,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
           "octShift": -2,
           "durSteps": 2,
           "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "dct_bass_industrial_gallop",
+      "name": "Industrial Techno Saw-Gallop (Dm - Bb - A)",
+      "instrument": "Bass",
+      "key": "Dm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 1,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
         },
         {
-          "step": 8,
-          "pitch": "B4",
-          "octShift": -3,
-          "durSteps": 2,
-          "vel": 122
+          "step": 2,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 3,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 5,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 6,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 7,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 9,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
         },
         {
           "step": 10,
-          "pitch": "E4",
-          "octShift": -2,
-          "durSteps": 6,
-          "vel": 127
-        }
-      ]
-    },
-    {
-      "id": "vic_pad_neon_triumph",
-      "name": "Dark Neon Triumph Brass (Em - C - D - E5)",
-      "instrument": "Pad",
-      "key": "Em",
-      "bars": 2,
-      "notes": [
-        {
-          "step": 0,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 104
-        },
-        {
-          "step": 0,
-          "pitch": "G4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 100
-        },
-        {
-          "step": 0,
-          "pitch": "B4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 96
-        },
-        {
-          "step": 16,
-          "pitch": "C4",
-          "octShift": -1,
-          "durSteps": 4,
-          "vel": 106
-        },
-        {
-          "step": 16,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 4,
-          "vel": 102
-        },
-        {
-          "step": 16,
-          "pitch": "G4",
-          "octShift": -1,
-          "durSteps": 4,
-          "vel": 98
-        },
-        {
-          "step": 20,
           "pitch": "D4",
-          "octShift": -1,
-          "durSteps": 4,
-          "vel": 108
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
         },
         {
-          "step": 20,
-          "pitch": "F#4",
-          "octShift": -1,
-          "durSteps": 4,
-          "vel": 104
+          "step": 11,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
         },
         {
-          "step": 20,
+          "step": 13,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 14,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 15,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 17,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 18,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 19,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 21,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 22,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 23,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 25,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 26,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 27,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 29,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 30,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 31,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 33,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 34,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 35,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 37,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 38,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 39,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 41,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 42,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 43,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 45,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 46,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 47,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 49,
           "pitch": "A4",
-          "octShift": -1,
-          "durSteps": 4,
-          "vel": 100
-        },
-        {
-          "step": 24,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 8,
-          "vel": 116
-        },
-        {
-          "step": 24,
-          "pitch": "B4",
-          "octShift": -1,
-          "durSteps": 8,
+          "octShift": -3,
+          "durSteps": 1,
           "vel": 112
         },
         {
-          "step": 24,
-          "pitch": "E4",
-          "octShift": 0,
-          "durSteps": 8,
-          "vel": 108
+          "step": 50,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 126
         },
         {
-          "step": 24,
-          "pitch": "B4",
-          "octShift": 0,
-          "durSteps": 8,
-          "vel": 104
+          "step": 51,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 53,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 54,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 126
+        },
+        {
+          "step": 55,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 57,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 58,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 126
+        },
+        {
+          "step": 59,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 61,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 62,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 126
+        },
+        {
+          "step": 63,
+          "pitch": "A4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 116
         }
       ]
     },
     {
-      "id": "vic_pad_city_overlord",
-      "name": "Night City Overlord Swell (Em9 - Cmaj7 - Am9 - B7#5)",
+      "id": "dct_pad_dub_techno_stabs",
+      "name": "Dark Dub-Techno Echo Stabs (Dm7)",
       "instrument": "Pad",
-      "key": "Em",
+      "key": "Dm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 2,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 2,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 5,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 74
+        },
+        {
+          "step": 5,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 70
+        },
+        {
+          "step": 5,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 66
+        },
+        {
+          "step": 5,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 62
+        },
+        {
+          "step": 10,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 10,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 10,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 90
+        },
+        {
+          "step": 13,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 72
+        },
+        {
+          "step": 13,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 68
+        },
+        {
+          "step": 13,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 64
+        },
+        {
+          "step": 13,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 60
+        },
+        {
+          "step": 18,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 18,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 18,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 18,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 21,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 76
+        },
+        {
+          "step": 21,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 72
+        },
+        {
+          "step": 21,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 68
+        },
+        {
+          "step": 21,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 64
+        },
+        {
+          "step": 26,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 26,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 102
+        },
+        {
+          "step": 26,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 98
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 29,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 76
+        },
+        {
+          "step": 29,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 72
+        },
+        {
+          "step": 29,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 68
+        },
+        {
+          "step": 29,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 64
+        }
+      ]
+    },
+    {
+      "id": "dct_pad_warehouse_drone",
+      "name": "Subterranean Warehouse Tension (Dm - Eb - Dm - A7b9)",
+      "instrument": "Pad",
+      "key": "Dm",
       "bars": 4,
       "notes": [
         {
           "step": 0,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 94
-        },
-        {
-          "step": 0,
-          "pitch": "G4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 90
-        },
-        {
-          "step": 0,
-          "pitch": "B4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 86
-        },
-        {
-          "step": 0,
-          "pitch": "F#4",
-          "octShift": 0,
-          "durSteps": 16,
-          "vel": 82
-        },
-        {
-          "step": 16,
-          "pitch": "C4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 94
-        },
-        {
-          "step": 16,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 90
-        },
-        {
-          "step": 16,
-          "pitch": "G4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 86
-        },
-        {
-          "step": 16,
-          "pitch": "B4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 82
-        },
-        {
-          "step": 32,
-          "pitch": "A4",
-          "octShift": -2,
-          "durSteps": 16,
-          "vel": 96
-        },
-        {
-          "step": 32,
-          "pitch": "C4",
+          "pitch": "D4",
           "octShift": -1,
           "durSteps": 16,
           "vel": 92
         },
         {
-          "step": 32,
-          "pitch": "E4",
+          "step": 0,
+          "pitch": "A4",
           "octShift": -1,
           "durSteps": 16,
           "vel": 88
         },
         {
-          "step": 32,
-          "pitch": "B4",
-          "octShift": -1,
+          "step": 0,
+          "pitch": "F4",
+          "octShift": 0,
           "durSteps": 16,
           "vel": 84
         },
         {
-          "step": 48,
-          "pitch": "B4",
-          "octShift": -2,
-          "durSteps": 16,
-          "vel": 100
-        },
-        {
-          "step": 48,
+          "step": 16,
           "pitch": "D#4",
           "octShift": -1,
           "durSteps": 16,
-          "vel": 96
+          "vel": 94
         },
         {
-          "step": 48,
-          "pitch": "G4",
+          "step": 16,
+          "pitch": "A#4",
           "octShift": -1,
           "durSteps": 16,
-          "vel": 92
+          "vel": 90
         },
         {
-          "step": 48,
-          "pitch": "A4",
-          "octShift": -1,
+          "step": 16,
+          "pitch": "G4",
+          "octShift": 0,
           "durSteps": 16,
-          "vel": 88
-        }
-      ]
-    },
-    {
-      "id": "vic_pad_chrome_stabs",
-      "name": "Gated Chrome Victory Stabs (Em - C - D - Em)",
-      "instrument": "Pad",
-      "key": "Em",
-      "bars": 2,
-      "notes": [
-        {
-          "step": 0,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 3,
-          "vel": 110
+          "vel": 86
         },
         {
-          "step": 0,
-          "pitch": "G4",
-          "octShift": -1,
-          "durSteps": 3,
-          "vel": 106
-        },
-        {
-          "step": 0,
-          "pitch": "B4",
-          "octShift": -1,
-          "durSteps": 3,
-          "vel": 102
-        },
-        {
-          "step": 6,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 2,
-          "vel": 104
-        },
-        {
-          "step": 6,
-          "pitch": "G4",
-          "octShift": -1,
-          "durSteps": 2,
-          "vel": 100
-        },
-        {
-          "step": 6,
-          "pitch": "B4",
-          "octShift": -1,
-          "durSteps": 2,
-          "vel": 96
-        },
-        {
-          "step": 10,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 2,
-          "vel": 106
-        },
-        {
-          "step": 10,
-          "pitch": "G4",
-          "octShift": -1,
-          "durSteps": 2,
-          "vel": 102
-        },
-        {
-          "step": 10,
-          "pitch": "B4",
-          "octShift": -1,
-          "durSteps": 2,
-          "vel": 98
-        },
-        {
-          "step": 16,
-          "pitch": "C4",
-          "octShift": -1,
-          "durSteps": 3,
-          "vel": 110
-        },
-        {
-          "step": 16,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 3,
-          "vel": 106
-        },
-        {
-          "step": 16,
-          "pitch": "G4",
-          "octShift": -1,
-          "durSteps": 3,
-          "vel": 102
-        },
-        {
-          "step": 20,
+          "step": 32,
           "pitch": "D4",
           "octShift": -1,
-          "durSteps": 3,
-          "vel": 112
-        },
-        {
-          "step": 20,
-          "pitch": "F#4",
-          "octShift": -1,
-          "durSteps": 3,
-          "vel": 108
-        },
-        {
-          "step": 20,
-          "pitch": "A4",
-          "octShift": -1,
-          "durSteps": 3,
-          "vel": 104
-        },
-        {
-          "step": 24,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 8,
-          "vel": 116
-        },
-        {
-          "step": 24,
-          "pitch": "B4",
-          "octShift": -1,
-          "durSteps": 8,
-          "vel": 112
-        },
-        {
-          "step": 24,
-          "pitch": "E4",
-          "octShift": 0,
-          "durSteps": 8,
-          "vel": 108
-        }
-      ]
-    },
-    {
-      "id": "vic_pad_afterlife_horizon",
-      "name": "Acid-Rain Horizon Pad (Em - G - D - Cmaj7)",
-      "instrument": "Pad",
-      "key": "Em",
-      "bars": 4,
-      "notes": [
-        {
-          "step": 0,
-          "pitch": "E4",
-          "octShift": -1,
           "durSteps": 16,
           "vel": 92
         },
         {
-          "step": 0,
-          "pitch": "B4",
+          "step": 32,
+          "pitch": "A4",
           "octShift": -1,
           "durSteps": 16,
           "vel": 88
         },
         {
-          "step": 0,
-          "pitch": "G4",
+          "step": 32,
+          "pitch": "E4",
           "octShift": 0,
           "durSteps": 16,
           "vel": 84
         },
         {
-          "step": 16,
-          "pitch": "G4",
-          "octShift": -2,
-          "durSteps": 16,
-          "vel": 94
-        },
-        {
-          "step": 16,
-          "pitch": "D4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 90
-        },
-        {
-          "step": 16,
-          "pitch": "B4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 86
-        },
-        {
-          "step": 32,
-          "pitch": "D4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 96
-        },
-        {
-          "step": 32,
-          "pitch": "A4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 92
-        },
-        {
-          "step": 32,
-          "pitch": "F#4",
-          "octShift": 0,
-          "durSteps": 16,
-          "vel": 88
-        },
-        {
           "step": 48,
-          "pitch": "C4",
-          "octShift": -1,
+          "pitch": "A4",
+          "octShift": -2,
           "durSteps": 16,
           "vel": 98
         },
         {
           "step": 48,
-          "pitch": "G4",
+          "pitch": "C#4",
           "octShift": -1,
           "durSteps": 16,
           "vel": 94
         },
         {
           "step": 48,
-          "pitch": "B4",
+          "pitch": "G4",
           "octShift": -1,
           "durSteps": 16,
           "vel": 90
         },
         {
           "step": 48,
-          "pitch": "E4",
-          "octShift": 0,
+          "pitch": "A#4",
+          "octShift": -1,
           "durSteps": 16,
           "vel": 86
         }
       ]
     },
     {
-      "id": "vic_pad_picardy_ascension",
-      "name": "Blackwall Picardy Ascension (Em - C - D - E)",
+      "id": "dct_pad_sidechain_rave",
+      "name": "Sidechain Peak-Time Pad (Dm - Bb - C - A)",
       "instrument": "Pad",
-      "key": "Em",
+      "key": "Dm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 1,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 1,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 92
+        },
+        {
+          "step": 1,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 5,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 5,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 92
+        },
+        {
+          "step": 5,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 9,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 9,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 92
+        },
+        {
+          "step": 9,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 13,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 13,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 92
+        },
+        {
+          "step": 13,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 17,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 17,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 92
+        },
+        {
+          "step": 17,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 21,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 21,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 92
+        },
+        {
+          "step": 21,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 25,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 25,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 92
+        },
+        {
+          "step": 25,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 29,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 96
+        },
+        {
+          "step": 29,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 92
+        },
+        {
+          "step": 29,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 88
+        },
+        {
+          "step": 33,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 33,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 33,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 37,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 37,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 37,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 41,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 41,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 41,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 45,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 45,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 45,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 90
+        },
+        {
+          "step": 49,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 102
+        },
+        {
+          "step": 49,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 49,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 53,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 102
+        },
+        {
+          "step": 53,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 53,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 57,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 102
+        },
+        {
+          "step": 57,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 57,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        },
+        {
+          "step": 61,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 102
+        },
+        {
+          "step": 61,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 98
+        },
+        {
+          "step": 61,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 94
+        }
+      ]
+    },
+    {
+      "id": "dct_pad_dystopia_quartals",
+      "name": "Cold Cyber-Bunker Quartals (Dm4 - Ebm4)",
+      "instrument": "Pad",
+      "key": "Dm",
       "bars": 4,
       "notes": [
         {
           "step": 0,
-          "pitch": "E4",
+          "pitch": "D4",
           "octShift": -1,
-          "durSteps": 16,
-          "vel": 94
-        },
-        {
-          "step": 0,
-          "pitch": "G4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 90
-        },
-        {
-          "step": 0,
-          "pitch": "B4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 86
-        },
-        {
-          "step": 16,
-          "pitch": "C4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 96
-        },
-        {
-          "step": 16,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 92
-        },
-        {
-          "step": 16,
-          "pitch": "G4",
-          "octShift": -1,
-          "durSteps": 16,
+          "durSteps": 32,
           "vel": 88
         },
         {
-          "step": 32,
-          "pitch": "D4",
+          "step": 0,
+          "pitch": "G4",
           "octShift": -1,
-          "durSteps": 16,
-          "vel": 98
+          "durSteps": 32,
+          "vel": 84
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 32,
+          "vel": 80
         },
         {
           "step": 32,
-          "pitch": "F#4",
+          "pitch": "D#4",
           "octShift": -1,
-          "durSteps": 16,
-          "vel": 94
+          "durSteps": 32,
+          "vel": 92
         },
         {
           "step": 32,
-          "pitch": "A4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 90
-        },
-        {
-          "step": 48,
-          "pitch": "E4",
-          "octShift": -1,
-          "durSteps": 16,
-          "vel": 106
-        },
-        {
-          "step": 48,
           "pitch": "G#4",
           "octShift": -1,
-          "durSteps": 16,
-          "vel": 102
+          "durSteps": 32,
+          "vel": 88
         },
         {
-          "step": 48,
-          "pitch": "B4",
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 32,
+          "vel": 84
+        }
+      ]
+    },
+    {
+      "id": "dct_pad_tritone_alarm",
+      "name": "Rave Alarm Tritone Swell (Dm - Abdim - A7)",
+      "instrument": "Pad",
+      "key": "Dm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D4",
           "octShift": -1,
           "durSteps": 16,
-          "vel": 98
+          "vel": 94
         },
         {
-          "step": 48,
-          "pitch": "E4",
+          "step": 0,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 90
+        },
+        {
+          "step": 0,
+          "pitch": "F4",
           "octShift": 0,
           "durSteps": 16,
-          "vel": 94
+          "vel": 86
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 100
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 92
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 88
+        },
+        {
+          "step": 24,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 104
+        },
+        {
+          "step": 24,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 100
+        },
+        {
+          "step": 24,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 96
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 92
         }
       ]
     }
