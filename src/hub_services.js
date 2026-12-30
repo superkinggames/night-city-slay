@@ -28,6 +28,7 @@ window.HubServices = (() => {
         didDestroy: false,
         aptTab: "upgrade",
         didTuneUp: false,
+        didViktorReroll: false,
         didRemoveCyberware: false,
         didReading: false,
         didStabilize: false,
@@ -81,10 +82,18 @@ window.HubServices = (() => {
     return Math.round((base[c && c.quality] || 110) * (mult || 1));
   }
 
+  function isCardStockEligible(cat, st, c) {
+    if (!c) return false;
+    if (c.quality === "Iconic" && cat && typeof cat.isIconicAvailable === "function") {
+      return cat.isIconicAvailable(c, st);
+    }
+    return true;
+  }
+
   function rollAfterlifeStock(st) {
     const cat = window.NCS_CATALOG;
     if (!cat || !Array.isArray(cat.REWARD_POOL)) return [];
-    const pool = cat.REWARD_POOL;
+    const pool = cat.REWARD_POOL.filter(c => isCardStockEligible(cat, st, c));
     const wpns = pickShuffled(pool.filter(c => c.type === "WEAPON" && (c.quality === "Rare" || c.quality === "Iconic")), 2);
     const clothRaw = pickShuffled(pool.filter(c => c.type === "CLOTHING"), 2);
     const clothes = clothRaw.map(c => (c.quality === "Iconic" || !cat.scaleClothingToQuality)
@@ -96,7 +105,7 @@ window.HubServices = (() => {
   function rollBlackMarketCards(st) {
     const cat = window.NCS_CATALOG;
     if (!cat || !Array.isArray(cat.REWARD_POOL)) return [];
-    const pool = cat.REWARD_POOL;
+    const pool = cat.REWARD_POOL.filter(c => isCardStockEligible(cat, st, c));
     const wpns = pickShuffled(pool.filter(c => c.type === "WEAPON" && (c.quality === "Iconic" || c.quality === "Rare")), 2);
     const clothRaw = pickShuffled(pool.filter(c => c.type === "CLOTHING"), 2);
     const clothes = clothRaw.map(c => (c.quality === "Iconic" || !cat.scaleClothingToQuality)
@@ -162,7 +171,7 @@ window.HubServices = (() => {
       mistyStock: window.NCS_TAROT ? window.NCS_TAROT.getMistyStock(st, 3) : [],
       garageStock: window.NCS_VEHICLES ? window.NCS_VEHICLES.getGarageStock(st, 3) : [],
       garageStockRolled: true,
-      motelWeapons: (window.NCS_CATALOG && window.NCS_CATALOG.rollWeaponStock) ? window.NCS_CATALOG.rollWeaponStock(4, actNum) : [],
+      motelWeapons: (window.NCS_CATALOG && window.NCS_CATALOG.rollWeaponStock) ? window.NCS_CATALOG.rollWeaponStock(4, actNum, st) : [],
       motelBoughtCount: 0,
       afterlifeStock: rollAfterlifeStock(st),
       afterlifeBoughtCount: 0,
@@ -179,6 +188,7 @@ window.HubServices = (() => {
       didDestroy: false,
       aptTab: "upgrade",
       didTuneUp: false,
+      didViktorReroll: false,
       didRemoveCyberware: false,
       didReading: false,
       didStabilize: false,
@@ -334,7 +344,7 @@ window.HubServices = (() => {
 
   function apartmentUpgradeCard(st, deckIdx) {
     const sess = ensureHubSession(st);
-    if (!st || sess.didUpgrade || sess.didDestroy || !st.deck || !st.deck[deckIdx]) return;
+    if (!st || sess.didUpgrade || !st.deck || !st.deck[deckIdx]) return;
     const c = st.deck[deckIdx];
     if (c.upgraded) return;
 
@@ -390,7 +400,7 @@ window.HubServices = (() => {
 
   function apartmentDestroyCard(st, deckIdx) {
     const sess = ensureHubSession(st);
-    if (!st || sess.didDestroy || sess.didUpgrade || !Array.isArray(st.deck) || !st.deck[deckIdx]) return false;
+    if (!st || sess.didDestroy || !Array.isArray(st.deck) || !st.deck[deckIdx]) return false;
     if (st.deck.length <= 5) {
       if (typeof window.logMsg === "function") {
         window.logMsg(">> V'S APARTMENT: Cannot destroy — minimum deck size is 5 cards.");
@@ -415,6 +425,46 @@ window.HubServices = (() => {
     if (window.GameAudio) window.GameAudio.playEvent("item_heal");
     if (typeof window.logMsg === "function") window.logMsg(">> VIKTOR'S CLINIC: Cyberware Tune-Up (+10 HP).");
     if (window.renderApp) window.renderApp();
+  }
+
+  function getViktorRerollCost(st) {
+    const ed = Math.max(0, Math.floor((st && st.eddies) || 0));
+    if (ed <= 0) return 0;
+    return Math.max(1, Math.round(ed * 0.25));
+  }
+
+  function viktorRerollStock(st) {
+    const sess = ensureHubSession(st);
+    if (!st || sess.didViktorReroll || !window.NCS_CYBERWARE) return false;
+    const cost = getViktorRerollCost(st);
+    if (cost <= 0 || st.eddies < cost) {
+      if (typeof window.logMsg === "function") {
+        window.logMsg(">> VIKTOR: Need Eddies to reroll Ripperdoc stock (25% of current Eddies).");
+      }
+      return false;
+    }
+
+    const prevIds = new Set((sess.viktorStock || []).map(x => x && x.id).filter(Boolean));
+    const wideRoll = window.NCS_CYBERWARE.getRipperdocStock(st, 9) || [];
+    const fresh = wideRoll.filter(x => x && !prevIds.has(x.id));
+    let nextStock = fresh.slice(0, 3);
+    if (nextStock.length < 3) {
+      wideRoll.forEach(x => {
+        if (nextStock.length < 3 && x && !nextStock.some(y => y.id === x.id)) nextStock.push(x);
+      });
+    }
+    if (!nextStock.length) nextStock = window.NCS_CYBERWARE.getRipperdocStock(st, 3) || [];
+
+    st.eddies = Math.max(0, st.eddies - cost);
+    sess.didViktorReroll = true;
+    sess.viktorStock = nextStock;
+    sess.viktorStockRolled = true;
+    if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+    if (typeof window.logMsg === "function") {
+      window.logMsg(">> VIKTOR'S CLINIC: Rerolled Ripperdoc cyberware stock (-E$" + cost + " • 25% Eddies).");
+    }
+    if (window.renderApp) window.renderApp();
+    return true;
   }
 
   function viktorBuyCyberware(st, cwId) {
@@ -698,6 +748,7 @@ window.HubServices = (() => {
     const bought = { ...w, uid: "motel_" + Date.now() };
     delete bought.shopPrice;
     st.deck.push(bought);
+    if (window.NCS_CATALOG && typeof window.NCS_CATALOG.markIconicDropped === "function") window.NCS_CATALOG.markIconicDropped(st, bought);
     sess.motelWeapons.splice(stockIdx, 1);
     sess.motelBoughtCount = (sess.motelBoughtCount || 0) + 1;
     if (window.GameAudio) window.GameAudio.playEvent("item_boost");
@@ -765,6 +816,7 @@ window.HubServices = (() => {
     const bought = { ...c, uid: "aft_" + Date.now() };
     delete bought.shopPrice;
     st.deck.push(bought);
+    if (window.NCS_CATALOG && typeof window.NCS_CATALOG.markIconicDropped === "function") window.NCS_CATALOG.markIconicDropped(st, bought);
     sess.afterlifeStock.splice(stockIdx, 1);
     sess.afterlifeBoughtCount = (sess.afterlifeBoughtCount || 0) + 1;
     if (window.GameAudio) window.GameAudio.playEvent("item_boost");
@@ -831,6 +883,7 @@ window.HubServices = (() => {
     const bought = { ...c, uid: "bm_" + Date.now() };
     delete bought.shopPrice;
     st.deck.push(bought);
+    if (window.NCS_CATALOG && typeof window.NCS_CATALOG.markIconicDropped === "function") window.NCS_CATALOG.markIconicDropped(st, bought);
     sess.blackMarketCards.splice(stockIdx, 1);
     sess.blackMarketBoughtCount = (sess.blackMarketBoughtCount || 0) + 1;
     if (window.GameAudio) window.GameAudio.playEvent("item_boost");
@@ -934,6 +987,8 @@ window.HubServices = (() => {
     setApartmentTab,
     apartmentDestroyCard,
     viktorTuneUp,
+    getViktorRerollCost,
+    viktorRerollStock,
     viktorBuyCyberware,
     viktorRemoveCyberware,
     viktorBuyMed,

@@ -80,17 +80,16 @@ window.HubViews = (function () {
 
     const deckList = Array.isArray(st.deck) ? st.deck : [];
     const canDestroyMore = deckList.length > 5;
-    const usedWorkbench = !!(sess.didUpgrade || sess.didDestroy);
-    const statusLabel = sess.didUpgrade ? "UPGRADED ✓" : (sess.didDestroy ? "DESTROYED ✓" : "1 FREE");
+    const statusLabel = (sess.didUpgrade ? "UPG ✓" : "UPG: 1") + " • " + (sess.didDestroy ? "DEL ✓" : "DEL: 1");
     const upgPreviewFn = (window.HubServices && window.HubServices.getCardUpgradePreview) || (() => "+UPGRADE");
 
     const cardRows = deckList.length
       ? deckList.map((c, idx) => {
           const isUpgraded = !!c.upgraded;
-          const upgDisabled = usedWorkbench || isUpgraded;
-          const destDisabled = usedWorkbench || !canDestroyMore;
-          const upgLbl = isUpgraded ? "MAX +" : (usedWorkbench ? "USED" : "UPGRADE +");
-          const destLbl = usedWorkbench ? "USED" : (canDestroyMore ? "DESTROY" : "MIN 5");
+          const upgDisabled = !!sess.didUpgrade || isUpgraded;
+          const destDisabled = !!sess.didDestroy || !canDestroyMore;
+          const upgLbl = isUpgraded ? "MAX +" : (sess.didUpgrade ? "DONE ✓" : "UPGRADE +");
+          const destLbl = sess.didDestroy ? "DONE ✓" : (canDestroyMore ? "DESTROY" : "MIN 5");
           const badgeHtml = isUpgraded
             ? '<span class="pill" style="color:var(--cyan);">UPGRADED</span>'
             : '<span class="pill" style="color:var(--green);">' + escHtml(upgPreviewFn(c)) + "</span>";
@@ -119,7 +118,7 @@ window.HubViews = (function () {
           '<button type="button" class="primary apt-rest-pulse" ' + (sess.didRest ? "disabled" : "") + ' onclick="window.HubServices.apartmentRest(window.state)">' + (sess.didRest ? "RESTED ✓" : "REST (FREE)") + "</button>" +
         "</div>" +
         renderLayLowRow(st, sess, { pulse: true }) +
-        '<div class="hub-sub-hdr"><span>WORKBENCH // UPGRADE OR DESTROY 1 CARD (DECK: ' + deckList.length + ' • MIN 5)</span><span>' + statusLabel + "</span></div>" +
+        '<div class="hub-sub-hdr"><span>WORKBENCH // UPGRADE 1 &amp; DESTROY 1 (DECK: ' + deckList.length + ' • MIN 5)</span><span>' + statusLabel + "</span></div>" +
         '<div class="hub-list">' + cardRows + "</div>" +
       "</div>"
     );
@@ -176,6 +175,10 @@ window.HubViews = (function () {
     const maxDocPrice = priceOf(st, 40);
     const bouncePrice = priceOf(st, 45);
     const beltFull = Array.isArray(st.belt) && !st.belt.includes(null);
+    const rerollCost = (window.HubServices && typeof window.HubServices.getViktorRerollCost === "function")
+      ? window.HubServices.getViktorRerollCost(st)
+      : (st.eddies > 0 ? Math.max(1, Math.round(st.eddies * 0.25)) : 0);
+    const canReroll = !sess.didViktorReroll && rerollCost > 0 && st.eddies >= rerollCost;
     const rawCwHtml = (window.CyberwareScreen && typeof window.CyberwareScreen.renderHtml === "function")
       ? window.CyberwareScreen.renderHtml(st, { mode: "viktor", sess: sess })
       : '<div class="hub-empty-note">Cyberware Screen module not loaded.</div>';
@@ -193,6 +196,18 @@ window.HubViews = (function () {
             '<button type="button" class="cyan-btn" ' + (beltFull || st.eddies < maxDocPrice ? "disabled" : "") + ' onclick="window.HubServices.viktorBuyMed(window.state,\'MaxDoc Mk.1\')">MAXDOC ' + eddiesSpan(maxDocPrice, false) + "</button>" +
             '<button type="button" class="cyan-btn" ' + (beltFull || st.eddies < bouncePrice ? "disabled" : "") + ' onclick="window.HubServices.viktorBuyMed(window.state,\'Bounce Back Mk.1\')">BOUNCE ' + eddiesSpan(bouncePrice, false) + "</button>" +
           "</div>" +
+        "</div>" +
+        '<div class="hub-service-row">' +
+          '<div><strong>RIPPERDOC STOCK REROLL (1 / VISIT)</strong><div class="hub-card-desc">' +
+            (sess.didViktorReroll
+              ? "Cyberware stock already refreshed for this clinic visit."
+              : (rerollCost > 0
+                  ? ("Roll a fresh batch of cyberware implants for 25% of your Eddies (" + eddiesSpan(rerollCost, false) + ").")
+                  : "Need Eddies to reroll Ripperdoc stock (25% of current Eddies).")) +
+          "</div></div>" +
+          '<button type="button" class="cyan-btn" ' + (canReroll ? "" : "disabled") + ' onclick="window.HubServices.viktorRerollStock(window.state)">' +
+            (sess.didViktorReroll ? "REROLLED ✓" : ("↻ REROLL (25% • " + eddiesSpan(rerollCost, false) + ")")) +
+          "</button>" +
         "</div>" +
         cwScreenHtml +
       "</div>"

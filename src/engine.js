@@ -535,6 +535,7 @@ function makeState(lpKey, opts) {
     weatheringSeed: pw.seed,
     belt: origin.belt,
     deck: origin.deck,
+    droppedIconics: [],
     drawPile: [],
     hand: [],
     handSortMode: null,
@@ -2281,7 +2282,15 @@ function checkClear() {
 function claimCard(i) {
   const st = window.state;
   if (st && st.victory && st.victory.cards[i]) {
-    st.deck.push({ ...st.victory.cards[i], uid: "rw_" + Date.now() });
+    const picked = { ...st.victory.cards[i], uid: "rw_" + Date.now() };
+    const cat = window.NCS_CATALOG;
+    if (picked.quality === "Iconic" && cat && typeof cat.isIconicAvailable === "function" && !cat.isIconicAvailable(picked, st)) {
+      st.eddies += 60;
+      logMsg(">> ICONIC ALREADY ACQUIRED: [" + picked.name + "] converted to +E$60 salvage!");
+    } else {
+      st.deck.push(picked);
+      if (cat && typeof cat.markIconicDropped === "function") cat.markIconicDropped(st, picked);
+    }
     if (window.GameAudio) window.GameAudio.playEvent("ui_select");
   }
   nextAfterVictory();
@@ -2328,8 +2337,14 @@ function grantQuestCompletionRewards(st, opt) {
     rewardCardList.forEach((cName, ci) => {
       const card = window.NCS_CATALOG.getQuestRewardCard(cName);
       if (card) {
-        st.deck.push({ ...card, uid: "qrw_" + Date.now() + "_" + ci });
-        logMsg(">> QUEST REWARD CARD: [" + card.name + "] added to Deck!");
+        if (card.quality === "Iconic" && typeof window.NCS_CATALOG.isIconicAvailable === "function" && !window.NCS_CATALOG.isIconicAvailable(card, st)) {
+          st.eddies += 60;
+          logMsg(">> QUEST ICONIC DUPLICATE: [" + card.name + "] already acquired — converted to +E$60 salvage!");
+        } else {
+          st.deck.push({ ...card, uid: "qrw_" + Date.now() + "_" + ci });
+          if (typeof window.NCS_CATALOG.markIconicDropped === "function") window.NCS_CATALOG.markIconicDropped(st, card);
+          logMsg(">> QUEST REWARD CARD: [" + card.name + "] added to Deck!");
+        }
       }
     });
   }
@@ -2337,8 +2352,14 @@ function grantQuestCompletionRewards(st, opt) {
     const lpCardName = q.lifepathRewardCard[st.lifepath];
     const lpCard = window.NCS_CATALOG.getQuestRewardCard(lpCardName);
     if (lpCard) {
-      st.deck.push({ ...lpCard, uid: "heist_" + Date.now() });
-      logMsg(">> HEIST ICONIC REWARD (" + st.lifepath.toUpperCase() + "): [" + lpCard.name + "] added to Deck!");
+      if (lpCard.quality === "Iconic" && typeof window.NCS_CATALOG.isIconicAvailable === "function" && !window.NCS_CATALOG.isIconicAvailable(lpCard, st)) {
+        st.eddies += 60;
+        logMsg(">> ICONIC DUPLICATE: [" + lpCard.name + "] already acquired — converted to +E$60 salvage!");
+      } else {
+        st.deck.push({ ...lpCard, uid: "heist_" + Date.now() });
+        if (typeof window.NCS_CATALOG.markIconicDropped === "function") window.NCS_CATALOG.markIconicDropped(st, lpCard);
+        logMsg(">> HEIST ICONIC REWARD (" + st.lifepath.toUpperCase() + "): [" + lpCard.name + "] added to Deck!");
+      }
     }
   }
   if (q.id === "q4" && !st.relicUnlocked) {
