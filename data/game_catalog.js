@@ -89,8 +89,8 @@ window.NCS_CATALOG = (() => {
       cost: 35, ramCost: 1, inCombatOnly: true, icon: "(*o*)",
       spriteAsset: "items/frag_grenade_runner_v_emblem_22x16.json",
       sfxEvent: "item_frag", vfxType: "burn", actionFx: "explode",
-      effect: { aoeDmg: 14, comicFlash: true },
-      desc: "Deal 14 explosive DMG to target + 1 unit above & below.",
+      effect: { aoeDmg: 18, comicFlash: true },
+      desc: "Deal 18 explosive DMG to target + 1 unit above & below.",
       tradeoff: "Blast hits target ±1 adjacent; costs 1 RAM in combat."
     },
     {
@@ -543,6 +543,54 @@ window.NCS_CATALOG = (() => {
     return String(name || "").replace(/\s*\((Common|Uncommon|Rare|Epic)\)\s*$/i, "").trim();
   }
 
+  // Iconic Uniqueness: only 1 copy of any Iconic card (Weapon, Clothing, or Quick Hack) can ever drop in a run
+  function getIconicKey(cardOrName) {
+    if (!cardOrName) return "";
+    const raw = (typeof cardOrName === "object") ? (cardOrName.name || "") : String(cardOrName);
+    return stripQualitySuffix(raw.replace(/\++\s*$/, "").trim()).toLowerCase();
+  }
+
+  function getDroppedIconicSet(st) {
+    const s = st || window.state;
+    const set = new Set();
+    if (!s) return set;
+    if (Array.isArray(s.droppedIconics)) {
+      s.droppedIconics.forEach(k => { if (k) set.add(getIconicKey(k)); });
+    }
+    const piles = [s.deck, s.hand, s.drawPile, s.discardPile];
+    piles.forEach(pile => {
+      if (!Array.isArray(pile)) return;
+      pile.forEach(c => {
+        if (c && c.quality === "Iconic") {
+          const k = getIconicKey(c);
+          if (k) set.add(k);
+        }
+      });
+    });
+    return set;
+  }
+
+  function isIconicAvailable(card, st) {
+    if (!card || card.quality !== "Iconic") return true;
+    const key = getIconicKey(card);
+    if (!key) return true;
+    return !getDroppedIconicSet(st).has(key);
+  }
+
+  function markIconicDropped(st, cardOrName) {
+    const s = st || window.state;
+    if (!s || !cardOrName) return false;
+    if (typeof cardOrName === "object" && cardOrName.quality !== "Iconic") return false;
+    const key = getIconicKey(cardOrName);
+    if (!key) return false;
+    if (!Array.isArray(s.droppedIconics)) s.droppedIconics = [];
+    if (!s.droppedIconics.includes(key)) {
+      s.droppedIconics.push(key);
+      return true;
+    }
+    return false;
+  }
+
   function scaleClothingToQuality(baseCard, targetQuality) {
     if (!baseCard || baseCard.quality === "Iconic") return { ...baseCard };
     const baseR = QUALITY_RANK[baseCard.quality || "Common"] || 1;
@@ -664,10 +712,12 @@ window.NCS_CATALOG = (() => {
       HACK:     actAllowed.filter(c => c.type === "HACK" && c.quality !== "Iconic"),
       CLOTHING: actAllowed.filter(c => c.type === "CLOTHING" && c.quality !== "Iconic")
     };
+    const droppedIconics = getDroppedIconicSet(o.state || window.state);
+    const isFreshIconic = c => c.quality === "Iconic" && !droppedIconics.has(getIconicKey(c));
     const iconicByType = {
-      WEAPON:   actAllowed.filter(c => c.type === "WEAPON" && c.quality === "Iconic"),
-      HACK:     actAllowed.filter(c => c.type === "HACK" && c.quality === "Iconic"),
-      CLOTHING: actAllowed.filter(c => c.type === "CLOTHING" && c.quality === "Iconic")
+      WEAPON:   actAllowed.filter(c => c.type === "WEAPON" && isFreshIconic(c)),
+      HACK:     actAllowed.filter(c => c.type === "HACK" && isFreshIconic(c)),
+      CLOTHING: actAllowed.filter(c => c.type === "CLOTHING" && isFreshIconic(c))
     };
 
     // Guaranteed 3-Category Variety (Weapon + Quick Hack + Clothing) shuffled cleanly!
@@ -741,17 +791,29 @@ window.NCS_CATALOG = (() => {
     return SIDE_GIGS;
   }
 
-  function rollWeaponStock(count, act) {
+  function rollWeaponStock(count, act, st) {
     const n = count || 3;
     const allowIconic = (act || 1) >= 2;
-    const pool = REWARD_POOL.filter(c => c.type === "WEAPON" && (allowIconic || c.quality !== "Iconic"));
+    const droppedIconics = getDroppedIconicSet(st || window.state);
+    const pool = REWARD_POOL.filter(c =>
+      c.type === "WEAPON" &&
+      (c.quality !== "Iconic" || (allowIconic && !droppedIconics.has(getIconicKey(c))))
+    );
     const copy = pool.slice();
     for (let i = copy.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
     }
+    const picked = [];
+    const seenKeys = new Set();
+    for (let i = 0; i < copy.length && picked.length < n; i++) {
+      const key = getIconicKey(copy[i]);
+      if (copy[i].quality === "Iconic" && seenKeys.has(key)) continue;
+      seenKeys.add(key);
+      picked.push(copy[i]);
+    }
     const priceByQual = { Common: 55, Uncommon: 90, Rare: 145, Epic: 210, Iconic: 320 };
-    return copy.slice(0, n).map(w => ({ ...w, shopPrice: priceByQual[w.quality] || 95 }));
+    return picked.map(w => ({ ...w, shopPrice: priceByQual[w.quality] || 95 }));
   }
 
   function formatQuestBoardTitle(q) {
@@ -940,6 +1002,10 @@ window.NCS_CATALOG = (() => {
     listBeltItemNames,
     getBeltItem,
     getQuestRewardCard,
+    getIconicKey,
+    getDroppedIconicSet,
+    isIconicAvailable,
+    markIconicDropped,
     scaleClothingToQuality,
     scaleQuickHackToQuality,
     rollDraftCards,
