@@ -1,0 +1,272 @@
+{
+  "bankId": "dark_cyberpunk_nightlife_drums",
+  "name": "Dark Cyberpunk Nightlife 8-Bit Midnight Drums",
+  "genre": "Dark Cyberpunk Nightlife",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "dcn_drm_midtempo_cruise",
+      "name": "Midnight Neon Cruise 4x4 (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          8
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dcn_drm_clouds_lounge",
+      "name": "Clouds VIP Sleek Lounge Beat (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        6,
+        10
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        1,
+        2,
+        4,
+        6,
+        7,
+        8,
+        10,
+        12,
+        14,
+        15
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dcn_drm_japantown_nudisco",
+      "name": "Japantown Dark Nu-Disco Groove (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dcn_drm_afterlife_sway",
+      "name": "Afterlife Back-Booth Sway (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        10,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        2,
+        10
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          6,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dcn_drm_cyber_rnb",
+      "name": "Noir Alley Cyber-R&B Pulse (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        7,
+        10
+      ],
+      "snare": [
+        4,
+        12,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        9,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          6,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dcn_drm_nightlife_fill",
+      "name": "1-Bar Midnight Lounge Snare & Hat Fill (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12,
+        14
+      ],
+      "snare": [
+        4,
+        10,
+        12,
+        13,
+        14,
+        15
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        12,
+        15
+      ],
+      "accents": {
+        "snare": [
+          4,
+          12,
+          15
+        ],
+        "cymbal": [
+          15
+        ]
+      }
+    }
+  ]
+}
