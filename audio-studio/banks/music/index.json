@@ -228,6 +228,21 @@
         "japantown",
         "afterlife"
       ]
+    },
+    {
+      "id": "dark_cyberpunk_sludge_metal_8bit",
+      "name": "Dark Cyberpunk Sludge Metal 8-Bit Doom & Grime",
+      "file": "dark_cyberpunk_sludge_metal.json",
+      "genre": "Dark Cyberpunk Sludge Metal",
+      "tags": [
+        "sludge",
+        "metal",
+        "doom",
+        "cyberpunk",
+        "dark",
+        "scav",
+        "dogtown"
+      ]
     }
   ]
 }

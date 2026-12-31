@@ -1,0 +1,1935 @@
+{
+  "bankId": "dark_cyberpunk_sludge_metal_8bit",
+  "name": "Dark Cyberpunk Sludge Metal 8-Bit Doom & Grime",
+  "genre": "Dark Cyberpunk Sludge Metal",
+  "bpmDefault": 78,
+  "tags": [
+    "sludge",
+    "metal",
+    "doom",
+    "cyberpunk",
+    "dark",
+    "scav",
+    "oil-fields",
+    "dogtown",
+    "heavy"
+  ],
+  "chords": [
+    {
+      "id": "sludge_lead_oilfields_drag",
+      "name": "Oil Fields Tar-Drag Riff (Cm Tritone)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 3,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 4,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 6,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 126
+        },
+        {
+          "step": 9,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 10,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 19,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 126
+        },
+        {
+          "step": 21,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 120
+        },
+        {
+          "step": 24,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 26,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 28,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 122
+        }
+      ]
+    },
+    {
+      "id": "sludge_lead_scav_rust_saw",
+      "name": "Scav Chop-Shop Rust Lead (Cm Phrygian)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 4,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 120
+        },
+        {
+          "step": 11,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 126
+        },
+        {
+          "step": 14,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 20,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 22,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 24,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 122
+        }
+      ]
+    },
+    {
+      "id": "sludge_lead_godflesh_piston",
+      "name": "Northside Iron-Press Stabs (Cm - Db - Gb)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 126
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 4,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 120
+        },
+        {
+          "step": 12,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 12,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 126
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 20,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 127
+        },
+        {
+          "step": 20,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 123
+        },
+        {
+          "step": 24,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 118
+        },
+        {
+          "step": 28,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 28,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 30,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 120
+        }
+      ]
+    },
+    {
+      "id": "sludge_lead_acid_feedback",
+      "name": "Acid-Rain Feedback Wail (Cm Slow)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 114
+        },
+        {
+          "step": 8,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 8,
+          "vel": 118
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 116
+        },
+        {
+          "step": 22,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 112
+        },
+        {
+          "step": 28,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 116
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 10,
+          "vel": 120
+        },
+        {
+          "step": 42,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 122
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 118
+        },
+        {
+          "step": 54,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 4,
+          "vel": 120
+        },
+        {
+          "step": 58,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "sludge_lead_dogtown_crawl",
+      "name": "Dogtown Crusher Crawl (Cm - Bb - Ab - Gb)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 3,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 120
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 8,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 12,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 120
+        },
+        {
+          "step": 16,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 20,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 22,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 27,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 29,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "sludge_arp_rust_chain",
+      "name": "Rusted Chain-Hoist Arp (Cm Tritone)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 2,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 4,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 10,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 12,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 14,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 18,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 20,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 22,
+          "pitch": "A#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 24,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 28,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "sludge_arp_tar_drip",
+      "name": "Toxic Tar-Drip 8th Arp (Cm - Db - Gb)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 3,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 6,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 10,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 13,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 110
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 19,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 22,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 26,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 29,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "sludge_arp_hydraulic_grind",
+      "name": "Hydraulic Scrap-Compactor 16th Grind (Cm)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 1,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 4,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 5,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 6,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 9,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 11,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 13,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 14,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 15,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 1,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "sludge_arp_black_smog",
+      "name": "Black Smog Dissonant Arp (Cm - Bdim)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 2,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 108
+        },
+        {
+          "step": 6,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 8,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 10,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 12,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 14,
+          "pitch": "B4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 18,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 106
+        },
+        {
+          "step": 20,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 22,
+          "pitch": "G#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 24,
+          "pitch": "F4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 26,
+          "pitch": "D4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 104
+        },
+        {
+          "step": 28,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 114
+        }
+      ]
+    },
+    {
+      "id": "sludge_arp_biohazard_bell",
+      "name": "Biohazard Alarm Octave Toll (Cm)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 112
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 102
+        },
+        {
+          "step": 8,
+          "pitch": "F#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 116
+        },
+        {
+          "step": 12,
+          "pitch": "F#4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 114
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 1,
+          "durSteps": 3,
+          "vel": 114
+        },
+        {
+          "step": 20,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 104
+        },
+        {
+          "step": 24,
+          "pitch": "G4",
+          "octShift": 0,
+          "durSteps": 3,
+          "vel": 116
+        },
+        {
+          "step": 28,
+          "pitch": "C4",
+          "octShift": 1,
+          "durSteps": 4,
+          "vel": 112
+        }
+      ]
+    },
+    {
+      "id": "sludge_bass_dropc_tar",
+      "name": "Drop-C Tar-Pit Crawl (Cm - Db - Gb)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 8,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 14,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 20,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 23,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 24,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 30,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 126
+        }
+      ]
+    },
+    {
+      "id": "sludge_bass_scav_chug",
+      "name": "Scav Foundry Heavy Stomp (Cm - Bb - Ab - G)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 126
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 12,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 118
+        },
+        {
+          "step": 16,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 6,
+          "vel": 124
+        },
+        {
+          "step": 22,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 24,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 120
+        },
+        {
+          "step": 28,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 118
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 6,
+          "vel": 126
+        },
+        {
+          "step": 38,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 40,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 122
+        },
+        {
+          "step": 44,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 118
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 6,
+          "vel": 126
+        },
+        {
+          "step": 54,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 58,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 120
+        },
+        {
+          "step": 61,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "sludge_bass_tritone_drag",
+      "name": "Blackwall Tritone Drag (Cm - F#)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 126
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 118
+        },
+        {
+          "step": 6,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 126
+        },
+        {
+          "step": 10,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 124
+        },
+        {
+          "step": 13,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 122
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 126
+        },
+        {
+          "step": 19,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 3,
+          "vel": 126
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 24,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 126
+        },
+        {
+          "step": 28,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 30,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "sludge_bass_sub_avalanche",
+      "name": "Sub-Zero Concrete Avalanche (Cm Half-Time)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 127
+        },
+        {
+          "step": 7,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 8,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 6,
+          "vel": 126
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 127
+        },
+        {
+          "step": 22,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 26,
+          "pitch": "B4",
+          "octShift": -4,
+          "durSteps": 6,
+          "vel": 126
+        }
+      ]
+    },
+    {
+      "id": "sludge_bass_chrome_gallop",
+      "name": "Corroded Chrome Sludge-Roll (Cm)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 126
+        },
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 4,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 6,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 8,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 10,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 126
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 120
+        },
+        {
+          "step": 14,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 126
+        },
+        {
+          "step": 18,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 19,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 20,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 22,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 24,
+          "pitch": "G#4",
+          "octShift": -3,
+          "durSteps": 4,
+          "vel": 124
+        },
+        {
+          "step": 28,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 30,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 126
+        }
+      ]
+    },
+    {
+      "id": "sludge_pad_monolith_fifths",
+      "name": "Monolith Concrete Power-Chords (C5 - Db5 - Gb5 - G5)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 110
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 106
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 102
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 112
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 108
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 104
+        },
+        {
+          "step": 32,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 114
+        },
+        {
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 110
+        },
+        {
+          "step": 32,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 106
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 112
+        },
+        {
+          "step": 48,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 108
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "sludge_pad_rust_cathedral",
+      "name": "Rust Cathedral Doom Chords (Cm - Ab - Fm - G7b9)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 100
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 96
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 100
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 92
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 102
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 98
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 94
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 106
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 102
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 98
+        },
+        {
+          "step": 48,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 94
+        }
+      ]
+    },
+    {
+      "id": "sludge_pad_tritone_smog",
+      "name": "Industrial Smog Tritone Wall (C5 - Gb5)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 108
+        },
+        {
+          "step": 0,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 104
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 100
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 110
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 106
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 102
+        }
+      ]
+    },
+    {
+      "id": "sludge_pad_compactor_hits",
+      "name": "Scrap-Compactor Heavy Stabs (Cm - Db - Gb)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 114
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 110
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 106
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 114
+        },
+        {
+          "step": 8,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 110
+        },
+        {
+          "step": 8,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 106
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 116
+        },
+        {
+          "step": 16,
+          "pitch": "G#4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 112
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 6,
+          "vel": 108
+        },
+        {
+          "step": 24,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 118
+        },
+        {
+          "step": 24,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 114
+        },
+        {
+          "step": 24,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 110
+        }
+      ]
+    },
+    {
+      "id": "sludge_pad_toxic_mire",
+      "name": "Badlands Oil-Mire Drone (C5 - Bb5 - Ab5 - Gb5)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 104
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 100
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 96
+        },
+        {
+          "step": 16,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 104
+        },
+        {
+          "step": 16,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 100
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 96
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 106
+        },
+        {
+          "step": 32,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 102
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": 0,
+          "durSteps": 16,
+          "vel": 98
+        },
+        {
+          "step": 48,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 110
+        },
+        {
+          "step": 48,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 106
+        },
+        {
+          "step": 48,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 102
+        }
+      ]
+    }
+  ]
+}
