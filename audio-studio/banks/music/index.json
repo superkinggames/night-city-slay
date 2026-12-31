@@ -198,6 +198,36 @@
         "tower",
         "maxtac"
       ]
+    },
+    {
+      "id": "dark_cyberpunk_techno_8bit",
+      "name": "Dark Cyberpunk Techno 8-Bit Peak-Time & Acid",
+      "file": "dark_cyberpunk_techno.json",
+      "genre": "Dark Cyberpunk Techno",
+      "tags": [
+        "techno",
+        "dark",
+        "cyberpunk",
+        "acid",
+        "warehouse",
+        "berlin",
+        "hypnotic"
+      ]
+    },
+    {
+      "id": "dark_cyberpunk_nightlife_8bit",
+      "name": "Dark Cyberpunk Nightlife 8-Bit Neon Lounge & Cruise",
+      "file": "dark_cyberpunk_nightlife.json",
+      "genre": "Dark Cyberpunk Nightlife",
+      "tags": [
+        "nightlife",
+        "cyberpunk",
+        "dark",
+        "neon",
+        "lounge",
+        "japantown",
+        "afterlife"
+      ]
     }
   ]
 }
