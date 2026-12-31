@@ -1,6 +1,9 @@
 /* ==========================================================================
    NIGHT CITY // ASCII & HALF-BLOCK STUDIO V2 — STYLESHEET
-   Modular drift-proof CSS for night-city-slay/studio/
+   File 5 of 6 (Animated GIF Upgrade): studio/css/studio.css
+   Preserves 100% of the live Drop 1 Pixel 11 Pro XL (448x997), dynamic cell
+   boundary grid, and #studioFxCanvas rules while adding compact Cyberpunk
+   styling for the Animated GIF Transport Bar (#gifTransportBar).
    ========================================================================== */
 
 :root {
@@ -78,6 +81,74 @@ html, body {
   .studio-center {
     min-height: auto;
   }
+}
+
+/* ==========================================================================
+   ANIMATED GIF TRANSPORT BAR (Auto-shown only when a multi-frame GIF loads)
+   ========================================================================== */
+.gif-transport-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: linear-gradient(90deg, rgba(0, 240, 255, 0.08), rgba(252, 238, 10, 0.05), #0A0D15);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.45);
+  box-shadow: inset 0 -1px 0 rgba(252, 238, 10, 0.14);
+}
+
+.gif-transport-bar.hidden {
+  display: none !important;
+}
+
+.gif-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  background: rgba(0, 240, 255, 0.12);
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+.gif-badge.is-yellow {
+  border-color: rgba(252, 238, 10, 0.55);
+  background: rgba(252, 238, 10, 0.14);
+  color: var(--yellow);
+}
+
+.gif-badge.is-muted {
+  border-color: #252C40;
+  background: #090A0F;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.gif-scrub-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 160px;
+  min-width: 130px;
+}
+
+.gif-scrub-wrap input[type="range"] {
+  flex: 1;
+  accent-color: var(--yellow);
+  height: 4px;
+}
+
+.gif-divider {
+  width: 1px;
+  height: 16px;
+  background: #252C40;
+  flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -473,6 +544,7 @@ details summary::-webkit-details-marker {
 #toast {
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
+
 /* Live Game-Engine FX Canvas inside Studio Preview */
 #studioFxCanvas {
   display: block;
