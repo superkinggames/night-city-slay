@@ -35,11 +35,11 @@
 
     <!-- ART STUDIO HEADER ACTIONS (Auto-hidden on Gallery / Creator tabs) -->
     <div id="artHeaderActions" class="flex flex-wrap items-center gap-1.5">
-      <label class="px-2.5 py-1 text-[10px] font-bold rounded bg-[#00F0FF] text-[#090A0F] hover:bg-[#38F5FF] cursor-pointer transition">
-        Upload Image
+      <label class="px-2.5 py-1 text-[10px] font-bold rounded bg-[#00F0FF] text-[#090A0F] hover:bg-[#38F5FF] cursor-pointer transition" title="Upload static image or animated GIF">
+        Upload Image / GIF
         <input id="fileInput" type="file" accept="image/*" class="hidden" />
       </label>
-      <button id="pasteImgBtn" class="px-2.5 py-1 text-[10px] font-bold rounded border border-[#FCEE0A] bg-[#FCEE0A1A] text-[#FCEE0A] hover:bg-[#FCEE0A] hover:text-[#090A0F] transition" title="Paste image from clipboard (Ctrl+V)">Paste</button>
+      <button id="pasteImgBtn" class="px-2.5 py-1 text-[10px] font-bold rounded border border-[#FCEE0A] bg-[#FCEE0A1A] text-[#FCEE0A] hover:bg-[#FCEE0A] hover:text-[#090A0F] transition" title="Paste image or copied .gif file from clipboard (Ctrl+V)">Paste</button>
       <button id="togglePixel11Btn" class="px-2.5 py-1 text-[10px] font-bold rounded border border-[#FF0055] text-[#FF0055] hover:bg-[#FF0055] hover:text-white transition">Pixel 11 XL: OFF</button>
       <button id="toggleP11CombatBtn" class="hidden px-2 py-1 text-[10px] font-bold rounded border border-[#00F0FF] text-[#00F0FF] hover:bg-[#00F0FF] hover:text-[#090A0F] transition">Battle Mockup: OFF</button>
       <button id="toggleP11CrtBtn" class="hidden px-2 py-1 text-[10px] font-bold rounded border border-[#8492AE] text-[#8492AE] hover:text-white transition">CRT: OFF</button>
@@ -293,6 +293,45 @@
               <input id="zoomNum" type="number" min="4" max="24" value="10" class="w-11 bg-[#090A0F] border border-[#252C40] rounded px-1 py-0.5 text-white text-right" />
               <span>px</span>
             </label>
+          </div>
+        </div>
+
+        <!-- ANIMATED GIF TRANSPORT BAR (Auto-shown only when a multi-frame GIF is loaded) -->
+        <div id="gifTransportBar" class="gif-transport-bar hidden">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="gif-badge">ANIM GIF</span>
+            <button id="gifPlayPauseBtn" type="button" class="px-2 py-0.5 text-[10px] font-bold rounded bg-[#00F0FF] text-[#090A0F] transition" title="Play / Pause GIF (Space)">⏸ Pause</button>
+            <button id="gifPrevBtn" type="button" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#141926] border border-[#252C40] text-[#E2E8F0] hover:border-[#00F0FF]" title="Previous Frame (, or [)">⏮</button>
+            <button id="gifNextBtn" type="button" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#141926] border border-[#252C40] text-[#E2E8F0] hover:border-[#00F0FF]" title="Next Frame (. or ])">⏭</button>
+            <span id="gifFrameBadge" class="gif-badge is-yellow">F 01/01</span>
+            <span id="gifDelayBadge" class="gif-badge is-muted">100ms · 1 ON</span>
+          </div>
+
+          <div class="gif-scrub-wrap">
+            <input id="gifScrubSlider" type="range" min="0" max="0" value="0" title="Scrub GIF frame" />
+            <select id="gifSpeedSelect" class="bg-[#090A0F] border border-[#252C40] rounded px-1.5 py-0.5 text-white text-[10px]" title="GIF Playback Speed">
+              <option value="0.25">0.25×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1.0×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2.0×</option>
+            </select>
+            <label class="flex items-center gap-1 text-[10px] text-[#E2E8F0] cursor-pointer whitespace-nowrap" title="Uncheck to skip this frame during playback &amp; batch export">
+              <input id="gifIncludeFrameChk" type="checkbox" checked class="accent-[#00FF9D]" /> Include
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <!-- Shown when the current GIF frame has per-frame Paint overrides -->
+            <div id="gifFramePaintActions" class="hidden flex items-center gap-1">
+              <span id="gifPaintCountBadge" class="gif-badge is-yellow" title="Painted cells saved on this frame">0p</span>
+              <button id="gifCopyPaintAllBtn" type="button" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#141926] border border-[#00F0FF55] text-[#00F0FF] hover:bg-[#00F0FF22] transition" title="Copy this frame's Paint edits to every frame">Copy Paint → All</button>
+              <button id="gifClearPaintBtn" type="button" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#141926] border border-[#FF005555] text-[#FF0055] hover:bg-[#FF005522] transition" title="Clear Paint edits on this frame">Clr Paint</button>
+              <span class="gif-divider"></span>
+            </div>
+
+            <button id="gifSendCreatorBtn" type="button" class="px-2 py-0.5 text-[10px] font-black rounded bg-[#FCEE0A] text-[#090A0F] hover:bg-[#FFF555] transition" title="Send all enabled GIF frames into Animation Creator (Mode B Keyframes)">Send GIF → Creator</button>
+            <button id="gifFlattenBtn" type="button" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-[#141926] border border-[#252C40] text-[#8492AE] hover:text-white hover:border-[#FF0055] transition" title="Flatten GIF down to the current single frame">Flatten</button>
           </div>
         </div>
 
@@ -753,6 +792,7 @@
   <script src="../src/sprite_canvas.js"></script>
 
   <!-- 4. ART STUDIO RENDERER & UI CONTROLLER -->
+  <script src="src/gif_module.js"></script>
   <script src="src/exporters.js"></script>
   <script src="src/renderer.js"></script>
   <script src="src/ui_bindings.js"></script>
