@@ -27,7 +27,6 @@ window.HubServices = (() => {
         didUpgrade: false,
         didDestroy: false,
         aptTab: "upgrade",
-      aptSortMode: "DEFAULT",
         aptSortMode: "DEFAULT",
         didTuneUp: false,
         didViktorReroll: false,
@@ -171,19 +170,27 @@ window.HubServices = (() => {
       }
       st.hubPicks = (st.postHeistFree ? Math.min(st.hubs.length, 4) : ((opt.quest && opt.quest.pickCount) || 1)) + (vMods.extraMainHubPick || 0);
     } else {
+      // Unnumbered Side Gigs roll 1 random hub from the Act pool (+1 extra random hub at Street Cred 30+ Logistics T3)
       st.postHeistFree = false;
-      if (isAct3) {
-        st.hubs = ["Dogtown Black Market", "Afterlife", "Viktor's Clinic", "Misty's Esoterica", "The Garage", "V's Apartment"];
-      } else if (isAct2) {
-        st.hubs = ["Sunset Motel", "Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"];
-      } else {
-        st.hubs = ["Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"];
-      }
-      st.hubPicks = 1 + (scStats.extraGigHubPicks || 0);
+      const gigPool = isAct3
+        ? ["Dogtown Black Market", "Afterlife", "Viktor's Clinic", "Misty's Esoterica", "The Garage", "V's Apartment"]
+        : (isAct2
+            ? ["Sunset Motel", "Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"]
+            : ["Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"]);
+      const gigPickCount = Math.min(gigPool.length, 1 + (scStats.extraGigHubPicks || 0));
+      st.hubs = pickShuffled(gigPool, gigPickCount);
+      st.hubPicks = gigPickCount;
     }
     // Secret True Loop (XXI : The World): 4. The Heist's Post-Hub Free Multi-Hub rules apply from Quest 1
     if (st.legacyModifiers && st.legacyModifiers.allHubsFreeEarly && !sunsetOnly) {
       st.postHeistFree = true;
+      if (isAct3) {
+        st.hubs = ["Afterlife", "Dogtown Black Market", "Viktor's Clinic", "Misty's Esoterica", "The Garage", "Embers"];
+      } else if (isAct2) {
+        st.hubs = ["Sunset Motel", "V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
+      } else {
+        st.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
+      }
       st.hubPicks = Math.max(st.hubPicks, Math.min(st.hubs.length, 4));
     }
     st.activeHub = st.hubs[0];
@@ -212,6 +219,7 @@ window.HubServices = (() => {
       didUpgrade: false,
       didDestroy: false,
       aptTab: "upgrade",
+      aptSortMode: "DEFAULT",
       didTuneUp: false,
       didViktorReroll: false,
       didRemoveCyberware: false,

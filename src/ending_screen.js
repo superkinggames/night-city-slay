@@ -274,8 +274,37 @@ window.EndingScreen = (function () {
   }
 
   // --------------------------------------------------------------------------
-  // TERMINAL TYPEWRITER RENDERING (OVERLAID ON FULL 80x86 ANIMATION)
+  // COLOR-CODED & ANIMATED TERMINAL TYPEWRITER (OVERLAID ON 80x86 ANIMATION)
   // --------------------------------------------------------------------------
+  function colorizeTerminalLine(rawText) {
+    let safe = escHtml(rawText);
+    safe = safe.replace(
+      /(\[!\]|ERR_[A-Z0-9_]+|CRT FAULT|WARNING|BREACHED|FLATLINED|0x[0-9A-Fa-f]+)/g,
+      '<span class="ending-tok-pink">$1</span>'
+    );
+    safe = safe.replace(
+      /(\+\d+%?\s*(?:MAX HP|MAX RAM|PERMANENT MAX RAM|ENEMY HP(?:\/DMG)?|HP|RAM|DRAW)|-\d+★|-\d+\s*CYBERWARE SLOT CAP|99\.98%|5\/5)/g,
+      '<span class="ending-tok-green">$1</span>'
+    );
+    safe = safe.replace(
+      /(MALORIAN ARMS 3516|RELIC SKILL TREE|XXI\s*:\s*THE WORLD|0\s*—\s*THE FOOL|THE MAGICIAN|JOHNNY SILVERHAND|ADAM SMASHER|MIKOSHI|ARASAKA|ALDECALDOS|MISTY'S ESOTERICA|VIKTOR'S CHAIR|AFTERLIFE|NIGHT CITY)/g,
+      '<span class="ending-tok-gold">$1</span>'
+    );
+    safe = safe.replace(
+      /(RAM FLUX|BLEED\/CRIT|TAROT|BLACKWALL|KONPEKI|WATSON|BADLANDS|CYBERWARE|BIOCHIP|KIROSHI OPTICS|BASILISK)/g,
+      '<span class="ending-tok-cyan">$1</span>'
+    );
+    return safe;
+  }
+
+  function classifyTerminalLine(fullLine, idx, totalLines) {
+    if (idx === 0) return "is-header";
+    if (idx === totalLines - 1) return "is-final";
+    if (/\[!?\]|ERR_|WARNING|FAULT|BREACHED/i.test(fullLine)) return "is-warn";
+    if (/"/.test(fullLine)) return "is-quote";
+    return "is-body";
+  }
+
   function renderTerminalText() {
     const out = document.getElementById("ending-terminal-out");
     if (!out || !ui.selectedEndingId || !window.NCS_ENDINGS) return;
@@ -284,21 +313,32 @@ window.EndingScreen = (function () {
 
     const lines = end.terminalLines || [];
     let rem = ui.typedChars;
-    const shown = [];
+    const rows = [];
     for (let i = 0; i < lines.length; i++) {
       if (rem <= 0) break;
-      const line = "> " + lines[i];
-      if (rem >= lines[i].length + 1) {
-        shown.push(line);
-        rem -= (lines[i].length + 1);
+      const fullLine = lines[i];
+      const cls = classifyTerminalLine(fullLine, i, lines.length);
+      let slice = "";
+      let isActive = false;
+      if (rem >= fullLine.length + 1) {
+        slice = fullLine;
+        rem -= (fullLine.length + 1);
       } else {
-        shown.push("> " + lines[i].slice(0, rem));
+        slice = fullLine.slice(0, rem);
+        isActive = !ui.typingDone;
         rem = 0;
-        break;
       }
+      const promptHtml = '<span class="ending-prompt">&gt;</span> ';
+      const bodyHtml = colorizeTerminalLine(slice);
+      const cursorHtml = isActive ? '<span class="ending-cursor">█</span>' : "";
+      rows.push(
+        '<span class="ending-line ' + cls + (isActive ? " is-active" : " is-typed") + '">' +
+          promptHtml + bodyHtml + cursorHtml +
+        "</span>"
+      );
+      if (rem <= 0) break;
     }
-    const cursor = ui.typingDone ? "" : "█";
-    out.textContent = shown.join("\n") + cursor;
+    out.innerHTML = rows.join("");
     out.scrollTop = out.scrollHeight;
   }
 
