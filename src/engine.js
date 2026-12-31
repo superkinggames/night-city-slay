@@ -304,8 +304,8 @@ function getDifficultyScaling(st) {
     depthDmgBonus: depthDmgBonus,
     heatHpBonus: heatHpBonus,
     heatDmgBonus: heatDmgBonus,
-    hpMult: Number((1 + depthHpBonus + heatHpBonus).toFixed(2)),
-    dmgMult: Number((1 + depthDmgBonus + heatDmgBonus).toFixed(2)),
+    hpMult: Number(((1 + depthHpBonus + heatHpBonus) * ((s.legacyModifiers && s.legacyModifiers.enemyHpMult) || 1)).toFixed(2)),
+    dmgMult: Number(((1 + depthDmgBonus + heatDmgBonus) * ((s.legacyModifiers && s.legacyModifiers.enemyDmgMult) || 1)).toFixed(2)),
     eddiesBonus: Number((heat * 0.12).toFixed(2)),
     rareBonus: Number((heat * 0.08).toFixed(2)),
     tacticalRamp: depth >= 2 || heat >= 2
@@ -579,8 +579,73 @@ function makeState(lpKey, opts) {
     hubsUsed: [],
     hubSession: null,
     postHeistFree: false,
+    cycleCount: 0,
+    activeEndingId: null,
+    legacyModifiers: {},
+    quest1StimGranted: false,
+    quietExitHeatCooled: false,
+    signalDrawUsedTurn: false,
     logs: []
   };
+
+  // Apply persisted New Game+ / Loop Legacy modifiers (Cycle +N)
+  const leg = (window.SaveSystem && typeof window.SaveSystem.getLoopLegacy === "function")
+    ? window.SaveSystem.getLoopLegacy()
+    : null;
+  if (leg && leg.cycleCount > 0) {
+    const lm = (leg.legacyModifiers && typeof leg.legacyModifiers === "object") ? { ...leg.legacyModifiers } : {};
+    st.cycleCount = leg.cycleCount;
+    st.activeEndingId = leg.activeEndingId || null;
+    st.legacyModifiers = lm;
+
+    // 1. Flatline Protocol (The Devil): +2 INT, -15% Starting E$, Relic Glitch T1 on Floor 1
+    if (lm.bonusInt > 0 && st.prog && st.prog.attrs) {
+      st.prog.attrs.intelligence = Math.min(20, (st.prog.attrs.intelligence || 3) + lm.bonusInt);
+    }
+    if (lm.startEddiesMult && lm.startEddiesMult !== 1) {
+      st.eddies = Math.max(10, Math.round(st.eddies * lm.startEddiesMult));
+    }
+    if (lm.startGlitchTier > 0) {
+      st.glitchTier = Math.max(st.glitchTier || 0, lm.startGlitchTier);
+      st.playerStatus.GLITCH = st.glitchTier;
+    }
+
+    // 2. Redline Encore (The Sun): +1 Street Cred Milestone (SC 10 Known Merc) & +1 Heat ★
+    if (lm.startStreetCred > 0 && st.prog) {
+      st.prog.streetCred = Math.max(st.prog.streetCred || 1, lm.startStreetCred);
+      if (st.prog.streetCred >= 10 && st.belt.length < 5) st.belt.push(null);
+    }
+    if (lm.startHeatBonus > 0) {
+      st.heat = Math.min(5, (st.heat || 0) + lm.startHeatBonus);
+    }
+
+    // 3. Dust on the Windshield (The Star): +15% Max HP
+    if (lm.maxHpMult && lm.maxHpMult > 1) {
+      st.maxHp = Math.round(st.maxHp * lm.maxHpMult);
+      st.hp = st.maxHp;
+    }
+
+    // 4. Signal in the Static (Temperance): Early Relic Tree + Malorian Arms 3516
+    if (lm.earlyRelicAndMalorian) {
+      st.relicUnlocked = true;
+      if (st.prog) st.prog.relicPoints = (st.prog.relicPoints || 0) + 1;
+      if (window.NCS_CATALOG && typeof window.NCS_CATALOG.getQuestRewardCard === "function") {
+        const mal = window.NCS_CATALOG.getQuestRewardCard("Malorian Arms 3516");
+        if (mal && !st.deck.some(c => c && c.name === mal.name)) {
+          st.deck.unshift({ ...mal, uid: "loop_malorian_" + Date.now() });
+          if (typeof window.NCS_CATALOG.markIconicDropped === "function") {
+            window.NCS_CATALOG.markIconicDropped(st, mal);
+          }
+        }
+      }
+    }
+
+    // 6. XXI : The World (True Loop): +1 Permanent Max RAM
+    if (lm.bonusMaxRam > 0) {
+      st.maxRam += lm.bonusMaxRam;
+      st.ram = st.maxRam;
+    }
+  }
 
   if (window.Progression) window.Progression.syncPlayerVitals(st);
   if (window.CombatRules) window.CombatRules.syncPassiveVitals(st);
@@ -811,6 +876,12 @@ function startQuest(idx) {
     window.BeltItems.addToBelt(st, vm.questStartMed, logMsg);
     logMsg(">> [VEHICLE SUPPLY] Stashed free " + vm.questStartMed + " from trunk!");
   }
+  const lmQ = st.legacyModifiers || {};
+  if (lmQ.quest1FreeStim && !st.quest1StimGranted && window.BeltItems && Array.isArray(st.belt) && st.belt.includes(null)) {
+    st.quest1StimGranted = true;
+    window.BeltItems.addToBelt(st, lmQ.quest1FreeStim, logMsg);
+    logMsg(">> [★ STAR LEGACY] Aldecaldos trunk supply: free [" + lmQ.quest1FreeStim + "] stashed!");
+  }
 
   const maxCap = opt.kind === "MAIN" ? 20 : 10;
   const lo = opt.quest.battlesMin != null ? opt.quest.battlesMin : (opt.quest.battles || 3);
@@ -902,7 +973,8 @@ function setupBattle() {
   const cw = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
   const tm = getTarotMods(st);
   const vm = getVehicleMods(st);
-  st.block = (tm.noTurn1Block > 0) ? 0 : Math.max(0, (cw.startBlock || 0) + (vm.startBlock || 0));
+  const lmBlk = (st.legacyModifiers && st.legacyModifiers.startBlockBonus) || 0;
+  st.block = (tm.noTurn1Block > 0) ? 0 : Math.max(0, (cw.startBlock || 0) + (vm.startBlock || 0) + lmBlk);
 
   if (cw.battleStartHeal > 0) {
     st.hp = Math.min(st.maxHp, st.hp + cw.battleStartHeal);
@@ -1006,11 +1078,12 @@ function applyTurnRelicGlitch() {
     const pick = st.hand[Math.floor(Math.random() * st.hand.length)];
     pick.glitchScramble = true;
   }
-  if (effectiveTier >= 2 && st.hand.length) {
+  const forceFlux = !!(st.legacyModifiers && st.legacyModifiers.ramFluxPerTurn);
+  if ((effectiveTier >= 2 || forceFlux) && st.hand.length) {
     const pick = st.hand[Math.floor(Math.random() * st.hand.length)];
     const delta = Math.random() < 0.5 ? -1 : 1;
     pick.tempCost = Math.max(0, pick.cost + delta);
-    logMsg("[!RELIC!] RAM_FLUX // " + pick.name + " cost -> " + pick.tempCost + "R");
+    logMsg((forceFlux ? "[⚡ STATIC FLUX] " : "[!RELIC!] RAM_FLUX // ") + pick.name + " cost -> " + pick.tempCost + "R");
     emitBattleTicker("[!RELIC!] RAM_FLUX // " + pick.name.toUpperCase() + " -> " + pick.tempCost + "R", "pink");
     if (window.GameAudio) window.GameAudio.playEvent("relic_glitch", { gainScale: 0.7 });
     if (window.GameMusic) window.GameMusic.triggerRelicGlitch(900);
@@ -1025,6 +1098,7 @@ function startTurn() {
   st.bluntPlayedThisTurn = 0;
   st.firstClothingPlayedThisTurn = false;
   st.sameTypeRamUsedTurn = false;
+  st.signalDrawUsedTurn = false;
   st.cardTypeCountsTurn = {};
 
   const cw = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
@@ -1052,7 +1126,8 @@ function startTurn() {
 
   if (st.turnNum === 1) {
     const vm = getVehicleMods(st);
-    extraRam += (cw.startRam || 0) + (vm.turn1Ram || 0);
+    const lmT1 = st.legacyModifiers || {};
+    extraRam += (cw.startRam || 0) + (vm.turn1Ram || 0) + (lmT1.turn1BonusRam || 0);
     extraDraw += (cw.turn1Draw || 0) + (vm.turn1Draw || 0);
     const hasBoss = Array.isArray(st.enemies) && st.enemies.some(e => e && e.hp > 0 && e.tier === "BOSS");
     const hasElite = Array.isArray(st.enemies) && st.enemies.some(e => e && e.hp > 0 && e.tier === "ELITE");
@@ -1836,7 +1911,7 @@ function playCard(idx) {
     hackTargets.forEach(e => {
       const wasAlive = e.hp > 0;
       const eUid = "enemy-" + e.id;
-      const totalHackStrip = (card.stripArmor || 0) + iceBreakerStrip;
+      const totalHackStrip = (card.stripArmor || 0) + iceBreakerStrip + ((st.legacyModifiers && st.legacyModifiers.hackExtraStrip) || 0);
       if (totalHackStrip > 0) e.armor = Math.max(0, e.armor - totalHackStrip);
       let d = card.dmg ? (card.dmg + (cw.hackFlatDmg || 0) + (buffs.nextHackBonusDmg || 0) + (buffs.combatFirepower || 0)) : 0;
       if (d > 0) {
@@ -1975,6 +2050,12 @@ function playCard(idx) {
     if (card.draw) drawCards(card.draw);
   }
 
+  const lmPlay = st.legacyModifiers || {};
+  if (lmPlay.drawOnBleedOrCrit > 0 && !st.signalDrawUsedTurn && (didCrit || (card.status === "BLEED" && card.type === "WEAPON"))) {
+    st.signalDrawUsedTurn = true;
+    drawCards(lmPlay.drawOnBleedOrCrit);
+    logMsg(">> [⚡ TEMPERANCE] Bleed/Crit tempo surge: Draw +" + lmPlay.drawOnBleedOrCrit + "!");
+  }
   if (P) P.onCardPlayedSkillXp(st, card, didCrit, logMsg);
   if (CR) CR.checkEmergencyRam(st, { logMsg: logMsg });
 
@@ -2472,6 +2553,11 @@ function nextAfterVictory() {
     const tarotExtraHeat = (tmNav.extraHeatOnClear || 0) + (hadBossInQuest ? (tmNav.bossExtraHeat || 0) : 0);
     const heatGain = (cleanSweep ? 2 : 1) + tarotExtraHeat;
     st.heat = Math.min(5, (st.heat || 0) + heatGain);
+    if (st.legacyModifiers && st.legacyModifiers.coolHeatOnStart > 0 && !st.quietExitHeatCooled) {
+      st.quietExitHeatCooled = true;
+      st.heat = Math.max(0, st.heat - st.legacyModifiers.coolHeatOnStart);
+      logMsg(">> [☾ QUIET EXIT] Mercy Reset wiped -" + st.legacyModifiers.coolHeatOnStart + "★ Night City Heat!");
+    }
     const scNow = getDifficultyScaling(st);
     logMsg(
       ">> [HEAT " + formatHeatStars(st.heat) + "] " +
@@ -2548,3 +2634,32 @@ function toggleGlitch() {
   applyTurnRelicGlitch();
   if (window.renderApp) window.renderApp();
 }
+
+
+function startLoopReboot(endingId) {
+  let leg = null;
+  if (window.SaveSystem && typeof window.SaveSystem.recordEndingAndReboot === "function") {
+    leg = window.SaveSystem.recordEndingAndReboot(endingId);
+  }
+  const endDef = (window.NCS_ENDINGS && endingId) ? window.NCS_ENDINGS.get(endingId) : null;
+  const keepLp = (window.state && window.state.lifepath) || "Corpo";
+  window.state = makeState(keepLp, { skipSplash: true });
+  window.state.phase = "TITLE";
+  window.state.location = "Lifepath Selection";
+  if (window.EndingScreen && typeof window.EndingScreen.resetSelection === "function") {
+    window.EndingScreen.resetSelection();
+  }
+  if (window.TitleScreen) {
+    if (typeof window.TitleScreen.resetBootDissolve === "function") window.TitleScreen.resetBootDissolve();
+    if (typeof window.TitleScreen.startBiosBootStream === "function") window.TitleScreen.startBiosBootStream();
+  }
+  if (window.BgEngine && typeof window.BgEngine.rerollForReboot === "function") {
+    window.BgEngine.rerollForReboot();
+  }
+  if (window.GameAudio) window.GameAudio.playEvent("relic_glitch");
+  if (window.GameMusic) window.GameMusic.syncToState(window.state);
+  const cycNum = (leg && leg.cycleCount) || (window.state.cycleCount || 1);
+  logMsg(">> [LOOP REBOOT // CYCLE +" + cycNum + "] " + (endDef ? (endDef.glyph + " " + endDef.name.toUpperCase() + " — " + endDef.carryoverSummary) : "New Cycle active!"));
+  if (window.renderApp) window.renderApp();
+}
+window.startLoopReboot = startLoopReboot;

@@ -182,6 +182,11 @@ window.CharModal = (function () {
           '<div class="prog-card-hdr">' +
             '<span>RUNNER DOSSIER // LVL ' + st.level + " / 60</span>" +
             '<span class="ov-hero-badges">' +
+              (function () {
+                const leg = (window.SaveSystem && window.SaveSystem.getLoopLegacy) ? window.SaveSystem.getLoopLegacy() : null;
+                const cyc = (st && st.cycleCount) || (leg && leg.cycleCount) || 0;
+                return cyc > 0 ? ('<span class="pill" style="color:var(--yellow);border-color:var(--yellow);">CYCLE +' + cyc + "</span>") : "";
+              })() +
               '<span class="pill">' + escHtml(st.lifepath.toUpperCase()) + "</span>" +
               '<span class="pill heat-pill heat-lvl-' + Math.min(5, heatVal) + '">HEAT ' + heatStars + "</span>" +
             "</span>" +
@@ -199,6 +204,29 @@ window.CharModal = (function () {
                 '<span style="color:var(--cyan);">' + escHtml(activeVeh.perk) + "</span>" +
               "</div>")
             : "") +
+          (function () {
+            const leg = (window.SaveSystem && window.SaveSystem.getLoopLegacy) ? window.SaveSystem.getLoopLegacy() : null;
+            if (!leg || (!leg.cycleCount && !(leg.completedEndings && leg.completedEndings.length))) return "";
+            const done = Array.isArray(leg.completedEndings) ? leg.completedEndings : [];
+            const activeEnd = (window.NCS_ENDINGS && leg.activeEndingId) ? window.NCS_ENDINGS.get(leg.activeEndingId) : null;
+            const glyphs = done.map(id => {
+              const e = window.NCS_ENDINGS ? window.NCS_ENDINGS.get(id) : null;
+              return e
+                ? '<span class="ending-glyph-stamp" style="border-color:' + e.accent + ';color:' + e.accent + ';" title="' + escHtml(e.name + " — " + e.archetype) + '">' + escHtml(e.glyph) + "</span>"
+                : "";
+            }).join("");
+            return (
+              '<div class="ov-legacy-bar">' +
+                '<div class="ov-legacy-top">' +
+                  '<span style="color:var(--yellow);font-weight:900;">LOOP LEGACY // CYCLE +' + (leg.cycleCount || 0) + "</span>" +
+                  '<span class="ending-glyph-row">' + glyphs + "</span>" +
+                "</div>" +
+                (activeEnd
+                  ? ('<div style="font-size:8.5px;color:var(--cyan);margin-top:2px;">ACTIVE MOD (' + escHtml(activeEnd.name) + "): " + escHtml(activeEnd.carryoverSummary) + "</div>")
+                  : "") +
+              "</div>"
+            );
+          })() +
         "</div>" +
 
         '<div class="prog-card">' +

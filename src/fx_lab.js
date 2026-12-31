@@ -246,6 +246,20 @@ window.FxLab = (function () {
           "Animals Bouncer", "Arasaka Guard", "Wraith Raider", "Scav Thug",
           "Militech Minotaur Mech", "Wraiths Goliath", "Valentinos Sanguinario"
         ].map(nm => '<button data-spawn-unit="' + nm.replace(/"/g, "&quot;") + '" class="cyan-btn">⚔ ' + nm.replace(" / Tactical Squad", "") + "</button>").join("") +
+      "</div>" +
+
+      // SECTION 10: LOOP ENDINGS & CYCLE +N PLAYTEST
+      '<div class="fx-section-title">10. LOOP ENDINGS (SPLASH TERMINAL) &amp; CYCLE +N PLAYTEST</div>' +
+      '<div class="fx-btn-grid">' +
+        '<button id="btnFxOpenEndingMenu" class="primary">OPEN ACT 3 ENDING CHOICE MENU</button>' +
+        '<button data-ending-prev="flatline_protocol" class="cyan-btn">◈ FLATLINE PROTOCOL (DEVIL)</button>' +
+        '<button data-ending-prev="redline_encore" class="primary">☀ REDLINE ENCORE (SUN)</button>' +
+        '<button data-ending-prev="dust_windshield" class="cyan-btn">★ DUST ON WINDSHIELD (STAR)</button>' +
+        '<button data-ending-prev="signal_static" class="danger">⚡ SIGNAL IN STATIC (TEMP)</button>' +
+        '<button data-ending-prev="quiet_exit">☾ QUIET EXIT (FOOL)</button>' +
+        '<button data-ending-prev="the_world" class="primary">✦ XXI : THE WORLD (TRUE LOOP)</button>' +
+        '<button id="btnFxUnlockAll5" class="cyan-btn">SIMULATE 5/5 CLEARED (UNLOCK WORLD)</button>' +
+        '<button id="btnFxResetEndings" class="danger">RESET LOOP ARCHIVE (CYCLE 0)</button>' +
       "</div>";
 
     bindEvents(body);
@@ -1201,6 +1215,53 @@ window.FxLab = (function () {
       clearStudioBtn.onclick = () => {
         if (window.clearStudioBridge) window.clearStudioBridge();
         closeDrawer();
+      };
+    }
+
+    // 10. Loop Endings & Cycle +N Playtest bindings
+    const btnEndMenu = document.getElementById("btnFxOpenEndingMenu");
+    if (btnEndMenu) {
+      btnEndMenu.onclick = () => {
+        closeDrawer();
+        if (window.EndingScreen) window.EndingScreen.openPreview(null, false);
+      };
+    }
+    body.querySelectorAll("[data-ending-prev]").forEach(btn => {
+      btn.onclick = () => {
+        const eid = btn.getAttribute("data-ending-prev");
+        closeDrawer();
+        if (window.EndingScreen) window.EndingScreen.openPreview(eid, true);
+      };
+    });
+    const btnUnlock5 = document.getElementById("btnFxUnlockAll5");
+    if (btnUnlock5) {
+      btnUnlock5.onclick = () => {
+        if (window.SaveSystem && window.NCS_ENDINGS) {
+          const leg = window.SaveSystem.getLoopLegacy();
+          leg.completedEndings = window.NCS_ENDINGS.CORE_IDS.slice();
+          leg.worldUnlocked = true;
+          leg.cycleCount = Math.max(5, leg.cycleCount || 0);
+          window.SaveSystem.saveLoopLegacy(leg);
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Marked all 5 core endings cleared — XXI : THE WORLD unlocked!");
+        }
+        closeDrawer();
+        if (window.EndingScreen) window.EndingScreen.openPreview(null, false);
+      };
+    }
+    const btnResetEnd = document.getElementById("btnFxResetEndings");
+    if (btnResetEnd) {
+      btnResetEnd.onclick = () => {
+        if (window.SaveSystem && typeof window.SaveSystem.resetLoopArchive === "function") {
+          window.SaveSystem.resetLoopArchive(true);
+          if (window.state) {
+            window.state.cycleCount = 0;
+            window.state.activeEndingId = null;
+            window.state.legacyModifiers = {};
+          }
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Loop Archive & Cycle counter reset to 0.");
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
       };
     }
   }

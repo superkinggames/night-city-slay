@@ -9,6 +9,7 @@
 window.SaveSystem = (function () {
   const AUTO_KEY = "ncs_save_v1_auto";
   const SLOT_PREFIX = "ncs_save_v1_slot_";
+  const LEGACY_KEY = "ncs_loop_legacy_v1";
   const SAVE_VERSION = 1;
   const ACTIVE_PHASES = { BOARD: true, BATTLE: true, VICTORY_SCREEN: true, HUB: true, ACT_DONE: true };
 
@@ -47,6 +48,8 @@ window.SaveSystem = (function () {
       eddies: st.eddies || 0,
       heat: st.heat || 0,
       depth: st.actContractsCleared || 0,
+      cycleCount: st.cycleCount || 0,
+      endingId: st.activeEndingId || null,
       district: st.district || "Watson",
       phase: st.phase || "BOARD",
       deckCount: Array.isArray(st.deck) ? st.deck.length : 0
@@ -116,8 +119,10 @@ window.SaveSystem = (function () {
   function formatSummary(meta) {
     if (!meta) return "EMPTY SLOT";
     const stars = meta.heat > 0 ? (" • " + "★".repeat(Math.min(5, meta.heat))) : "";
+    const cycTag = meta.cycleCount > 0 ? (" • CYC+" + meta.cycleCount) : "";
     return (
       String(meta.lifepath || "Corpo").toUpperCase() +
+      cycTag +
       " • ACT " + (meta.act || 1) +
       " • L" + (meta.level || 1) +
       " • HP " + (meta.hp || 0) + "/" + (meta.maxHp || 75) +
@@ -420,8 +425,86 @@ window.SaveSystem = (function () {
     if (drawer) drawer.classList.remove("open");
   }
 
+  // --- LOOP LEGACY / CYCLE +N PERSISTENCE (Survives New Runs & Refreshes) ---
+  function defaultLoopLegacy() {
+    return {
+      cycleCount: 0,
+      activeEndingId: null,
+      completedEndings: [],
+      worldUnlocked: false,
+      worldCleared: false,
+      legacyModifiers: {}
+    };
+  }
+
+  function getLoopLegacy() {
+    if (!storageAvailable()) return defaultLoopLegacy();
+    try {
+      const raw = localStorage.getItem(LEGACY_KEY);
+      if (!raw) return defaultLoopLegacy();
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return defaultLoopLegacy();
+      const completed = Array.isArray(parsed.completedEndings) ? parsed.completedEndings.filter(Boolean) : [];
+      const worldUnlocked = window.NCS_ENDINGS
+        ? window.NCS_ENDINGS.isWorldUnlocked(completed)
+        : !!parsed.worldUnlocked;
+      return {
+        cycleCount: Math.max(0, Number(parsed.cycleCount) || 0),
+        activeEndingId: parsed.activeEndingId || null,
+        completedEndings: completed,
+        worldUnlocked: worldUnlocked,
+        worldCleared: completed.includes("the_world"),
+        legacyModifiers: (parsed.legacyModifiers && typeof parsed.legacyModifiers === "object") ? parsed.legacyModifiers : {}
+      };
+    } catch (_) {
+      return defaultLoopLegacy();
+    }
+  }
+
+  function saveLoopLegacy(leg) {
+    if (!storageAvailable() || !leg) return false;
+    try {
+      localStorage.setItem(LEGACY_KEY, JSON.stringify(leg));
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function recordEndingAndReboot(endingId) {
+    const leg = getLoopLegacy();
+    const endDef = (window.NCS_ENDINGS && endingId) ? window.NCS_ENDINGS.get(endingId) : null;
+    if (endingId && !leg.completedEndings.includes(endingId)) {
+      leg.completedEndings.push(endingId);
+    }
+    leg.cycleCount = (leg.cycleCount || 0) + 1;
+    leg.activeEndingId = endingId || null;
+    leg.legacyModifiers = (endDef && endDef.modifiers) ? { ...endDef.modifiers } : {};
+    leg.worldUnlocked = window.NCS_ENDINGS ? window.NCS_ENDINGS.isWorldUnlocked(leg.completedEndings) : false;
+    leg.worldCleared = leg.completedEndings.includes("the_world");
+    saveLoopLegacy(leg);
+    clearAutoSave();
+    return leg;
+  }
+
+  function resetLoopArchive(resetCycleToo) {
+    const cur = getLoopLegacy();
+    const next = defaultLoopLegacy();
+    if (!resetCycleToo) {
+      next.cycleCount = cur.cycleCount || 0;
+      next.activeEndingId = cur.activeEndingId || null;
+      next.legacyModifiers = cur.legacyModifiers || {};
+    }
+    saveLoopLegacy(next);
+    return next;
+  }
+
   return {
     autoSave,
+    getLoopLegacy,
+    saveLoopLegacy,
+    recordEndingAndReboot,
+    resetLoopArchive,
     clearAutoSave,
     getAutoSaveMeta,
     getSlotMeta,

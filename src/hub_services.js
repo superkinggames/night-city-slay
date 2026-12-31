@@ -118,6 +118,24 @@ window.HubServices = (() => {
     return [...wpns, ...clothes, ...hacks].map(c => ({ ...c, shopPrice: priceForCard(c, 1.0) }));
   }
 
+  function rollMistyStockForCycle(st) {
+    if (!window.NCS_TAROT || typeof window.NCS_TAROT.getMistyStock !== "function") return [];
+    const lm = (st && st.legacyModifiers) ? st.legacyModifiers : {};
+    const count = lm.scrambleMistyTarot ? 5 : (3 + (lm.mistyExtraTarotStock || 0));
+    const list = window.NCS_TAROT.getMistyStock(st, count) || [];
+    return list.map(tc => {
+      const copy = { ...tc };
+      if (lm.scrambleMistyTarot) {
+        const mult = 0.65 + Math.random() * 0.60;
+        copy.buyPrice = Math.max(25, Math.round((copy.buyPrice || 90) * mult));
+        copy.sellPrice = Math.max(30, Math.round((copy.sellPrice || 60) * (0.8 + Math.random() * 0.55)));
+      } else if (lm.mistyTarotDiscount > 0) {
+        copy.buyPrice = Math.max(20, Math.round((copy.buyPrice || 90) * (1 - lm.mistyTarotDiscount)));
+      }
+      return copy;
+    });
+  }
+
   function initPostQuestHubs(st, opt) {
     const scStats = (window.Progression && window.Progression.getDerivedStats)
       ? window.Progression.getDerivedStats(st)
@@ -161,6 +179,11 @@ window.HubServices = (() => {
       }
       st.hubPicks = 1 + (scStats.extraGigHubPicks || 0);
     }
+    // Secret True Loop (XXI : The World): 4. The Heist's Post-Hub Free Multi-Hub rules apply from Quest 1
+    if (st.legacyModifiers && st.legacyModifiers.allHubsFreeEarly && !sunsetOnly) {
+      st.postHeistFree = true;
+      st.hubPicks = Math.max(st.hubPicks, Math.min(st.hubs.length, 4));
+    }
     st.activeHub = st.hubs[0];
     st.location = st.activeHub;
     st.hubsUsed = [];
@@ -168,7 +191,7 @@ window.HubServices = (() => {
       inside: null,
       viktorStock: window.NCS_CYBERWARE ? window.NCS_CYBERWARE.getRipperdocStock(st, 3) : [],
       viktorStockRolled: true,
-      mistyStock: window.NCS_TAROT ? window.NCS_TAROT.getMistyStock(st, 3) : [],
+      mistyStock: rollMistyStockForCycle(st),
       garageStock: window.NCS_VEHICLES ? window.NCS_VEHICLES.getGarageStock(st, 3) : [],
       garageStockRolled: true,
       motelWeapons: (window.NCS_CATALOG && window.NCS_CATALOG.rollWeaponStock) ? window.NCS_CATALOG.rollWeaponStock(4, actNum, st) : [],
@@ -223,7 +246,7 @@ window.HubServices = (() => {
       sess.viktorStockRolled = true;
     }
     if (target === "Misty's Esoterica" && (!sess.mistyStock || !sess.mistyStock.length) && window.NCS_TAROT) {
-      sess.mistyStock = window.NCS_TAROT.getMistyStock(st, 3);
+      sess.mistyStock = rollMistyStockForCycle(st);
     }
     if (target === "The Garage" && !sess.garageStockRolled && window.NCS_VEHICLES) {
       sess.garageStock = window.NCS_VEHICLES.getGarageStock(st, 3);
