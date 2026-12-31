@@ -1,21 +1,44 @@
 // ============================================================================
 // NIGHT CITY // ASCII & HALF-BLOCK STUDIO V2 — UI BINDINGS & BOOT CONTROLLER
-// Wires every control, bidirectional slider+textbox pair, dropdown, profile
-// action, manifest helper, clipboard paste, drag-and-drop, keyboard shortcut,
-// and startup initialization for night-city-slay/studio/.
+// File 4 of 6 (Animated GIF Upgrade): studio/src/ui_bindings.js
+//
+// Preserves 100% of the live Drop 1 Art Studio bindings (Pixel 11 XL frame,
+// Battle Mockup, CRT, Grab BG / Clone paint tools, arrow-key nudge, +/- Scale,
+// Send to Game, .JSON/.HTML/.PNG exports, and live manifest.json sync) while
+// adding full Animated GIF support:
+//  - Detects & decodes animated GIFs on Upload, Drag-and-Drop, and Ctrl+V Paste
+//    (prioritizing image/gif clipboard items & pasted .gif files from Explorer)
+//  - Auto-pauses GIF playback when entering Paint Mode for crisp frame touch-up
+//  - Syncs Paint Undo/Redo with per-frame GIF paint overrides
+//  - Adds Space (Play/Pause) and [ / ] (, / .) frame-step keyboard shortcuts
+//
 // Depends on: data/presets.js, data/palettes_core.js, src/state.js,
 //             src/color_engine.js, src/text_engine.js, src/crop_module.js,
 //             src/placement_module.js, src/exporters.js, src/renderer.js
+// Optional:   src/gif_module.js
 // ============================================================================
 window.NCS_UI = (() => {
   const PRESETS = window.NCS_PRESETS;
-  const { $, state, clamp, sanitizeName, showToast, resetToneState, undo, redo, saveProfile, loadProfile, deleteProfile, listProfiles, exportProfileJson, importProfileJson } = window.NCS_STATE;
+  const {
+    $, state, clamp, sanitizeName, showToast, resetToneState,
+    undo, redo, clearHistory, saveProfile, loadProfile, deleteProfile,
+    listProfiles, exportProfileJson, importProfileJson
+  } = window.NCS_STATE;
   const COLOR = window.NCS_COLOR;
   const TEXT = window.NCS_TEXT;
   const CROP = window.NCS_CROP;
   const PLACEMENT = window.NCS_PLACEMENT;
   const EXPORTER = window.NCS_EXPORT;
   const RENDERER = window.NCS_RENDERER;
+
+  /**
+   * Check whether the Art Studio tab is currently active (always true if 3-tab
+   * switcher isn't mounted).
+   */
+  function isArtTabActive() {
+    if (!window.NCS_TABS || typeof window.NCS_TABS.getActiveTab !== 'function') return true;
+    return window.NCS_TABS.getActiveTab() === 'art';
+  }
 
   /**
    * Populate the Canvas Size Preset dropdown from `PRESETS.CANVAS_PRESETS`.
@@ -181,7 +204,7 @@ window.NCS_UI = (() => {
   }
 
   /**
-   * Toggle Pixel 7 frame, Battle Mockup bars, and CRT scanlines cleanly.
+   * Toggle Pixel 11 Pro XL frame, Battle Mockup bars, and CRT scanlines cleanly.
    */
   function syncPixel11FrameUI() {
     const frame = $('previewFrame');
@@ -211,11 +234,29 @@ window.NCS_UI = (() => {
   }
 
   /**
-   * Load an image File/Blob into `state.sourceCanvas`, reset crop, center-fit
-   * inside the current slot, extract 16 colors, and render.
+   * Load an image File/Blob (static image OR animated GIF).
+   * Animated GIFs with >1 frame are decoded & started via `window.NCS_GIF`;
+   * static images (or 1-frame GIFs) clear any active GIF session and load cleanly.
    */
-  function loadImageFromFile(file) {
-    if (!file || !file.type || !file.type.startsWith('image/')) return;
+  async function loadImageFromFile(file, opts = {}) {
+    if (!file) return;
+    const isGifCandidate = !!(window.NCS_GIF && window.NCS_GIF.isLikelyGifFile(file));
+    const isImageMime = !!(file.type && file.type.startsWith('image/'));
+    if (!isImageMime && !isGifCandidate) return;
+
+    // 1. Try decoding as multi-frame animated GIF first
+    if (window.NCS_GIF && typeof window.NCS_GIF.tryLoadGifFile === 'function') {
+      try {
+        const loadedAnimGif = await window.NCS_GIF.tryLoadGifFile(file);
+        if (loadedAnimGif) return;
+      } catch (err) {
+        console.warn('GIF decode fallback to static image:', err);
+      }
+      // Static image or 1-frame GIF: close any prior animated GIF session
+      window.NCS_GIF.clear(false);
+    }
+
+    // 2. Standard static image pipeline
     const reader = new FileReader();
     reader.onload = e => {
       const img = new Image();
@@ -232,6 +273,8 @@ window.NCS_UI = (() => {
         if ($('assetNameInput')) $('assetNameInput').value = cleanTitle;
 
         CROP.resetToFull(true);
+        CROP.refreshSourceImage();
+
         if (state.canvasPreset === 'custom' && state.lockAspect) {
           const imgAspect = state.crop.h / Math.max(1, state.crop.w);
           state.rows = Math.round(clamp(state.cols * imgAspect * state.charAspect, 4, 120));
@@ -242,8 +285,14 @@ window.NCS_UI = (() => {
         PLACEMENT.centerFit(true);
         PLACEMENT.refreshPreviewThumb(true);
         COLOR.extractPalette(true);
+        clearHistory();
         RENDERER.render();
-        showToast(`Loaded ${file.name} (${img.width}×${img.height})`);
+
+        if (opts.fromPaste && file.type === 'image/png') {
+          showToast(`Pasted ${img.width}×${img.height} (static frame — drop or copy .gif file for animation)`, 2800);
+        } else {
+          showToast(`Loaded ${file.name} (${img.width}×${img.height})`);
+        }
       };
       img.src = e.target.result;
     };
@@ -251,21 +300,27 @@ window.NCS_UI = (() => {
   }
 
   /**
-   * Paste an image from the system clipboard (with Ctrl+V fallback hint).
+   * Paste an image (or animated GIF) from the system clipboard.
+   * Prioritizes `image/gif` if present in clipboard items before falling back to `image/png`.
    */
   async function pasteImageFromClipboard() {
     if (!navigator.clipboard || !navigator.clipboard.read) {
-      showToast('Press Ctrl+V to paste an image');
+      showToast('Press Ctrl+V to paste an image or .gif file');
       return;
     }
     try {
       const items = await navigator.clipboard.read();
       for (const item of items) {
-        const imgType = item.types.find(t => t.startsWith('image/'));
-        if (imgType) {
-          const blob = await item.getType(imgType);
-          const ext = imgType.split('/')[1] || 'png';
-          loadImageFromFile(new File([blob], `pasted_image.${ext}`, { type: imgType }));
+        const preferredType = item.types.includes('image/gif')
+          ? 'image/gif'
+          : item.types.find(t => t.startsWith('image/'));
+        if (preferredType) {
+          const blob = await item.getType(preferredType);
+          const ext = preferredType.split('/')[1] || 'png';
+          await loadImageFromFile(
+            new File([blob], `pasted_image.${ext}`, { type: preferredType }),
+            { fromPaste: true }
+          );
           return;
         }
       }
@@ -308,6 +363,18 @@ window.NCS_UI = (() => {
   }
 
   /**
+   * Run Undo or Redo and keep active GIF frame paint overrides in sync.
+   */
+  function performHistoryStep(direction) {
+    const ok = direction === 'redo' ? redo() : undo();
+    if (!ok) return;
+    RENDERER.renderGridToDom(true);
+    if (window.NCS_GIF && window.NCS_GIF.isAnimated()) {
+      window.NCS_GIF.syncActiveFrameOverridesFromGrid(state.grid);
+    }
+  }
+
+  /**
    * Bind all DOM event listeners once on boot.
    */
   function bindAllEvents() {
@@ -318,30 +385,48 @@ window.NCS_UI = (() => {
     });
     $('pasteImgBtn')?.addEventListener('click', pasteImageFromClipboard);
 
-    // Global Ctrl+V clipboard paste
+    // Global Ctrl+V clipboard paste (handles copied .gif files + image items on Art Studio tab)
     window.addEventListener('paste', e => {
-      const items = e.clipboardData && e.clipboardData.items;
-      if (!items) return;
-      for (const item of items) {
-        if (item.type && item.type.startsWith('image/')) {
+      if (!isArtTabActive()) return;
+      const cd = e.clipboardData;
+      if (!cd) return;
+
+      // 1. Check pasted files first (Windows Explorer / Finder Copy-File preserves full animated GIFs)
+      if (cd.files && cd.files.length) {
+        const files = Array.from(cd.files);
+        const gifFile = files.find(f => window.NCS_GIF && window.NCS_GIF.isLikelyGifFile(f));
+        const imgFile = gifFile || files.find(f => f.type && f.type.startsWith('image/'));
+        if (imgFile) {
           e.preventDefault();
-          const file = item.getAsFile();
-          if (file) loadImageFromFile(file);
+          loadImageFromFile(imgFile, { fromPaste: true });
           return;
+        }
+      }
+
+      // 2. Fall back to clipboard items, prioritizing image/gif over image/png
+      const items = cd.items ? Array.from(cd.items) : [];
+      const gifItem = items.find(it => it.type === 'image/gif');
+      const imgItem = gifItem || items.find(it => it.type && it.type.startsWith('image/'));
+      if (imgItem) {
+        const file = imgItem.getAsFile();
+        if (file) {
+          e.preventDefault();
+          loadImageFromFile(file, { fromPaste: true });
         }
       }
     });
 
-    // Global drag & drop
+    // Global drag & drop onto Art Studio
     window.addEventListener('dragover', e => e.preventDefault());
     window.addEventListener('drop', e => {
       e.preventDefault();
+      if (!isArtTabActive()) return;
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
         loadImageFromFile(e.dataTransfer.files[0]);
       }
     });
 
-    // Pixel 7 Frame, Battle Mockup & CRT toggles
+    // Pixel 11 XL Frame, Battle Mockup & CRT toggles
     $('togglePixel11Btn')?.addEventListener('click', () => {
       state.pixel11Frame = !state.pixel11Frame;
       if (!state.pixel11Frame) {
@@ -620,6 +705,13 @@ window.NCS_UI = (() => {
         : 'px-2 py-1 text-[10px] font-bold rounded border border-[#FCEE0A] text-[#FCEE0A] hover:bg-[#FCEE0A] hover:text-[#090A0F] transition';
       $('paintToolsBar')?.classList.toggle('hidden', !state.paintMode);
       $('asciiOutput')?.classList.toggle('paint-active', state.paintMode);
+
+      // Pause animated GIF automatically when entering Paint Mode for crisp per-frame touch-ups
+      if (state.paintMode && window.NCS_GIF && window.NCS_GIF.isAnimated()) {
+        if (window.NCS_GIF.isPlaying()) window.NCS_GIF.setPlaying(false);
+        showToast(`Paint ON — GIF paused on Frame ${window.NCS_GIF.getCurrentIndex() + 1} (edits save per frame)`, 2500);
+      }
+
       RENDERER.applyFxMode(state.paintMode ? 'none' : state.fxMode);
     });
 
@@ -643,14 +735,37 @@ window.NCS_UI = (() => {
     });
     $('paintBgTransChk')?.addEventListener('change', e => { state.paintBgTrans = e.target.checked; });
 
-    $('undoPaintBtn')?.addEventListener('click', () => { if (undo()) RENDERER.renderGridToDom(); });
+    $('undoPaintBtn')?.addEventListener('click', () => performHistoryStep('undo'));
     $('clearCloneBtn')?.addEventListener('click', () => RENDERER.clearCloneStamp());
-    $('redoPaintBtn')?.addEventListener('click', () => { if (redo()) RENDERER.renderGridToDom(); });
+    $('redoPaintBtn')?.addEventListener('click', () => performHistoryStep('redo'));
 
-    // Keyboard shortcuts: Arrow-key placement nudge (when not painting) & Undo/Redo in Paint Mode
+    // Keyboard shortcuts (Art Studio tab only):
+    //  - GIF Play/Pause (Space) & Frame Step (, / . or [ / ])
+    //  - Arrow-key placement nudge (when not painting)
+    //  - Undo/Redo (Ctrl+Z / Ctrl+Y) in Paint Mode
     window.addEventListener('keydown', e => {
+      if (!isArtTabActive()) return;
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      // GIF transport shortcuts when an animated GIF is active
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && window.NCS_GIF && window.NCS_GIF.isAnimated()) {
+        if (e.code === 'Space' && !state.paintMode) {
+          e.preventDefault();
+          window.NCS_GIF.setPlaying(!window.NCS_GIF.isPlaying());
+          return;
+        }
+        if (e.key === ',' || e.key === '[') {
+          e.preventDefault();
+          window.NCS_GIF.stepFrame(-1);
+          return;
+        }
+        if (e.key === '.' || e.key === ']') {
+          e.preventDefault();
+          window.NCS_GIF.stepFrame(1);
+          return;
+        }
+      }
 
       if (!state.paintMode && state.hasImage && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const step = e.shiftKey ? 4 : 1;
@@ -663,18 +778,14 @@ window.NCS_UI = (() => {
       if (!state.paintMode) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
-        if (e.shiftKey) {
-          if (redo()) RENDERER.renderGridToDom();
-        } else {
-          if (undo()) RENDERER.renderGridToDom();
-        }
+        performHistoryStep(e.shiftKey ? 'redo' : 'undo');
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
         e.preventDefault();
-        if (redo()) RENDERER.renderGridToDom();
+        performHistoryStep('redo');
       }
     });
 
-    // Streamlined Exports (Game .JSON, Game .HTML, .PNG + Live Studio -> Game Bridge)
+    // Streamlined Exports (Game .JSON [single or GIF batch], Game .HTML, .PNG + Live Bridge)
     $('sendToGameBtn')?.addEventListener('click', () => EXPORTER.sendToLiveGame());
     $('exportJsonBtn')?.addEventListener('click', () => EXPORTER.exportJson());
     $('exportHtmlBtn')?.addEventListener('click', () => EXPORTER.exportHtml());
@@ -699,6 +810,12 @@ window.NCS_UI = (() => {
     PLACEMENT.init(() => {
       RENDERER.render();
     });
+
+    if (window.NCS_GIF && typeof window.NCS_GIF.init === 'function') {
+      window.NCS_GIF.init((_frameIdx, fromPlayback) => {
+        RENDERER.render({ fromPlayback });
+      });
+    }
 
     RENDERER.initPaintCanvasEvents();
     bindAllEvents();

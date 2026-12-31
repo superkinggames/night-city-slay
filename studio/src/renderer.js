@@ -1,13 +1,18 @@
 // ============================================================================
 // NIGHT CITY // ASCII & HALF-BLOCK STUDIO V2 — MAIN RENDERER, GUIDES & PAINT
+// File 2 of 6 (Animated GIF Upgrade): studio/src/renderer.js
+//
 // Composites the placed & tone/dither-processed image buffer into Half Blocks,
 // Blocks, Braille, Standard ASCII, Detailed 70, or Line Art; composites the
 // Text Module layer; validates strict rectangular grid dimensions (RECT OK);
 // manages the visible canvas boundary box, column ruler, center crosshair,
-// in-game FX simulator, and interactive Paint / Touch-Up cell editing.
+// live game-parity FX canvas (#studioFxCanvas), interactive Paint / Clone
+// cell editing, and fast in-place DOM cell reuse for smooth Animated GIFs.
+//
 // Depends on: data/presets.js, data/palettes_core.js, src/state.js,
 //             src/tone_dither.js, src/color_engine.js, src/text_engine.js,
 //             src/placement_module.js, src/exporters.js
+// Optional:   src/gif_module.js, ../src/sprite_canvas.js, ../src/anim_patterns.js
 // ============================================================================
 window.NCS_RENDERER = (() => {
   const PRESETS = window.NCS_PRESETS;
@@ -18,6 +23,13 @@ window.NCS_RENDERER = (() => {
   const TEXT = window.NCS_TEXT;
   const PLACEMENT = window.NCS_PLACEMENT;
   const EXPORTER = window.NCS_EXPORT;
+
+  // Reusable offscreen sampling canvas & cached DOM cell matrix for smooth GIF playback
+  const _sampleCanvas = document.createElement('canvas');
+  let _domCols = 0;
+  let _domRows = 0;
+  let _domZoom = 0;
+  let _domCells = null; // 2D array of cached <span> elements matching current cols x rows
 
   // --------------------------------------------------------------------------
   // COLUMN RULER, BOUNDARY BOX & CENTER CROSSHAIR GUIDES
@@ -67,7 +79,9 @@ window.NCS_RENDERER = (() => {
       pre.style.lineHeight = `${zoom}px`;
       pre.style.width = '';
       pre.style.height = '';
-      const firstCell = pre.querySelector('.cell');
+      const firstCell = (_domCells && _domCells[0] && _domCells[0][0])
+        ? _domCells[0][0]
+        : pre.querySelector('.cell');
       if (firstCell) {
         const rect = firstCell.getBoundingClientRect();
         if (rect.width > 0) cellW = rect.width;
@@ -105,10 +119,10 @@ window.NCS_RENDERER = (() => {
   // --------------------------------------------------------------------------
 
   /**
-   * Guarantee every row has exact length `state.cols` and total rows === `state.rows`.
-   * Updates the `#rectOkBadge` indicator in the left sidebar.
+   * Guarantee every row has exact length `cols` and total rows === `rows`.
+   * Optionally updates the `#rectOkBadge` indicator in the left sidebar.
    */
-  function enforceRectangularGrid(grid, cols, rows) {
+  function enforceRectangularGrid(grid, cols, rows, updateBadge = true) {
     let valid = Array.isArray(grid) && grid.length === rows;
     const clean = [];
 
@@ -127,169 +141,194 @@ window.NCS_RENDERER = (() => {
       clean.push(outRow);
     }
 
-    const badge = $('rectOkBadge');
-    if (badge) {
-      badge.textContent = valid ? 'RECT OK' : 'PADDED';
-      badge.title = `Strict rectangular grid verified: ${cols} cols × ${rows} rows`;
+    if (updateBadge) {
+      const badge = $('rectOkBadge');
+      if (badge) {
+        badge.textContent = valid ? 'RECT OK' : 'PADDED';
+        badge.title = `Strict rectangular grid verified: ${cols} cols × ${rows} rows`;
+      }
     }
     return clean;
   }
 
   // --------------------------------------------------------------------------
-  // MAIN IMAGE + TEXT GRID RENDER PIPELINE
+  // REUSABLE IMAGE + TEXT GRID PIPELINE (USED BY LIVE RENDER, GIF BATCH & CREATOR)
   // --------------------------------------------------------------------------
 
   /**
-   * Execute a full render pass from source image + placement + tone/dither +
-   * color engine + text overlay onto `state.grid`, then paint the DOM.
+   * Compute a strictly rectangular `{ ch, fg, bg }[][]` grid from the current
+   * `state.sourceCanvas` using active placement, chroma-key, tone, dither,
+   * color engine, and text layer settings.
+   *
+   * @param {boolean} applyGifOverrides - When true, overlays per-frame Paint
+   *   edits from `window.NCS_GIF` for the currently active GIF frame.
    */
-  function render() {
-    try {
-      EXPORTER.updateExportPreviewUI();
-      updateGuidesUI();
+  function computeGridForCurrentSource(applyGifOverrides = true) {
+    const cols = Math.max(8, Math.min(200, Math.round(Number(state.cols) || 80)));
+    const rows = Math.max(4, Math.min(120, Math.round(Number(state.rows) || 22)));
+    const mode = state.mode || 'halfblock';
 
-      const cols = Math.max(8, Math.min(200, Math.round(Number(state.cols) || 80)));
-      const rows = Math.max(4, Math.min(120, Math.round(Number(state.rows) || 22)));
-      const mode = state.mode || 'halfblock';
+    const sampleW = mode === 'braille' ? cols * 2 : cols;
+    const sampleH = mode === 'braille' ? rows * 4 : (mode === 'halfblock' ? rows * 2 : rows);
 
-      const sampleW = mode === 'braille' ? cols * 2 : cols;
-      const sampleH = mode === 'braille' ? rows * 4 : (mode === 'halfblock' ? rows * 2 : rows);
+    if (_sampleCanvas.width !== sampleW || _sampleCanvas.height !== sampleH) {
+      _sampleCanvas.width = sampleW;
+      _sampleCanvas.height = sampleH;
+    }
+    const octx = _sampleCanvas.getContext('2d', { willReadFrequently: true });
+    octx.clearRect(0, 0, sampleW, sampleH);
 
-      const off = document.createElement('canvas');
-      off.width = sampleW;
-      off.height = sampleH;
-      const octx = off.getContext('2d', { willReadFrequently: true });
-      octx.clearRect(0, 0, sampleW, sampleH);
+    // Draw placed & transformed source image unless Text-Only mode is active
+    if (!state.textOnly && state.hasImage) {
+      PLACEMENT.drawPlacedImageToContext(octx, sampleW, sampleH);
+    }
 
-      // Draw placed & transformed source image unless Text-Only mode is active
-      if (!state.textOnly && state.hasImage) {
-        PLACEMENT.drawPlacedImageToContext(octx, sampleW, sampleH);
-      }
+    const imgData = octx.getImageData(0, 0, sampleW, sampleH);
 
-      const imgData = octx.getImageData(0, 0, sampleW, sampleH);
+    // Process Chroma-Key, Tone (Brightness/Contrast/Gamma/Hue/Sat/Invert/Threshold),
+    // and RGBA-level Dithering / Weathering (works in Half-Blocks!)
+    if (!state.textOnly && state.hasImage) {
+      TONE.processImageBuffer(imgData);
+    }
 
-      // Process Chroma-Key, Tone (Brightness/Contrast/Gamma/Hue/Sat/Invert/Threshold),
-      // and RGBA-level Dithering / Weathering (works in Half-Blocks!)
-      if (!state.textOnly && state.hasImage) {
-        TONE.processImageBuffer(imgData);
-      }
+    const d = imgData.data;
 
-      const d = imgData.data;
+    const getLum = (x, y) => {
+      if (x < 0 || y < 0 || x >= sampleW || y >= sampleH) return -1;
+      const i = (y * sampleW + x) * 4;
+      if (d[i + 3] < 20) return -1;
+      return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    };
 
-      const getLum = (x, y) => {
-        if (x < 0 || y < 0 || x >= sampleW || y >= sampleH) return -1;
-        const i = (y * sampleW + x) * 4;
-        if (d[i + 3] < 20) return -1;
-        return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      };
+    const customRamp = (state.customRamp && state.customRamp.length >= 2) ? state.customRamp : '';
+    const ramp = customRamp || PRESETS.RAMPS[mode] || PRESETS.RAMPS.ascii;
+    const grid = [];
 
-      const customRamp = (state.customRamp && state.customRamp.length >= 2) ? state.customRamp : '';
-      const ramp = customRamp || PRESETS.RAMPS[mode] || PRESETS.RAMPS.ascii;
-      const grid = [];
+    for (let r = 0; r < rows; r++) {
+      const rowArr = [];
 
-      for (let r = 0; r < rows; r++) {
-        const rowArr = [];
+      for (let c = 0; c < cols; c++) {
+        if (mode === 'halfblock') {
+          const ti = ((r * 2) * sampleW + c) * 4;
+          const bi = ((r * 2 + 1) * sampleW + c) * 4;
+          const tAlpha = d[ti + 3] > 20;
+          const bAlpha = d[bi + 3] > 20;
 
-        for (let c = 0; c < cols; c++) {
-          if (mode === 'halfblock') {
-            const ti = ((r * 2) * sampleW + c) * 4;
-            const bi = ((r * 2 + 1) * sampleW + c) * 4;
-            const tAlpha = d[ti + 3] > 20;
-            const bAlpha = d[bi + 3] > 20;
+          const tRgb = tAlpha ? COLOR.resolveImageRgb(d[ti], d[ti + 1], d[ti + 2], c, r * 2, cols, sampleH) : null;
+          const bRgb = bAlpha ? COLOR.resolveImageRgb(d[bi], d[bi + 1], d[bi + 2], c, r * 2 + 1, cols, sampleH) : null;
 
-            const tRgb = tAlpha ? COLOR.resolveImageRgb(d[ti], d[ti + 1], d[ti + 2], c, r * 2, cols, sampleH) : null;
-            const bRgb = bAlpha ? COLOR.resolveImageRgb(d[bi], d[bi + 1], d[bi + 2], c, r * 2 + 1, cols, sampleH) : null;
-
-            if (!tRgb && !bRgb) {
-              rowArr.push({ ch: ' ', fg: '#E2E8F0', bg: null, _tRgb: null, _bRgb: null });
-            } else if (tRgb && !bRgb) {
-              rowArr.push({ ch: '▀', fg: P.rgbToHex(tRgb[0], tRgb[1], tRgb[2]), bg: null, _tRgb: tRgb, _bRgb: null });
-            } else if (!tRgb && bRgb) {
-              rowArr.push({ ch: '▄', fg: P.rgbToHex(bRgb[0], bRgb[1], bRgb[2]), bg: null, _tRgb: null, _bRgb: bRgb });
-            } else {
-              rowArr.push({
-                ch: '▀',
-                fg: P.rgbToHex(tRgb[0], tRgb[1], tRgb[2]),
-                bg: P.rgbToHex(bRgb[0], bRgb[1], bRgb[2]),
-                _tRgb: tRgb,
-                _bRgb: bRgb
-              });
+          if (!tRgb && !bRgb) {
+            rowArr.push({ ch: ' ', fg: '#E2E8F0', bg: null, _tRgb: null, _bRgb: null });
+          } else if (tRgb && !bRgb) {
+            rowArr.push({ ch: '▀', fg: P.rgbToHex(tRgb[0], tRgb[1], tRgb[2]), bg: null, _tRgb: tRgb, _bRgb: null });
+          } else if (!tRgb && bRgb) {
+            rowArr.push({ ch: '▄', fg: P.rgbToHex(bRgb[0], bRgb[1], bRgb[2]), bg: null, _tRgb: null, _bRgb: bRgb });
+          } else {
+            rowArr.push({
+              ch: '▀',
+              fg: P.rgbToHex(tRgb[0], tRgb[1], tRgb[2]),
+              bg: P.rgbToHex(bRgb[0], bRgb[1], bRgb[2]),
+              _tRgb: tRgb,
+              _bRgb: bRgb
+            });
+          }
+        } else if (mode === 'braille') {
+          const dots = [
+            [0, 0, 1], [0, 1, 2], [0, 2, 4], [1, 0, 8],
+            [1, 1, 16], [1, 2, 32], [0, 3, 64], [1, 3, 128]
+          ];
+          let code = 0, rr = 0, gg = 0, bb = 0, cnt = 0;
+          for (let di = 0; di < dots.length; di++) {
+            const [ox, oy, bit] = dots[di];
+            const px = c * 2 + ox;
+            const py = r * 4 + oy;
+            const l = getLum(px, py);
+            const i = (py * sampleW + px) * 4;
+            if (l >= 92) code |= bit;
+            if (d[i + 3] > 20) {
+              rr += d[i]; gg += d[i + 1]; bb += d[i + 2];
+              cnt++;
             }
-          } else if (mode === 'braille') {
-            const dots = [
-              [0, 0, 1], [0, 1, 2], [0, 2, 4], [1, 0, 8],
-              [1, 1, 16], [1, 2, 32], [0, 3, 64], [1, 3, 128]
-            ];
-            let code = 0, rr = 0, gg = 0, bb = 0, cnt = 0;
-            for (let di = 0; di < dots.length; di++) {
-              const [ox, oy, bit] = dots[di];
-              const px = c * 2 + ox;
-              const py = r * 4 + oy;
-              const l = getLum(px, py);
-              const i = (py * sampleW + px) * 4;
-              if (l >= 92) code |= bit;
-              if (d[i + 3] > 20) {
-                rr += d[i]; gg += d[i + 1]; bb += d[i + 2];
-                cnt++;
-              }
+          }
+          const ch = code === 0 ? ' ' : String.fromCharCode(0x2800 + code);
+          const rgb = cnt ? COLOR.resolveImageRgb(rr / cnt, gg / cnt, bb / cnt, c, r, cols, rows) : null;
+          rowArr.push({
+            ch,
+            fg: rgb ? P.rgbToHex(rgb[0], rgb[1], rgb[2]) : '#E2E8F0',
+            bg: null,
+            _tRgb: rgb,
+            _bRgb: rgb
+          });
+        } else {
+          const l = getLum(c, r);
+          const i = (r * sampleW + c) * 4;
+
+          if (l < 0) {
+            rowArr.push({ ch: ' ', fg: '#E2E8F0', bg: null, _tRgb: null, _bRgb: null });
+          } else if (mode === 'edges') {
+            const gx = Math.max(0, getLum(c + 1, r)) - Math.max(0, getLum(c - 1, r));
+            const gy = Math.max(0, getLum(c, r + 1)) - Math.max(0, getLum(c, r - 1));
+            const mag = Math.hypot(gx, gy);
+            let ch = ' ';
+            if (mag > 40) {
+              if (Math.abs(gx) > Math.abs(gy) * 1.35) ch = '|';
+              else if (Math.abs(gy) > Math.abs(gx) * 1.35) ch = '─';
+              else ch = (gx * gy > 0) ? '\\' : '/';
             }
-            const ch = code === 0 ? ' ' : String.fromCharCode(0x2800 + code);
-            const rgb = cnt ? COLOR.resolveImageRgb(rr / cnt, gg / cnt, bb / cnt, c, r, cols, rows) : null;
+            const rgb = COLOR.resolveImageRgb(d[i], d[i + 1], d[i + 2], c, r, cols, rows);
             rowArr.push({
               ch,
-              fg: rgb ? P.rgbToHex(rgb[0], rgb[1], rgb[2]) : '#E2E8F0',
+              fg: P.rgbToHex(rgb[0], rgb[1], rgb[2]),
               bg: null,
               _tRgb: rgb,
               _bRgb: rgb
             });
           } else {
-            const l = getLum(c, r);
-            const i = (r * sampleW + c) * 4;
-
-            if (l < 0) {
-              rowArr.push({ ch: ' ', fg: '#E2E8F0', bg: null, _tRgb: null, _bRgb: null });
-            } else if (mode === 'edges') {
-              const gx = Math.max(0, getLum(c + 1, r)) - Math.max(0, getLum(c - 1, r));
-              const gy = Math.max(0, getLum(c, r + 1)) - Math.max(0, getLum(c, r - 1));
-              const mag = Math.hypot(gx, gy);
-              let ch = ' ';
-              if (mag > 40) {
-                if (Math.abs(gx) > Math.abs(gy) * 1.35) ch = '|';
-                else if (Math.abs(gy) > Math.abs(gx) * 1.35) ch = '─';
-                else ch = (gx * gy > 0) ? '\\' : '/';
-              }
-              const rgb = COLOR.resolveImageRgb(d[i], d[i + 1], d[i + 2], c, r, cols, rows);
-              rowArr.push({
-                ch,
-                fg: P.rgbToHex(rgb[0], rgb[1], rgb[2]),
-                bg: null,
-                _tRgb: rgb,
-                _bRgb: rgb
-              });
-            } else {
-              // Blocks, Standard ASCII, Detailed 70, or Custom Ramp
-              const norm = Math.max(0, Math.min(1, l / 255));
-              const idx = Math.min(ramp.length - 1, Math.floor((1 - norm) * (ramp.length - 1)));
-              const rgb = COLOR.resolveImageRgb(d[i], d[i + 1], d[i + 2], c, r, cols, rows);
-              rowArr.push({
-                ch: ramp[idx],
-                fg: P.rgbToHex(rgb[0], rgb[1], rgb[2]),
-                bg: null,
-                _tRgb: rgb,
-                _bRgb: rgb
-              });
-            }
+            // Blocks, Standard ASCII, Detailed 70, or Custom Ramp
+            const norm = Math.max(0, Math.min(1, l / 255));
+            const idx = Math.min(ramp.length - 1, Math.floor((1 - norm) * (ramp.length - 1)));
+            const rgb = COLOR.resolveImageRgb(d[i], d[i + 1], d[i + 2], c, r, cols, rows);
+            rowArr.push({
+              ch: ramp[idx],
+              fg: P.rgbToHex(rgb[0], rgb[1], rgb[2]),
+              bg: null,
+              _tRgb: rgb,
+              _bRgb: rgb
+            });
           }
         }
-        grid.push(rowArr);
+      }
+      grid.push(rowArr);
+    }
+
+    // Composite TAAG / Warez Text Overlay Layer on top of the image grid
+    TEXT.compositeOntoGrid(grid, cols, rows);
+
+    // Finalize strictly rectangular grid
+    const clean = enforceRectangularGrid(grid, cols, rows, applyGifOverrides);
+
+    // Overlay any per-frame Paint edits when viewing an animated GIF
+    if (applyGifOverrides && window.NCS_GIF && window.NCS_GIF.isAnimated()) {
+      window.NCS_GIF.applyActiveFramePaintOverrides(clean);
+    }
+
+    return clean;
+  }
+
+  /**
+   * Execute a full render pass onto `state.grid`, then paint the DOM.
+   * When `opts.fromPlayback` is true (animated GIF tick), skips redundant
+   * filename preview updates and reuses existing DOM cells for smooth FPS.
+   */
+  function render(opts = {}) {
+    try {
+      const fromPlayback = !!(opts && opts.fromPlayback);
+      if (!fromPlayback) {
+        EXPORTER.updateExportPreviewUI();
       }
 
-      // Composite TAAG / Warez Text Overlay Layer on top of the image grid
-      TEXT.compositeOntoGrid(grid, cols, rows);
-
-      // Finalize strictly rectangular grid & paint to DOM
-      state.grid = enforceRectangularGrid(grid, cols, rows);
-      renderGridToDom();
+      state.grid = computeGridForCurrentSource(true);
+      renderGridToDom(fromPlayback);
     } catch (err) {
       console.error('NCS_RENDERER.render error:', err);
       showToast('Render error — check console');
@@ -297,31 +336,82 @@ window.NCS_RENDERER = (() => {
   }
 
   /**
-   * Render `state.grid` directly into `#asciiOutput` using a single DocumentFragment.
+   * Render `state.grid` into `#asciiOutput`.
+   * Reuses existing `<span>` cell nodes in-place when dimensions match so
+   * animated GIF playback & Paint strokes run cleanly without DOM churn.
    */
-  function renderGridToDom() {
+  function renderGridToDom(fastUpdate = false) {
     const pre = $('asciiOutput');
     if (!pre) return;
 
-    pre.style.fontSize = `${state.zoom}px`;
+    const rowCount = state.grid.length;
+    const colCount = rowCount > 0 ? state.grid[0].length : 0;
+    const zoom = Math.max(4, Math.min(24, Number(state.zoom) || 10));
+
+    pre.style.fontSize = `${zoom}px`;
     pre.classList.toggle('paint-active', !!state.paintMode);
 
+    const canReuse = (
+      _domCells &&
+      _domRows === rowCount &&
+      _domCols === colCount &&
+      pre.childNodes.length > 0
+    );
+
+    if (canReuse) {
+      for (let r = 0; r < rowCount; r++) {
+        const row = state.grid[r];
+        const domRow = _domCells[r];
+        for (let c = 0; c < colCount; c++) {
+          const cell = row[c];
+          const span = domRow[c];
+          const ch = cell.ch || ' ';
+          const fg = cell.fg || '#E2E8F0';
+          const bg = cell.bg || '';
+          if (span.textContent !== ch) span.textContent = ch;
+          if (span._fg !== fg) {
+            span.style.color = fg;
+            span._fg = fg;
+          }
+          if (span._bg !== bg) {
+            span.style.backgroundColor = bg;
+            span._bg = bg;
+          }
+        }
+      }
+
+      if (!fastUpdate || _domZoom !== zoom) {
+        _domZoom = zoom;
+        updateGuidesUI();
+      }
+      drawStudioFxFrame();
+      return;
+    }
+
+    // Full DOM rebuild when canvas dimensions changed or first mount
     const frag = document.createDocumentFragment();
-    const rowCount = state.grid.length;
+    const cellMatrix = new Array(rowCount);
 
     for (let r = 0; r < rowCount; r++) {
       const row = state.grid[r];
-      for (let c = 0; c < row.length; c++) {
+      const domRow = new Array(colCount);
+      for (let c = 0; c < colCount; c++) {
         const cell = row[c];
         const span = document.createElement('span');
         span.className = 'cell';
         span.dataset.r = r;
         span.dataset.c = c;
+        const fg = cell.fg || '#E2E8F0';
+        const bg = cell.bg || '';
         span.textContent = cell.ch || ' ';
-        span.style.color = cell.fg || '#E2E8F0';
-        if (cell.bg) span.style.backgroundColor = cell.bg;
+        span.style.color = fg;
+        if (bg) span.style.backgroundColor = bg;
+        span._fg = fg;
+        span._bg = bg;
+        domRow[c] = span;
         frag.appendChild(span);
       }
+      cellMatrix[r] = domRow;
       if (r < rowCount - 1) {
         frag.appendChild(document.createTextNode('\n'));
       }
@@ -329,6 +419,11 @@ window.NCS_RENDERER = (() => {
 
     pre.innerHTML = '';
     pre.appendChild(frag);
+    _domCols = colCount;
+    _domRows = rowCount;
+    _domZoom = zoom;
+    _domCells = cellMatrix;
+
     updateGuidesUI();
     drawStudioFxFrame();
   }
@@ -431,7 +526,7 @@ window.NCS_RENDERER = (() => {
   }
 
   // --------------------------------------------------------------------------
-  // INTERACTIVE PAINT / TOUCH-UP LAYER (INCLUDING SIMPLE MARQUEE CLONE)
+  // INTERACTIVE PAINT / TOUCH-UP LAYER (INCLUDING MARQUEE CLONE & GIF FRAMES)
   // --------------------------------------------------------------------------
 
   let cloneStamp = null; // { rows: [[{ ch, fg, bg }]] }
@@ -460,6 +555,7 @@ window.NCS_RENDERER = (() => {
       showToast('Drag a marquee box first to grab a chunk');
       return;
     }
+    const recordGif = !!(window.NCS_GIF && window.NCS_GIF.isAnimated());
     for (let dr = 0; dr < cloneStamp.h; dr++) {
       const tr = r + dr;
       if (!state.grid[tr]) continue;
@@ -467,10 +563,12 @@ window.NCS_RENDERER = (() => {
         const tc = c + dc;
         if (!state.grid[tr][tc]) continue;
         const src = cloneStamp.rows[dr][dc];
-        state.grid[tr][tc] = { ch: src.ch, fg: src.fg, bg: src.bg };
+        const nextCell = { ch: src.ch, fg: src.fg, bg: src.bg };
+        state.grid[tr][tc] = nextCell;
+        if (recordGif) window.NCS_GIF.recordCellPaint(tr, tc, nextCell);
       }
     }
-    renderGridToDom();
+    renderGridToDom(true);
   }
 
   function clearCloneStamp() {
@@ -481,10 +579,12 @@ window.NCS_RENDERER = (() => {
 
   /**
    * Apply the active paint tool (brush, erase, pick, fill, clone) at cell `(r, c)`.
+   * Automatically records non-destructive per-frame paint overrides when editing a GIF.
    */
   function applyPaintAt(r, c) {
     if (!state.grid[r] || !state.grid[r][c]) return;
     const cell = state.grid[r][c];
+    const isGif = !!(window.NCS_GIF && window.NCS_GIF.isAnimated());
 
     if (state.paintTool === 'clone') {
       stampCloneAt(r, c);
@@ -495,14 +595,16 @@ window.NCS_RENDERER = (() => {
       cell.ch = state.paintGlyph || ' ';
       cell.fg = state.paintFg || '#FCEE0A';
       cell.bg = state.paintBgTrans ? null : (state.paintBg || '#090A0F');
-      renderGridToDom();
+      if (isGif) window.NCS_GIF.recordCellPaint(r, c, cell);
+      renderGridToDom(true);
       return;
     }
 
     if (state.paintTool === 'erase') {
       cell.ch = ' ';
       cell.bg = null;
-      renderGridToDom();
+      if (isGif) window.NCS_GIF.recordCellPaint(r, c, cell);
+      renderGridToDom(true);
       return;
     }
 
@@ -546,9 +648,10 @@ window.NCS_RENDERER = (() => {
         cur.ch = newCh;
         cur.fg = newFg;
         cur.bg = newBg;
+        if (isGif) window.NCS_GIF.recordCellPaint(cr, cc, cur);
         stack.push([cr - 1, cc], [cr + 1, cc], [cr, cc - 1], [cr, cc + 1]);
       }
-      renderGridToDom();
+      renderGridToDom(true);
     }
   }
 
@@ -609,6 +712,7 @@ window.NCS_RENDERER = (() => {
   }
 
   return {
+    computeGridForCurrentSource,
     render,
     renderGridToDom,
     updateGuidesUI,

@@ -1,13 +1,31 @@
 // ============================================================================
 // NIGHT CITY // ASCII & HALF-BLOCK STUDIO V2 — STREAMLINED GAME & PNG EXPORTER
-// Includes ONLY what is needed for Night City Slay (.JSON native cell grid,
-// .HTML compatible half-block asset, live localStorage "Send to Game" bridge,
-// live ../data/manifest.json sync) + crisp .PNG export.
+// File 3 of 6 (Animated GIF Upgrade): studio/src/exporters.js
+//
+// Preserves 100% of the streamlined Night City Slay export pipeline:
+//   - Native cell-grid .JSON asset (single file for static images)
+//   - Option A batch .JSON export (`{name}_f01_80x22.json`, `_f02_...`) when
+//     an animated GIF is active, staggered cleanly to avoid browser throttling
+//   - Compatible .HTML half-block asset
+//   - Crisp .PNG snapshot
+//   - Live localStorage "Send to Game" bridge (`ncs_studio_live_bridge`)
+//   - Live ../data/manifest.json sync & entry copier
+//
+// Depends on: data/presets.js, src/state.js, src/color_engine.js,
+//             src/text_engine.js
+// Optional:   src/gif_module.js, src/renderer.js
 // ============================================================================
 window.NCS_EXPORT = (() => {
   const { $, state, showToast, sanitizeName, copyText, downloadFile } = window.NCS_STATE;
   const STUDIO_BRIDGE_KEY = 'ncs_studio_live_bridge';
+  const BATCH_DOWNLOAD_DELAY_MS = 180;
+
   let liveManifest = null;
+  let isBatchExporting = false;
+
+  // --------------------------------------------------------------------------
+  // FILENAME BUILDER (DASH-SAFE + OPTION A `_f01` FRAME SUFFIX SUPPORT)
+  // --------------------------------------------------------------------------
 
   function formatDashNum(n) {
     return String(n).replace(/\./g, '-');
@@ -29,7 +47,20 @@ window.NCS_EXPORT = (() => {
     return parts;
   }
 
-  function getExportBaseName() {
+  /**
+   * Format a 1-based frame tag (`f01`..`f99`, or `f001` when total >= 100).
+   */
+  function formatFrameTag(frameNumber, totalFrames) {
+    const padLen = totalFrames >= 100 ? 3 : 2;
+    return `f${String(frameNumber).padStart(padLen, '0')}`;
+  }
+
+  /**
+   * Build the dash-safe export base filename.
+   * When `frameTag` is provided (Option A batch mode), inserts it directly
+   * before `{cols}x{rows}` -> `{name}_{preset}_f01_80x22`.
+   */
+  function getExportBaseName(frameTag = '') {
     const segments = [sanitizeName($('assetNameInput') ? $('assetNameInput').value : state.assetName)];
     const sel = $('canvasPresetSelect');
     if (sel && sel.value !== 'custom') {
@@ -48,9 +79,16 @@ window.NCS_EXPORT = (() => {
       const fontDef = window.NCS_TEXT.getActiveFontDef();
       if (fontDef && fontDef.name) segments.push(`f${sanitizeName(fontDef.name).replace(/_/g, '')}`);
     }
+    if (frameTag) {
+      segments.push(frameTag);
+    }
     segments.push(`${state.cols}x${state.rows}`);
     return segments.filter(Boolean).join('_').replace(/\./g, '-');
   }
+
+  // --------------------------------------------------------------------------
+  // MANIFEST.JSON SYNC & PREVIEW UI
+  // --------------------------------------------------------------------------
 
   function resolveBridgeSlot() {
     const tier = $('manifestTierSelect') ? $('manifestTierSelect').value : 'NORM';
@@ -98,7 +136,10 @@ window.NCS_EXPORT = (() => {
   }
 
   function buildManifestEntry() {
-    const filename = `${getExportBaseName()}.json`;
+    const gifMod = window.NCS_GIF;
+    const isGif = !!(gifMod && gifMod.isAnimated());
+    const frameTag = isGif ? formatFrameTag(1, gifMod.getEnabledFrameIndices().length) : '';
+    const filename = `${getExportBaseName(frameTag)}.json`;
     const faction = $('manifestFactionSelect') ? $('manifestFactionSelect').value : 'Militech';
     const tier = $('manifestTierSelect') ? $('manifestTierSelect').value : 'NORM';
     if (faction === 'UI' || tier === 'header' || tier === 'v_avatar' || tier === 'victory' || tier === 'defeat') {
@@ -111,11 +152,35 @@ window.NCS_EXPORT = (() => {
   }
 
   function updateExportPreviewUI() {
-    const name = getExportBaseName();
-    if ($('exportNamePreview')) $('exportNamePreview').textContent = name;
+    const gifMod = window.NCS_GIF;
+    const isGif = !!(gifMod && gifMod.isAnimated());
+    const enabledCount = isGif ? gifMod.getEnabledFrameIndices().length : 0;
+
+    if ($('exportNamePreview')) {
+      if (isGif && enabledCount > 0) {
+        const firstTag = formatFrameTag(1, enabledCount);
+        const lastTag = formatFrameTag(enabledCount, enabledCount);
+        $('exportNamePreview').textContent = `${getExportBaseName(firstTag)}  [BATCH: ${firstTag}..${lastTag} · ${enabledCount} files]`;
+      } else {
+        $('exportNamePreview').textContent = getExportBaseName();
+      }
+    }
+
+    const jsonBtn = $('exportJsonBtn');
+    if (jsonBtn && !isBatchExporting) {
+      if (isGif && enabledCount > 0) {
+        jsonBtn.textContent = `Game (.JSON ×${enabledCount})`;
+        jsonBtn.title = `Batch-download ${enabledCount} individual Night City Slay .JSON files (${formatFrameTag(1, enabledCount)}..${formatFrameTag(enabledCount, enabledCount)})`;
+      } else {
+        jsonBtn.textContent = 'Game (.JSON)';
+        jsonBtn.title = 'Download native Night City Slay cell-grid .JSON asset';
+      }
+    }
+
     if ($('dimBadge')) $('dimBadge').textContent = `${state.cols} × ${state.rows}`;
     if ($('manifestSnippetPreview')) $('manifestSnippetPreview').textContent = buildManifestEntry();
     updateManifestStatusBadge();
+
     if ($('p7MockTitle')) {
       const fac = ($('manifestFactionSelect') ? $('manifestFactionSelect').value : 'MILITECH').toUpperCase();
       const tier = ($('manifestTierSelect') ? $('manifestTierSelect').value : 'NORM').toUpperCase();
@@ -123,14 +188,38 @@ window.NCS_EXPORT = (() => {
     }
   }
 
-  function buildCleanGrid() {
-    return state.grid.map(row =>
+  // --------------------------------------------------------------------------
+  // GRID SERIALIZERS & EXPORTERS
+  // --------------------------------------------------------------------------
+
+  function buildCleanGrid(sourceGrid) {
+    const g = Array.isArray(sourceGrid) ? sourceGrid : state.grid;
+    return g.map(row =>
       row.map(c => ({
         ch: c.ch || ' ',
         fg: c.fg || '#E2E8F0',
         bg: c.bg || null
       }))
     );
+  }
+
+  function buildJsonPayload(baseName, grid, extraMeta) {
+    const meta = {
+      name: baseName,
+      cols: state.cols,
+      rows: state.rows,
+      mode: state.mode,
+      colorStyle: state.colorStyle,
+      dither: state.dither,
+      palette: state.palette16
+    };
+    if (extraMeta && typeof extraMeta === 'object') {
+      Object.assign(meta, extraMeta);
+    }
+    return {
+      meta,
+      grid: buildCleanGrid(grid)
+    };
   }
 
   function buildHtmlContent() {
@@ -144,29 +233,139 @@ window.NCS_EXPORT = (() => {
     return `<pre data-cols="${state.cols}" data-rows="${state.rows}" style="background:transparent;padding:0;line-height:1;font-family:monospace;display:inline-block;margin:0;white-space:pre;">${body}</pre>`;
   }
 
-  function exportJson() {
-    const payload = {
-      meta: {
-        name: getExportBaseName(),
-        cols: state.cols,
-        rows: state.rows,
-        mode: state.mode,
-        colorStyle: state.colorStyle,
-        dither: state.dither,
-        palette: state.palette16
-      },
-      grid: buildCleanGrid()
+  /**
+   * Batch-render every enabled GIF frame through the full Art Studio pipeline
+   * (including per-frame Paint overrides) and download each frame as its own
+   * individual Option A `.json` file (`{name}_f01_80x22.json`, `_f02_...`).
+   */
+  function exportGifBatchJson() {
+    const gifMod = window.NCS_GIF;
+    if (!gifMod || !gifMod.isAnimated()) return;
+    if (isBatchExporting) {
+      showToast('Batch export already in progress...');
+      return;
+    }
+
+    const enabledIndices = gifMod.getEnabledFrameIndices();
+    if (!enabledIndices.length) {
+      showToast('No enabled GIF frames to export');
+      return;
+    }
+
+    const jsonBtn = $('exportJsonBtn');
+    const wasPlaying = gifMod.isPlaying();
+    const savedIndex = gifMod.getCurrentIndex();
+    const allFrames = gifMod.getFrames();
+    const totalOut = enabledIndices.length;
+
+    isBatchExporting = true;
+    gifMod.setPlaying(false);
+    if (jsonBtn) {
+      jsonBtn.disabled = true;
+      jsonBtn.textContent = `Rendering 0/${totalOut}...`;
+    }
+
+    const jobs = [];
+    try {
+      for (let i = 0; i < totalOut; i++) {
+        const frameIdx = enabledIndices[i];
+        const srcFrame = allFrames[frameIdx] || { delayMs: 100 };
+        const renderedGrid = gifMod.renderFrameIndexToGrid(frameIdx);
+        if (!renderedGrid) continue;
+
+        const frameNum = i + 1;
+        const frameTag = formatFrameTag(frameNum, totalOut);
+        const baseName = getExportBaseName(frameTag);
+        const payload = buildJsonPayload(baseName, renderedGrid, {
+          frameNumber: frameNum,
+          frameIndex: frameIdx,
+          totalFrames: totalOut,
+          delayMs: srcFrame.delayMs || 100
+        });
+
+        jobs.push({
+          filename: `${baseName}.json`,
+          content: JSON.stringify(payload)
+        });
+      }
+    } catch (err) {
+      console.error('exportGifBatchJson render error:', err);
+      isBatchExporting = false;
+      if (jsonBtn) jsonBtn.disabled = false;
+      gifMod.goToFrame(savedIndex, { refreshThumbs: false });
+      if (wasPlaying) gifMod.setPlaying(true);
+      updateExportPreviewUI();
+      showToast('Batch render failed — check console');
+      return;
+    }
+
+    // Immediately restore the user's current frame on screen before staggering downloads
+    gifMod.goToFrame(savedIndex, { refreshThumbs: false });
+    if (wasPlaying) gifMod.setPlaying(true);
+
+    if (!jobs.length) {
+      isBatchExporting = false;
+      if (jsonBtn) jsonBtn.disabled = false;
+      updateExportPreviewUI();
+      showToast('No frames available to export');
+      return;
+    }
+
+    const firstTag = formatFrameTag(1, jobs.length);
+    const lastTag = formatFrameTag(jobs.length, jobs.length);
+    showToast(`Starting batch export: ${jobs.length} .JSON files (${firstTag}..${lastTag})`, 2600);
+
+    // Stagger individual downloads so Chrome/Edge/Firefox allow multi-file batches cleanly
+    let idx = 0;
+    const downloadNext = () => {
+      if (idx >= jobs.length) {
+        isBatchExporting = false;
+        if (jsonBtn) jsonBtn.disabled = false;
+        updateExportPreviewUI();
+        showToast(`Batch exported ${jobs.length} .JSON files (${firstTag}..${lastTag})!`, 3000);
+        return;
+      }
+
+      const job = jobs[idx];
+      if (jsonBtn) jsonBtn.textContent = `Saving ${idx + 1}/${jobs.length}...`;
+      downloadFile(job.content, job.filename, 'application/json;charset=utf-8');
+      idx++;
+      setTimeout(downloadNext, BATCH_DOWNLOAD_DELAY_MS);
     };
-    downloadFile(JSON.stringify(payload), `${getExportBaseName()}.json`, 'application/json;charset=utf-8');
+
+    downloadNext();
+  }
+
+  /**
+   * Primary `Game (.JSON)` export entrypoint:
+   *  - Animated GIF active -> batch-downloads each enabled frame individually
+   *  - Static image active -> downloads single `.json` file
+   */
+  function exportJson() {
+    if (window.NCS_GIF && window.NCS_GIF.isAnimated()) {
+      exportGifBatchJson();
+      return;
+    }
+    const baseName = getExportBaseName();
+    const payload = buildJsonPayload(baseName, state.grid);
+    downloadFile(JSON.stringify(payload), `${baseName}.json`, 'application/json;charset=utf-8');
     showToast(`Exported Game .JSON (${state.cols}×${state.rows})`);
   }
 
   function exportHtml() {
-    downloadFile(buildHtmlContent(), `${getExportBaseName()}.html`, 'text/html;charset=utf-8');
-    showToast('Exported Game .HTML');
+    const gifMod = window.NCS_GIF;
+    const tag = (gifMod && gifMod.isAnimated())
+      ? formatFrameTag(gifMod.getCurrentIndex() + 1, gifMod.getFrameCount())
+      : '';
+    downloadFile(buildHtmlContent(), `${getExportBaseName(tag)}.html`, 'text/html;charset=utf-8');
+    showToast(tag ? `Exported Frame ${tag} .HTML` : 'Exported Game .HTML');
   }
 
   function exportPng() {
+    const gifMod = window.NCS_GIF;
+    const tag = (gifMod && gifMod.isAnimated())
+      ? formatFrameTag(gifMod.getCurrentIndex() + 1, gifMod.getFrameCount())
+      : '';
     const cw = 8;
     const ch = 16;
     const c = document.createElement('canvas');
@@ -201,8 +400,8 @@ window.NCS_EXPORT = (() => {
     });
 
     c.toBlob(blob => {
-      if (blob) downloadFile(blob, `${getExportBaseName()}.png`, 'image/png');
-      showToast('Exported .PNG');
+      if (blob) downloadFile(blob, `${getExportBaseName(tag)}.png`, 'image/png');
+      showToast(tag ? `Exported Frame ${tag} .PNG` : 'Exported .PNG');
     });
   }
 
@@ -236,11 +435,13 @@ window.NCS_EXPORT = (() => {
 
   return {
     getExportBaseName,
+    formatFrameTag,
     buildManifestEntry,
     updateExportPreviewUI,
     loadLiveManifest,
     buildHtmlContent,
     exportJson,
+    exportGifBatchJson,
     exportHtml,
     exportPng,
     sendToLiveGame,
