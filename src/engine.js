@@ -720,6 +720,37 @@ function dismissSplash() {
   if (window.renderApp) window.renderApp();
 }
 
+function showActSplash(actNum, nextPhase) {
+  const st = window.state;
+  if (!st) return;
+  const num = Math.max(1, Math.min(3, Number(actNum) || 1));
+  st.actSplashNum = num;
+  st.actSplashNextPhase = nextPhase || "BOARD";
+  st.phase = "ACT_SPLASH";
+  if (typeof window.rollActSplashAsset === "function") window.rollActSplashAsset(num);
+  if (window.BgEngine) window.BgEngine.syncPhase(st);
+  if (window.GameAudio) window.GameAudio.playEvent(num >= 2 ? "relic_glitch" : "ui_select");
+  if (window.GameMusic) window.GameMusic.syncToState(st);
+  if (window.renderApp) window.renderApp();
+}
+window.showActSplash = showActSplash;
+
+function dismissActSplash() {
+  const st = window.state;
+  if (!st) return;
+  const next = st.actSplashNextPhase || "BOARD";
+  st.actSplashNextPhase = null;
+  st.phase = next;
+  if (next === "BOARD" && (!Array.isArray(st.options) || !st.options.length)) {
+    rollOptions();
+  }
+  if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+  if (window.BgEngine) window.BgEngine.syncPhase(st);
+  if (window.GameMusic) window.GameMusic.syncToState(st);
+  if (window.renderApp) window.renderApp();
+}
+window.dismissActSplash = dismissActSplash;
+
 function rollOptions(keepRerollFlag) {
   const st = window.state;
   const mainList = getActMainQuests(st.act || 1);
@@ -790,12 +821,8 @@ function startAct2() {
   }
 
   rollOptions();
-  st.phase = "BOARD";
   logMsg(">> ══ ACT 2: NIGHT CITY UNLOCKED ══ Badlands, Westbrook, Heywood, Santo Domingo & Pacifica open!");
-  if (window.GameAudio) window.GameAudio.playEvent("victory");
-  if (window.BgEngine) window.BgEngine.syncPhase(st);
-  if (window.GameMusic) window.GameMusic.syncToState(st);
-  if (window.renderApp) window.renderApp();
+  showActSplash(2, "BOARD");
 }
 window.startAct2 = startAct2;
 
@@ -823,12 +850,8 @@ function startAct3() {
   }
 
   rollOptions();
-  st.phase = "BOARD";
   logMsg(">> ══ ACT 3: DOGTOWN & ARASAKA TOWER ENDGAME ══ Afterlife, Embers & Dogtown Black Market open!");
-  if (window.GameAudio) window.GameAudio.playEvent("victory");
-  if (window.BgEngine) window.BgEngine.syncPhase(st);
-  if (window.GameMusic) window.GameMusic.syncToState(st);
-  if (window.renderApp) window.renderApp();
+  showActSplash(3, "BOARD");
 }
 window.startAct3 = startAct3;
 
@@ -847,19 +870,24 @@ function rerollGigBoard() {
   if (window.renderApp) window.renderApp();
 }
 
-function startRun(lpKey) {
+function startRun(lpKey, opts) {
+  const o = opts || {};
   window.state = makeState(lpKey, { skipSplash: true });
   rollOptions();
-  window.state.phase = "BOARD";
-  if (window.GameAudio) window.GameAudio.playEvent("ui_select");
-  if (window.GameMusic) window.GameMusic.syncToState(window.state);
   const or = window.state.originRoll || {};
   const perkTxt = (or.perksRolled && or.perksRolled.length) ? ("PERK: " + or.perksRolled.join(", ")) : "PERK: +1 PT";
   const attrTxt = (or.attrsRolled && or.attrsRolled.length) ? ("ATTRS: " + or.attrsRolled.join(" ")) : "";
   const gearTxt = (or.beltItems && or.beltItems.length) ? ("BELT: " + or.beltItems.join(" + ")) : "BELT: EMPTY";
   logMsg(">> JACKED IN // " + window.state.lifepath.toUpperCase() + " | " + attrTxt + " | " + perkTxt);
   logMsg(">> ORIGIN GEAR // " + gearTxt + (or.wildcardCards && or.wildcardCards.length ? (" | DECK WILDCARDS: " + or.wildcardCards.join(", ")) : ""));
-  if (window.renderApp) window.renderApp();
+  if (o.skipActSplash) {
+    window.state.phase = "BOARD";
+    if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+    if (window.GameMusic) window.GameMusic.syncToState(window.state);
+    if (window.renderApp) window.renderApp();
+  } else {
+    showActSplash(1, "BOARD");
+  }
 }
 
 function startQuest(idx) {

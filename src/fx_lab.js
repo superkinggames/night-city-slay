@@ -11,7 +11,7 @@ window.FxLab = (function () {
     if (!st) return null;
     if (st.phase !== "BATTLE") {
       if ((st.phase === "SPLASH" || st.phase === "TITLE") && typeof startRun === "function") {
-        startRun(st.selectedLifepath || "Corpo");
+        startRun(st.selectedLifepath || "Corpo", { skipActSplash: true });
       }
       if (window.state && window.state.phase !== "BATTLE") {
         if (!window.state.active && typeof startQuest === "function") startQuest(0);
@@ -63,7 +63,7 @@ window.FxLab = (function () {
 
     body.innerHTML =
       '<div style="font-size:9px;color:var(--muted);margin-bottom:6px;">' +
-        "Test all 9 curated tracks + 15 procedural banks, Interactive Hubs (118 Cyberware + 38 Tarot sprites), Machine Immunity, Quality-Scaled Sweep Cleave (ANM-069), Static Portrait Wear (ANM-057), Level-Up Pulse (ANM-071), and " + audioStatus.cueCount + " SFX cues." +
+        "Test all 9 curated tracks + 17 procedural banks, Interactive Hubs (118 Cyberware + 38 Tarot sprites), Machine Immunity, Quality-Scaled Sweep Cleave (ANM-069), Static Portrait Wear (ANM-057), Level-Up Pulse (ANM-071), and " + audioStatus.cueCount + " SFX cues." +
       "</div>" +
 
       // SECTION 1: 7-TRACK 8-BIT SOUNDTRACK DECK
@@ -116,6 +116,9 @@ window.FxLab = (function () {
         '<button id="btnFxBgHackSurge" class="cyan-btn">BG: QUICK HACK SURGE (ANM-078)</button>' +
         '<button id="btnFxBgDmgGlitch" class="danger">BG: V DAMAGE GLITCH (ANM-079)</button>' +
         '<button id="btnFxPreviewSplash" class="cyan-btn">PREVIEW 80x86 SPLASH</button>' +
+        '<button data-act-splash="1" class="cyan-btn">ACT 1 SPLASH (LIGHT GLITCH)</button>' +
+        '<button data-act-splash="2" class="primary">ACT 2 SPLASH (MED GLITCH)</button>' +
+        '<button data-act-splash="3" class="danger">ACT 3 SPLASH (HEAVY GLITCH)</button>' +
         '<button id="btnFxJumpAct2" class="primary">JUMP TO ACT 2 (OPEN NIGHT CITY)</button>' +
         '<button id="btnFxJumpAct3" class="primary">JUMP TO ACT 3 (DOGTOWN + ARASAKA)</button>' +
         '<button id="btnFxGiveRasetsu" class="primary">+ TSUNAMI RASETSU (TWIN-PIERCE)</button>' +
@@ -650,6 +653,16 @@ window.FxLab = (function () {
         if (window.renderApp) window.renderApp();
       };
     }
+    body.querySelectorAll("[data-act-splash]").forEach(btn => {
+      btn.onclick = () => {
+        const num = parseInt(btn.getAttribute("data-act-splash"), 10) || 1;
+        if (!window.state && typeof makeState === "function") window.state = makeState("Corpo", { skipSplash: true });
+        closeDrawer();
+        if (typeof window.showActSplash === "function") {
+          window.showActSplash(num, window.state && window.state.phase === "BATTLE" ? "BATTLE" : "BOARD");
+        }
+      };
+    });
 
     body.querySelectorAll("[data-spawn-unit]").forEach(btn => {
       btn.onclick = () => {

@@ -113,9 +113,11 @@ window.RenderAssets = {
   getManifest: function () { return manifest; }
 };
 
-// Opening Splash Screen randomizer (rolls from manifest.ui.splashPool on load & reboot)
+// Opening Splash & Act 1/2/3 Splash Screen randomizers (follow identical pool/no-repeat rules)
 let splashPathActive = null;
 let splashGrid = null;
+const actSplashPathActive = {};
+const actSplashGridCache = {};
 
 function rollSplashAsset() {
   const pool = (manifest && manifest.ui && Array.isArray(manifest.ui.splashPool) && manifest.ui.splashPool.length)
@@ -135,6 +137,29 @@ function rollSplashAsset() {
     });
   }
 }
+
+function rollActSplashAsset(actNum) {
+  const key = String(Math.max(1, Math.min(3, Number(actNum) || 1)));
+  const pools = (manifest && manifest.ui && manifest.ui.actSplashPools) ? manifest.ui.actSplashPools : null;
+  const pool = (pools && Array.isArray(pools[key]) && pools[key].length)
+    ? pools[key]
+    : ((manifest && manifest.ui && Array.isArray(manifest.ui.splashPool)) ? manifest.ui.splashPool : []);
+  if (!pool.length) return;
+  const prev = actSplashPathActive[key];
+  const filtered = (pool.length > 1 && prev) ? pool.filter(p => p !== prev) : pool;
+  const picked = filtered[Math.floor(Math.random() * filtered.length)];
+  actSplashPathActive[key] = picked;
+  actSplashGridCache[key] = window.RenderAssets.getCachedGrid(picked);
+  if (!actSplashGridCache[key]) {
+    fetchAsset(picked).then(raw => {
+      if (raw && actSplashPathActive[key] === picked) {
+        actSplashGridCache[key] = window.RenderAssets.getCachedGrid(picked);
+        drawAllCanvases();
+      }
+    });
+  }
+}
+window.rollActSplashAsset = rollActSplashAsset;
 
 function resolveDynamicBannerLabels(st) {
   if (!st) return { district: "NIGHT CITY", location: "BOOTING...", corner: "NCS.OS" };
@@ -235,6 +260,12 @@ async function preloadSecondaryAssets() {
     }
   }));
 
+  if (manifest.ui && manifest.ui.actSplashPools) {
+    Object.keys(manifest.ui.actSplashPools).forEach(k => {
+      const arr = manifest.ui.actSplashPools[k];
+      if (Array.isArray(arr) && arr.length) secondaryFiles.push(arr[0]);
+    });
+  }
   await Promise.all(secondaryFiles.map(fetchAsset));
   drawAllCanvases();
 }
@@ -475,6 +506,7 @@ function drawAllCanvases(now) {
   const isFlatline = st.phase === "FLATLINE";
   const isTitle = st.phase === "TITLE";
   const isSplash = st.phase === "SPLASH";
+  const isActSplash = st.phase === "ACT_SPLASH";
   const bootP = (isTitle && window.TitleScreen) ? window.TitleScreen.getBootProgress(ts) : 1;
 
   // 0. Opening Splash Screen (80x86 uploaded JSONs from assets/splash/ -> fallback animated placeholder)
@@ -483,7 +515,25 @@ function drawAllCanvases(now) {
     if (cv && window.BannerRenderer) {
       if (!splashPathActive && manifest) rollSplashAsset();
       if (!splashGrid && splashPathActive) splashGrid = window.RenderAssets.getCachedGrid(splashPathActive);
-      window.BannerRenderer.drawSplash(cv, ts, splashGrid);
+      window.BannerRenderer.drawSplash(cv, ts, splashGrid, { actGlitchLevel: 0 });
+    }
+    return;
+  }
+
+  // 0b. Act 1 / 2 / 3 Splash Screen (same 80x86 splash rules + escalating glitch per Act: 1=Light, 2=Medium, 3=Heavy)
+  if (isActSplash) {
+    const cv = document.getElementById("canvas-act-splash");
+    if (cv && window.BannerRenderer) {
+      const actNum = Math.max(1, Math.min(3, Number(st.actSplashNum || st.act) || 1));
+      const key = String(actNum);
+      if (!actSplashPathActive[key] && manifest) rollActSplashAsset(actNum);
+      if (!actSplashGridCache[key] && actSplashPathActive[key]) {
+        actSplashGridCache[key] = window.RenderAssets.getCachedGrid(actSplashPathActive[key]);
+      }
+      window.BannerRenderer.drawSplash(cv, ts, actSplashGridCache[key] || null, {
+        actGlitchLevel: actNum,
+        actNum: actNum
+      });
     }
     return;
   }
@@ -712,17 +762,19 @@ window.renderApp = function () {
   const isFlatline = st.phase === "FLATLINE";
   const isTitle = st.phase === "TITLE";
   const isSplash = st.phase === "SPLASH";
+  const isActSplash = st.phase === "ACT_SPLASH";
+  const isAnySplash = isSplash || isActSplash;
   if (shell) {
     shell.classList.toggle("flatline-mode", isFlatline);
     shell.classList.toggle("phase-battle", st.phase === "BATTLE");
   }
 
   const hdrBox = document.getElementById("hdr-box");
-  if (hdrBox) hdrBox.classList.toggle("hidden", isSplash);
+  if (hdrBox) hdrBox.classList.toggle("hidden", isAnySplash);
   const beltBox = document.getElementById("belt-box");
-  if (beltBox) beltBox.classList.toggle("hidden", isSplash || isTitle);
+  if (beltBox) beltBox.classList.toggle("hidden", isAnySplash || isTitle);
   const logBox = document.getElementById("log-box");
-  if (logBox) logBox.classList.toggle("hidden", isSplash || isTitle);
+  if (logBox) logBox.classList.toggle("hidden", isAnySplash || isTitle);
 
   const pill = document.getElementById("hdr-pill");
   if (pill) {
@@ -744,6 +796,8 @@ window.renderApp = function () {
   if (v) {
     if (isSplash) {
       v.innerHTML = RV.renderSplashHtml ? RV.renderSplashHtml() : RV.renderTitleDossierHtml(st);
+    } else if (isActSplash) {
+      v.innerHTML = RV.renderActSplashHtml ? RV.renderActSplashHtml(st) : RV.renderBoardHtml(st, now);
     } else if (isTitle) {
       v.innerHTML = RV.renderTitleDossierHtml(st);
     } else if (st.phase === "BOARD") {

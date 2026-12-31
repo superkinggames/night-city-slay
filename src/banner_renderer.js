@@ -426,15 +426,108 @@ window.BannerRenderer = (function () {
   // OPENING SPLASH SCREEN (80x68 Half-Block Placeholder -> auto-upgrades to
   // assets/ui/splash_screen_80x68.json as soon as custom art is uploaded)
   // ==========================================================================
-  function drawSplash(canvasId, now, customGrid) {
+  // Escalating Act Splash Glitch Pass:
+  //   Level 1 (Act 1): Light Watson neural static — rare micro slice tears & cyan scan ticks
+  //   Level 2 (Act 2): Medium Relic instability — frequent slice shifts, cyan/pink chromatic splits & corruption blocks
+  //   Level 3 (Act 3): Heavy Blackwall / Relic surge — rapid multi-band tears, crimson RGB splits, dark-red interference & glyph snow
+  function applyActSplashGlitch(canvas, now, level) {
+    const lvl = Math.max(0, Math.min(3, level | 0));
+    if (lvl <= 0 || !canvas || !canvas.width || !canvas.height) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const W = canvas.width;
+    const H = canvas.height;
+    const tMs = now || performance.now();
+    const frame = Math.floor(tMs / (lvl === 3 ? 65 : (lvl === 2 ? 95 : 130)));
+
+    const cycle = (tMs * (lvl === 3 ? 0.0052 : (lvl === 2 ? 0.0029 : 0.0017))) % 1;
+    const duty = lvl === 3 ? 0.78 : (lvl === 2 ? 0.44 : 0.16);
+    const inBurst = cycle < duty;
+    const isPeak = (lvl === 3 && cycle < 0.28) || (lvl === 2 && cycle < 0.12);
+
+    ctx.save();
+
+    if (inBurst) {
+      const tearCount = lvl === 3 ? (isPeak ? 10 : 6) : (lvl === 2 ? (isPeak ? 5 : 3) : 2);
+      const maxShift = lvl === 3 ? (isPeak ? 26 : 15) : (lvl === 2 ? 12 : 5);
+      for (let i = 0; i < tearCount; i++) {
+        const h1 = hash2(i + 11, frame, lvl * 31);
+        const h2 = hash2(i + 29, frame, lvl * 53);
+        const sy = Math.floor((h1 / 1000) * Math.max(1, H - 18));
+        const sh = Math.max(4, Math.min(lvl === 3 ? 30 : 18, 5 + (h2 % (lvl * 7 + 4))));
+        const dx = Math.round(((h2 / 1000) * 2 - 1) * maxShift);
+        if (dx !== 0) {
+          try {
+            ctx.drawImage(canvas, 0, sy, W, sh, dx, sy, W, sh);
+          } catch (_) {}
+        }
+        if (lvl >= 2) {
+          ctx.fillStyle = (lvl === 3)
+            ? ((i % 2 === 0) ? "rgba(255, 0, 68, 0.22)" : "rgba(0, 240, 255, 0.16)")
+            : ((i % 2 === 0) ? "rgba(0, 240, 255, 0.14)" : "rgba(255, 0, 85, 0.14)");
+          ctx.fillRect(0, sy, W, Math.max(2, Math.floor(sh * 0.45)));
+        }
+      }
+    }
+
+    const barY = Math.floor(((tMs * (lvl === 3 ? 0.22 : (lvl === 2 ? 0.12 : 0.06))) % (H + 40)) - 20);
+    ctx.fillStyle = lvl === 3
+      ? "rgba(255, 0, 64, 0.20)"
+      : (lvl === 2 ? "rgba(252, 238, 10, 0.11)" : "rgba(0, 240, 255, 0.07)");
+    ctx.fillRect(0, barY, W, lvl === 3 ? 16 : (lvl === 2 ? 10 : 5));
+
+    const glyphCount = inBurst
+      ? (lvl === 3 ? (isPeak ? 34 : 20) : (lvl === 2 ? 11 : 4))
+      : (lvl === 3 ? 8 : (lvl === 2 ? 3 : 0));
+    if (glyphCount > 0) {
+      const glyphs = ["░", "▒", "▓", "█", "§", "Ø", "╳", "╬", "!"];
+      ctx.font = '900 ' + (lvl === 3 ? 13 : 11) + 'px ui-monospace, "Cascadia Mono", Consolas, monospace';
+      ctx.textBaseline = "top";
+      ctx.textAlign = "left";
+      for (let g = 0; g < glyphCount; g++) {
+        const gx = Math.floor((hash2(g, frame, 71 + lvl) / 1000) * Math.max(1, W - 14));
+        const gy = Math.floor((hash2(g, frame, 137 + lvl) / 1000) * Math.max(1, H - 14));
+        const ch = glyphs[(g + frame) % glyphs.length];
+        if (lvl === 3) {
+          ctx.fillStyle = (g % 3 === 0) ? "rgba(255, 0, 68, 0.85)" : ((g % 3 === 1) ? "rgba(252, 238, 10, 0.72)" : "rgba(0, 240, 255, 0.68)");
+        } else if (lvl === 2) {
+          ctx.fillStyle = (g % 2 === 0) ? "rgba(0, 240, 255, 0.68)" : "rgba(255, 0, 85, 0.65)";
+        } else {
+          ctx.fillStyle = "rgba(0, 240, 255, 0.48)";
+        }
+        ctx.fillText(ch, gx, gy);
+      }
+    }
+
+    if (lvl === 3) {
+      const pulse = 0.08 + 0.12 * Math.abs(Math.sin(tMs * 0.006));
+      ctx.fillStyle = "rgba(255, 0, 55, " + (isPeak ? (pulse + 0.08) : pulse).toFixed(3) + ")";
+      ctx.fillRect(0, 0, W, 10);
+      ctx.fillRect(0, H - 10, W, 10);
+      if (isPeak && frame % 3 === 0) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawSplash(canvasId, now, customGrid, opts) {
     const canvas = (typeof canvasId === "string") ? document.getElementById(canvasId) : canvasId;
     if (!canvas) return;
+    const o = opts || {};
+    const actGlitchLevel = o.actGlitchLevel || 0;
+    const unitTag = o.actNum ? ("act-splash-" + o.actNum) : "splash-art";
+
     if (customGrid && window.SpriteCanvas) {
       const norm = Array.isArray(customGrid)
         ? { cols: (customGrid[0] && customGrid[0].length) || 80, rows: customGrid.length, cells: customGrid }
         : customGrid;
       if (norm && Array.isArray(norm.cells) && norm.cells.length) {
-        window.SpriteCanvas.draw(canvas, norm, { unitId: "splash-art", now: now || performance.now(), transparentBg: true });
+        window.SpriteCanvas.draw(canvas, norm, { unitId: unitTag, now: now || performance.now(), transparentBg: true });
+        if (actGlitchLevel > 0) applyActSplashGlitch(canvas, now, actGlitchLevel);
         return;
       }
     }
@@ -585,7 +678,8 @@ window.BannerRenderer = (function () {
 
     ctx.font = '800 9px ui-monospace, "Cascadia Mono", Consolas, monospace';
     ctx.fillStyle = "rgba(180, 210, 240, 0.72)";
-    ctx.fillText("[ PLACEHOLDER 80x68 — UPLOAD assets/ui/splash_screen_80x68.json ]", W / 2, H * 0.93);
+    ctx.fillText(o.actNum ? ("LOADING ACT " + o.actNum + " SPLASH...") : "[ PLACEHOLDER 80x68 — UPLOAD assets/ui/splash_screen_80x68.json ]", W / 2, H * 0.93);
+    if (actGlitchLevel > 0) applyActSplashGlitch(canvas, now, actGlitchLevel);
   }
 
   return {

@@ -210,6 +210,9 @@ window.RenderViews = (function () {
     if (st.phase === "SPLASH") {
       return "╔═ NIGHT CITY SLAY // BOOTING NEURAL LINK ═╗";
     }
+    if (st.phase === "ACT_SPLASH") {
+      return "╔═ NIGHT CITY SLAY // ENTERING ACT " + (st.actSplashNum || st.act || 1) + " ═╗";
+    }
     if (st.phase === "TITLE") {
       const sel = (st.selectedLifepath || "Corpo").toUpperCase();
       return "╔═ NCS.OS // LIFEPATH DOSSIER: " + sel + " // RANDOM ORIGIN • GEAR & PERKS ═╗";
@@ -339,6 +342,36 @@ window.RenderViews = (function () {
         "</div>" +
         resumeBtn +
         '<button type="button" class="jack-in-btn splash-cta-btn" onclick="dismissSplash()">[ PRESS TO JACK IN ]</button>' +
+      "</div>"
+    );
+  }
+
+  function renderActSplashHtml(st) {
+    const actNum = Math.max(1, Math.min(3, Number((st && (st.actSplashNum || st.act)) || 1)));
+    const meta = {
+      1: {
+        boxCls: "cyan act-splash-1",
+        cta: "[ ENTER ACT 1 // WATSON LOCKDOWN ]",
+        sub: "ACT 1 // WATSON • NEURAL LINK STABLE"
+      },
+      2: {
+        boxCls: "act-splash-2",
+        cta: "[ ENTER ACT 2 // OPEN NIGHT CITY ]",
+        sub: "ACT 2 // OPEN NIGHT CITY • RELIC INTERFERENCE: MODERATE"
+      },
+      3: {
+        boxCls: "pink act-splash-3",
+        cta: "[ ENTER ACT 3 // DOGTOWN & ARASAKA ]",
+        sub: "ACT 3 // DOGTOWN & ARASAKA TOWER • BLACKWALL SURGE: CRITICAL"
+      }
+    }[actNum];
+    return (
+      '<div class="ascii-box ' + meta.boxCls + ' splash-box act-splash-box">' +
+        '<div class="canvas-slot splash-canvas-slot act-splash-slot" role="button" tabindex="0" title="Click to continue into Act ' + actNum + '" onclick="dismissActSplash()">' +
+          '<canvas id="canvas-act-splash" class="sprite-canvas splash-canvas"></canvas>' +
+        "</div>" +
+        '<div class="act-splash-sub">' + escHtml(meta.sub) + "</div>" +
+        '<button type="button" class="jack-in-btn splash-cta-btn" onclick="dismissActSplash()">' + escHtml(meta.cta) + "</button>" +
       "</div>"
     );
   }
@@ -751,6 +784,7 @@ window.RenderViews = (function () {
     renderBeltHtml,
     renderVHudHtml,
     renderSplashHtml,
+    renderActSplashHtml,
     renderTitleDossierHtml,
     renderBoardHtml,
     renderBattleHtml,
