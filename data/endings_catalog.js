@@ -6,8 +6,15 @@
 // crossfade transitions and Fool Tarot back shuffle overlay.
 // ============================================================================
 window.NCS_ENDINGS = (() => {
-  function seq(dir, prefix, count) {
-    return { dir: dir, prefix: prefix, count: count || 30, fps: 10 };
+  function seq(dir, prefix, count, opts) {
+    const o = opts || {};
+    return {
+      dir: dir,
+      prefix: prefix,
+      count: count || 30,
+      fps: o.fps || 5,
+      loopStartFrame: typeof o.loopStartFrame === "number" ? o.loopStartFrame : 0
+    };
   }
 
   const LIST = [
@@ -57,7 +64,7 @@ window.NCS_ENDINGS = (() => {
       accent2: "#ff0055",
       accent3: "#ffaa00",
       animId: "sun_redline",
-      phase1Seq: seq("endings/sun", "claire_pours_a_drink", 30),
+      phase1Seq: seq("endings/sun", "claire_pours_a_drink", 30, { loopStartFrame: 20 }),
       phase2Seq: seq("endings/sun", "the_sun", 30),
       glitchIntensity: 2,
       isSecret: false,
@@ -125,7 +132,7 @@ window.NCS_ENDINGS = (() => {
       accent2: "#00f0ff",
       accent3: "#ff0055",
       animId: "magician_johnny",
-      phase1Seq: seq("endings/magician", "johnny_silverhand", 30),
+      phase1Seq: seq("endings/magician", "johnny_silverhand", 30, { loopStartFrame: 20 }),
       phase2Seq: seq("endings/magician", "the_magician", 30),
       glitchIntensity: 2,
       isSecret: false,
