@@ -1889,6 +1889,10 @@ window.NCS_CYBERWARE = (() => {
     if (st && window.Progression) {
       if (slot === "Skeleton" && window.Progression.getPerkRank(st, "tech_license_chrome") >= 3) base += 1;
     }
+    const lm = (st && st.legacyModifiers) ? st.legacyModifiers : null;
+    if (lm && lm.cwSlotPenaltyQuests > 0 && (st.actContractsCleared || 0) < lm.cwSlotPenaltyQuests && base > 1) {
+      base = Math.max(1, base - 1);
+    }
     return base;
   }
 
