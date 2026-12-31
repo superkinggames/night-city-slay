@@ -233,6 +233,20 @@
         "cyberpunk",
         "rumble"
       ]
+    },
+    {
+      "id": "darker_cyberpunk_ambient_drums",
+      "name": "Darker Cyberpunk Ambient 8-Bit Sub-Pulses & Clangs",
+      "file": "darker_cyberpunk_ambient_drums.json",
+      "genre": "Darker Cyberpunk Ambient",
+      "tags": [
+        "darker ambient",
+        "dark ambient",
+        "drone",
+        "minimal",
+        "industrial",
+        "bunker"
+      ]
     }
   ]
 }

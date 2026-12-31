@@ -1,0 +1,183 @@
+{
+  "bankId": "darker_cyberpunk_ambient_drums",
+  "name": "Darker Cyberpunk Ambient 8-Bit Sub-Pulses & Clangs",
+  "genre": "Darker Cyberpunk Ambient",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "drka_drm_sublevel_thud",
+      "name": "Sub-Level Distant Thud (16-step)",
+      "length": 16,
+      "kick": [
+        0
+      ],
+      "snare": [],
+      "hats": [
+        10
+      ],
+      "cymbal": [
+        8
+      ],
+      "accents": {
+        "kick": [
+          0
+        ],
+        "cymbal": [
+          8
+        ]
+      }
+    },
+    {
+      "id": "drka_drm_dying_heart",
+      "name": "Dying Biomonitor Double-Thump (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3
+      ],
+      "snare": [],
+      "hats": [
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "drka_drm_distant_anvil",
+      "name": "Foundry Distant Metal Clang (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        11
+      ],
+      "snare": [
+        8
+      ],
+      "hats": [
+        6,
+        15
+      ],
+      "cymbal": [
+        8
+      ],
+      "accents": {
+        "kick": [
+          0
+        ],
+        "snare": [
+          8
+        ],
+        "cymbal": [
+          8
+        ]
+      }
+    },
+    {
+      "id": "drka_drm_conduit_static",
+      "name": "Broken Conduit Static Ticks (16-step)",
+      "length": 16,
+      "kick": [
+        0
+      ],
+      "snare": [
+        13
+      ],
+      "hats": [
+        0,
+        5,
+        7,
+        11,
+        14,
+        15
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "hats": [
+          7,
+          15
+        ]
+      }
+    },
+    {
+      "id": "drka_drm_bunker_crawl",
+      "name": "Abysmal Bunker Slow Crawl (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        6
+      ],
+      "snare": [
+        8
+      ],
+      "hats": [
+        4,
+        12
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0
+        ],
+        "snare": [
+          8
+        ],
+        "cymbal": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "drka_drm_dread_swell_fill",
+      "name": "1-Bar Subterranean Dread Rumble Fill (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        5,
+        9,
+        12,
+        14,
+        15
+      ],
+      "snare": [
+        12,
+        15
+      ],
+      "hats": [
+        2,
+        7,
+        10,
+        13,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        12,
+        15
+      ],
+      "accents": {
+        "kick": [
+          0,
+          15
+        ],
+        "snare": [
+          15
+        ],
+        "cymbal": [
+          15
+        ]
+      }
+    }
+  ]
+}
