@@ -1,0 +1,1228 @@
+{
+  "bankId": "darker_cyberpunk_ambient_8bit",
+  "name": "Darker Cyberpunk Ambient 8-Bit Void & Sub-Drones",
+  "genre": "Darker Cyberpunk Ambient",
+  "bpmDefault": 66,
+  "tags": [
+    "darker ambient",
+    "dark ambient",
+    "drone",
+    "void",
+    "blackwall",
+    "mikoshi",
+    "horror",
+    "sub-bass",
+    "cyberpunk"
+  ],
+  "chords": [
+    {
+      "id": "drka_lead_blackwall_breathe",
+      "name": "Blackwall Abyssal Horn (Cm Locrian Low)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 12,
+          "vel": 86
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 10,
+          "vel": 82
+        },
+        {
+          "step": 32,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 88
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 80
+        },
+        {
+          "step": 56,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 8,
+          "vel": 84
+        }
+      ]
+    },
+    {
+      "id": "drka_lead_mikoshi_ghost",
+      "name": "Mikoshi Corrupted Signal (Cm Sparse)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 4,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 78
+        },
+        {
+          "step": 14,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 82
+        },
+        {
+          "step": 26,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 74
+        },
+        {
+          "step": 36,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 10,
+          "vel": 80
+        },
+        {
+          "step": 52,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 76
+        }
+      ]
+    },
+    {
+      "id": "drka_lead_sublevel_wail",
+      "name": "Sub-Level 09 Conduit Wail (Cm Tritone)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 10,
+          "vel": 80
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 72
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 12,
+          "vel": 84
+        },
+        {
+          "step": 34,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 78
+        },
+        {
+          "step": 44,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 72
+        },
+        {
+          "step": 52,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 86
+        }
+      ]
+    },
+    {
+      "id": "drka_lead_morgue_whisper",
+      "name": "Scav Morgue Static Sigh (Cm Half-Step)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 76
+        },
+        {
+          "step": 6,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 80
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 78
+        },
+        {
+          "step": 26,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 74
+        }
+      ]
+    },
+    {
+      "id": "drka_lead_dead_satellite",
+      "name": "Dead Orbital Relay Dyads (Cm Dim)",
+      "instrument": "Lead",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 78
+        },
+        {
+          "step": 20,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 80
+        },
+        {
+          "step": 20,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 8,
+          "vel": 76
+        },
+        {
+          "step": 38,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 10,
+          "vel": 82
+        },
+        {
+          "step": 38,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 10,
+          "vel": 78
+        },
+        {
+          "step": 54,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 10,
+          "vel": 84
+        },
+        {
+          "step": 54,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 10,
+          "vel": 80
+        }
+      ]
+    },
+    {
+      "id": "drka_arp_conduit_drip",
+      "name": "Flooded Conduit Metallic Drips (Cm Low)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 7,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 72
+        },
+        {
+          "step": 13,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 70
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 29,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 68
+        },
+        {
+          "step": 35,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 43,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 72
+        },
+        {
+          "step": 50,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 74
+        },
+        {
+          "step": 59,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 5,
+          "vel": 68
+        }
+      ]
+    },
+    {
+      "id": "drka_arp_void_sonar",
+      "name": "Blackwall Deep-Void Sonar (Cm Slow)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 80
+        },
+        {
+          "step": 6,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 72
+        },
+        {
+          "step": 12,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 66
+        },
+        {
+          "step": 20,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 26,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 70
+        },
+        {
+          "step": 34,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 82
+        },
+        {
+          "step": 44,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 72
+        },
+        {
+          "step": 52,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 76
+        },
+        {
+          "step": 58,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 6,
+          "vel": 68
+        }
+      ]
+    },
+    {
+      "id": "drka_arp_relic_decay",
+      "name": "Biochip Memory Decay Stutter (Cm)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 82
+        },
+        {
+          "step": 1,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 64
+        },
+        {
+          "step": 3,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 70
+        },
+        {
+          "step": 11,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 80
+        },
+        {
+          "step": 12,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 66
+        },
+        {
+          "step": 19,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 78
+        },
+        {
+          "step": 20,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 62
+        },
+        {
+          "step": 22,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 72
+        },
+        {
+          "step": 29,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 76
+        }
+      ]
+    },
+    {
+      "id": "drka_arp_bunker_telemetry",
+      "name": "Abandoned Bunker Telemetry (Cm Dim7)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 76
+        },
+        {
+          "step": 5,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 70
+        },
+        {
+          "step": 10,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 78
+        },
+        {
+          "step": 15,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 64
+        },
+        {
+          "step": 19,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 78
+        },
+        {
+          "step": 25,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 72
+        },
+        {
+          "step": 30,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 66
+        },
+        {
+          "step": 36,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 76
+        },
+        {
+          "step": 42,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 74
+        },
+        {
+          "step": 48,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 72
+        },
+        {
+          "step": 56,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 80
+        },
+        {
+          "step": 61,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 68
+        }
+      ]
+    },
+    {
+      "id": "drka_arp_rust_chime",
+      "name": "Corroded Tower Wind-Chimes (Cm Phrygian)",
+      "instrument": "Arp",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 74
+        },
+        {
+          "step": 6,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 70
+        },
+        {
+          "step": 12,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 4,
+          "vel": 76
+        },
+        {
+          "step": 18,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 74
+        },
+        {
+          "step": 23,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 78
+        },
+        {
+          "step": 29,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 3,
+          "vel": 70
+        }
+      ]
+    },
+    {
+      "id": "drka_bass_abyss_slab",
+      "name": "Sub-Zero Abyssal Slab Drone (C2 - C#2 - F#1)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 108
+        },
+        {
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 106
+        },
+        {
+          "step": 48,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 16,
+          "vel": 110
+        }
+      ]
+    },
+    {
+      "id": "drka_bass_reactor_throb",
+      "name": "Sub-Basement Reactor Throb (Cm - Gb)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 108
+        },
+        {
+          "step": 14,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 104
+        },
+        {
+          "step": 30,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 94
+        },
+        {
+          "step": 32,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 14,
+          "vel": 110
+        },
+        {
+          "step": 48,
+          "pitch": "G4",
+          "octShift": -3,
+          "durSteps": 10,
+          "vel": 106
+        },
+        {
+          "step": 58,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 6,
+          "vel": 108
+        }
+      ]
+    },
+    {
+      "id": "drka_bass_dying_biomon",
+      "name": "Dying Biomonitor Sub Pulse (Cm)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 112
+        },
+        {
+          "step": 5,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 82
+        },
+        {
+          "step": 20,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 4,
+          "vel": 108
+        },
+        {
+          "step": 25,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 78
+        },
+        {
+          "step": 40,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 5,
+          "vel": 110
+        },
+        {
+          "step": 46,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 76
+        },
+        {
+          "step": 56,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 8,
+          "vel": 96
+        }
+      ]
+    },
+    {
+      "id": "drka_bass_blackwall_rumble",
+      "name": "Blackwall Tectonic Rumble (Cm Chromatic)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 106
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 16,
+          "vel": 106
+        },
+        {
+          "step": 32,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 16,
+          "vel": 104
+        },
+        {
+          "step": 48,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 16,
+          "vel": 110
+        }
+      ]
+    },
+    {
+      "id": "drka_bass_hollow_void",
+      "name": "Hollow Containment Void Sub (Cm Sparse)",
+      "instrument": "Bass",
+      "key": "Cm",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 10,
+          "vel": 108
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 6,
+          "vel": 104
+        },
+        {
+          "step": 24,
+          "pitch": "F#4",
+          "octShift": -3,
+          "durSteps": 8,
+          "vel": 110
+        }
+      ]
+    },
+    {
+      "id": "drka_pad_blackwall_shroud",
+      "name": "Blackwall Minor-Second Shroud (C/C# - F#/G)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 86
+        },
+        {
+          "step": 0,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 78
+        },
+        {
+          "step": 32,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 88
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 80
+        }
+      ]
+    },
+    {
+      "id": "drka_pad_cryo_morgue",
+      "name": "Cryo-Morgue Dim7 Fog (Cdim7 - Bdim7)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 78
+        },
+        {
+          "step": 0,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 74
+        },
+        {
+          "step": 0,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 70
+        },
+        {
+          "step": 32,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 32,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "D4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 76
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 72
+        }
+      ]
+    },
+    {
+      "id": "drka_pad_toxic_overcast",
+      "name": "Toxic Acid-Smog Tritone Wall (C5 - Gb5 - Db5 - B5)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 0,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 16,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 32,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 32,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 16,
+          "vel": 88
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 80
+        }
+      ]
+    },
+    {
+      "id": "drka_pad_mikoshi_prison",
+      "name": "Mikoshi Soul-Prison Drone (Cm - C/Gb - Db/G)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 0,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 16,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 16,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 16,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 32,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 48,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 48,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 78
+        }
+      ]
+    },
+    {
+      "id": "drka_pad_bunker_breath",
+      "name": "Sub-Level Ventilation Swells (Cm Sparse)",
+      "instrument": "Pad",
+      "key": "Cm",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 82
+        },
+        {
+          "step": 2,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 78
+        },
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 74
+        },
+        {
+          "step": 20,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 84
+        },
+        {
+          "step": 20,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 80
+        },
+        {
+          "step": 20,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 76
+        },
+        {
+          "step": 38,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 12,
+          "vel": 84
+        },
+        {
+          "step": 38,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 80
+        },
+        {
+          "step": 38,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 76
+        },
+        {
+          "step": 54,
+          "pitch": "C4",
+          "octShift": -2,
+          "durSteps": 10,
+          "vel": 86
+        },
+        {
+          "step": 54,
+          "pitch": "C#4",
+          "octShift": -2,
+          "durSteps": 10,
+          "vel": 82
+        },
+        {
+          "step": 54,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 10,
+          "vel": 78
+        }
+      ]
+    }
+  ]
+}

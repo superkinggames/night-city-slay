@@ -258,6 +258,21 @@
         "cyberpunk",
         "blackwall"
       ]
+    },
+    {
+      "id": "darker_cyberpunk_ambient_8bit",
+      "name": "Darker Cyberpunk Ambient 8-Bit Void & Sub-Drones",
+      "file": "darker_cyberpunk_ambient.json",
+      "genre": "Darker Cyberpunk Ambient",
+      "tags": [
+        "darker ambient",
+        "dark ambient",
+        "drone",
+        "void",
+        "blackwall",
+        "mikoshi",
+        "horror"
+      ]
     }
   ]
 }
