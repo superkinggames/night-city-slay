@@ -205,6 +205,20 @@
         "nu-disco",
         "midtempo"
       ]
+    },
+    {
+      "id": "dark_cyberpunk_sludge_metal_drums",
+      "name": "Dark Cyberpunk Sludge Metal 8-Bit Doom Drums",
+      "file": "dark_cyberpunk_sludge_metal_drums.json",
+      "genre": "Dark Cyberpunk Sludge Metal",
+      "tags": [
+        "sludge",
+        "metal",
+        "doom",
+        "cyberpunk",
+        "breakdown",
+        "half-time"
+      ]
     }
   ]
 }
