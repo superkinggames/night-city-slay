@@ -1,0 +1,316 @@
+{
+  "bankId": "darker_cyberpunk_techno_drums",
+  "name": "Darker Cyberpunk Techno 8-Bit Abyssal Drums",
+  "genre": "Darker Cyberpunk Techno",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "drkt_drm_abyssal_4x4",
+      "name": "Abyssal Hard-Techno 4x4 (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "cymbal": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ],
+        "cymbal": [
+          0,
+          8
+        ]
+      }
+    },
+    {
+      "id": "drkt_drm_schranz_press",
+      "name": "Schranz Machine-Press 16ths (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12,
+        14
+      ],
+      "snare": [
+        4,
+        12,
+        15
+      ],
+      "hats": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        2,
+        6,
+        8,
+        10,
+        14
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "drkt_drm_sub_rumble_kick",
+      "name": "Sub-Basement Rumble-Kick Techno (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        4,
+        7,
+        8,
+        11,
+        12,
+        15
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "cymbal": [
+        0,
+        8
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "drkt_drm_blackwall_broken",
+      "name": "Blackwall Broken-Industrial Techno (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        3,
+        6,
+        8,
+        11,
+        14
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        8,
+        10,
+        11,
+        13,
+        14
+      ],
+      "cymbal": [
+        0,
+        6,
+        12
+      ],
+      "accents": {
+        "kick": [
+          0,
+          8
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          10
+        ]
+      }
+    },
+    {
+      "id": "drkt_drm_bunker_ride",
+      "name": "3AM Bunker Ride-Drive Techno (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ],
+      "cymbal": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "cymbal": [
+          2,
+          6,
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "drkt_drm_abyssal_fill",
+      "name": "1-Bar Abyssal Hard-Techno Fill (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "snare": [
+        4,
+        8,
+        10,
+        12,
+        13,
+        14,
+        15
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        12,
+        14,
+        15
+      ],
+      "cymbal": [
+        0,
+        8,
+        12,
+        14,
+        15
+      ],
+      "accents": {
+        "kick": [
+          0,
+          12,
+          14,
+          15
+        ],
+        "snare": [
+          4,
+          12,
+          14,
+          15
+        ],
+        "cymbal": [
+          12,
+          15
+        ]
+      }
+    }
+  ]
+}
