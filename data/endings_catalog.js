@@ -1,9 +1,15 @@
 // ============================================================================
 // NIGHT CITY SLAY // LOOP ENDINGS & CYCLE +N CATALOG (data/endings_catalog.js)
 // Pure data registry for all 5 Cyberpunk 2077 Loop Endings + Secret 6th
-// "True Loop" (XXI : The World) unlocked after clearing all 5 endings once.
+// "True Loop" (XXI : The World), wired to 30-frame 80x86 GIF-extracted
+// half-block animation sequences in assets/endings/ with Phase 1 -> Phase 2
+// crossfade transitions and Fool Tarot back shuffle overlay.
 // ============================================================================
 window.NCS_ENDINGS = (() => {
+  function seq(dir, prefix, count) {
+    return { dir: dir, prefix: prefix, count: count || 30, fps: 10 };
+  }
+
   const LIST = [
     {
       id: "flatline_protocol",
@@ -16,6 +22,9 @@ window.NCS_ENDINGS = (() => {
       accent2: "#ff0055",
       accent3: "#00f0ff",
       animId: "devil_mikoshi",
+      phase1Seq: seq("endings/blackwall", "blackwall", 30),
+      phase2Seq: seq("endings/devil", "the_devil", 30),
+      glitchIntensity: 2,
       isSecret: false,
       twist: "Signed into Mikoshi's cold-storage index; next run boots as an audit copy inside The Rescue.",
       carryoverSummary: "+1 Corpo/ICE Bias (+2 INT, +2 Hack Armor Strip) • -15% Starting E$ • Relic Glitch T1 from Quest 1",
@@ -48,6 +57,9 @@ window.NCS_ENDINGS = (() => {
       accent2: "#ff0055",
       accent3: "#ffaa00",
       animId: "sun_redline",
+      phase1Seq: seq("endings/sun", "claire_pours_a_drink", 30),
+      phase2Seq: seq("endings/sun", "the_sun", 30),
+      glitchIntensity: 2,
       isSecret: false,
       twist: "Crowned a legend at the Afterlife, only for the Biochip's buffer to dump V back onto the Kabuki dock.",
       carryoverSummary: "+1 Street Cred Milestone (SC 10 Known Merc) • +1 RAM Turn 1 • Enemies Spawn +1 Heat ★",
@@ -78,6 +90,9 @@ window.NCS_ENDINGS = (() => {
       accent2: "#00ff9d",
       accent3: "#00f0ff",
       animId: "star_horizon",
+      phase1Seq: seq("endings/star", "panam_driving_through_the_badlands", 30),
+      phase2Seq: seq("endings/star", "the_star", 30),
+      glitchIntensity: 1,
       isSecret: false,
       twist: "Crossing the border hits a dead-zone telemetry wall; the convoy's GPS loops V back to Watson.",
       carryoverSummary: "+15% Max HP (+3 Start BLK) • Free Belt Stim on Quest 1 • +10% Enemy HP",
@@ -100,15 +115,19 @@ window.NCS_ENDINGS = (() => {
     },
     {
       id: "signal_static",
+      alias: "the_magician",
       code: "04",
-      name: "Signal in the Static",
-      archetype: "Temperance (Johnny)",
-      glyph: "[⚡ TEMP]",
-      shortLabel: "TEMP",
+      name: "The Magician",
+      archetype: "The Magician (Johnny Silverhand)",
+      glyph: "[⚡ MAGICIAN]",
+      shortLabel: "MAGICIAN",
       accent: "#b829ff",
       accent2: "#00f0ff",
       accent3: "#ff0055",
-      animId: "temperance_static",
+      animId: "magician_johnny",
+      phase1Seq: seq("endings/magician", "johnny_silverhand", 30),
+      phase2Seq: seq("endings/magician", "the_magician", 30),
+      glitchIntensity: 2,
       isSecret: false,
       twist: "Johnny takes the wheel — and immediately gets pulled back into the Konpeki shard's rollback sector.",
       carryoverSummary: "Malorian & Relic Tree Unlocked Early • +1 Draw on Bleed/Crit (1/T) • RAM Flux Curses 1 Card/Turn",
@@ -125,20 +144,25 @@ window.NCS_ENDINGS = (() => {
         "PULLING CONSCIOUSNESS BACK INTO KONPEKI ROLLBACK SECTOR...",
         "MALORIAN ARMS 3516 & RELIC SKILL TREE UNLOCKED FROM TURN 1.",
         "HIGH-TEMPO BLEED/CRIT DRAW ACTIVE // RAM FLUX SCRAMBLING COSTS.",
-        "SIGNAL_LOCKED // WAKE THE F*** UP, SAMURAI."
+        "ARCANA I // THE MAGICIAN — WAKE THE F*** UP, SAMURAI."
       ]
     },
     {
       id: "quiet_exit",
       code: "05",
       name: "Quiet Exit",
-      archetype: "Path of Least Resistance / Tower",
+      archetype: "The Fool (Tower Reboot)",
       glyph: "[☾ FOOL]",
       shortLabel: "FOOL",
       accent: "#94a3b8",
       accent2: "#00f0ff",
       accent3: "#fcee0a",
       animId: "quiet_tarot",
+      phase1Seq: seq("endings/blackwall", "blackwall", 30),
+      phase2Seq: seq("endings/fool", "the_fool", 30),
+      tarotShuffleOverlay: true,
+      tarotBackAsset: "tarot/tarot_card_a_back_tarot_relic_card_art_36x18.json",
+      glitchIntensity: 2,
       isSecret: false,
       twist: "Zeroed out the clock off-grid; a ripper's reboot pings V awake at Viktor's chair with amnesia.",
       carryoverSummary: "Wipes 1–2 Heat ★ • -1 Cyberware Slot Cap (First 2 Quests) • +20% Tarot Pool & Discount at Misty's",
@@ -170,6 +194,9 @@ window.NCS_ENDINGS = (() => {
       accent2: "#fcee0a",
       accent3: "#b829ff",
       animId: "world_true_loop",
+      phase1Seq: seq("endings/blackwall", "blackwall", 30),
+      phase2Seq: seq("endings/world", "the_world", 30),
+      glitchIntensity: 3,
       isSecret: true,
       twist: "All 5 pathways exhausted. The Heist's post-hub rules and Misty's Tarot trades scramble from Turn 1.",
       carryoverSummary: "Free Post-Heist Multi-Hubs from Quest 1 • Scrambled Misty Tarot Trades • +1 Max RAM • +15% Enemy HP/DMG",
@@ -195,7 +222,10 @@ window.NCS_ENDINGS = (() => {
 
   const CORE_IDS = LIST.filter(e => !e.isSecret).map(e => e.id);
   const BY_ID = {};
-  LIST.forEach(e => { BY_ID[e.id] = e; });
+  LIST.forEach(e => {
+    BY_ID[e.id] = e;
+    if (e.alias) BY_ID[e.alias] = e;
+  });
 
   function get(id) {
     return (id && BY_ID[id]) ? BY_ID[id] : null;
@@ -223,6 +253,17 @@ window.NCS_ENDINGS = (() => {
     return CORE_IDS.every(id => done.has(id));
   }
 
+  function buildFramePaths(seqSpec) {
+    if (!seqSpec || !seqSpec.dir || !seqSpec.prefix) return [];
+    const count = seqSpec.count || 30;
+    const out = [];
+    for (let i = 1; i <= count; i++) {
+      const num = i < 10 ? ("0" + i) : String(i);
+      out.push(seqSpec.dir + "/" + seqSpec.prefix + "_f" + num + "_80x86.json");
+    }
+    return out;
+  }
+
   return {
     LIST,
     CORE_IDS,
@@ -230,6 +271,7 @@ window.NCS_ENDINGS = (() => {
     getCoreEndings,
     getSecretEnding,
     getAvailableChoices,
-    isWorldUnlocked
+    isWorldUnlocked,
+    buildFramePaths
   };
 })();

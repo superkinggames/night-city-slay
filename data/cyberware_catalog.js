@@ -1863,7 +1863,7 @@ window.NCS_CYBERWARE = (() => {
     "cost": 0,
     "icon": "[~<J>~]",
     "spriteAsset": "cyberware/relic_biochip_johnny_runner_v_emblem_22x16.json",
-    "desc": "+1 Max RAM & +3 Weapon DMG; -1 Max HP per battle.",
+    "desc": "+1 Max RAM & +3 Weapon DMG (neural-locked Johnny Silverhand Relic).",
     "mods": {
       "maxRam": 1,
       "allWpnDmg": 3
