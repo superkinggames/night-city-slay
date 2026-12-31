@@ -243,6 +243,21 @@
         "scav",
         "dogtown"
       ]
+    },
+    {
+      "id": "darker_cyberpunk_techno_8bit",
+      "name": "Darker Cyberpunk Techno 8-Bit Abyss & Dread",
+      "file": "darker_cyberpunk_techno.json",
+      "genre": "Darker Cyberpunk Techno",
+      "tags": [
+        "darker techno",
+        "abyss",
+        "industrial techno",
+        "schranz",
+        "horror techno",
+        "cyberpunk",
+        "blackwall"
+      ]
     }
   ]
 }
