@@ -1008,10 +1008,7 @@ function setupBattle() {
     st.hp = Math.min(st.maxHp, st.hp + cw.battleStartHeal);
     logMsg(">> [THE EMPRESS] Battle start heal: +" + cw.battleStartHeal + " HP");
   }
-  if (hasCyberware(st, "relic_biochip") && st.maxHp > 20) {
-    st.maxHp -= 1;
-    st.hp = Math.min(st.hp, st.maxHp);
-  }
+  // Relic Biochip no longer erodes Max HP per battle (preserves player total HP across Acts)
   if (cw.turn1Camo > 0) st.combatBuffs.dodgeHalf = true;
 
   if (window.Progression) window.Progression.onCombatStart(st, logMsg);

@@ -258,7 +258,7 @@ window.FxLab = (function () {
         '<button data-ending-prev="flatline_protocol" class="cyan-btn">◈ FLATLINE PROTOCOL (DEVIL)</button>' +
         '<button data-ending-prev="redline_encore" class="primary">☀ REDLINE ENCORE (SUN)</button>' +
         '<button data-ending-prev="dust_windshield" class="cyan-btn">★ DUST ON WINDSHIELD (STAR)</button>' +
-        '<button data-ending-prev="signal_static" class="danger">⚡ SIGNAL IN STATIC (TEMP)</button>' +
+        '<button data-ending-prev="signal_static" class="danger">⚡ THE MAGICIAN (JOHNNY)</button>' +
         '<button data-ending-prev="quiet_exit">☾ QUIET EXIT (FOOL)</button>' +
         '<button data-ending-prev="the_world" class="primary">✦ XXI : THE WORLD (TRUE LOOP)</button>' +
         '<button id="btnFxUnlockAll5" class="cyan-btn">SIMULATE 5/5 CLEARED (UNLOCK WORLD)</button>' +

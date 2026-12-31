@@ -246,11 +246,14 @@ window.BeltItems = (() => {
       }
       if (dropped.length) notes.push("Cycled " + dropped.length + " card" + (dropped.length === 1 ? "" : "s"));
     }
-    if (fx.drawCards && inCombat) {
+    // Universal Combat Card Draw: using ANY Belt item in combat draws at least 1 card
+    // (Multi-draw items draw their higher fx.drawCards value, e.g. 2-4 cards)
+    if (inCombat) {
+      const totalDraw = Math.max(1, fx.drawCards || 0);
       const drawFn = h.drawCards || window.drawCards;
-      if (typeof drawFn === "function") {
-        drawFn(fx.drawCards);
-        notes.push("Draw " + fx.drawCards);
+      if (typeof drawFn === "function" && totalDraw > 0) {
+        drawFn(totalDraw);
+        notes.push("Draw " + totalDraw);
       }
     }
     if (fx.pingAllEnemies && inCombat && Array.isArray(st.enemies)) {

@@ -71,6 +71,71 @@ window.HubViews = (function () {
     );
   }
 
+  const WB_SORT_MODES = ["DEFAULT", "TYPE", "RARITY", "DMG", "BLK", "RAM", "NAME"];
+
+  function sortWorkbenchEntries(entries, mode) {
+    const list = (entries || []).slice();
+    const m = String(mode || "DEFAULT").toUpperCase();
+    if (m === "DEFAULT") return list;
+
+    const typeOrder = { WEAPON: 1, HACK: 2, CLOTHING: 3 };
+    const rarOrder = { Iconic: 5, Epic: 4, Rare: 3, Uncommon: 2, Common: 1, Starter: 1 };
+    const dmgOf = c => (c && c.dmg) ? (c.dmg * (c.hits || 1)) : 0;
+    const blkOf = c => (c && c.block) ? c.block : 0;
+    const ramOf = c => (c && typeof c.cost === "number") ? c.cost : 0;
+    const nameOf = c => String((c && c.name) || "").toLowerCase();
+
+    list.sort((a, b) => {
+      const ca = a.c || {};
+      const cb = b.c || {};
+      if (m === "TYPE") {
+        const td = (typeOrder[ca.type] || 9) - (typeOrder[cb.type] || 9);
+        if (td !== 0) return td;
+        const rd = (rarOrder[cb.quality] || 1) - (rarOrder[ca.quality] || 1);
+        if (rd !== 0) return rd;
+        return ramOf(ca) - ramOf(cb) || nameOf(ca).localeCompare(nameOf(cb));
+      }
+      if (m === "RARITY") {
+        const rd = (rarOrder[cb.quality] || 1) - (rarOrder[ca.quality] || 1);
+        if (rd !== 0) return rd;
+        const td = (typeOrder[ca.type] || 9) - (typeOrder[cb.type] || 9);
+        return td !== 0 ? td : nameOf(ca).localeCompare(nameOf(cb));
+      }
+      if (m === "DMG") {
+        const dd = dmgOf(cb) - dmgOf(ca);
+        if (dd !== 0) return dd;
+        return ramOf(ca) - ramOf(cb) || nameOf(ca).localeCompare(nameOf(cb));
+      }
+      if (m === "BLK") {
+        const bd = blkOf(cb) - blkOf(ca);
+        if (bd !== 0) return bd;
+        return ramOf(ca) - ramOf(cb) || nameOf(ca).localeCompare(nameOf(cb));
+      }
+      if (m === "RAM") {
+        const cd = ramOf(ca) - ramOf(cb);
+        if (cd !== 0) return cd;
+        const td = (typeOrder[ca.type] || 9) - (typeOrder[cb.type] || 9);
+        return td !== 0 ? td : nameOf(ca).localeCompare(nameOf(cb));
+      }
+      return nameOf(ca).localeCompare(nameOf(cb));
+    });
+    return list;
+  }
+
+  function renderWorkbenchSortBar(sess) {
+    const activeMode = String((sess && sess.aptSortMode) || "DEFAULT").toUpperCase();
+    return (
+      '<div class="apt-sort-bar">' +
+        '<span class="hub-meta-txt">SORT DECK:</span>' +
+        '<div class="apt-sort-pills">' +
+          WB_SORT_MODES.map(m => (
+            '<button type="button" class="apt-sort-pill' + (activeMode === m ? " is-active" : "") + '" onclick="window.HubServices.setApartmentSort(window.state,\'' + m + '\')">' + m + "</button>"
+          )).join("") +
+        "</div>" +
+      "</div>"
+    );
+  }
+
   // --- V'S APARTMENT INTERIOR ---
   function renderApartmentInterior(st, sess) {
     const passives = window.CombatRules ? window.CombatRules.aggregatePassives(st) : {};
@@ -79,12 +144,16 @@ window.HubViews = (function () {
       : "Recover +30% Max HP (" + st.hp + "/" + st.maxHp + " HP)";
 
     const deckList = Array.isArray(st.deck) ? st.deck : [];
+    const sortedEntries = sortWorkbenchEntries(
+      deckList.map((c, idx) => ({ c, idx })),
+      sess.aptSortMode || "DEFAULT"
+    );
     const canDestroyMore = deckList.length > 5;
     const statusLabel = (sess.didUpgrade ? "UPG ✓" : "UPG: 1") + " • " + (sess.didDestroy ? "DEL ✓" : "DEL: 1");
     const upgPreviewFn = (window.HubServices && window.HubServices.getCardUpgradePreview) || (() => "+UPGRADE");
 
-    const cardRows = deckList.length
-      ? deckList.map((c, idx) => {
+    const cardRows = sortedEntries.length
+      ? sortedEntries.map(({ c, idx }) => {
           const isUpgraded = !!c.upgraded;
           const upgDisabled = !!sess.didUpgrade || isUpgraded;
           const destDisabled = !!sess.didDestroy || !canDestroyMore;
@@ -119,6 +188,7 @@ window.HubViews = (function () {
         "</div>" +
         renderLayLowRow(st, sess, { pulse: true }) +
         '<div class="hub-sub-hdr"><span>WORKBENCH // UPGRADE 1 &amp; DESTROY 1 (DECK: ' + deckList.length + ' • MIN 5)</span><span>' + statusLabel + "</span></div>" +
+        renderWorkbenchSortBar(sess) +
         '<div class="hub-list">' + cardRows + "</div>" +
       "</div>"
     );
@@ -539,7 +609,10 @@ window.HubViews = (function () {
       ? "Full HP Recovery before launching the Arasaka Tower assault."
       : "Full HP Recovery + permanent +1 Max RAM (Point of No Return Finale Prep!).";
 
-    const upgradable = (st.deck || []).map((c, idx) => ({ c, idx })).filter(x => x.c && !x.c.upgraded);
+    const upgradable = sortWorkbenchEntries(
+      (st.deck || []).map((c, idx) => ({ c, idx })).filter(x => x.c && !x.c.upgraded),
+      sess.aptSortMode || "DEFAULT"
+    );
     const upgPreviewFn = (window.HubServices && window.HubServices.getCardUpgradePreview) || (() => "+UPGRADE");
     const upgradeRows = upgradable.length
       ? upgradable.map(({ c, idx }) => (
@@ -579,6 +652,7 @@ window.HubViews = (function () {
         relicRow +
         renderLayLowRow(st, sess) +
         '<div class="hub-sub-hdr"><span>FINALE WORKBENCH // UPGRADE UP TO 2 CARDS</span><span>' + upgLeft + " / 2 LEFT</span></div>" +
+        renderWorkbenchSortBar(sess) +
         '<div class="hub-list">' + upgradeRows + "</div>" +
       "</div>"
     );

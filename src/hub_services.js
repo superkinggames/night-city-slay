@@ -27,6 +27,8 @@ window.HubServices = (() => {
         didUpgrade: false,
         didDestroy: false,
         aptTab: "upgrade",
+      aptSortMode: "DEFAULT",
+        aptSortMode: "DEFAULT",
         didTuneUp: false,
         didViktorReroll: false,
         didRemoveCyberware: false,
@@ -413,11 +415,27 @@ window.HubServices = (() => {
   }
 
   // --- VIKTOR'S CLINIC (RIPPERDOC) ACTIONS ---
+  const WORKBENCH_SORT_MODES = ["DEFAULT", "TYPE", "RARITY", "DMG", "BLK", "RAM", "NAME"];
+
   function setApartmentTab(st, tabKey) {
     const sess = ensureHubSession(st);
     if (!sess) return;
     sess.aptTab = (tabKey === "destroy") ? "destroy" : "upgrade";
     if (window.GameAudio) window.GameAudio.playEvent("ui_tick", { gainScale: 0.65 });
+    if (window.renderApp) window.renderApp();
+  }
+
+  function setApartmentSort(st, mode) {
+    const sess = ensureHubSession(st);
+    if (!sess) return;
+    const upper = String(mode || "").toUpperCase();
+    if (WORKBENCH_SORT_MODES.includes(upper)) {
+      sess.aptSortMode = upper;
+    } else {
+      const curIdx = WORKBENCH_SORT_MODES.indexOf(sess.aptSortMode || "DEFAULT");
+      sess.aptSortMode = WORKBENCH_SORT_MODES[(curIdx + 1) % WORKBENCH_SORT_MODES.length];
+    }
+    if (window.GameAudio) window.GameAudio.playEvent("ui_tick", { gainScale: 0.6 });
     if (window.renderApp) window.renderApp();
   }
 
@@ -1008,6 +1026,8 @@ window.HubServices = (() => {
     getCardUpgradePreview,
     apartmentUpgradeCard,
     setApartmentTab,
+    setApartmentSort,
+    WORKBENCH_SORT_MODES,
     apartmentDestroyCard,
     viktorTuneUp,
     getViktorRerollCost,

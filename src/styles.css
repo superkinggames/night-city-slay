@@ -2310,3 +2310,85 @@ button.apt-laylow-pulse:not(:disabled) {
   0%   { box-shadow: -2px 0 rgba(255, 0, 85, 0.65), 2px 0 rgba(0, 240, 255, 0.45), inset 0 0 18px rgba(255, 0, 55, 0.28); }
   100% { box-shadow:  2px 0 rgba(255, 0, 85, 0.80), -2px 0 rgba(252, 238, 10, 0.45), inset 0 0 24px rgba(255, 0, 55, 0.42); }
 }
+
+
+/* ============================================================================
+   LOOP ENDINGS V2: FULL SPLASH-SIZED 80x86 CANVAS + OVERLAID TERMINAL
+   ============================================================================ */
+.ending-stage-full {
+  position: relative;
+  min-height: 520px;
+  aspect-ratio: 80 / 137;
+  width: 100%;
+  background: #04060c;
+  overflow: hidden;
+}
+.ending-canvas-full {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  display: block;
+}
+.ending-term-overlay {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  max-height: 62%;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: linear-gradient(180deg, rgba(4, 6, 14, 0.78) 0%, rgba(4, 6, 14, 0.90) 100%);
+  border: 1px solid var(--end-accent, rgba(0, 240, 255, 0.55));
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.85), inset 0 0 12px rgba(0, 240, 255, 0.12);
+  backdrop-filter: blur(1.5px);
+  z-index: 4;
+  transition: opacity 0.65s ease, max-height 0.55s ease, transform 0.35s ease;
+}
+.ending-term-overlay.is-done {
+  background: linear-gradient(180deg, rgba(4, 6, 14, 0.48) 0%, rgba(4, 6, 14, 0.76) 100%);
+  max-height: 36%;
+}
+.ending-term-overlay.is-collapsed {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+}
+.ending-term-overlay .ending-terminal-out {
+  font-size: 9.5px;
+  line-height: 1.48;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 240, 255, 0.35);
+}
+
+/* V's Apartment Workbench Deck Sort Bar */
+.apt-sort-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 4px 6px;
+  background: rgba(5, 9, 18, 0.9);
+  border: 1px dashed rgba(0, 240, 255, 0.32);
+}
+.apt-sort-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.apt-sort-pill {
+  font-size: 8px;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  background: #0a101d;
+  color: var(--muted);
+}
+.apt-sort-pill.is-active {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(0, 240, 255, 0.14);
+}
