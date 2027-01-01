@@ -2337,21 +2337,20 @@ button.apt-laylow-pulse:not(:disabled) {
   left: 8px;
   right: 8px;
   bottom: 8px;
-  max-height: 62%;
-  padding: 8px 10px;
+  max-height: 56%;
+  padding: 7px 9px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  background: linear-gradient(180deg, rgba(4, 6, 14, 0.78) 0%, rgba(4, 6, 14, 0.90) 100%);
-  border: 1px solid var(--end-accent, rgba(0, 240, 255, 0.55));
-  box-shadow: 0 0 18px rgba(0, 0, 0, 0.85), inset 0 0 12px rgba(0, 240, 255, 0.12);
-  backdrop-filter: blur(1.5px);
+  gap: 4px;
+  background: linear-gradient(180deg, rgba(4, 6, 14, 0.22) 0%, rgba(4, 6, 14, 0.44) 100%);
+  border: 1px solid var(--end-accent, rgba(0, 240, 255, 0.42));
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.45);
   z-index: 4;
-  transition: opacity 0.65s ease, max-height 0.55s ease, transform 0.35s ease;
+  transition: opacity 0.5s ease, max-height 0.5s ease, transform 0.35s ease;
 }
 .ending-term-overlay.is-done {
-  background: linear-gradient(180deg, rgba(4, 6, 14, 0.48) 0%, rgba(4, 6, 14, 0.76) 100%);
-  max-height: 36%;
+  background: linear-gradient(180deg, rgba(4, 6, 14, 0.14) 0%, rgba(4, 6, 14, 0.32) 100%);
+  max-height: 44%;
 }
 .ending-term-overlay.is-collapsed {
   opacity: 0;
@@ -2497,4 +2496,142 @@ button.apt-laylow-pulse:not(:disabled) {
 @keyframes endingCursorBlink {
   0%, 49%  { opacity: 1; }
   50%, 100% { opacity: 0.15; }
+}
+
+
+/* ============================================================================
+   TOPBAR SPEAKER BUTTON & CONSOLIDATED AUDIO SETTINGS MODAL
+   ============================================================================ */
+.topbar-speaker-btn {
+  min-width: 30px;
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.audio-modal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 2px;
+}
+.audio-modal-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  background: rgba(5, 9, 18, 0.88);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.audio-track-pill {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: var(--green);
+  text-shadow: 0 0 6px rgba(0, 255, 157, 0.45);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.audio-track-pill.is-muted {
+  color: var(--pink);
+  text-shadow: none;
+}
+.audio-channel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: rgba(8, 12, 22, 0.92);
+  border: 1px solid rgba(0, 240, 255, 0.32);
+  border-radius: 4px;
+}
+.audio-channel-card.is-voice {
+  border-color: rgba(252, 238, 10, 0.45);
+}
+.audio-ch-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.audio-ch-title {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: var(--cyan);
+}
+.audio-channel-card.is-voice .audio-ch-title {
+  color: var(--yellow);
+}
+.audio-slider-row, .audio-sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.audio-slider-lbl {
+  font-size: 8.5px;
+  font-weight: 800;
+  color: var(--muted);
+  min-width: 48px;
+}
+.audio-range {
+  flex: 1;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+.audio-channel-card.is-voice .audio-range {
+  accent-color: var(--yellow);
+}
+.audio-pct {
+  font-size: 9px;
+  font-weight: 900;
+  color: var(--yellow);
+  min-width: 30px;
+  text-align: right;
+}
+.audio-select {
+  flex: 1;
+  background: #060912;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 9px;
+  padding: 3px 6px;
+}
+.audio-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 2px;
+}
+.audio-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  color: var(--text);
+  cursor: pointer;
+}
+.audio-chk input { accent-color: var(--yellow); margin: 0; }
+.audio-meta-note {
+  font-size: 8.5px;
+  color: var(--muted);
+}
+
+/* Crisp readability on transparent Ending Text Overlay */
+.ending-term-overlay .ending-line {
+  text-shadow:
+    0 1px 2px #000000,
+    0 0 4px #000000,
+    1px 0 3px rgba(0, 0, 0, 0.95),
+    -1px 0 3px rgba(0, 0, 0, 0.95),
+    0 0 8px rgba(0, 240, 255, 0.25);
+}
+.ending-line.is-speaking {
+  background: linear-gradient(90deg, rgba(252, 238, 10, 0.22), rgba(0, 240, 255, 0.04));
+  border-left: 2px solid var(--yellow);
+  padding-left: 5px;
 }

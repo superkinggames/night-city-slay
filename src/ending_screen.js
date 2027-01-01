@@ -14,11 +14,9 @@ window.EndingScreen = (function () {
     selectedEndingId: null,
     previewOnly: false,
     startedAt: 0,
-    typedChars: 0,
-    totalChars: 0,
+    activeLineIdx: 0,
     typingDone: false,
     textHidden: false,
-    lastTickChar: 0,
     rafId: null
   };
 
@@ -41,13 +39,29 @@ window.EndingScreen = (function () {
     ui.selectedEndingId = null;
     ui.previewOnly = false;
     ui.startedAt = 0;
-    ui.typedChars = 0;
-    ui.totalChars = 0;
+    ui.activeLineIdx = 0;
     ui.typingDone = false;
     ui.textHidden = false;
-    ui.lastTickChar = 0;
+    if (window.GameVoice) window.GameVoice.stopNarration();
     if (window.EndingAnimPlayer) window.EndingAnimPlayer.reset();
     stopLoop();
+  }
+
+  function startEndingNarration(end) {
+    if (!end) return;
+    if (window.GameVoice && typeof window.GameVoice.narrateEnding === "function") {
+      window.GameVoice.narrateEnding(end, {
+        onLineStart: idx => {
+          ui.activeLineIdx = idx;
+          renderTerminalText();
+        },
+        onComplete: () => {
+          onTypingFinished(performance.now());
+        }
+      });
+    } else {
+      onTypingFinished(performance.now());
+    }
   }
 
   function selectEnding(endingId, opts) {
@@ -57,11 +71,9 @@ window.EndingScreen = (function () {
     ui.selectedEndingId = end.id;
     ui.previewOnly = !!o.previewOnly;
     ui.startedAt = performance.now();
-    ui.typedChars = 0;
+    ui.activeLineIdx = 0;
     ui.typingDone = false;
     ui.textHidden = false;
-    ui.lastTickChar = 0;
-    ui.totalChars = (end.terminalLines || []).reduce((s, l) => s + l.length + 1, 0);
 
     if (window.EndingAnimPlayer) {
       window.EndingAnimPlayer.startEnding(end);
@@ -70,11 +82,22 @@ window.EndingScreen = (function () {
       window.GameAudio.playEvent(end.id === "flatline_protocol" || end.id === "signal_static" ? "relic_glitch" : "ui_select");
     }
     if (window.renderApp) window.renderApp();
+    startEndingNarration(end);
+  }
+
+  function replayNarration() {
+    if (!ui.selectedEndingId || !window.NCS_ENDINGS) return;
+    const end = window.NCS_ENDINGS.get(ui.selectedEndingId);
+    if (!end) return;
+    ui.activeLineIdx = 0;
+    renderTerminalText();
+    startEndingNarration(end);
   }
 
   function onTypingFinished(nowMs) {
     if (ui.typingDone) return;
     ui.typingDone = true;
+    ui.activeLineIdx = -1;
     renderTerminalText();
     revealPostTypeCta();
     if (window.EndingAnimPlayer) {
@@ -87,7 +110,7 @@ window.EndingScreen = (function () {
 
   function skipTyping() {
     if (!ui.selectedEndingId) return;
-    ui.typedChars = ui.totalChars;
+    if (window.GameVoice) window.GameVoice.stopNarration();
     onTypingFinished(performance.now());
     if (window.GameAudio) window.GameAudio.playEvent("ui_select");
   }
@@ -105,6 +128,7 @@ window.EndingScreen = (function () {
     ui.selectedEndingId = null;
     ui.typingDone = false;
     ui.textHidden = false;
+    if (window.GameVoice) window.GameVoice.stopNarration();
     if (window.EndingAnimPlayer) window.EndingAnimPlayer.reset();
     if (window.GameAudio) window.GameAudio.playEvent("ui_select");
     if (window.renderApp) window.renderApp();
@@ -117,6 +141,7 @@ window.EndingScreen = (function () {
     ui.selectedEndingId = null;
     ui.previewOnly = false;
     ui.textHidden = false;
+    if (window.GameVoice) window.GameVoice.stopNarration();
     if (window.EndingAnimPlayer) window.EndingAnimPlayer.reset();
     if (typeof window.startLoopReboot === "function") {
       window.startLoopReboot(id);
@@ -237,6 +262,7 @@ window.EndingScreen = (function () {
         '<div class="ascii-box-hdr">' +
           '<span style="color:' + end.accent + ';">╔═' + escHtml(end.glyph + " // " + end.name.toUpperCase()) + "═╗</span>" +
           '<div class="hub-inline-btns">' +
+            '<button type="button" id="btnEndingReplayVox" class="cyan-btn" onclick="window.EndingScreen.replayNarration()" title="Replay SAM Narration">🔊 VOICE</button>' +
             '<button type="button" id="btnEndingSkip" class="cyan-btn" onclick="window.EndingScreen.skipTyping()">SKIP &gt;&gt;</button>' +
             '<button type="button" id="btnEndingToggleText" onclick="window.EndingScreen.toggleTextOverlay()">' + (ui.textHidden ? "TEXT:OFF" : "TEXT:ON") + "</button>" +
             (ui.previewOnly ? '<button type="button" onclick="window.EndingScreen.backToMenu()">MENU</button>' : "") +
@@ -252,7 +278,7 @@ window.EndingScreen = (function () {
             '<pre id="ending-terminal-out" class="ending-terminal-out"></pre>' +
           "</div>" +
         "</div>" +
-        '<div id="ending-cta-panel" class="ending-cta-panel' + (ui.typingDone ? " is-ready" : "") + '">' +
+        '<div id="ending-cta-panel" class="ending-cta-panel is-ready">' +
           '<div class="ending-carryover-box">' +
             '<span class="ending-carryover-tag">CYCLE +' + nextCycle + " CARRYOVER:</span> " +
             "<span>" + escHtml(end.carryoverSummary) + "</span>" +
@@ -312,34 +338,23 @@ window.EndingScreen = (function () {
     if (!end) return;
 
     const lines = end.terminalLines || [];
-    let rem = ui.typedChars;
-    const rows = [];
-    for (let i = 0; i < lines.length; i++) {
-      if (rem <= 0) break;
-      const fullLine = lines[i];
+    const rows = lines.map((fullLine, i) => {
       const cls = classifyTerminalLine(fullLine, i, lines.length);
-      let slice = "";
-      let isActive = false;
-      if (rem >= fullLine.length + 1) {
-        slice = fullLine;
-        rem -= (fullLine.length + 1);
-      } else {
-        slice = fullLine.slice(0, rem);
-        isActive = !ui.typingDone;
-        rem = 0;
-      }
+      const isSpeaking = !ui.typingDone && ui.activeLineIdx === i;
       const promptHtml = '<span class="ending-prompt">&gt;</span> ';
-      const bodyHtml = colorizeTerminalLine(slice);
-      const cursorHtml = isActive ? '<span class="ending-cursor">█</span>' : "";
-      rows.push(
-        '<span class="ending-line ' + cls + (isActive ? " is-active" : " is-typed") + '">' +
+      const bodyHtml = colorizeTerminalLine(fullLine);
+      const cursorHtml = isSpeaking ? '<span class="ending-cursor">█</span>' : "";
+      return (
+        '<span class="ending-line ' + cls + (isSpeaking ? " is-active is-speaking" : " is-typed") + '">' +
           promptHtml + bodyHtml + cursorHtml +
         "</span>"
       );
-      if (rem <= 0) break;
-    }
+    });
     out.innerHTML = rows.join("");
-    out.scrollTop = out.scrollHeight;
+    const activeEl = out.querySelector(".ending-line.is-speaking");
+    if (activeEl && typeof activeEl.scrollIntoView === "function") {
+      activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
   }
 
   function revealPostTypeCta() {
@@ -368,22 +383,7 @@ window.EndingScreen = (function () {
       }
     }
 
-    // Advance terminal typewriter (~35 chars/sec) -> triggers Phase 2 fade on completion
-    if (ui.selectedEndingId && !ui.typingDone) {
-      const elapsed = Math.max(0, ts - ui.startedAt);
-      const nextChars = Math.min(ui.totalChars, Math.floor(elapsed / 28));
-      if (nextChars !== ui.typedChars) {
-        ui.typedChars = nextChars;
-        renderTerminalText();
-        if (ui.typedChars - ui.lastTickChar >= 6) {
-          ui.lastTickChar = ui.typedChars;
-          if (window.GameAudio) window.GameAudio.playEvent("ui_tick", { gainScale: 0.25 });
-        }
-        if (ui.typedChars >= ui.totalChars) {
-          onTypingFinished(ts);
-        }
-      }
-    }
+    // All ending lines stay visible immediately while SAM narration highlights each active line
 
     ui.rafId = requestAnimationFrame(frame);
   }
@@ -483,6 +483,7 @@ window.EndingScreen = (function () {
   return {
     selectEnding,
     skipTyping,
+    replayNarration,
     toggleTextOverlay,
     backToMenu,
     triggerReboot,

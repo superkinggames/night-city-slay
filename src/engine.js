@@ -1071,6 +1071,10 @@ function setupBattle() {
 
   if (st.block > 0) logMsg(">> STARTING DEFENSE: +" + st.block + " BLK");
   emitBattleTicker("HOSTILES ENGAGED // " + st.enemies.map(e => e.name.toUpperCase()).join(" + "), "pink");
+  if (window.GameVoice && st.enemies.length) {
+    const leadFoe = st.enemies.find(e => e && e.tier === "BOSS") || st.enemies[0];
+    window.GameVoice.triggerEvent(leadFoe && leadFoe.tier === "BOSS" ? "boss_intro" : "battle_start", { enemy: leadFoe });
+  }
   startTurn();
 }
 
@@ -1395,6 +1399,9 @@ function useBeltSlot(slotIdx) {
 function handleEnemyKilled(st, card, deadEnemy, cw) {
   if (!deadEnemy) return;
   st.killsThisCombat = (st.killsThisCombat || 0) + 1;
+  if (window.GameVoice) {
+    window.GameVoice.triggerEvent(deadEnemy.tier === "BOSS" ? "boss_death" : "enemy_death", { enemy: deadEnemy });
+  }
   const buffs = window.BeltItems ? window.BeltItems.ensureCombatBuffs(st) : (st.combatBuffs || {});
 
   if (cw.ramOnKill > 0) st.ram += cw.ramOnKill;
@@ -1758,6 +1765,7 @@ function playCard(idx) {
       });
     }
     if (window.GameAudio) window.GameAudio.playWeaponCard(card, isCrit, anyArmorBroken);
+    if (window.GameVoice && primaryEnemy && primaryEnemy.hp > 0) window.GameVoice.triggerEvent("enemy_hit", { enemy: primaryEnemy });
 
     // Kongou ricochet
     if (card.ricochetDmg && primaryEnemy && st.enemies) {
@@ -1913,6 +1921,7 @@ function playCard(idx) {
     const hackFx = window.QUICK_HACK_FX && window.QUICK_HACK_FX[card.name];
     if (window.fireVfx) window.fireVfx("enemy-vfx", "enemy-box", card.vfx || "hack", false);
     if (window.GameAudio) window.GameAudio.playQuickHack(card.name);
+    if (window.GameVoice && primaryEnemy && primaryEnemy.hp > 0) window.GameVoice.triggerEvent("enemy_hacked", { enemy: primaryEnemy });
     if (window.GameMusic) window.GameMusic.triggerNetHackSweep();
     if (window.BgEngine) window.BgEngine.triggerHackSurge(1500);
 
@@ -2266,6 +2275,7 @@ function endTurn() {
   }
 
   if (incoming > 0 && P) P.onPlayerDamaged(st, incoming, logMsg);
+  if (incoming > 0 && lastAttacker && window.GameVoice) window.GameVoice.triggerEvent("enemy_attack", { enemy: lastAttacker });
 
   if (st.hp > 0 && st.hp < Math.ceil(st.maxHp * 0.30) && cw.biomonitor > 0 && !st.biomonitorUsedInCombat) {
     st.biomonitorUsedInCombat = true;
@@ -2307,6 +2317,7 @@ function endTurn() {
     st.phase = "FLATLINE";
     if (window.BeltItems) window.BeltItems.onCombatEnd(st);
     if (window.GameAudio) window.GameAudio.playEvent("flatline");
+    if (window.GameVoice) window.GameVoice.triggerEvent("player_flatline", {}, { force: true });
     if (window.GameMusic) window.GameMusic.syncToState(st);
     if (window.renderApp) window.renderApp();
     return;

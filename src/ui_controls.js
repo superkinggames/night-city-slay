@@ -18,33 +18,12 @@
   }
 
   function syncTopbarAudio(statusObj) {
+    if (window.AudioModal && typeof window.AudioModal.syncButton === "function") {
+      window.AudioModal.syncButton();
+    }
     const st = statusObj || (window.GameMusic ? window.GameMusic.getStatus() : null);
     if (!st) return;
-
-    const btnBgm = document.getElementById("btnBgm");
-    if (btnBgm) {
-      btnBgm.textContent = st.muted ? "BGM:OFF" : "BGM:ON";
-      btnBgm.classList.toggle("danger", !!st.muted);
-      btnBgm.classList.toggle("cyan-btn", !st.muted);
-    }
-
-    const trackEl = document.getElementById("topbar-track");
-    if (trackEl) {
-      const name = st.displayName || (window.GameMusic ? window.GameMusic.getDisplayTrackName() : "READY");
-      trackEl.textContent = st.muted ? ("♪ " + name + " [MUTE]") : ("♪ " + name);
-      trackEl.title = "Active 8-Bit Track: " + (st.currentFile || name) + (st.playing ? " (Playing)" : " (Click anywhere to start audio)");
-      trackEl.classList.toggle("is-playing", !!st.playing && !st.muted);
-      trackEl.classList.toggle("is-muted", !!st.muted);
-    }
-
     const pct = Math.round((st.volume != null ? st.volume : 0.56) * 100);
-    const rng = document.getElementById("rngTopBgmVol");
-    if (rng && String(rng.value) !== String(pct)) rng.value = pct;
-
-    const volLbl = document.getElementById("topbar-vol-lbl");
-    if (volLbl) volLbl.textContent = pct + "%";
-
-    // Keep FX Lab volume slider in sync if the drawer happens to be open
     const fxRng = document.getElementById("rngFxBgmVol");
     const fxLbl = document.getElementById("fxBgmVolLbl");
     if (fxRng && String(fxRng.value) !== String(pct)) fxRng.value = pct;
@@ -53,17 +32,8 @@
 
   window.syncTopbarAudio = syncTopbarAudio;
 
-  function syncSfxButton() {
-    const btnSfx = document.getElementById("btnSfx");
-    if (!btnSfx || !window.GameAudio) return;
-    const muted = window.GameAudio.getStatus().muted;
-    btnSfx.textContent = muted ? "SFX:OFF" : "SFX:ON";
-    btnSfx.classList.toggle("danger", muted);
-    btnSfx.classList.toggle("cyan-btn", !muted);
-  }
-
   function closeAllDrawers() {
-    ["drawer-deck", "drawer-fx", "drawer-save"].forEach(id => {
+    ["drawer-audio", "drawer-deck", "drawer-fx", "drawer-save"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.remove("open");
     });
@@ -91,44 +61,30 @@
     };
   }
 
-  const btnBgm = document.getElementById("btnBgm");
-  if (btnBgm) {
-    btnBgm.onclick = () => {
-      if (!window.GameMusic) return;
-      const muted = window.GameMusic.toggleMute();
-      if (!muted && window.state) window.GameMusic.syncToState(window.state);
-      syncTopbarAudio();
+  const btnAudio = document.getElementById("btnAudio");
+  if (btnAudio) {
+    btnAudio.onclick = () => {
+      if (window.AudioModal && typeof window.AudioModal.open === "function") {
+        window.AudioModal.open();
+      }
     };
   }
-
-  const rngTopVol = document.getElementById("rngTopBgmVol");
-  if (rngTopVol) {
-    rngTopVol.addEventListener("input", () => {
-      if (!window.GameMusic) return;
-      const pct = parseInt(rngTopVol.value, 10) || 0;
-      window.GameMusic.setVolume(pct / 100);
-      if (pct > 0 && window.GameMusic.getStatus().muted) {
-        window.GameMusic.setMuted(false);
+  const btnCloseAudio = document.getElementById("btnCloseAudio");
+  if (btnCloseAudio) {
+    btnCloseAudio.onclick = () => {
+      if (window.AudioModal && typeof window.AudioModal.close === "function") {
+        window.AudioModal.close();
+      } else {
+        const d = document.getElementById("drawer-audio");
+        if (d) d.classList.remove("open");
       }
-      syncTopbarAudio();
-    });
+    };
   }
 
   if (window.GameMusic && typeof window.GameMusic.onStatusChange === "function") {
     window.GameMusic.onStatusChange(syncTopbarAudio);
   }
   syncTopbarAudio();
-
-  const btnSfx = document.getElementById("btnSfx");
-  if (btnSfx) {
-    syncSfxButton();
-    btnSfx.onclick = () => {
-      if (!window.GameAudio) return;
-      const muted = window.GameAudio.toggleMute();
-      syncSfxButton();
-      if (!muted) window.GameAudio.playEvent("ui_select");
-    };
-  }
 
   const btnDeck = document.getElementById("btnDeck");
   if (btnDeck) {

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>NIGHT CITY SLAY</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon.png" />
+<link rel="apple-touch-icon" sizes="512x512" href="assets/icons/NCS%20Icon%20512x512.png" />
+<link rel="stylesheet" href="src/styles.css" />
+</head>
+<body class="crt">
+  <div class="topbar">
+    <div class="topbar-group">
+      <span class="brand">┌─NCS─┐</span>
+      <button id="btnView" class="primary">PIXEL 11 XL</button>
+      <button id="btnCrt">CRT:ON</button>
+      <button id="btnAudio" class="cyan-btn topbar-speaker-btn" title="Audio Settings (BGM, SFX & SAM Voice)">🔊</button>
+      <button id="btnDeck">DECK</button>
+      <button id="btnSave" class="cyan-btn">SAVE</button>
+      <button id="btnFxLab" class="primary">FX LAB</button>
+    </div>
+    <div class="topbar-group">
+      <span id="studio-live-pill" class="pill studio-pill hidden">STUDIO:LIVE</span>
+      <button id="btnGlitch" class="danger">GLITCH</button>
+      <button id="btnReset">RESET</button>
+    </div>
+  </div>
+
+  <div id="shell" class="shell pixel11xl">
+    <canvas id="canvas-shell-bg" class="shell-bg-canvas"></canvas>
+    <div id="hdr-box" class="ascii-box cyan hdr-box">
+      <div class="ascii-box-hdr">
+        <span id="hdr-ticker">╔═[SYS.OS]═╗</span>
+        <span id="hdr-pill" class="pill">ASSETS:LOADING</span>
+      </div>
+      <div class="canvas-slot header-slot dyn-banner-slot">
+        <canvas id="canvas-header" class="sprite-canvas"></canvas>
+      </div>
+      <div class="canvas-slot district-slot dyn-subbanner-slot">
+        <canvas id="canvas-district" class="sprite-canvas"></canvas>
+      </div>
+      <div id="run-strip" class="run-ascii-strip"></div>
+    </div>
+
+    <div id="view"></div>
+
+    <div id="belt-box" class="ascii-box">
+      <div class="ascii-box-hdr">
+        <span>╟─BELT [NON-DECK • TAP TO INSPECT]─╢</span>
+        <span id="belt-spin" class="pill">[|]</span>
+      </div>
+      <div id="belt" class="belt-grid"></div>
+    </div>
+
+    <div id="log-box" class="ascii-box">
+      <div class="ascii-box-hdr">
+        <span>╚═TELEMETRY═╝</span>
+        <span class="pill">LOG</span>
+      </div>
+      <div id="log" class="log"></div>
+    </div>
+  </div>
+
+  <div id="drawer-audio" class="drawer">
+    <div class="drawer-box">
+      <div class="ascii-box-hdr">
+        <span>AUDIO SETTINGS // BGM • SFX • SAM VOICE</span>
+        <button id="btnCloseAudio">X</button>
+      </div>
+      <div id="audio-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="drawer-deck" class="drawer">
+    <div class="drawer-box">
+      <div class="ascii-box-hdr">
+        <span>DECK (<span id="deck-cnt">0</span>)</span>
+        <button id="btnCloseDeck">X</button>
+      </div>
+      <div id="deck-grid" class="card-grid"></div>
+    </div>
+  </div>
+
+  <div id="drawer-fx" class="drawer">
+    <div class="drawer-box">
+      <div class="ascii-box-hdr">
+        <span>FX, 10-TRACK MUSIC &amp; PLAYTEST LAB</span>
+        <button id="btnCloseFx">X</button>
+      </div>
+      <div id="fx-lab-body"></div>
+    </div>
+  </div>
+
+  <div id="drawer-item" class="drawer">
+    <div class="drawer-box">
+      <div class="ascii-box-hdr">
+        <span id="drawer-item-title">BELT ITEM INSPECTION</span>
+        <button id="btnCloseItemModal">X</button>
+      </div>
+      <div id="item-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="drawer-save" class="drawer">
+    <div class="drawer-box">
+      <div class="ascii-box-hdr">
+        <span>LOCAL SAVE // LOAD &amp; BACKUP</span>
+        <button id="btnCloseSave">X</button>
+      </div>
+      <div id="save-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="drawer-char" class="drawer">
+    <div class="drawer-box char-cyber-modal">
+      <canvas id="canvas-char-bg" class="modal-bg-canvas"></canvas>
+      <div class="ascii-box-hdr">
+        <span id="drawer-char-title">V // CHARACTER &amp; PROGRESSION</span>
+        <button id="btnCloseCharModal">X</button>
+      </div>
+      <div id="char-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 1. Pure Data Catalogs (Zero Logic Drift) -->
+  <script src="data/sfx_catalog.js"></script>
+  <script src="data/cyberware_catalog.js"></script>
+  <script src="data/tarot_catalog.js"></script>
+  <script src="data/vehicles_catalog.js"></script>
+  <script src="data/weapons_catalog.js"></script>
+  <script src="data/game_catalog.js"></script>
+  <script src="data/enemies_roster.js"></script>
+  <script src="data/progression_data.js"></script>
+  <script src="data/status_effects.js"></script>
+  <script src="data/vfx_registry.js"></script>
+  <script src="data/map_locations.js"></script>
+  <script src="data/endings_catalog.js"></script>
+
+  <!-- 2. Audio, SAM Voice/Narration, Procedural + 10-Track Music, Progression, Combat Rules, Hub Services, Belt, AI & Engine -->
+  <script src="src/vendor/samjs.js"></script>
+  <script src="src/sam_voice.js"></script>
+  <script src="src/game_audio.js"></script>
+  <script src="src/music_proc.js"></script>
+  <script src="src/game_music.js"></script>
+  <script src="src/game_voice.js"></script>
+  <script src="src/audio_modal.js"></script>
+  <script src="src/progression.js"></script>
+  <script src="src/combat_rules.js"></script>
+  <script src="src/hub_services.js"></script>
+  <script src="src/belt_items.js"></script>
+  <script src="src/enemy_ai.js"></script>
+  <script src="src/engine.js"></script>
+  <script src="src/save_system.js"></script>
+
+  <!-- 3. Sprite Shaders, Action Overlays, Animation Choreography & Canvas -->
+  <script src="src/sprite_fx.js"></script>
+  <script src="src/cell_shaders.js"></script>
+  <script src="src/action_overlays.js"></script>
+  <script src="src/anim_patterns.js"></script>
+  <script src="src/title_screen.js"></script>
+  <script src="src/sprite_canvas.js"></script>
+  <script src="src/bg_engine.js"></script>
+  <script src="src/banner_renderer.js"></script>
+  <script src="src/board_map.js"></script>
+
+  <!-- 4. Modular Cyberware Screen, Hub/Battle Views, Split Modals, Renderer Boot & Topbar / FX Lab Controls -->
+  <script src="src/cyberware_screen.js"></script>
+  <script src="src/hub_views.js"></script>
+  <script src="src/render_views.js"></script>
+  <script src="src/item_modal.js"></script>
+  <script src="src/inspect_modal.js"></script>
+  <script src="src/char_modal.js"></script>
+  <script src="src/render.js"></script>
+  <script src="src/ending_anim_player.js"></script>
+  <script src="src/ending_screen.js"></script>
+  <script src="src/fx_lab.js"></script>
+  <script src="src/ui_controls.js"></script>
+</body>
+</html>
