@@ -63,7 +63,7 @@ window.FxLab = (function () {
 
     body.innerHTML =
       '<div style="font-size:9px;color:var(--muted);margin-bottom:6px;">' +
-        "Test all 9 curated tracks + 17 procedural banks, Interactive Hubs (118 Cyberware + 38 Tarot sprites), Machine Immunity, Quality-Scaled Sweep Cleave (ANM-069), Static Portrait Wear (ANM-057), Level-Up Pulse (ANM-071), and " + audioStatus.cueCount + " SFX cues." +
+        "Test all 9 curated tracks + 20 procedural banks, Interactive Hubs (118 Cyberware + 38 Tarot sprites), Machine Immunity, Quality-Scaled Sweep Cleave (ANM-069), Static Portrait Wear (ANM-057), Level-Up Pulse (ANM-071), and " + audioStatus.cueCount + " SFX cues." +
       "</div>" +
 
       // SECTION 1: 7-TRACK 8-BIT SOUNDTRACK DECK
@@ -263,6 +263,15 @@ window.FxLab = (function () {
         '<button data-ending-prev="the_world" class="primary">✦ XXI : THE WORLD (TRUE LOOP)</button>' +
         '<button id="btnFxUnlockAll5" class="cyan-btn">SIMULATE 5/5 CLEARED (UNLOCK WORLD)</button>' +
         '<button id="btnFxResetEndings" class="danger">RESET LOOP ARCHIVE (CYCLE 0)</button>' +
+      "</div>" +
+
+      // SECTION 11: 12 ANIMATED 80x86 SPLASH & SCENE BACKGROUNDS AUDITION
+      '<div class="fx-section-title">11. 12 ANIMATED 80x86 SPLASH &amp; DISTRICT BACKGROUNDS (5 FPS + SEAM GLITCH)</div>' +
+      '<div class="fx-btn-grid">' +
+        ((window.BgEngine && typeof window.BgEngine.listAnimatedScenes === "function")
+          ? window.BgEngine.listAnimatedScenes().map(sc => '<button data-bg-anim="' + sc.id + '" class="cyan-btn">🌆 ' + sc.label.toUpperCase() + "</button>").join("")
+          : "") +
+        '<button id="btnFxBgAnimAuto" class="primary">AUTO SCENE ROUTING</button>' +
       "</div>";
 
     bindEvents(body);
@@ -1261,6 +1270,29 @@ window.FxLab = (function () {
         if (window.EndingScreen) window.EndingScreen.openPreview(null, false);
       };
     }
+    body.querySelectorAll("[data-bg-anim]").forEach(btn => {
+      btn.onclick = () => {
+        const sid = btn.getAttribute("data-bg-anim");
+        if (window.BgEngine && typeof window.BgEngine.previewAnimatedScene === "function") {
+          const sc = window.BgEngine.previewAnimatedScene(sid);
+          if (sc && typeof logMsg === "function") logMsg(">> FX LAB: Animated BG -> [" + sc.label + "] (30fr @ 5fps + seam glitch)");
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+      };
+    });
+    const btnBgAuto = document.getElementById("btnFxBgAnimAuto");
+    if (btnBgAuto) {
+      btnBgAuto.onclick = () => {
+        if (window.BgEngine && typeof window.BgEngine.previewAnimatedScene === "function") {
+          window.BgEngine.previewAnimatedScene(null);
+          if (typeof logMsg === "function") logMsg(">> FX LAB: Animated BG restored to Auto District/Act Routing.");
+        }
+        closeDrawer();
+        if (window.renderApp) window.renderApp();
+      };
+    }
+
     const btnResetEnd = document.getElementById("btnFxResetEndings");
     if (btnResetEnd) {
       btnResetEnd.onclick = () => {

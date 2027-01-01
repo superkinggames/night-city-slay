@@ -103,7 +103,7 @@ window.MusicProc = (() => {
     }
   };
 
-  // Explicit Music-to-Drum Bank Pairing (covers all 17 Music & 16 Drum Banks in repo)
+  // Explicit Music-to-Drum Bank Pairing (covers all 20 Music & 19 Drum Banks in repo)
   const BANK_DRUM_MAP = {
     "cyberpunk_8bit.json":              "night_city_drums.json",
     "dance_industrial.json":            "dance_industrial_drums.json",
@@ -112,9 +112,12 @@ window.MusicProc = (() => {
     "dark_cyberpunk_nightlife.json":    "cyberpunk_nightlife_drums.json",
     "dark_cyberpunk_raid.json":         "dark_cyberpunk_raid_drums.json",
     "dark_cyberpunk_sludge_metal.json": "dark_cyberpunk_sludge_metal_drums.json",
+    "dark_cyberpunk_techno.json":       "dark_cyberpunk_techno_drums.json",
     "dark_dnb.json":                    "dark_dnb_drums.json",
     "dark_idm.json":                    "dark_idm_drums.json",
     "dark_lofi_hiphop.json":            "dark_lofi_hiphop_drums.json",
+    "darker_cyberpunk_ambient.json":    "darker_cyberpunk_ambient_drums.json",
+    "darker_cyberpunk_techno.json":     "darker_cyberpunk_techno_drums.json",
     "defeat_flatline.json":             "defeat_flatline_drums.json",
     "glitch_hop.json":                  "glitch_hop_drums.json",
     "industrial_metal.json":            "industrial_metal_drums.json",
@@ -124,107 +127,119 @@ window.MusicProc = (() => {
     "warez_demoscene_90s.json":         "warez_demoscene_drums.json"
   };
 
-  // Context-to-Bank Recipes (ALL 15 Music Banks & 14 Drum Banks actively routed)
+  // Context-to-Bank Recipes (ALL 20 Music Banks & 19 Drum Banks actively routed)
   const RECIPES = {
     board: {
-      musicFiles: ["dark_lofi_hiphop.json", "dark_cyberpunk_nightlife.json", "dark_ambient.json", "cyberpunk_8bit.json", "warez_demoscene_90s.json"],
-      drumFiles:  ["dark_lofi_hiphop_drums.json", "cyberpunk_nightlife_drums.json", "dark_ambient_drums.json", "night_city_drums.json", "warez_demoscene_drums.json"],
+      musicFiles: ["dark_lofi_hiphop.json", "dark_cyberpunk_nightlife.json", "dark_ambient.json", "darker_cyberpunk_ambient.json", "cyberpunk_8bit.json", "warez_demoscene_90s.json"],
+      drumFiles:  ["dark_lofi_hiphop_drums.json", "cyberpunk_nightlife_drums.json", "dark_ambient_drums.json", "darker_cyberpunk_ambient_drums.json", "night_city_drums.json", "warez_demoscene_drums.json"],
       kits:       ["kit_pacifica_lofi", "kit_afterlife_808bit", "kit_kabuki_synthwave"],
       bpmMin: 86, bpmMax: 108, keys: ["Cm", "Fm", "Am", "Dm"]
     },
     hub: {
-      musicFiles: ["dark_cyberpunk_nightlife.json", "dark_lofi_hiphop.json", "dark_ambient.json", "glitch_hop.json", "sleazy_club.json"],
-      drumFiles:  ["cyberpunk_nightlife_drums.json", "dark_lofi_hiphop_drums.json", "dark_ambient_drums.json", "glitch_hop_drums.json", "sleazy_club_drums.json"],
+      musicFiles: ["dark_cyberpunk_nightlife.json", "dark_lofi_hiphop.json", "dark_ambient.json", "darker_cyberpunk_ambient.json", "glitch_hop.json", "sleazy_club.json"],
+      drumFiles:  ["cyberpunk_nightlife_drums.json", "dark_lofi_hiphop_drums.json", "dark_ambient_drums.json", "darker_cyberpunk_ambient_drums.json", "glitch_hop_drums.json", "sleazy_club_drums.json"],
       kits:       ["kit_pacifica_lofi", "kit_afterlife_808bit", "kit_arasaka_clean"],
       bpmMin: 88, bpmMax: 106, keys: ["Cm", "Am", "Fm", "Gm"]
     },
+    act3_explore: {
+      musicFiles: ["darker_cyberpunk_ambient.json", "dark_ambient.json", "dark_cyberpunk_nightlife.json", "dark_cyberpunk_techno.json"],
+      drumFiles:  ["darker_cyberpunk_ambient_drums.json", "dark_ambient_drums.json", "cyberpunk_nightlife_drums.json", "dark_cyberpunk_techno_drums.json"],
+      kits:       ["kit_arasaka_clean", "kit_pacifica_lofi", "kit_afterlife_808bit"],
+      bpmMin: 82, bpmMax: 112, keys: ["Cm", "Bm", "Dm", "Fm"]
+    },
+    ending: {
+      musicFiles: ["darker_cyberpunk_ambient.json", "dark_ambient.json", "dark_lofi_hiphop.json"],
+      drumFiles:  ["darker_cyberpunk_ambient_drums.json", "dark_ambient_drums.json", "dark_lofi_hiphop_drums.json"],
+      kits:       ["kit_arasaka_clean", "kit_pacifica_lofi"],
+      bpmMin: 74, bpmMax: 96, keys: ["Cm", "Am", "Fm", "Bm"]
+    },
     combat: {
-      musicFiles: ["cyberpunk_8bit.json", "dark_cyberpunk_sludge_metal.json", "glitch_hop.json", "dark_club.json", "industrial_metal.json", "warez_demoscene_90s.json"],
-      drumFiles:  ["night_city_drums.json", "dark_cyberpunk_sludge_metal_drums.json", "glitch_hop_drums.json", "dark_club_drums.json", "warez_demoscene_drums.json"],
+      musicFiles: ["dark_cyberpunk_techno.json", "cyberpunk_8bit.json", "dark_cyberpunk_sludge_metal.json", "glitch_hop.json", "dark_club.json", "industrial_metal.json", "warez_demoscene_90s.json"],
+      drumFiles:  ["dark_cyberpunk_techno_drums.json", "night_city_drums.json", "dark_cyberpunk_sludge_metal_drums.json", "glitch_hop_drums.json", "dark_club_drums.json", "warez_demoscene_drums.json"],
       kits:       ["kit_kabuki_synthwave", "kit_genesis_punch", "kit_nes_2a03", "kit_afterlife_808bit"],
-      bpmMin: 122, bpmMax: 142, keys: ["Cm", "Dm", "Em", "Gm"]
+      bpmMin: 122, bpmMax: 144, keys: ["Cm", "Dm", "Em", "Gm"]
     },
     combat_maelstrom: {
-      musicFiles: ["dark_cyberpunk_sludge_metal.json", "industrial_metal.json", "dance_industrial.json", "dark_club.json"],
-      drumFiles:  ["dark_cyberpunk_sludge_metal_drums.json", "industrial_metal_drums.json", "dance_industrial_drums.json", "dark_club_drums.json"],
+      musicFiles: ["darker_cyberpunk_techno.json", "dark_cyberpunk_sludge_metal.json", "industrial_metal.json", "dance_industrial.json", "dark_club.json"],
+      drumFiles:  ["darker_cyberpunk_techno_drums.json", "dark_cyberpunk_sludge_metal_drums.json", "industrial_metal_drums.json", "dance_industrial_drums.json", "dark_club_drums.json"],
       kits:       ["kit_maelstrom_ind", "kit_genesis_punch"],
-      bpmMin: 130, bpmMax: 148, keys: ["Dm", "Em", "Cm"]
+      bpmMin: 132, bpmMax: 150, keys: ["Dm", "Em", "Cm"]
     },
     combat_tyger: {
-      musicFiles: ["dark_cyberpunk_nightlife.json", "dark_club.json", "sleazy_club.json", "cyberpunk_8bit.json", "warez_demoscene_90s.json"],
-      drumFiles:  ["cyberpunk_nightlife_drums.json", "dark_club_drums.json", "sleazy_club_drums.json", "night_city_drums.json", "warez_demoscene_drums.json"],
+      musicFiles: ["dark_cyberpunk_techno.json", "dark_cyberpunk_nightlife.json", "dark_club.json", "sleazy_club.json", "cyberpunk_8bit.json", "warez_demoscene_90s.json"],
+      drumFiles:  ["dark_cyberpunk_techno_drums.json", "cyberpunk_nightlife_drums.json", "dark_club_drums.json", "sleazy_club_drums.json", "night_city_drums.json", "warez_demoscene_drums.json"],
       kits:       ["kit_kabuki_synthwave", "kit_afterlife_808bit", "kit_genesis_punch"],
-      bpmMin: 124, bpmMax: 142, keys: ["Dm", "Em", "Fm", "Cm"]
+      bpmMin: 124, bpmMax: 144, keys: ["Dm", "Em", "Fm", "Cm"]
     },
     combat_japantown: {
-      musicFiles: ["dark_dnb.json", "cyberpunk_8bit.json", "dark_club.json", "sleazy_club.json"],
-      drumFiles:  ["dark_dnb_drums.json", "dark_club_drums.json", "sleazy_club_drums.json", "night_city_drums.json"],
+      musicFiles: ["dark_cyberpunk_techno.json", "dark_dnb.json", "cyberpunk_8bit.json", "dark_club.json", "sleazy_club.json"],
+      drumFiles:  ["dark_cyberpunk_techno_drums.json", "dark_dnb_drums.json", "dark_club_drums.json", "sleazy_club_drums.json", "night_city_drums.json"],
       kits:       ["kit_kabuki_synthwave", "kit_arasaka_clean", "kit_genesis_punch"],
       bpmMin: 136, bpmMax: 158, keys: ["Em", "Dm", "Cm", "Bm"]
     },
     combat_arasaka: {
-      musicFiles: ["dark_idm.json", "dark_dnb.json", "cyberpunk_8bit.json", "warez_demoscene_90s.json"],
-      drumFiles:  ["dark_idm_drums.json", "dark_dnb_drums.json", "night_city_drums.json", "warez_demoscene_drums.json"],
+      musicFiles: ["darker_cyberpunk_techno.json", "dark_idm.json", "dark_dnb.json", "cyberpunk_8bit.json", "warez_demoscene_90s.json"],
+      drumFiles:  ["darker_cyberpunk_techno_drums.json", "dark_idm_drums.json", "dark_dnb_drums.json", "night_city_drums.json", "warez_demoscene_drums.json"],
       kits:       ["kit_arasaka_clean", "kit_nes_2a03", "kit_genesis_punch"],
       bpmMin: 132, bpmMax: 156, keys: ["Bm", "Em", "Cm", "Dm"]
     },
     combat_voodoo: {
-      musicFiles: ["warez_demoscene_90s.json", "dark_idm.json", "glitch_hop.json", "dark_dnb.json"],
-      drumFiles:  ["warez_demoscene_drums.json", "dark_idm_drums.json", "glitch_hop_drums.json", "dark_dnb_drums.json"],
+      musicFiles: ["darker_cyberpunk_techno.json", "warez_demoscene_90s.json", "dark_idm.json", "glitch_hop.json", "dark_dnb.json"],
+      drumFiles:  ["darker_cyberpunk_techno_drums.json", "warez_demoscene_drums.json", "dark_idm_drums.json", "glitch_hop_drums.json", "dark_dnb_drums.json"],
       kits:       ["kit_arasaka_clean", "kit_nes_2a03", "kit_afterlife_808bit"],
       bpmMin: 128, bpmMax: 150, keys: ["Gm", "Fm", "Cm", "Dm"]
     },
     combat_wraiths: {
-      musicFiles: ["industrial_metal.json", "dance_industrial.json", "cyberpunk_8bit.json"],
-      drumFiles:  ["industrial_metal_drums.json", "dance_industrial_drums.json", "night_city_drums.json"],
+      musicFiles: ["industrial_metal.json", "dance_industrial.json", "dark_cyberpunk_sludge_metal.json", "cyberpunk_8bit.json"],
+      drumFiles:  ["industrial_metal_drums.json", "dance_industrial_drums.json", "dark_cyberpunk_sludge_metal_drums.json", "night_city_drums.json"],
       kits:       ["kit_maelstrom_ind", "kit_genesis_punch"],
       bpmMin: 128, bpmMax: 146, keys: ["Dm", "Em", "Am"]
     },
     combat_6th: {
-      musicFiles: ["dance_industrial.json", "cyberpunk_8bit.json", "glitch_hop.json"],
-      drumFiles:  ["dance_industrial_drums.json", "night_city_drums.json", "glitch_hop_drums.json"],
+      musicFiles: ["dark_cyberpunk_techno.json", "dance_industrial.json", "cyberpunk_8bit.json", "glitch_hop.json"],
+      drumFiles:  ["dark_cyberpunk_techno_drums.json", "dance_industrial_drums.json", "night_city_drums.json", "glitch_hop_drums.json"],
       kits:       ["kit_genesis_punch", "kit_kabuki_synthwave"],
-      bpmMin: 124, bpmMax: 140, keys: ["Em", "Dm", "Gm"]
+      bpmMin: 124, bpmMax: 142, keys: ["Em", "Dm", "Gm"]
     },
     combat_animals: {
-      musicFiles: ["dance_industrial.json", "industrial_metal.json", "dark_club.json"],
-      drumFiles:  ["dance_industrial_drums.json", "industrial_metal_drums.json", "dark_club_drums.json"],
+      musicFiles: ["dark_cyberpunk_techno.json", "dance_industrial.json", "industrial_metal.json", "dark_club.json"],
+      drumFiles:  ["dark_cyberpunk_techno_drums.json", "dance_industrial_drums.json", "industrial_metal_drums.json", "dark_club_drums.json"],
       kits:       ["kit_maelstrom_ind", "kit_afterlife_808bit"],
-      bpmMin: 128, bpmMax: 146, keys: ["Cm", "Dm", "Fm"]
+      bpmMin: 128, bpmMax: 148, keys: ["Cm", "Dm", "Fm"]
     },
     combat_valentinos: {
-      musicFiles: ["dark_cyberpunk_nightlife.json", "sleazy_club.json", "glitch_hop.json", "dark_club.json"],
-      drumFiles:  ["cyberpunk_nightlife_drums.json", "sleazy_club_drums.json", "glitch_hop_drums.json", "dark_club_drums.json"],
+      musicFiles: ["dark_cyberpunk_nightlife.json", "dark_cyberpunk_techno.json", "sleazy_club.json", "glitch_hop.json", "dark_club.json"],
+      drumFiles:  ["cyberpunk_nightlife_drums.json", "dark_cyberpunk_techno_drums.json", "sleazy_club_drums.json", "glitch_hop_drums.json", "dark_club_drums.json"],
       kits:       ["kit_afterlife_808bit", "kit_kabuki_synthwave"],
-      bpmMin: 118, bpmMax: 136, keys: ["Am", "Dm", "Em"]
+      bpmMin: 118, bpmMax: 138, keys: ["Am", "Dm", "Em"]
     },
     combat_kang_tao: {
-      musicFiles: ["dark_idm.json", "warez_demoscene_90s.json", "dark_dnb.json"],
-      drumFiles:  ["dark_idm_drums.json", "warez_demoscene_drums.json", "dark_dnb_drums.json"],
+      musicFiles: ["dark_cyberpunk_techno.json", "dark_idm.json", "warez_demoscene_90s.json", "dark_dnb.json"],
+      drumFiles:  ["dark_cyberpunk_techno_drums.json", "dark_idm_drums.json", "warez_demoscene_drums.json", "dark_dnb_drums.json"],
       kits:       ["kit_arasaka_clean", "kit_nes_2a03"],
       bpmMin: 134, bpmMax: 154, keys: ["Bm", "Cm", "Em"]
     },
     combat_ncpd: {
-      musicFiles: ["dark_dnb.json", "cyberpunk_8bit.json", "dance_industrial.json"],
-      drumFiles:  ["dark_dnb_drums.json", "night_city_drums.json", "dance_industrial_drums.json"],
+      musicFiles: ["dark_cyberpunk_techno.json", "dark_dnb.json", "cyberpunk_8bit.json", "dance_industrial.json"],
+      drumFiles:  ["dark_cyberpunk_techno_drums.json", "dark_dnb_drums.json", "night_city_drums.json", "dance_industrial_drums.json"],
       kits:       ["kit_genesis_punch", "kit_arasaka_clean"],
       bpmMin: 136, bpmMax: 156, keys: ["Cm", "Gm", "Dm"]
     },
     combat_barghest: {
-      musicFiles: ["dark_cyberpunk_raid.json", "dark_cyberpunk_sludge_metal.json", "industrial_metal.json", "dark_dnb.json", "dance_industrial.json"],
-      drumFiles:  ["dark_cyberpunk_raid_drums.json", "dark_cyberpunk_sludge_metal_drums.json", "industrial_metal_drums.json", "dark_dnb_drums.json", "dance_industrial_drums.json"],
+      musicFiles: ["darker_cyberpunk_techno.json", "dark_cyberpunk_raid.json", "dark_cyberpunk_sludge_metal.json", "industrial_metal.json", "dark_dnb.json", "dance_industrial.json"],
+      drumFiles:  ["darker_cyberpunk_techno_drums.json", "dark_cyberpunk_raid_drums.json", "dark_cyberpunk_sludge_metal_drums.json", "industrial_metal_drums.json", "dark_dnb_drums.json", "dance_industrial_drums.json"],
       kits:       ["kit_maelstrom_ind", "kit_genesis_punch"],
       bpmMin: 138, bpmMax: 158, keys: ["Dm", "Bm", "Cm"]
     },
     act3_raid: {
-      musicFiles: ["dark_cyberpunk_raid.json", "industrial_metal.json", "dark_dnb.json", "nes_boss_rpg.json"],
-      drumFiles:  ["dark_cyberpunk_raid_drums.json", "industrial_metal_drums.json", "dark_dnb_drums.json"],
+      musicFiles: ["darker_cyberpunk_techno.json", "dark_cyberpunk_raid.json", "dark_cyberpunk_techno.json", "industrial_metal.json", "dark_dnb.json", "nes_boss_rpg.json"],
+      drumFiles:  ["darker_cyberpunk_techno_drums.json", "dark_cyberpunk_raid_drums.json", "dark_cyberpunk_techno_drums.json", "industrial_metal_drums.json", "dark_dnb_drums.json"],
       kits:       ["kit_maelstrom_ind", "kit_arasaka_clean", "kit_genesis_punch"],
-      bpmMin: 140, bpmMax: 160, keys: ["Dm", "Em", "Cm", "Bm"]
+      bpmMin: 140, bpmMax: 162, keys: ["Dm", "Em", "Cm", "Bm"]
     },
     boss: {
-      musicFiles: ["dark_cyberpunk_raid.json", "dark_cyberpunk_sludge_metal.json", "nes_boss_rpg.json", "industrial_metal.json", "dark_dnb.json", "dance_industrial.json", "warez_demoscene_90s.json"],
-      drumFiles:  ["dark_cyberpunk_raid_drums.json", "dark_cyberpunk_sludge_metal_drums.json", "industrial_metal_drums.json", "dance_industrial_drums.json", "dark_dnb_drums.json", "warez_demoscene_drums.json", "night_city_drums.json"],
+      musicFiles: ["darker_cyberpunk_techno.json", "dark_cyberpunk_raid.json", "dark_cyberpunk_sludge_metal.json", "dark_cyberpunk_techno.json", "nes_boss_rpg.json", "industrial_metal.json", "dark_dnb.json", "dance_industrial.json", "warez_demoscene_90s.json"],
+      drumFiles:  ["darker_cyberpunk_techno_drums.json", "dark_cyberpunk_raid_drums.json", "dark_cyberpunk_sludge_metal_drums.json", "dark_cyberpunk_techno_drums.json", "industrial_metal_drums.json", "dance_industrial_drums.json", "dark_dnb_drums.json", "warez_demoscene_drums.json", "night_city_drums.json"],
       kits:       ["kit_maelstrom_ind", "kit_genesis_punch", "kit_nes_2a03"],
       bpmMin: 140, bpmMax: 162, keys: ["Em", "Dm", "Cm", "Bm"]
     },
@@ -235,8 +250,8 @@ window.MusicProc = (() => {
       bpmMin: 126, bpmMax: 142, keys: ["Em", "Am", "Cm", "Dm"]
     },
     flatline: {
-      musicFiles: ["defeat_flatline.json", "dark_ambient.json"],
-      drumFiles:  ["defeat_flatline_drums.json", "dark_ambient_drums.json"],
+      musicFiles: ["defeat_flatline.json", "darker_cyberpunk_ambient.json", "dark_ambient.json"],
+      drumFiles:  ["defeat_flatline_drums.json", "darker_cyberpunk_ambient_drums.json", "dark_ambient_drums.json"],
       kits:       ["kit_pacifica_lofi", "kit_arasaka_clean"],
       bpmMin: 74, bpmMax: 92, keys: ["Cm", "Fm", "Am"]
     }
@@ -673,23 +688,26 @@ window.MusicProc = (() => {
 
   function listGenreFiles() {
     return [
-      { label: "Cyberpunk 8-Bit",   file: "cyberpunk_8bit.json" },
-      { label: "Dark Cyberpunk Raid", file: "dark_cyberpunk_raid.json" },
+      { label: "Cyberpunk 8-Bit",          file: "cyberpunk_8bit.json" },
+      { label: "Dark Cyberpunk Raid",      file: "dark_cyberpunk_raid.json" },
+      { label: "Dark Cyberpunk Techno",    file: "dark_cyberpunk_techno.json" },
+      { label: "Darker Cyberpunk Techno",  file: "darker_cyberpunk_techno.json" },
       { label: "Dark Cyberpunk Nightlife", file: "dark_cyberpunk_nightlife.json" },
-      { label: "Dark Cyberpunk Sludge", file: "dark_cyberpunk_sludge_metal.json" },
-      { label: "Dark Club",         file: "dark_club.json" },
-      { label: "Sleazy Club",       file: "sleazy_club.json" },
-      { label: "Industrial Metal",  file: "industrial_metal.json" },
-      { label: "Dance Industrial",  file: "dance_industrial.json" },
-      { label: "Dark DnB",          file: "dark_dnb.json" },
-      { label: "Dark IDM",          file: "dark_idm.json" },
-      { label: "Glitch Hop",        file: "glitch_hop.json" },
-      { label: "Dark Lo-Fi",        file: "dark_lofi_hiphop.json" },
-      { label: "Dark Ambient",      file: "dark_ambient.json" },
-      { label: "NES Boss RPG",      file: "nes_boss_rpg.json" },
-      { label: "Warez Demoscene",   file: "warez_demoscene_90s.json" },
-      { label: "Victory Fanfare",   file: "victory_fanfare.json" },
-      { label: "Defeat Flatline",   file: "defeat_flatline.json" }
+      { label: "Dark Cyberpunk Sludge",    file: "dark_cyberpunk_sludge_metal.json" },
+      { label: "Darker Cyberpunk Ambient", file: "darker_cyberpunk_ambient.json" },
+      { label: "Dark Club",                file: "dark_club.json" },
+      { label: "Sleazy Club",              file: "sleazy_club.json" },
+      { label: "Industrial Metal",         file: "industrial_metal.json" },
+      { label: "Dance Industrial",         file: "dance_industrial.json" },
+      { label: "Dark DnB",                 file: "dark_dnb.json" },
+      { label: "Dark IDM",                 file: "dark_idm.json" },
+      { label: "Glitch Hop",               file: "glitch_hop.json" },
+      { label: "Dark Lo-Fi",               file: "dark_lofi_hiphop.json" },
+      { label: "Dark Ambient",             file: "dark_ambient.json" },
+      { label: "NES Boss RPG",             file: "nes_boss_rpg.json" },
+      { label: "Warez Demoscene",          file: "warez_demoscene_90s.json" },
+      { label: "Victory Fanfare",          file: "victory_fanfare.json" },
+      { label: "Defeat Flatline",          file: "defeat_flatline.json" }
     ];
   }
 

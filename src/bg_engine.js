@@ -1,10 +1,16 @@
 // ============================================================================
 // NIGHT CITY SLAY // DYNAMIC ASCII BACKGROUND ENGINE (src/bg_engine.js)
 // Implements CP - MDS Core Mechanics, ASCII Styles, ANM-078 & ANM-079:
-//   - Pools from data/manifest.json ("backgrounds": standard/hacker/glitch/headers)
+//   - Pools from data/manifest.json ("backgrounds": standard/hacker/glitch/
+//     headers + 12 30-frame 80x86 animatedScenes in assets/splash/)
+//   - Animated 30-Frame 80x86 Scene Player:
+//       * Streams & offscreen-rasterizes frames in 6-wide parallel batches
+//       * Plays at cinematic 5 fps with a heavy cyberpunk glitch mask on the
+//         last 4 frames (f27-f30) + wrap-in snap to seamlessly hide the loop
 //   - Screen Routing:
-//       SPLASH / TITLE  -> Random ANY pool (rerolled on each load/reboot)
-//       BOARD / HUB     -> Random STANDARD only (no glitch, no hacker)
+//       SPLASH / TITLE  -> Random Animated 80x86 Splash Scene (rerolled on reboot)
+//       ACT_SPLASH      -> Act-matched Animated 80x86 Scene (Act 1/2/3)
+//       BOARD / HUB     -> District-matched Animated 80x86 Scene (fallback: standard)
 //       BATTLE          -> Random HACKER scrolling bottom-to-top (croppable);
 //                          Quick Hack triggers +3..5 lines/tick surge (ANM-078);
 //                          V taking damage triggers random GLITCH flash (ANM-079)
@@ -14,12 +20,40 @@
 //   - Header Textures: Serves 80x14 uploaded header backgrounds to BannerRenderer
 // ============================================================================
 window.BgEngine = (function () {
+  const ANIM_W = 360;
+  const ANIM_H = 620; // Crisp 80x86 half-block portrait aspect ratio
+  const DEFAULT_ANIM_FPS = 5;
+
+  // Built-in fallback registry mirroring data/manifest.json backgrounds.animatedScenes
+  const FALLBACK_ANIM_SCENES = [
+    { id: "city",            label: "Night City Skyline",  dir: "splash/city",            prefix: "city_01",           count: 30, fps: 5, splash: true,  acts: [1, 2], districts: ["City Center", "Heywood", "Watson"] },
+    { id: "sword",           label: "V Katana Silhouette", dir: "splash/sword",           prefix: "v_sword",           count: 30, fps: 5, splash: true,  acts: [1],    districts: ["Watson"] },
+    { id: "watsonnight",     label: "Watson Night",        dir: "splash/watsonnight",     prefix: "watson_night",      count: 30, fps: 5, splash: true,  acts: [1],    districts: ["Watson"] },
+    { id: "konpekiplaza",    label: "Konpeki Plaza",       dir: "splash/konpekiplaza",    prefix: "konpeki_plaza",     count: 30, fps: 5, splash: true,  acts: [1],    districts: ["Watson"] },
+    { id: "japantown",       label: "Japantown Neon",      dir: "splash/japantown",       prefix: "japantown_01",      count: 30, fps: 5, splash: true,  acts: [1, 2], districts: ["Westbrook", "Japantown"] },
+    { id: "badlands",        label: "Badlands Horizon",    dir: "splash/badlands",        prefix: "badlands",          count: 30, fps: 5, splash: true,  acts: [2],    districts: ["Badlands"] },
+    { id: "badlandscamp",    label: "Aldecaldos Camp",     dir: "splash/badlandscamp",    prefix: "aldecado_camp",     count: 30, fps: 5, splash: false, acts: [2],    districts: ["Badlands"] },
+    { id: "westbrookday",    label: "Westbrook Day",       dir: "splash/westbrookday",    prefix: "westbrook_day",     count: 30, fps: 5, splash: false, acts: [2],    districts: ["Westbrook"] },
+    { id: "santodomingoday", label: "Santo Domingo Day",   dir: "splash/santodomingoday", prefix: "santo_domingo_day", count: 30, fps: 5, splash: false, acts: [2],    districts: ["Santo Domingo", "Heywood", "Pacifica"] },
+    { id: "dogtowngate",     label: "Dogtown Gate",        dir: "splash/dogtowngate",     prefix: "dogtown_gate",      count: 30, fps: 5, splash: true,  acts: [3],    districts: ["Dogtown", "Pacifica"] },
+    { id: "dogtownnight",    label: "Dogtown at Night",    dir: "splash/dogtownnight",    prefix: "dogtown_at_night",  count: 30, fps: 5, splash: true,  acts: [3],    districts: ["Dogtown"] },
+    { id: "arasakatowerday", label: "Arasaka Tower",       dir: "splash/arasakatowerday", prefix: "arasaka_tower_day", count: 30, fps: 5, splash: true,  acts: [3],    districts: ["Corpo Plaza", "City Center"] }
+  ];
+
+  // Offscreen raster cache for animated 30-frame 80x86 sequences
+  const animSeqCache = {}; // sceneId -> { frames: [HTMLCanvasElement|null], loaded: 0, total: 30, loading: false }
+
   const state = {
     lastPhase: null,
+    lastSceneKey: null,
     activePath: null,
-    activeKind: "standard", // "standard" | "hacker" | "glitch"
+    activeKind: "standard", // "standard" | "hacker" | "glitch" | "anim"
+    activeAnimScene: null,
+    activeAnimStartMs: 0,
     splashPath: null,
-    splashKind: "standard",
+    splashKind: "anim",
+    splashAnimScene: null,
+    forcedAnimSceneId: null,
     headerTopPath: null,
     headerSubPath: null,
     charGlitchPath: null,
@@ -38,6 +72,12 @@ window.BgEngine = (function () {
     tickCount: 0
   };
 
+  function hash2(x, y, s) {
+    let n = (x * 374761393 + y * 668265263 + s * 1442695041) | 0;
+    n = (n ^ (n >> 13)) * 1274126177;
+    return ((n ^ (n >> 16)) >>> 0) % 1000;
+  }
+
   function getPools() {
     const m = window.RenderAssets && window.RenderAssets.getManifest ? window.RenderAssets.getManifest() : (window.NCS_MANIFEST || {});
     const b = (m && m.backgrounds) || {};
@@ -45,7 +85,10 @@ window.BgEngine = (function () {
       standard: Array.isArray(b.standard) ? b.standard : [],
       hacker: Array.isArray(b.hacker) ? b.hacker : [],
       glitch: Array.isArray(b.glitch) ? b.glitch : [],
-      headers: Array.isArray(b.headers) ? b.headers : []
+      headers: Array.isArray(b.headers) ? b.headers : [],
+      animatedScenes: (Array.isArray(b.animatedScenes) && b.animatedScenes.length)
+        ? b.animatedScenes
+        : FALLBACK_ANIM_SCENES
     };
   }
 
@@ -81,6 +124,283 @@ window.BgEngine = (function () {
     return null;
   }
 
+  // --------------------------------------------------------------------------
+  // 30-FRAME 80x86 ANIMATED SCENE LOADER & RASTERIZER (5 FPS + SEAM GLITCH)
+  // --------------------------------------------------------------------------
+  function buildScenePaths(scene) {
+    const count = (scene && scene.count) || 30;
+    const out = [];
+    for (let i = 1; i <= count; i++) {
+      const num = i < 10 ? ("0" + i) : String(i);
+      out.push(scene.dir + "/" + scene.prefix + "_f" + num + "_80x86.json");
+    }
+    return out;
+  }
+
+  function rasterizeGridToOffscreen(grid) {
+    const rowsArr = unwrapRows(grid);
+    if (!rowsArr || !rowsArr.length) return null;
+    const rows = rowsArr.length;
+    const cols = Array.isArray(rowsArr[0]) ? rowsArr[0].length : 80;
+    const off = document.createElement("canvas");
+    off.width = ANIM_W;
+    off.height = ANIM_H;
+    const ctx = off.getContext("2d");
+    if (!ctx) return null;
+
+    ctx.fillStyle = "#04060c";
+    ctx.fillRect(0, 0, ANIM_W, ANIM_H);
+
+    const cellW = ANIM_W / Math.max(1, cols);
+    const cellH = ANIM_H / Math.max(1, rows);
+    const halfH = cellH * 0.5;
+    const ceilW = Math.ceil(cellW);
+    const ceilH = Math.ceil(cellH);
+    const ceilHalf = Math.ceil(halfH);
+
+    for (let r = 0; r < rows; r++) {
+      const row = rowsArr[r];
+      if (!Array.isArray(row)) continue;
+      const y = r * cellH;
+      for (let c = 0; c < cols; c++) {
+        const cell = row[c];
+        if (!cell) continue;
+        const x = c * cellW;
+        const ch = cell.ch || " ";
+        const fg = cell.fg || null;
+        const bg = cell.bg || null;
+        if (ch === "▀") {
+          if (fg && fg !== "transparent") { ctx.fillStyle = fg; ctx.fillRect(x, y, ceilW, ceilHalf); }
+          if (bg && bg !== "transparent") { ctx.fillStyle = bg; ctx.fillRect(x, y + halfH, ceilW, ceilHalf); }
+        } else if (ch === "▄") {
+          if (bg && bg !== "transparent") { ctx.fillStyle = bg; ctx.fillRect(x, y, ceilW, ceilHalf); }
+          if (fg && fg !== "transparent") { ctx.fillStyle = fg; ctx.fillRect(x, y + halfH, ceilW, ceilHalf); }
+        } else if (ch === "█") {
+          if (fg && fg !== "transparent") { ctx.fillStyle = fg; ctx.fillRect(x, y, ceilW, ceilH); }
+        } else if (ch === " ") {
+          if (bg && bg !== "transparent") { ctx.fillStyle = bg; ctx.fillRect(x, y, ceilW, ceilH); }
+        } else {
+          if (bg && bg !== "transparent") { ctx.fillStyle = bg; ctx.fillRect(x, y, ceilW, ceilH); }
+          if (fg && fg !== "transparent") { ctx.fillStyle = fg; ctx.fillRect(x, y, ceilW, ceilH); }
+        }
+      }
+    }
+    return off;
+  }
+
+  async function fetchAndRasterSceneFrame(assetPath) {
+    try {
+      let raw = null;
+      if (window.RenderAssets && typeof window.RenderAssets.fetchAsset === "function") {
+        raw = await window.RenderAssets.fetchAsset(assetPath);
+      } else {
+        const enc = assetPath.split("/").map(encodeURIComponent).join("/");
+        const res = await fetch("./assets/" + enc);
+        if (res.ok) raw = await res.text();
+      }
+      if (!raw) return null;
+      let grid = null;
+      if (window.SpriteCanvas && typeof window.SpriteCanvas.parseHtmlToGrid === "function") {
+        grid = window.SpriteCanvas.parseHtmlToGrid(raw, "");
+      } else {
+        grid = JSON.parse(raw);
+      }
+      return rasterizeGridToOffscreen(grid);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function preloadAnimScene(scene) {
+    if (!scene || !scene.id) return null;
+    if (animSeqCache[scene.id]) return animSeqCache[scene.id];
+
+    const paths = buildScenePaths(scene);
+    const entry = {
+      id: scene.id,
+      paths: paths,
+      frames: new Array(paths.length).fill(null),
+      loaded: 0,
+      total: paths.length,
+      loading: true
+    };
+    animSeqCache[scene.id] = entry;
+
+    const concurrency = 6;
+    let cursor = 0;
+    async function worker() {
+      while (cursor < paths.length) {
+        const idx = cursor++;
+        const cv = await fetchAndRasterSceneFrame(paths[idx]);
+        if (cv) {
+          entry.frames[idx] = cv;
+          entry.loaded++;
+        }
+      }
+    }
+    Promise.all(Array.from({ length: Math.min(concurrency, paths.length) }, worker)).then(() => {
+      entry.loading = false;
+    });
+    return entry;
+  }
+
+  function resolveAnimFrame(scene, startMs, nowMs) {
+    if (!scene || !scene.id) return { canvas: null, seamGlitch: 0 };
+    const entry = animSeqCache[scene.id] || preloadAnimScene(scene);
+    if (!entry || entry.loaded === 0) return { canvas: null, seamGlitch: 0 };
+
+    const fps = scene.fps || DEFAULT_ANIM_FPS;
+    const total = entry.total || 30;
+    const elapsedFrames = Math.max(0, Math.floor(((nowMs - startMs) * fps) / 1000));
+    const idx = elapsedFrames % total;
+    const loopCount = Math.floor(elapsedFrames / total);
+
+    // Heavy glitch mask on the last 4 frames (f27..f30) + wrap-in snap to hide loop point
+    let seamGlitch = 0;
+    const distFromEnd = (total - 1) - idx;
+    if (distFromEnd === 0) seamGlitch = 1.00;
+    else if (distFromEnd === 1) seamGlitch = 0.84;
+    else if (distFromEnd === 2) seamGlitch = 0.56;
+    else if (distFromEnd === 3) seamGlitch = 0.30;
+    else if (loopCount > 0 && idx === 0) seamGlitch = 0.58;
+    else if (loopCount > 0 && idx === 1) seamGlitch = 0.22;
+
+    let cv = entry.frames[idx];
+    if (!cv) {
+      for (let d = 1; d < total; d++) {
+        const b = (idx - d + total) % total;
+        if (entry.frames[b]) { cv = entry.frames[b]; break; }
+        const f = (idx + d) % total;
+        if (entry.frames[f]) { cv = entry.frames[f]; break; }
+      }
+    }
+    return { canvas: cv, seamGlitch: seamGlitch };
+  }
+
+  function drawCoverCanvas(ctx, srcCanvas, dstW, dstH) {
+    const sw = srcCanvas.width;
+    const sh = srcCanvas.height;
+    const srcRatio = sw / Math.max(1, sh);
+    const dstRatio = dstW / Math.max(1, dstH);
+    let sx = 0, sy = 0, cw = sw, ch = sh;
+    if (srcRatio > dstRatio) {
+      cw = sh * dstRatio;
+      sx = (sw - cw) * 0.5;
+    } else {
+      ch = sw / dstRatio;
+      sy = (sh - ch) * 0.5;
+    }
+    ctx.drawImage(srcCanvas, sx, sy, cw, ch, 0, 0, dstW, dstH);
+  }
+
+  // Heavy cyberpunk loop-seam glitch mask applied over animated 80x86 backgrounds
+  function applyAnimLoopGlitch(canvas, ctx, nowMs, seamBoost, ambientLvl) {
+    const W = canvas.width;
+    const H = canvas.height;
+    const boost = Math.max(0, Math.min(1, seamBoost || 0));
+    const amb = ambientLvl || 0;
+    if (boost <= 0.02 && amb <= 0) return;
+
+    const frame = Math.floor(nowMs / (boost > 0.25 ? 45 : 110));
+    const inAmbientPulse = amb > 0 && ((nowMs * 0.0018) % 1) < (0.14 * amb);
+    const power = Math.max(boost, inAmbientPulse ? (0.28 * amb) : 0);
+    if (power <= 0.02) return;
+
+    ctx.save();
+
+    // 1. Horizontal slice tears + chromatic ribbons
+    const tearCount = Math.round(2 + power * 12);
+    const maxShift = Math.round(5 + power * 30);
+    for (let i = 0; i < tearCount; i++) {
+      const h1 = hash2(i + 13, frame, 41);
+      const h2 = hash2(i + 37, frame, 83);
+      const sy = Math.floor((h1 / 1000) * Math.max(1, H - 18));
+      const sh = Math.max(3, Math.min(30, 4 + (h2 % (8 + Math.round(power * 20)))));
+      const dx = Math.round(((h2 / 1000) * 2 - 1) * maxShift);
+      if (dx !== 0) {
+        try { ctx.drawImage(canvas, 0, sy, W, sh, dx, sy, W, sh); } catch (_) {}
+      }
+      ctx.fillStyle = (i % 3 === 0) ? "#ff0055" : (i % 3 === 1 ? "#00f0ff" : "#fcee0a");
+      ctx.globalAlpha = 0.08 + power * 0.22;
+      ctx.fillRect(0, sy, W, Math.max(2, Math.floor(sh * 0.38)));
+    }
+
+    // 2. Seam corruption blocks when masking f27..f30 loop restart
+    if (power >= 0.45) {
+      const blkCount = Math.round(4 + power * 14);
+      for (let b = 0; b < blkCount; b++) {
+        const bx = Math.floor((hash2(b + 7, frame, 127) / 1000) * Math.max(1, W - 36));
+        const by = Math.floor((hash2(b + 23, frame, 211) / 1000) * Math.max(1, H - 16));
+        const bw = 20 + (hash2(b, frame, 263) % 76);
+        const bh = 4 + (hash2(b, frame, 293) % 14);
+        ctx.fillStyle = (b % 3 === 0) ? "#04060c" : (b % 3 === 1 ? "#ff0055" : "#00f0ff");
+        ctx.globalAlpha = 0.18 + power * 0.30;
+        ctx.fillRect(bx, by, bw, bh);
+      }
+    }
+
+    // 3. Scattered cyberpunk glitch glyphs
+    const glyphCount = Math.round(3 + power * 20);
+    const glyphs = ["░", "▒", "▓", "█", "§", "Ø", "╳", "╬", "◈"];
+    ctx.font = '900 10px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.textBaseline = "top";
+    ctx.textAlign = "left";
+    for (let g = 0; g < glyphCount; g++) {
+      const gx = Math.floor((hash2(g, frame, 97) / 1000) * Math.max(1, W - 12));
+      const gy = Math.floor((hash2(g, frame, 151) / 1000) * Math.max(1, H - 12));
+      ctx.fillStyle = (g % 2 === 0) ? "#00f0ff" : "#ff0055";
+      ctx.globalAlpha = 0.25 + power * 0.45;
+      ctx.fillText(glyphs[(g + frame) % glyphs.length], gx, gy);
+    }
+
+    // 4. Brief static flash at peak seam wrap (f30)
+    if (power > 0.72 && frame % 2 === 0) {
+      ctx.fillStyle = "#ffffff";
+      ctx.globalAlpha = (power - 0.60) * 0.20;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.restore();
+  }
+
+  function pickAnimSceneForContext(gameState, phase) {
+    const pools = getPools();
+    const scenes = pools.animatedScenes;
+    if (!scenes || !scenes.length) return null;
+
+    if (state.forcedAnimSceneId) {
+      const forced = scenes.find(s => s.id === state.forcedAnimSceneId);
+      if (forced) return forced;
+    }
+
+    if (phase === "SPLASH" || phase === "TITLE") {
+      if (!state.splashAnimScene) {
+        const splashPool = scenes.filter(s => s.splash);
+        state.splashAnimScene = pickRandom(splashPool.length ? splashPool : scenes, null);
+      }
+      return state.splashAnimScene;
+    }
+
+    if (phase === "ACT_SPLASH") {
+      const actNum = Math.max(1, Math.min(3, Number((gameState && (gameState.actSplashNum || gameState.act)) || 1)));
+      const actPool = scenes.filter(s => Array.isArray(s.acts) && s.acts.includes(actNum));
+      return pickRandom(actPool.length ? actPool : scenes, state.activeAnimScene);
+    }
+
+    if (phase === "BOARD" || phase === "HUB") {
+      const dist = String((gameState && gameState.district) || "Watson").toLowerCase();
+      const actNum = Math.max(1, Math.min(3, Number((gameState && gameState.act) || 1)));
+      const distMatches = scenes.filter(s =>
+        Array.isArray(s.districts) && s.districts.some(d => d.toLowerCase() === dist)
+      );
+      if (distMatches.length) return pickRandom(distMatches, state.activeAnimScene);
+      const actMatches = scenes.filter(s => Array.isArray(s.acts) && s.acts.includes(actNum));
+      return pickRandom(actMatches.length ? actMatches : scenes, state.activeAnimScene);
+    }
+
+    return null;
+  }
+
   function rollHeaderTextures() {
     const pools = getPools();
     if (!pools.headers.length) return;
@@ -95,7 +415,14 @@ window.BgEngine = (function () {
     const all = pools.standard.concat(pools.hacker, pools.glitch);
     state.splashPath = pickRandom(all, state.splashPath);
     state.splashKind = classifyPath(state.splashPath);
+
+    const splashPool = pools.animatedScenes.filter(s => s.splash);
+    state.splashAnimScene = pickRandom(splashPool.length ? splashPool : pools.animatedScenes, state.splashAnimScene);
+    if (state.splashAnimScene) preloadAnimScene(state.splashAnimScene);
+
+    state.forcedAnimSceneId = null;
     state.lastPhase = null;
+    state.lastSceneKey = null;
     state.mikoshiForPath = null;
     state.damageGlitchUntil = 0;
     state.hackSurgeUntil = 0;
@@ -106,7 +433,13 @@ window.BgEngine = (function () {
   function syncPhase(gameState) {
     if (!gameState) return;
     const phase = gameState.phase || "SPLASH";
-    if (phase === state.lastPhase && state.activePath) return;
+    const actTag = (phase === "ACT_SPLASH")
+      ? String(gameState.actSplashNum || gameState.act || 1)
+      : String(gameState.act || 1);
+    const distTag = String(gameState.district || "Watson");
+    const sceneKey = phase + "|" + actTag + "|" + ((phase === "BOARD" || phase === "HUB") ? distTag : "") + "|" + (state.forcedAnimSceneId || "");
+
+    if (sceneKey === state.lastSceneKey && (state.activePath || state.activeAnimScene)) return;
 
     const pools = getPools();
     if (!state.headerTopPath || phase === "BOARD" || phase === "BATTLE" || phase === "HUB") {
@@ -114,37 +447,98 @@ window.BgEngine = (function () {
     }
 
     if (phase === "SPLASH" || phase === "TITLE") {
-      // Random from ANY pool rolled once per load/reboot (kept coherent across SPLASH -> TITLE, rerolled on reboot)
-      if (!state.splashPath) {
-        const all = pools.standard.concat(pools.hacker, pools.glitch);
-        state.splashPath = pickRandom(all, null);
-        state.splashKind = classifyPath(state.splashPath);
+      // Animated 80x86 Night City / V scene (coherent across SPLASH -> TITLE, rerolled on reboot)
+      const scene = pickAnimSceneForContext(gameState, phase);
+      if (scene) {
+        state.activeAnimScene = scene;
+        state.activeAnimStartMs = performance.now();
+        state.activeKind = "anim";
+        preloadAnimScene(scene);
+      } else {
+        if (!state.splashPath) {
+          const all = pools.standard.concat(pools.hacker, pools.glitch);
+          state.splashPath = pickRandom(all, null);
+          state.splashKind = classifyPath(state.splashPath);
+        }
+        state.activeAnimScene = null;
+        state.activePath = state.splashPath;
+        state.activeKind = state.splashKind;
       }
-      state.activePath = state.splashPath;
-      state.activeKind = state.splashKind;
+      // Keep static fallback warmed while Frame 1 streams in
+      if (!state.splashPath && pools.standard.length) {
+        state.splashPath = pickRandom(pools.standard, null);
+        requestAsset(state.splashPath);
+      }
+    } else if (phase === "ACT_SPLASH") {
+      const scene = pickAnimSceneForContext(gameState, phase);
+      if (scene) {
+        state.activeAnimScene = scene;
+        state.activeAnimStartMs = performance.now();
+        state.activeKind = "anim";
+        preloadAnimScene(scene);
+      } else {
+        state.activeAnimScene = null;
+        state.activePath = pickRandom(pools.standard, state.activePath);
+        state.activeKind = "standard";
+      }
     } else if (phase === "BOARD" || phase === "HUB") {
-      // Strict: Standard / Ambient ONLY (never glitch or hacker)
+      // District-matched Animated 80x86 Scene (cleanly falls back to Standard static while streaming)
+      const scene = pickAnimSceneForContext(gameState, phase);
       state.activePath = pickRandom(pools.standard, state.activePath);
-      state.activeKind = "standard";
+      if (scene) {
+        state.activeAnimScene = scene;
+        state.activeAnimStartMs = performance.now();
+        state.activeKind = "anim";
+        preloadAnimScene(scene);
+      } else {
+        state.activeAnimScene = null;
+        state.activeKind = "standard";
+      }
     } else if (phase === "BATTLE" || phase === "VICTORY_SCREEN") {
       // Random Hacker background scrolling bottom-to-top
+      state.activeAnimScene = null;
       state.activePath = pickRandom(pools.hacker, state.activePath);
       state.activeKind = "hacker";
     } else if (phase === "FLATLINE") {
       // Random Glitch background
+      state.activeAnimScene = null;
       state.activePath = pickRandom(pools.glitch, state.activePath);
       state.activeKind = "glitch";
     } else {
+      state.activeAnimScene = null;
       state.activePath = pickRandom(pools.standard, state.activePath);
       state.activeKind = "standard";
     }
 
     state.lastPhase = phase;
-    requestAsset(state.activePath);
-    // Warm up 1 glitch asset in the background during Battle so damage flashes are instant
+    state.lastSceneKey = sceneKey;
+    if (state.activePath) requestAsset(state.activePath);
     if (phase === "BATTLE" && pools.glitch.length) {
       requestAsset(pickRandom(pools.glitch, null));
     }
+  }
+
+  function listAnimatedScenes() {
+    return getPools().animatedScenes.slice();
+  }
+
+  function previewAnimatedScene(sceneId) {
+    const scenes = getPools().animatedScenes;
+    if (!sceneId) {
+      state.forcedAnimSceneId = null;
+      state.lastSceneKey = null;
+      return null;
+    }
+    const hit = scenes.find(s => s.id === sceneId);
+    if (!hit) return null;
+    state.forcedAnimSceneId = hit.id;
+    state.splashAnimScene = hit;
+    state.activeAnimScene = hit;
+    state.activeAnimStartMs = performance.now();
+    state.activeKind = "anim";
+    state.lastSceneKey = null;
+    preloadAnimScene(hit);
+    return hit;
   }
 
   function onCharModalOpen() {
@@ -156,7 +550,7 @@ window.BgEngine = (function () {
 
   // ANM-078: Quick Hack scroll speed burst (+3 to +5 lines faster)
   function triggerHackSurge(durationMs) {
-    state.hackSurgeExtraLines = 3 + Math.floor(Math.random() * 3); // 3, 4, or 5 extra lines per tick
+    state.hackSurgeExtraLines = 3 + Math.floor(Math.random() * 3);
     state.hackSurgeUntil = performance.now() + (durationMs || 1450);
   }
 
@@ -180,7 +574,6 @@ window.BgEngine = (function () {
     return requestAsset(state.splashPath);
   }
 
-  // Draw a single cell of a half-block ASCII grid at pixel coordinates (dx, dy, cw, ch)
   function paintHalfBlockRow(ctx, rowArr, dstY, dstH, srcColStart, srcColCount, dstW, xShiftPx, dimAlpha) {
     if (!Array.isArray(rowArr) || !rowArr.length || dstH <= 0) return;
     const totalCols = rowArr.length;
@@ -225,7 +618,6 @@ window.BgEngine = (function () {
   }
 
   function rollMikoshiDirection(relPath) {
-    // 8 smooth drift directions (N, S, E, W, NE, NW, SE, SW) at gentle pace
     const dirs = [
       [ 0.24,  0.00], [-0.24,  0.00], [ 0.00,  0.22], [ 0.00, -0.22],
       [ 0.20,  0.14], [-0.20,  0.14], [ 0.20, -0.14], [-0.20, -0.14]
@@ -236,7 +628,6 @@ window.BgEngine = (function () {
     state.mikoshiForPath = relPath;
   }
 
-  // Mikoshi slow multi-direction wrap-around drift renderer
   function renderMikoshiScroll(ctx, grid, W, H, offX, offY, scrimAlpha) {
     const rows = grid.length;
     const cols = Array.isArray(grid[0]) ? grid[0].length : 80;
@@ -254,7 +645,6 @@ window.BgEngine = (function () {
     ctx.fillStyle = "#05060b";
     ctx.fillRect(0, 0, W, H);
 
-    // Draw rows + 1 extra row/col margin so fractional wrap is seamless
     for (let vr = 0; vr <= rows; vr++) {
       const sr = ((vr + rInt) % rows + rows) % rows;
       const dstY = vr * rowH + rowShiftPx;
@@ -265,7 +655,6 @@ window.BgEngine = (function () {
     ctx.fillRect(0, 0, W, H);
   }
 
-  // Standard / Ambient renderer (clean full-fit with subtle scanline shimmer)
   function renderStandard(ctx, grid, W, H, now, scrimAlpha) {
     const rows = grid.length;
     const cols = Array.isArray(grid[0]) ? grid[0].length : 80;
@@ -279,11 +668,9 @@ window.BgEngine = (function () {
     ctx.fillRect(0, 0, W, H);
   }
 
-  // ANM-078: Hacker bottom-to-top scrolling renderer (croppable to any aspect/size)
   function renderHackerScroll(ctx, grid, W, H, scrollRows, isSurging, scrimAlpha) {
     const rows = grid.length;
     const cols = Array.isArray(grid[0]) ? grid[0].length : 80;
-    // Crop naturally to viewport aspect ratio without stretching
     const targetRowH = Math.max(4, Math.min(12, Math.round((W / cols) * 2)));
     const visRows = Math.max(12, Math.ceil(H / targetRowH));
     const offset = ((Math.floor(scrollRows) % rows) + rows) % rows;
@@ -292,12 +679,10 @@ window.BgEngine = (function () {
     ctx.fillRect(0, 0, W, H);
 
     for (let vr = 0; vr < visRows; vr++) {
-      // Bottom-to-top scroll: advancing offset pulls lower rows upward!
       const srcRow = (vr + offset) % rows;
       paintHalfBlockRow(ctx, grid[srcRow], vr * targetRowH, targetRowH, 0, cols, W, 0, 0);
     }
 
-    // Subtle green/cyan surge tint during Quick Hack acceleration
     if (isSurging) {
       ctx.fillStyle = "rgba(0, 240, 255, 0.14)";
       ctx.fillRect(0, 0, W, H);
@@ -306,7 +691,6 @@ window.BgEngine = (function () {
     ctx.fillRect(0, 0, W, H);
   }
 
-  // ANM-079: Glitch freeform renderer (line chunks, scrolling, cropping, squishing, expanding)
   function renderGlitchFreeform(ctx, grid, W, H, tick, seed, intensity, scrimAlpha) {
     const rows = grid.length;
     const cols = Array.isArray(grid[0]) ? grid[0].length : 80;
@@ -319,17 +703,15 @@ window.BgEngine = (function () {
 
     while (y < H && bandIdx < 48) {
       const h = ((bandIdx * 73856093) ^ (tick * 19349663) ^ (seed * 83492791)) >>> 0;
-      const chunkLines = 2 + (h % 7); // random chunks of 2..8 source lines
+      const chunkLines = 2 + (h % 7);
       const srcStart = (Math.floor(tick * (1 + (h % 3))) + (h % rows)) % rows;
 
-      // Freeform squishing & expanding (0.55x squish up to 2.1x expand)
       const scaleRoll = (h >> 4) % 10;
       let yScale = 1.0;
       if (scaleRoll <= 1) yScale = 0.55;
       else if (scaleRoll >= 8) yScale = 1.85;
       else if (scaleRoll === 7) yScale = 1.35;
 
-      // Freeform horizontal cropping & tear shift
       const cropRoll = (h >> 8) % 5;
       const cropCols = cropRoll === 0 ? Math.max(24, Math.floor(cols * 0.65)) : cols;
       const srcColStart = cropRoll === 0 ? ((h >> 12) % Math.max(1, cols - cropCols)) : 0;
@@ -344,7 +726,6 @@ window.BgEngine = (function () {
         y += rowH;
       }
 
-      // Occasional neon glitch bar slice
       if ((h % 13) === 0 && y < H) {
         ctx.fillStyle = (h % 2 === 0) ? "rgba(255, 0, 85, 0.36)" : "rgba(0, 240, 255, 0.30)";
         ctx.fillRect(0, Math.max(0, y - 3), W, 3);
@@ -360,7 +741,6 @@ window.BgEngine = (function () {
     if (!canvas || !container) return null;
     const w = Math.max(200, Math.min(480, container.clientWidth || 440));
     const h = Math.max(240, Math.min(960, container.clientHeight || 820));
-    // Render at crisp half-res internal buffer so 80-col ASCII stays fast on mobile
     const cw = Math.round(w * 0.75);
     const ch = Math.round(h * 0.75);
     if (canvas.width !== cw || canvas.height !== ch) {
@@ -382,8 +762,9 @@ window.BgEngine = (function () {
       const dims = resizeBgCanvas(shellCv, shell);
       const ctx = dims && shellCv.getContext("2d");
       if (ctx) {
-        const isDamageFlash = !!(gameState && gameState.phase === "BATTLE" && ts < state.damageGlitchUntil);
-        const isSurging = !!(gameState && gameState.phase === "BATTLE" && ts < state.hackSurgeUntil);
+        const phase = (gameState && gameState.phase) || "SPLASH";
+        const isDamageFlash = !!(phase === "BATTLE" && ts < state.damageGlitchUntil);
+        const isSurging = !!(phase === "BATTLE" && ts < state.hackSurgeUntil);
 
         if (isDamageFlash) {
           const gGrid = requestAsset(state.damageGlitchPath);
@@ -392,10 +773,33 @@ window.BgEngine = (function () {
             ctx.fillStyle = "rgba(255, 0, 85, 0.14)";
             ctx.fillRect(0, 0, dims.cw, dims.ch);
           }
+        } else if (state.activeKind === "anim" && state.activeAnimScene) {
+          const animRes = resolveAnimFrame(state.activeAnimScene, state.activeAnimStartMs, ts);
+          const isHeroSplash = (phase === "SPLASH" || phase === "ACT_SPLASH");
+          const scrim = isHeroSplash ? 0.24 : (phase === "TITLE" ? 0.48 : 0.56);
+
+          if (animRes.canvas) {
+            ctx.fillStyle = "#04060c";
+            ctx.fillRect(0, 0, dims.cw, dims.ch);
+            drawCoverCanvas(ctx, animRes.canvas, dims.cw, dims.ch);
+
+            // Apply heavy glitch mask on final 4 frames (f27..f30) + wrap snap to hide loop seam
+            const ambientLvl = phase === "ACT_SPLASH"
+              ? Math.max(1, Number((gameState && (gameState.actSplashNum || gameState.act)) || 1)) * 0.55
+              : (phase === "SPLASH" ? 0.45 : 0.20);
+            applyAnimLoopGlitch(shellCv, ctx, ts, animRes.seamGlitch, ambientLvl);
+
+            ctx.fillStyle = "rgba(5, 7, 13, " + scrim.toFixed(2) + ")";
+            ctx.fillRect(0, 0, dims.cw, dims.ch);
+          } else {
+            // Instant fallback while Frame 1 streams in
+            const fbGrid = requestAsset(state.activePath || state.splashPath);
+            if (fbGrid) renderStandard(ctx, fbGrid, dims.cw, dims.ch, ts, scrim);
+          }
         } else {
           const grid = requestAsset(state.activePath);
-          const isSplash = gameState && gameState.phase === "SPLASH";
-          const scrim = isSplash ? 0.32 : 0.62;
+          const isSplash = phase === "SPLASH" || phase === "ACT_SPLASH";
+          const scrim = isSplash ? 0.30 : 0.62;
           if (grid) {
             if (state.activeKind === "hacker") {
               const step = isSurging ? (1 + state.hackSurgeExtraLines) : 0.55;
@@ -427,7 +831,6 @@ window.BgEngine = (function () {
         if (!state.charGlitchPath) onCharModalOpen();
         const cg = requestAsset(state.charGlitchPath);
         if (cg) {
-          // Run glitch refresh every 2nd tick so the modal stays stylish & readable
           const slowTick = Math.floor(state.tickCount / 2);
           renderGlitchFreeform(ctx, cg, dims.cw, dims.ch, slowTick, state.glitchSeed + 5, 0.85, 0.72);
         }
@@ -438,6 +841,8 @@ window.BgEngine = (function () {
   return {
     syncPhase,
     rerollForReboot,
+    listAnimatedScenes,
+    previewAnimatedScene,
     onCharModalOpen,
     triggerHackSurge,
     triggerDamageGlitch,

@@ -1002,8 +1002,8 @@ window.GameMusic = (() => {
       state.bpmMultiplier = 1.0;
     }
 
-    // Determine procedural context key for HYBRID / PROC modes (all 15 music & 14 drum banks)
-    let procCtx = "board";
+    // Determine procedural context key for HYBRID / PROC modes (all 20 music & 19 drum banks)
+    let procCtx = (gameState.act >= 3) ? "act3_explore" : "board";
     let isHeroTrack = (gameState.phase === "SPLASH" || gameState.phase === "TITLE");
     let useProcVictory = false;
     let useProcFlatline = false;
@@ -1015,8 +1015,10 @@ window.GameMusic = (() => {
       if (info.hasBossOrElite && state.procMode === "hybrid") {
         isHeroTrack = ((gameState.battleNonce || 0) % 2 === 1);
       }
+    } else if (gameState.phase === "ACT_DONE" && (gameState.act || 1) >= 3) {
+      procCtx = "ending";
     } else if (gameState.phase === "HUB") {
-      procCtx = "hub";
+      procCtx = (gameState.act >= 3) ? "act3_explore" : "hub";
     } else if (gameState.phase === "VICTORY_SCREEN") {
       procCtx = "victory";
       const vicTag = "victory:" + (gameState.battleNonce || 0);
