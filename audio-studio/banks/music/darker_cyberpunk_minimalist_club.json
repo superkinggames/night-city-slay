@@ -1,0 +1,1711 @@
+{
+  "bankId": "darker_cyberpunk_minimalist_club_8bit",
+  "name": "Darker Cyberpunk Minimalist Club 8-Bit Grooves",
+  "genre": "Darker Cyberpunk Minimalist Club",
+  "bpmDefault": 125,
+  "tags": [
+    "minimal",
+    "minimalist",
+    "dark club",
+    "minimal techno",
+    "microhouse",
+    "cyberpunk",
+    "dark",
+    "berlin",
+    "hypnotic"
+  ],
+  "chords": [
+    {
+      "id": "dcmc_lead_blackroom_blip",
+      "name": "Black-Room Minimal Blip (Em Sparse)",
+      "instrument": "Lead",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 7,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 14,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 18,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 23,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 29,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 112
+        }
+      ]
+    },
+    {
+      "id": "dcmc_lead_afterhours_stalk",
+      "name": "3AM VIP Booth Cold Signal (Em Phrygian)",
+      "instrument": "Lead",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 112
+        },
+        {
+          "step": 6,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 10,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 110
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 22,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 25,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 30,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 112
+        }
+      ]
+    },
+    {
+      "id": "dcmc_lead_velvet_needle",
+      "name": "Velvet Needle Micro-Dyads (Em Tritone)",
+      "instrument": "Lead",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 2,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 11,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 11,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 18,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 18,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 26,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 26,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 30,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 30,
+          "pitch": "A4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 108
+        }
+      ]
+    },
+    {
+      "id": "dcmc_lead_minimal_303",
+      "name": "Stripped Dark-303 Acid Whisper (Em)",
+      "instrument": "Lead",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 3,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 11,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 14,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 18,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 21,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 22,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 27,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 30,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 116
+        }
+      ]
+    },
+    {
+      "id": "dcmc_lead_subterranean_call",
+      "name": "Subterranean Corridor Echo (Em 4-Bar)",
+      "instrument": "Lead",
+      "key": "Em",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 5,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 66
+        },
+        {
+          "step": 18,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 116
+        },
+        {
+          "step": 21,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 66
+        },
+        {
+          "step": 34,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 118
+        },
+        {
+          "step": 37,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 68
+        },
+        {
+          "step": 50,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 114
+        },
+        {
+          "step": 53,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 64
+        },
+        {
+          "step": 60,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 3,
+          "vel": 112
+        }
+      ]
+    },
+    {
+      "id": "dcmc_arp_poly3_blip",
+      "name": "Polymetric 3-Step Minimal Blip (Em)",
+      "instrument": "Arp",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 3,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 6,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 9,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 12,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 15,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 18,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 21,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 24,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 27,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 30,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        }
+      ]
+    },
+    {
+      "id": "dcmc_arp_poly5_tick",
+      "name": "Polymetric 5-Step Club Click-Arp (Em)",
+      "instrument": "Arp",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 5,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 7,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 10,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 12,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 15,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 17,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 20,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 25,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 27,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 30,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 112
+        }
+      ]
+    },
+    {
+      "id": "dcmc_arp_offbeat_tick",
+      "name": "Off-Beat Modular Rim-Arp (Em Sparse)",
+      "instrument": "Arp",
+      "key": "Em",
+      "bars": 1,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 6,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 13,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 14,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 112
+        }
+      ]
+    },
+    {
+      "id": "dcmc_arp_berlin_micro",
+      "name": "Berlin Dark-Room Micro-Sequence (Em)",
+      "instrument": "Arp",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 1,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 10,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 11,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 14,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 17,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 18,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 22,
+          "pitch": "A#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 26,
+          "pitch": "B4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 110
+        },
+        {
+          "step": 27,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 30,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 112
+        }
+      ]
+    },
+    {
+      "id": "dcmc_arp_cold_mirror",
+      "name": "Cold Mirror 7-Step Cycle (Em Locrian)",
+      "instrument": "Arp",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 3,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 7,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 10,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 14,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 17,
+          "pitch": "F4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 21,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 24,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 106
+        },
+        {
+          "step": 28,
+          "pitch": "E4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 31,
+          "pitch": "D#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 104
+        }
+      ]
+    },
+    {
+      "id": "dcmc_bass_minimal_offbeat",
+      "name": "Dry Minimal Off-Beat Pocket (Em - F)",
+      "instrument": "Bass",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 6,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 10,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 14,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 18,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 22,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 26,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 30,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        }
+      ]
+    },
+    {
+      "id": "dcmc_bass_rubber_sync",
+      "name": "Rubbery Minimal Syncopation (Em)",
+      "instrument": "Bass",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 3,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 6,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 11,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 112
+        },
+        {
+          "step": 18,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 19,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 22,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 27,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 30,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        }
+      ]
+    },
+    {
+      "id": "dcmc_bass_one_note_threat",
+      "name": "One-Note Threat 16th Engine (E2 -> F2)",
+      "instrument": "Bass",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 1,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 3,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 6,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 7,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 9,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 10,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 14,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 17,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 18,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 19,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 108
+        },
+        {
+          "step": 22,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 25,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 26,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 29,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 30,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 118
+        }
+      ]
+    },
+    {
+      "id": "dcmc_bass_sub_pulse",
+      "name": "Deep Club Sub-Octave Drop (E1 / E2)",
+      "instrument": "Bass",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 10,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 114
+        },
+        {
+          "step": 14,
+          "pitch": "F4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 18,
+          "pitch": "E4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 124
+        },
+        {
+          "step": 26,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 122
+        },
+        {
+          "step": 30,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 2,
+          "vel": 120
+        }
+      ]
+    },
+    {
+      "id": "dcmc_bass_poly3_sub",
+      "name": "Polymetric 3-Step Sub Lock (Em)",
+      "instrument": "Bass",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 5,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 8,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 11,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 14,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 118
+        },
+        {
+          "step": 17,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 116
+        },
+        {
+          "step": 20,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 23,
+          "pitch": "A#4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 122
+        },
+        {
+          "step": 26,
+          "pitch": "B4",
+          "octShift": -3,
+          "durSteps": 1,
+          "vel": 120
+        },
+        {
+          "step": 29,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 124
+        },
+        {
+          "step": 31,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 112
+        }
+      ]
+    },
+    {
+      "id": "dcmc_pad_dub_minimal",
+      "name": "Dark Dub-Minimal Single Stab (Em7 Echo)",
+      "instrument": "Pad",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 2,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 2,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 2,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 90
+        },
+        {
+          "step": 5,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 68
+        },
+        {
+          "step": 5,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 64
+        },
+        {
+          "step": 5,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 60
+        },
+        {
+          "step": 5,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 56
+        },
+        {
+          "step": 8,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 48
+        },
+        {
+          "step": 8,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 46
+        },
+        {
+          "step": 8,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 46
+        },
+        {
+          "step": 8,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 46
+        },
+        {
+          "step": 18,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 18,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 18,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 18,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 88
+        },
+        {
+          "step": 21,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 66
+        },
+        {
+          "step": 21,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 62
+        },
+        {
+          "step": 21,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 58
+        },
+        {
+          "step": 21,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 54
+        },
+        {
+          "step": 26,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 104
+        },
+        {
+          "step": 26,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 100
+        },
+        {
+          "step": 26,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 96
+        },
+        {
+          "step": 26,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 29,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 64
+        },
+        {
+          "step": 29,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 60
+        },
+        {
+          "step": 29,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 56
+        },
+        {
+          "step": 29,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 52
+        }
+      ]
+    },
+    {
+      "id": "dcmc_pad_phrygian_fog",
+      "name": "Cold Clubroom Phrygian Fog (Em - Fm/E)",
+      "instrument": "Pad",
+      "key": "Em",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 82
+        },
+        {
+          "step": 0,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 78
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -1,
+          "durSteps": 32,
+          "vel": 74
+        },
+        {
+          "step": 32,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 84
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 80
+        },
+        {
+          "step": 32,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 32,
+          "vel": 76
+        }
+      ]
+    },
+    {
+      "id": "dcmc_pad_micro_stabs",
+      "name": "Micro-Club Filtered Chord Ticks (Em9)",
+      "instrument": "Pad",
+      "key": "Em",
+      "bars": 2,
+      "notes": [
+        {
+          "step": 6,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 6,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 6,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 90
+        },
+        {
+          "step": 6,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 86
+        },
+        {
+          "step": 14,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 92
+        },
+        {
+          "step": 14,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 88
+        },
+        {
+          "step": 14,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 84
+        },
+        {
+          "step": 14,
+          "pitch": "F#4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 80
+        },
+        {
+          "step": 22,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 102
+        },
+        {
+          "step": 22,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 98
+        },
+        {
+          "step": 22,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 1,
+          "vel": 94
+        },
+        {
+          "step": 22,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 1,
+          "vel": 90
+        },
+        {
+          "step": 30,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 100
+        },
+        {
+          "step": 30,
+          "pitch": "F#4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 96
+        },
+        {
+          "step": 30,
+          "pitch": "A4",
+          "octShift": -2,
+          "durSteps": 2,
+          "vel": 92
+        },
+        {
+          "step": 30,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 2,
+          "vel": 88
+        }
+      ]
+    },
+    {
+      "id": "dcmc_pad_shadow_fifth",
+      "name": "Hollow VIP Shadow Fifths (E5 - F5 - Bb5)",
+      "instrument": "Pad",
+      "key": "Em",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 2,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 10,
+          "vel": 88
+        },
+        {
+          "step": 2,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 10,
+          "vel": 84
+        },
+        {
+          "step": 18,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 10,
+          "vel": 88
+        },
+        {
+          "step": 18,
+          "pitch": "C4",
+          "octShift": -1,
+          "durSteps": 10,
+          "vel": 84
+        },
+        {
+          "step": 34,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 10,
+          "vel": 92
+        },
+        {
+          "step": 34,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 10,
+          "vel": 88
+        },
+        {
+          "step": 50,
+          "pitch": "D#4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 90
+        },
+        {
+          "step": 50,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 12,
+          "vel": 86
+        }
+      ]
+    },
+    {
+      "id": "dcmc_pad_dim_breath",
+      "name": "Dark-Room Diminished Breath (Edim7 - Em)",
+      "instrument": "Pad",
+      "key": "Em",
+      "bars": 4,
+      "notes": [
+        {
+          "step": 0,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 84
+        },
+        {
+          "step": 0,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 0,
+          "pitch": "A#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 0,
+          "pitch": "C#4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 72
+        },
+        {
+          "step": 16,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 80
+        },
+        {
+          "step": 16,
+          "pitch": "G4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 76
+        },
+        {
+          "step": 16,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 72
+        },
+        {
+          "step": 32,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 86
+        },
+        {
+          "step": 32,
+          "pitch": "G#4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 32,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 32,
+          "pitch": "D4",
+          "octShift": -1,
+          "durSteps": 16,
+          "vel": 74
+        },
+        {
+          "step": 48,
+          "pitch": "E4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 82
+        },
+        {
+          "step": 48,
+          "pitch": "F4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 78
+        },
+        {
+          "step": 48,
+          "pitch": "B4",
+          "octShift": -2,
+          "durSteps": 16,
+          "vel": 74
+        }
+      ]
+    }
+  ]
+}

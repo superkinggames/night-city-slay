@@ -273,6 +273,21 @@
         "mikoshi",
         "horror"
       ]
+    },
+    {
+      "id": "darker_cyberpunk_minimalist_club_8bit",
+      "name": "Darker Cyberpunk Minimalist Club 8-Bit Grooves",
+      "file": "darker_cyberpunk_minimalist_club.json",
+      "genre": "Darker Cyberpunk Minimalist Club",
+      "tags": [
+        "minimal",
+        "minimalist",
+        "dark club",
+        "minimal techno",
+        "microhouse",
+        "cyberpunk",
+        "hypnotic"
+      ]
     }
   ]
 }
