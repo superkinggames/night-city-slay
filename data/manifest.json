@@ -43,22 +43,54 @@
     "V's Apartment": {
       "header": "hubs/v_apart_hub_location_art_80x14.json",
       "sprite": "hubs/v_apt_shot_1_enemy_sprite_full-width_stacked_80x22.json",
-      "desc": "Recover HP, Cool Heat (-2\u2605), Upgrade 1 Card & Destroy 1 Card at your Workbench."
+      "desc": "Recover HP, Cool Heat (-2\u2605), Upgrade 1 Card & Destroy 1 Card at your Workbench.",
+      "spriteAnim": {
+        "id": "vapart",
+        "dir": "hubs/vapart",
+        "prefix": "v_apart_hub_location_sprite",
+        "count": 30,
+        "fps": 5,
+        "suffix": "80x22"
+      }
     },
     "Viktor's Clinic": {
       "header": "hubs/vicktor_hub_location_art_80x14.json",
       "sprite": "hubs/victor_enemy_sprite_full-width_stacked_80x22.json",
-      "desc": "Install Cyberware (2.0+ Grid), Free Tune-Up, 1/Visit Stock Reroll (25% E$) & Belt Supplies."
+      "desc": "Install Cyberware (2.0+ Grid), Free Tune-Up, 1/Visit Stock Reroll (25% E$) & Belt Supplies.",
+      "spriteAnim": {
+        "id": "viktor",
+        "dir": "hubs/viktor",
+        "prefix": "viktor_hub_location_sprite",
+        "count": 30,
+        "fps": 5,
+        "suffix": "80x22"
+      }
     },
     "Misty's Esoterica": {
       "header": "hubs/pasted_image_hub_location_art_80x14.json",
       "sprite": "hubs/misty_esoterica_enemy_sprite_full-width_stacked_80x22.json",
-      "desc": "Major Arcana Tarot Shop, Free Reading, Sell 1 Card & Relic Omega Blockers."
+      "desc": "Major Arcana Tarot Shop, Free Reading, Sell 1 Card & Relic Omega Blockers.",
+      "spriteAnim": {
+        "id": "misty",
+        "dir": "hubs/misty",
+        "prefix": "misty_hub_location_sprite",
+        "count": 30,
+        "fps": 5,
+        "suffix": "80x22"
+      }
     },
     "The Garage": {
       "header": "hubs/claire_s_garage_hub_location_header_80x14.json",
       "sprite": "hubs/claire_s_garage_exterior_scene_hub_location_sprite_80x22.json",
-      "desc": "Swap your active ride or purchase special Autofixer vehicles."
+      "desc": "Swap your active ride or purchase special Autofixer vehicles.",
+      "spriteAnim": {
+        "id": "claires",
+        "dir": "hubs/claires",
+        "prefix": "claires_hub_location_sprite",
+        "count": 30,
+        "fps": 5,
+        "suffix": "80x22"
+      }
     },
     "Sunset Motel": {
       "header": "hubs/sunset_motel02_hub_location_header_80x14.json",
@@ -501,6 +533,24 @@
         ]
       },
       {
+        "id": "citycenternight",
+        "label": "City Center Night",
+        "dir": "splash/citycenternight",
+        "prefix": "city_center_night",
+        "count": 30,
+        "fps": 5,
+        "splash": true,
+        "acts": [
+          1,
+          2,
+          3
+        ],
+        "districts": [
+          "City Center",
+          "Corpo Plaza"
+        ]
+      },
+      {
         "id": "badlands",
         "label": "Badlands Horizon",
         "dir": "splash/badlands",
@@ -531,6 +581,21 @@
         ]
       },
       {
+        "id": "rockyridgeday",
+        "label": "Rocky Ridge Day",
+        "dir": "splash/rockyridgeday",
+        "prefix": "rocky_ridge_day",
+        "count": 30,
+        "fps": 5,
+        "splash": false,
+        "acts": [
+          2
+        ],
+        "districts": [
+          "Badlands"
+        ]
+      },
+      {
         "id": "westbrookday",
         "label": "Westbrook Day",
         "dir": "splash/westbrookday",
@@ -546,6 +611,21 @@
         ]
       },
       {
+        "id": "heywoodday",
+        "label": "Heywood Day",
+        "dir": "splash/heywoodday",
+        "prefix": "heywood_day",
+        "count": 30,
+        "fps": 5,
+        "splash": false,
+        "acts": [
+          2
+        ],
+        "districts": [
+          "Heywood"
+        ]
+      },
+      {
         "id": "santodomingoday",
         "label": "Santo Domingo Day",
         "dir": "splash/santodomingoday",
@@ -557,9 +637,40 @@
           2
         ],
         "districts": [
-          "Santo Domingo",
-          "Heywood",
+          "Santo Domingo"
+        ]
+      },
+      {
+        "id": "pacificaday",
+        "label": "Pacifica Day",
+        "dir": "splash/pacificaday",
+        "prefix": "pacifica_day",
+        "count": 30,
+        "fps": 5,
+        "splash": false,
+        "acts": [
+          2,
+          3
+        ],
+        "districts": [
           "Pacifica"
+        ]
+      },
+      {
+        "id": "corpoplazaday",
+        "label": "Corpo Plaza Day",
+        "dir": "splash/corpoplazaday",
+        "prefix": "corpo_plaza_day",
+        "count": 30,
+        "fps": 5,
+        "splash": true,
+        "acts": [
+          2,
+          3
+        ],
+        "districts": [
+          "Corpo Plaza",
+          "City Center"
         ]
       },
       {
