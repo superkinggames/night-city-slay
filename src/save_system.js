@@ -214,6 +214,27 @@ window.SaveSystem = (function () {
     if (!restored.combatBuffs && window.BeltItems) {
       restored.combatBuffs = window.BeltItems.createEmptyCombatBuffs();
     }
+    // Strip legacy quality tags from saved card names (color indicates rarity)
+    const cleanCardTitle = s => {
+      if (window.NCS_CATALOG && typeof window.NCS_CATALOG.stripQualitySuffix === "function") {
+        return window.NCS_CATALOG.stripQualitySuffix(s);
+      }
+      const str = String(s == null ? "" : s).trim();
+      const pm = str.match(/(\++)$/);
+      const plus = pm ? pm[1] : "";
+      const core = plus ? str.slice(0, -plus.length).trim() : str;
+      return core.replace(/\s*\((Common|Uncommon|Rare|Epic|Iconic|Starter)\)\s*$/i, "").trim() + plus;
+    };
+    [restored.deck, restored.hand, restored.drawPile, restored.discardPile, restored.victory && restored.victory.cards].forEach(pile => {
+      if (!Array.isArray(pile)) return;
+      pile.forEach(c => { if (c && c.name) c.name = cleanCardTitle(c.name); });
+    });
+    // Enforce strict 1-hub pick if resuming an un-numbered gig HUB save
+    if (restored.phase === "HUB" && restored.active && restored.active.kind === "GIG") {
+      restored.hubIsSinglePickGig = true;
+      const usedCnt = Array.isArray(restored.hubsUsed) ? restored.hubsUsed.length : 0;
+      restored.hubPicks = usedCnt >= 1 ? 0 : 1;
+    }
 
     if (window.SpriteAnim && typeof window.SpriteAnim.clearAll === "function") {
       window.SpriteAnim.clearAll();

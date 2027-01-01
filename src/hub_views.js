@@ -24,6 +24,17 @@ window.HubViews = (function () {
     return "rarity-" + escHtml(r || "Common");
   }
 
+  function cleanName(str) {
+    if (window.NCS_CATALOG && typeof window.NCS_CATALOG.stripQualitySuffix === "function") {
+      return window.NCS_CATALOG.stripQualitySuffix(str);
+    }
+    const s = String(str == null ? "" : str).trim();
+    const pm = s.match(/(\++)$/);
+    const plus = pm ? pm[1] : "";
+    const core = plus ? s.slice(0, -plus.length).trim() : s;
+    return core.replace(/\s*\((Common|Uncommon|Rare|Epic|Iconic|Starter)\)\s*$/i, "").trim() + plus;
+  }
+
   function eddiesSpan(amount, pulse) {
     return '<span class="eddies-text' + (pulse ? " eddies-hub-pulse" : "") + '">E$' + amount + "</span>";
   }
@@ -166,7 +177,7 @@ window.HubViews = (function () {
             '<div class="hub-card-row">' +
               '<div class="hub-card-info">' +
                 '<span class="type-tag type-' + escHtml(c.type) + '">' + escHtml(c.type === "HACK" ? "HACK" : c.type) + "</span> " +
-                '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong> " +
+                '<strong class="' + rarityCls(c.quality) + '">' + escHtml(cleanName(c.name)) + "</strong> " +
                 '<span class="pill" style="color:var(--yellow);">' + (c.cost || 0) + "R</span> " +
                 badgeHtml +
                 '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
@@ -349,7 +360,7 @@ window.HubViews = (function () {
             '<div class="hub-card-row">' +
               '<div class="hub-card-info">' +
                 '<span class="type-tag type-' + escHtml(c.type) + '">' + escHtml(c.type === "HACK" ? "HACK" : c.type) + "</span> " +
-                '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong>" +
+                '<strong class="' + rarityCls(c.quality) + '">' + escHtml(cleanName(c.name)) + "</strong>" +
                 '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
               "</div>" +
               '<button type="button" class="danger" ' + (canSellCard ? "" : "disabled") + ' onclick="window.HubServices.mistySellCard(window.state,' + idx + ')">' +
@@ -483,7 +494,7 @@ window.HubViews = (function () {
             '<div class="hub-card-row">' +
               '<div class="hub-card-info">' +
                 '<span class="type-tag type-WEAPON">WEAPON</span> ' +
-                '<strong class="' + rarityCls(w.quality) + '">' + escHtml(w.name) + "</strong> [" + (w.cost || 0) + "R]" +
+                '<strong class="' + rarityCls(w.quality) + '">' + escHtml(cleanName(w.name)) + "</strong> [" + (w.cost || 0) + "R]" +
                 '<div class="hub-card-desc">' + escHtml(w.desc) + "</div>" +
               "</div>" +
               '<button type="button" class="primary" ' + (ok ? "" : "disabled") + ' onclick="window.HubServices.sunsetMotelBuyWeapon(window.state,' + i + ')">' +
@@ -501,7 +512,7 @@ window.HubViews = (function () {
             '<div class="hub-card-row">' +
               '<div class="hub-card-info">' +
                 '<span class="type-tag type-WEAPON">WEAPON</span> ' +
-                '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong>" +
+                '<strong class="' + rarityCls(c.quality) + '">' + escHtml(cleanName(c.name)) + "</strong>" +
                 '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
               "</div>" +
               '<button type="button" class="danger" ' + (canSell ? "" : "disabled") + ' onclick="window.HubServices.sunsetMotelSellWeapon(window.state,' + idx + ')">' +
@@ -546,7 +557,7 @@ window.HubViews = (function () {
           artHtml +
           '<div class="hub-card-info">' +
             '<span class="type-tag type-' + escHtml(c.type) + '">' + escHtml(c.type === "HACK" ? "HACK" : c.type) + "</span> " +
-            '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong> [" + (c.cost || 0) + "R]" +
+            '<strong class="' + rarityCls(c.quality) + '">' + escHtml(cleanName(c.name)) + "</strong> [" + (c.cost || 0) + "R]" +
             '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
           "</div>" +
         "</div>" +
@@ -576,7 +587,7 @@ window.HubViews = (function () {
       '<div class="hub-card-row">' +
         '<div class="hub-card-info">' +
           '<span class="type-tag type-' + escHtml(c.type) + '">' + escHtml(c.type === "HACK" ? "HACK" : c.type) + "</span> " +
-          '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong>" +
+          '<strong class="' + rarityCls(c.quality) + '">' + escHtml(cleanName(c.name)) + "</strong>" +
           '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
         "</div>" +
         '<button type="button" class="danger" ' + (canSell ? "" : "disabled") + ' onclick="window.HubServices.mistySellCard(window.state,' + idx + ')">' +
@@ -619,7 +630,7 @@ window.HubViews = (function () {
           '<div class="hub-card-row">' +
             '<div class="hub-card-info">' +
               '<span class="type-tag type-' + escHtml(c.type) + '">' + escHtml(c.type === "HACK" ? "HACK" : c.type) + "</span> " +
-              '<strong class="' + rarityCls(c.quality) + '">' + escHtml(c.name) + "</strong> " +
+              '<strong class="' + rarityCls(c.quality) + '">' + escHtml(cleanName(c.name)) + "</strong> " +
               '<span class="pill" style="color:var(--green);">' + escHtml(upgPreviewFn(c)) + "</span>" +
               '<div class="hub-card-desc">' + escHtml(c.desc) + "</div>" +
             "</div>" +
@@ -723,7 +734,8 @@ window.HubViews = (function () {
     const sess = window.HubServices ? window.HubServices.ensureHubSession(st) : { inside: null };
     const insideHub = sess && sess.inside ? sess.inside : null;
     const curHub = insideHub || st.activeHub || (st.hubs && st.hubs[0]) || "V's Apartment";
-    const used = Array.isArray(st.hubsUsed) && st.hubsUsed.includes(curHub);
+    const picksExhausted = (st.hubPicks || 0) <= 0 || (!!st.hubIsSinglePickGig && Array.isArray(st.hubsUsed) && st.hubsUsed.length >= 1);
+    const used = picksExhausted || (Array.isArray(st.hubsUsed) && st.hubsUsed.includes(curHub));
     const hubMeta = manifest && manifest.hubs ? manifest.hubs[curHub] : null;
     const hubDesc = (hubMeta && hubMeta.desc) ? hubMeta.desc : "Safehouse stop.";
 
@@ -761,7 +773,7 @@ window.HubViews = (function () {
       '<div class="ascii-box green">' +
         '<div class="ascii-box-hdr">' +
           "<span>╔═SAFE HUBS // " + escHtml(curHub.toUpperCase()) + "═╗</span>" +
-          '<span class="pill">PICKS:' + st.hubPicks + (st.postHeistFree ? " (FREE)" : "") + "</span>" +
+          '<span class="pill">' + (st.hubIsSinglePickGig ? "PICK:1 OF ALL" : ("PICKS:" + st.hubPicks + (st.postHeistFree ? " (FREE)" : ""))) + "</span>" +
         "</div>" +
         '<div class="canvas-slot hub-header-slot"><canvas id="canvas-hub-header" class="sprite-canvas"></canvas></div>' +
         '<div class="canvas-slot hub-sprite-slot"><canvas id="canvas-hub-sprite" class="sprite-canvas"></canvas></div>' +

@@ -142,6 +142,17 @@ window.InspectModal = (function () {
     return "rarity-" + escHtml(r || "Common");
   }
 
+  function cleanCardName(str) {
+    if (window.NCS_CATALOG && typeof window.NCS_CATALOG.stripQualitySuffix === "function") {
+      return window.NCS_CATALOG.stripQualitySuffix(str);
+    }
+    const s = String(str == null ? "" : str).trim();
+    const pm = s.match(/(\++)$/);
+    const plus = pm ? pm[1] : "";
+    const core = plus ? s.slice(0, -plus.length).trim() : s;
+    return core.replace(/\s*\((Common|Uncommon|Rare|Epic|Iconic|Starter)\)\s*$/i, "").trim() + plus;
+  }
+
   function ensureDrawer() {
     let drawer = document.getElementById("drawer-item");
     if (drawer) return drawer;
@@ -306,7 +317,7 @@ window.InspectModal = (function () {
           '<canvas id="canvas-inspect-card" class="sprite-canvas"></canvas>' +
         "</div>" +
         '<div class="item-modal-meta">' +
-          '<div class="item-modal-name ' + rarityCls(card.quality) + '">' + escHtml(card.name) + "</div>" +
+          '<div class="item-modal-name ' + rarityCls(card.quality) + '">' + escHtml(cleanCardName(card.name)) + "</div>" +
           '<div class="item-modal-sub">' +
             '<span class="type-tag type-' + escHtml(card.type || "WEAPON") + '">' + escHtml(card.type === "HACK" ? "QUICK HACK" : (card.type || "CARD")) + "</span>" +
             '<span class="pill ' + rarityCls(card.quality) + '">' + escHtml((card.quality || "Common").toUpperCase()) + "</span>" +

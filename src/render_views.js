@@ -184,14 +184,26 @@ window.RenderViews = (function () {
     return "rarity-" + escHtml(r);
   }
 
+  function cleanDisplayName(str) {
+    if (window.NCS_CATALOG && typeof window.NCS_CATALOG.stripQualitySuffix === "function") {
+      return window.NCS_CATALOG.stripQualitySuffix(str);
+    }
+    const s = String(str == null ? "" : str).trim();
+    const pm = s.match(/(\++)$/);
+    const plus = pm ? pm[1] : "";
+    const core = plus ? s.slice(0, -plus.length).trim() : s;
+    return core.replace(/\s*\((Common|Uncommon|Rare|Epic|Iconic|Starter)\)\s*$/i, "").trim() + plus;
+  }
+
   function renderCardNameHtml(c, displayLabel, uidAttr, isRelicScrambled) {
     const rCls = getRarityClass(c && c.quality);
-    const orig = (c && c.name) ? c.name : (displayLabel || "");
+    const orig = cleanDisplayName((c && c.name) ? c.name : (displayLabel || ""));
+    const shown = isRelicScrambled ? String(displayLabel || orig) : cleanDisplayName(displayLabel || orig);
     const uid = uidAttr || (c && c.uid) || "";
     const dataAttrs = uid
       ? (' data-card-uid="' + escHtml(uid) + '" data-orig-title="' + escHtml(orig) + '"' + (isRelicScrambled ? ' data-relic-scramble="1"' : ""))
       : "";
-    return '<span class="card-title-text ' + rCls + '"' + dataAttrs + ">" + escHtml(displayLabel || orig) + "</span>";
+    return '<span class="card-title-text ' + rCls + '"' + dataAttrs + ">" + escHtml(shown) + "</span>";
   }
 
   function scrambleTitle(name, tick) {
@@ -402,7 +414,7 @@ window.RenderViews = (function () {
             '<div class="dossier-passive">' + escHtml(dossier.passive) + "</div>" +
             '<div class="dossier-loadout">' +
               (lp.weapons || []).map(w =>
-                '<div class="dossier-weapon-row"><span>' + renderCardTypeTag(w) + '<strong class="' + getRarityClass(w.quality) + '">' + escHtml(w.name) + '</strong></span><span style="color:var(--muted);">' + escHtml(w.desc) + "</span></div>"
+                '<div class="dossier-weapon-row"><span>' + renderCardTypeTag(w) + '<strong class="' + getRarityClass(w.quality) + '">' + escHtml(cleanDisplayName(w.name)) + '</strong></span><span style="color:var(--muted);">' + escHtml(w.desc) + "</span></div>"
               ).join("") +
             "</div>" +
           "</div>" +
@@ -592,7 +604,8 @@ window.RenderViews = (function () {
         '<div class="card-grid">' +
           st.hand.map((c, i) => {
             const effCost = effCostFn(c);
-            const labelName = c.glitchScramble ? scrambleTitle(c.name, tick) : c.name;
+            const cleanCardTitle = cleanDisplayName(c.name);
+      const labelName = c.glitchScramble ? scrambleTitle(cleanCardTitle, tick) : cleanCardTitle;
             const glitchCls = (c.glitchScramble || typeof c.tempCost === "number") ? "glitch-card" : "";
             const discounted = effCost < (c.cost || 0) ? " discounted-ram" : "";
             const cardUid = (c.uid || ("h_" + i)) + "_" + i;

@@ -148,50 +148,49 @@ window.HubServices = (() => {
     const actNum = st.act || 1;
     const isAct3 = actNum >= 3;
     const isAct2 = actNum === 2;
+    const qName = String((opt && opt.quest && opt.quest.name) || "");
+    const isNumberedMain = !!(opt && opt.kind === "MAIN" && (/^\d+\.\s/.test(qName) || !qName));
     const sunsetOnly = !!(opt && opt.quest && opt.quest.sunsetMotelOnly);
     const embersPrep = !!(opt && opt.quest && opt.quest.embersPrep);
 
+    const actMainHubs = isAct3
+      ? ["Afterlife", "Dogtown Black Market", "Viktor's Clinic", "Misty's Esoterica", "The Garage", "Embers"]
+      : (isAct2
+          ? ["Sunset Motel", "V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"]
+          : ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"]);
+    const actGigHubs = isAct3
+      ? ["Dogtown Black Market", "Afterlife", "Viktor's Clinic", "Misty's Esoterica", "The Garage", "V's Apartment"]
+      : (isAct2
+          ? ["Sunset Motel", "V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"]
+          : ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"]);
+
     if (sunsetOnly) {
       st.postHeistFree = false;
+      st.hubIsSinglePickGig = false;
       st.hubs = ["Sunset Motel"];
       st.hubPicks = 1;
     } else if (embersPrep) {
       st.postHeistFree = true;
+      st.hubIsSinglePickGig = false;
       st.hubs = ["Embers", "Afterlife", "Dogtown Black Market", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
       st.hubPicks = Math.max(3, (opt.quest && opt.quest.pickCount) || 3) + (vMods.extraMainHubPick || 0);
-    } else if (opt && opt.kind === "MAIN") {
+    } else if (isNumberedMain) {
       st.postHeistFree = !!(opt.quest && (opt.quest.postHeistFree || opt.quest.allHubsAllowed));
-      if (isAct3) {
-        st.hubs = ["Afterlife", "Dogtown Black Market", "Viktor's Clinic", "Misty's Esoterica", "The Garage", "Embers"];
-      } else if (isAct2) {
-        st.hubs = ["Sunset Motel", "V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
-      } else {
-        st.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
-      }
+      st.hubIsSinglePickGig = false;
+      st.hubs = actMainHubs.slice();
       st.hubPicks = (st.postHeistFree ? Math.min(st.hubs.length, 4) : ((opt.quest && opt.quest.pickCount) || 1)) + (vMods.extraMainHubPick || 0);
-    } else {
-      // Unnumbered Side Gigs roll 1 random hub from the Act pool (+1 extra random hub at Street Cred 30+ Logistics T3)
-      st.postHeistFree = false;
-      const gigPool = isAct3
-        ? ["Dogtown Black Market", "Afterlife", "Viktor's Clinic", "Misty's Esoterica", "The Garage", "V's Apartment"]
-        : (isAct2
-            ? ["Sunset Motel", "Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"]
-            : ["Viktor's Clinic", "V's Apartment", "Misty's Esoterica", "The Garage"]);
-      const gigPickCount = Math.min(gigPool.length, 1 + (scStats.extraGigHubPicks || 0));
-      st.hubs = pickShuffled(gigPool, gigPickCount);
-      st.hubPicks = gigPickCount;
-    }
-    // Secret True Loop (XXI : The World): 4. The Heist's Post-Hub Free Multi-Hub rules apply from Quest 1
-    if (st.legacyModifiers && st.legacyModifiers.allHubsFreeEarly && !sunsetOnly) {
-      st.postHeistFree = true;
-      if (isAct3) {
-        st.hubs = ["Afterlife", "Dogtown Black Market", "Viktor's Clinic", "Misty's Esoterica", "The Garage", "Embers"];
-      } else if (isAct2) {
-        st.hubs = ["Sunset Motel", "V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
-      } else {
-        st.hubs = ["V's Apartment", "Viktor's Clinic", "Misty's Esoterica", "The Garage"];
+      // Secret True Loop (XXI : The World): 4. The Heist's Post-Hub Free Multi-Hub rules apply to Main Quests from Quest 1
+      if (st.legacyModifiers && st.legacyModifiers.allHubsFreeEarly) {
+        st.postHeistFree = true;
+        st.hubPicks = Math.max(st.hubPicks, Math.min(st.hubs.length, 4));
       }
-      st.hubPicks = Math.max(st.hubPicks, Math.min(st.hubs.length, 4));
+    } else {
+      // Un-numbered Side Gigs: display ALL Act hubs so player can browse and pick ANY 1,
+      // and strictly allow ONLY 1 visit before returning to the Gig Board.
+      st.postHeistFree = false;
+      st.hubIsSinglePickGig = true;
+      st.hubs = actGigHubs.slice();
+      st.hubPicks = 1;
     }
     st.activeHub = st.hubs[0];
     st.location = st.activeHub;
@@ -242,6 +241,8 @@ window.HubServices = (() => {
 
   function enterHub(st, hubName) {
     if (!st) return;
+    if ((st.hubPicks || 0) <= 0) return;
+    if (st.hubIsSinglePickGig && Array.isArray(st.hubsUsed) && st.hubsUsed.length >= 1) return;
     const target = hubName || st.activeHub || (st.hubs && st.hubs[0]);
     if (!target) return;
     if (Array.isArray(st.hubsUsed) && st.hubsUsed.includes(target)) return;
@@ -988,7 +989,9 @@ window.HubServices = (() => {
 
     if (leftHub && !st.hubsUsed.includes(leftHub)) {
       st.hubsUsed.push(leftHub);
-      st.hubPicks = Math.max(0, (st.hubPicks || 1) - 1);
+      st.hubPicks = st.hubIsSinglePickGig ? 0 : Math.max(0, (st.hubPicks || 1) - 1);
+    } else if (st.hubIsSinglePickGig && Array.isArray(st.hubsUsed) && st.hubsUsed.length >= 1) {
+      st.hubPicks = 0;
     }
 
     if (window.GameAudio) window.GameAudio.playEvent("ui_select");
