@@ -290,9 +290,9 @@ window.NCS_CATALOG = (() => {
   // --------------------------------------------------------------------------
   const REWARD_POOL = [
     // Common / Uncommon / Rare Weapons
-    { name: "Lexington (Common)", type: "WEAPON", weaponClass: "Firearms", quality: "Common", cost: 1, dmg: 3, hits: 2, actionFx: "bullet", vfx: "shot", desc: "2x3 rapid pistol burst." },
-    { name: "Lexington (Rare)", type: "WEAPON", weaponClass: "Firearms", quality: "Rare", cost: 1, dmg: 4, hits: 3, bulletSweep: "smg", actionFx: "bullet", vfx: "shot", desc: "3x4 auto-pistol sweep." },
-    { name: "Nue (Rare)", type: "WEAPON", weaponClass: "Firearms", quality: "Rare", cost: 1, dmg: 10, hits: 1, stripArmor: 2, actionFx: "bullet", vfx: "shot", desc: "Heavy Arasaka sidearm: 10 DMG, Strip 2 ARM." },
+    { name: "Lexington", type: "WEAPON", weaponClass: "Firearms", quality: "Common", cost: 1, dmg: 3, hits: 2, actionFx: "bullet", vfx: "shot", desc: "2x3 rapid pistol burst." },
+    { name: "Lexington", type: "WEAPON", weaponClass: "Firearms", quality: "Rare", cost: 1, dmg: 4, hits: 3, bulletSweep: "smg", actionFx: "bullet", vfx: "shot", desc: "3x4 auto-pistol sweep." },
+    { name: "Nue", type: "WEAPON", weaponClass: "Firearms", quality: "Rare", cost: 1, dmg: 10, hits: 1, stripArmor: 2, actionFx: "bullet", vfx: "shot", desc: "Heavy Arasaka sidearm: 10 DMG, Strip 2 ARM." },
     { name: "M251s Ajax", type: "WEAPON", weaponClass: "Firearms", quality: "Uncommon", cost: 2, dmg: 5, hits: 2, stripArmor: 3, bulletSweep: "heavy", actionFx: "bullet", vfx: "shot", desc: "2x5 AR sweep; Strip 3 ARM; +2 DMG vs Gangs." },
     { name: "DS1 Pulsar", type: "WEAPON", weaponClass: "Firearms", quality: "Uncommon", cost: 1, dmg: 3, hits: 3, bulletSweep: "smg", actionFx: "bullet", vfx: "shot", desc: "3x3 SMG sweep across targets." },
     { name: "M2067 Defender", type: "WEAPON", weaponClass: "Firearms", quality: "Rare", cost: 2, dmg: 4, hits: 4, heavy: true, bulletSweep: "heavy", actionFx: "bullet", vfx: "shot", desc: "4x4 LMG suppression sweep." },
@@ -610,47 +610,75 @@ window.NCS_CATALOG = (() => {
     return BELT_ITEMS.find(it => it.id === low || it.name.toLowerCase() === low) || null;
   }
 
-  function getQuestRewardCard(name) {
-    if (!name) return null;
-    const low = String(name).trim().toLowerCase();
-    const hit = REWARD_POOL.find(c => c.name.toLowerCase() === low);
-    if (hit) return { ...hit };
-    const partial = REWARD_POOL.find(c => c.name.toLowerCase().indexOf(low) !== -1 || low.indexOf(c.name.toLowerCase()) !== -1);
-    return partial ? { ...partial } : null;
+  const QUALITY_RANK = { Common: 1, Uncommon: 2, Rare: 3, Epic: 4, Iconic: 5 };
+
+  function stripQualitySuffix(name) {
+    const s = String(name || "").trim();
+    const plusMatch = s.match(/(\++)$/);
+    const plus = plusMatch ? plusMatch[1] : "";
+    const core = plus ? s.slice(0, -plus.length).trim() : s;
+    const cleaned = core.replace(/\s*\((Common|Uncommon|Rare|Epic|Iconic|Starter)\)\s*$/i, "").trim();
+    return cleaned + plus;
   }
 
-  // Merge all 172 uploaded CP - MDS weapons from data/weapons_catalog.js into REWARD_POOL
+  function getQuestRewardCard(name) {
+    if (!name) return null;
+    const raw = String(name).trim();
+    const qMatch = raw.match(/^(.*?)\s*\((Common|Uncommon|Rare|Epic|Iconic|Starter)\)\s*$/i);
+    const wantBase = (qMatch ? qMatch[1] : raw).trim().toLowerCase();
+    const wantQual = qMatch ? qMatch[2].toLowerCase() : null;
+
+    if (wantQual) {
+      const exactQ = REWARD_POOL.find(c =>
+        stripQualitySuffix(c.name).toLowerCase() === wantBase &&
+        String(c.quality || "Common").toLowerCase() === wantQual
+      );
+      if (exactQ) return { ...exactQ, name: stripQualitySuffix(exactQ.name) };
+    }
+    const exactName = REWARD_POOL.find(c => stripQualitySuffix(c.name).toLowerCase() === wantBase);
+    if (exactName) return { ...exactName, name: stripQualitySuffix(exactName.name) };
+    const partial = REWARD_POOL.find(c => {
+      const cn = stripQualitySuffix(c.name).toLowerCase();
+      return cn.indexOf(wantBase) !== -1 || wantBase.indexOf(cn) !== -1;
+    });
+    return partial ? { ...partial, name: stripQualitySuffix(partial.name) } : null;
+  }
+
+  // Merge all 174 uploaded CP - MDS weapons from data/weapons_catalog.js into REWARD_POOL
+  // Strip quality tags from names (text color indicates rarity) while keeping distinct quality tiers!
   (function mergeExtendedWeapons() {
+    REWARD_POOL.forEach(c => {
+      if (c && c.name) c.name = stripQualitySuffix(c.name);
+    });
     if (!window.NCS_WEAPONS || !Array.isArray(window.NCS_WEAPONS.LIST)) return;
-    const existing = new Set(REWARD_POOL.map(c => String(c.name || "").toLowerCase()));
+    const keyOf = c => stripQualitySuffix(c && c.name).toLowerCase() + "|" + String((c && c.quality) || "Common").toLowerCase();
+    const existing = new Map();
+    REWARD_POOL.forEach(c => existing.set(keyOf(c), c));
+
     window.NCS_WEAPONS.LIST.forEach(w => {
-      const low = String(w.name || "").toLowerCase();
-      if (!existing.has(low)) {
-        REWARD_POOL.push({ ...w });
-        existing.add(low);
+      if (!w || !w.name) return;
+      w.name = stripQualitySuffix(w.name);
+      const k = keyOf(w);
+      const match = existing.get(k);
+      if (!match) {
+        const copy = { ...w, name: w.name };
+        REWARD_POOL.push(copy);
+        existing.set(k, copy);
       } else {
-        const match = REWARD_POOL.find(c => String(c.name || "").toLowerCase() === low);
-        if (match) {
-          if (!match.spriteAsset && w.spriteAsset) match.spriteAsset = w.spriteAsset;
-          if (!match.upgradeDesc && w.upgradeDesc) match.upgradeDesc = w.upgradeDesc;
-          if (!match.subType && w.subType) match.subType = w.subType;
-          if (!match.source && w.source) match.source = w.source;
-          if (!match.actTier && w.actTier) match.actTier = w.actTier;
-        }
+        if (!match.spriteAsset && w.spriteAsset) match.spriteAsset = w.spriteAsset;
+        if (!match.upgradeDesc && w.upgradeDesc) match.upgradeDesc = w.upgradeDesc;
+        if (!match.subType && w.subType) match.subType = w.subType;
+        if (!match.source && w.source) match.source = w.source;
+        if (!match.actTier && w.actTier) match.actTier = w.actTier;
       }
     });
   })();
 
   // --------------------------------------------------------------------------
   // QUALITY TIER SCALING ENGINE (Build v22): Clothing & Quick Hack Tiers
-  // Scales non-Iconic Clothing & Quick Hacks cleanly across Common -> Epic so
-  // Victory drafts never feel stuck on Common!
+  // Scales non-Iconic Clothing & Quick Hacks cleanly across Common -> Epic
+  // without appending quality text to item names (indicated by text color).
   // --------------------------------------------------------------------------
-  const QUALITY_RANK = { Common: 1, Uncommon: 2, Rare: 3, Epic: 4, Iconic: 5 };
-
-  function stripQualitySuffix(name) {
-    return String(name || "").replace(/\s*\((Common|Uncommon|Rare|Epic)\)\s*$/i, "").trim();
-  }
 
   // Iconic Uniqueness: only 1 copy of any Iconic card (Weapon, Clothing, or Quick Hack) can ever drop in a run
   function getIconicKey(cardOrName) {
@@ -711,7 +739,7 @@ window.NCS_CATALOG = (() => {
     if (delta <= 0) return out;
 
     const cleanName = stripQualitySuffix(baseCard.name);
-    out.name = cleanName + " (" + finalQ + ")";
+    out.name = cleanName;
     out.block = (out.block || 0) + delta * 2;
 
     const extras = [];
@@ -753,7 +781,7 @@ window.NCS_CATALOG = (() => {
     if (delta <= 0) return out;
 
     const cleanName = stripQualitySuffix(baseCard.name);
-    out.name = cleanName + " (" + finalQ + ")";
+    out.name = cleanName;
 
     if (out.dmg) out.dmg += delta * (out.aoe ? 2 : 3);
     if (out.stacks) out.stacks += (delta >= 2 ? 2 : 1);
@@ -1115,6 +1143,7 @@ window.NCS_CATALOG = (() => {
     getDroppedIconicSet,
     isIconicAvailable,
     markIconicDropped,
+    stripQualitySuffix,
     scaleClothingToQuality,
     scaleQuickHackToQuality,
     rollDraftCards,
