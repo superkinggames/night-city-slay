@@ -24,6 +24,10 @@
     </div>
 
     <div class="topbar-controls">
+      <div class="workspace-tabs" role="tablist" aria-label="Studio Workspace">
+        <button type="button" id="tabWorkspaceMusic" class="ws-tab-btn is-active" role="tab">♫ SOUND &amp; MUSIC</button>
+        <button type="button" id="tabWorkspaceVoice" class="ws-tab-btn" role="tab">🗣 VOICE / SAM</button>
+      </div>
       <button type="button" id="btnPlayStop" class="btn-play-main">▶ PLAY TRACK</button>
       <button type="button" id="btnRewind" class="btn-dark" title="Rewind playhead to Bar 1">⏮ BAR 1</button>
       <button type="button" id="btnUndo" class="btn-dark" title="Undo (Ctrl+Z)" disabled>↶ UNDO</button>
@@ -38,7 +42,7 @@
   </header>
 
   <!-- 3-PANE WORKSPACE: LEFT (SFX LAB) | CENTER (MULTI-TRACK LANES) | RIGHT (MUSIC LAB) -->
-  <div class="audio-shell">
+  <div id="musicWorkspaceRoot" class="audio-shell">
     <!-- LEFT SIDE: SOUND EFFECTS LAB (Collapsible Waveform, WAV Converter, Synth, FX, Export) -->
     <aside id="sfxPanelRoot" class="studio-pane sfx-pane"></aside>
 
@@ -48,6 +52,9 @@
     <!-- RIGHT SIDE: MUSIC LAB (MIDI Import, Instrument Presets, Split Synth/Drum Banks, 4-Tier Save) -->
     <aside id="musicPanelRoot" class="studio-pane music-pane"></aside>
   </div>
+
+  <!-- VOICE / SAM 3-PANE WORKSPACE TAB (Hidden until selected) -->
+  <div id="voiceWorkspaceRoot" class="hidden"></div>
 
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="opacity-0 translate-y-2"></div>
@@ -67,5 +74,8 @@
   <script src="src/lanes_ui.js"></script>
   <script src="src/sfx_panel.js"></script>
   <script src="src/music_panel.js"></script>
+  <script src="../src/vendor/samjs.js"></script>
+  <script src="../src/sam_voice.js"></script>
+  <script src="src/voice_panel.js"></script>
 </body>
 </html>
