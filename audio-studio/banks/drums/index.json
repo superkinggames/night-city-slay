@@ -247,6 +247,20 @@
         "industrial",
         "bunker"
       ]
+    },
+    {
+      "id": "darker_cyberpunk_minimalist_club_drums",
+      "name": "Darker Cyberpunk Minimalist Club 8-Bit Drums",
+      "file": "darker_cyberpunk_minimalist_club_drums.json",
+      "genre": "Darker Cyberpunk Minimalist Club",
+      "tags": [
+        "minimal",
+        "minimalist",
+        "dark club",
+        "minimal techno",
+        "microhouse",
+        "polymetric"
+      ]
     }
   ]
 }

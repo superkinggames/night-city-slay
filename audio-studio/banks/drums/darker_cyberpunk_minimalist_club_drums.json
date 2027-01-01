@@ -1,0 +1,233 @@
+{
+  "bankId": "darker_cyberpunk_minimalist_club_drums",
+  "name": "Darker Cyberpunk Minimalist Club 8-Bit Drums",
+  "genre": "Darker Cyberpunk Minimalist Club",
+  "timeSig": "4/4",
+  "patterns": [
+    {
+      "id": "dcmc_drm_stripped_4x4",
+      "name": "Afterhours Stripped 4x4 (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        12
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "cymbal": [
+        0
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "hats": [
+          2,
+          10
+        ]
+      }
+    },
+    {
+      "id": "dcmc_drm_poly3_click",
+      "name": "Polymetric 3-Step Minimal Click (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        15
+      ],
+      "hats": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15
+      ],
+      "cymbal": [],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "hats": [
+          3,
+          9,
+          15
+        ]
+      }
+    },
+    {
+      "id": "dcmc_drm_cold_micro",
+      "name": "Cold-Room Micro-Club Pocket (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        12
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        2,
+        5,
+        10,
+        14,
+        15
+      ],
+      "cymbal": [
+        10
+      ],
+      "accents": {
+        "kick": [
+          0,
+          8
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          10
+        ]
+      }
+    },
+    {
+      "id": "dcmc_drm_ghost_subkick",
+      "name": "Black-Room Ghost Sub-Kick (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        11,
+        12
+      ],
+      "snare": [
+        12
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        14
+      ],
+      "cymbal": [
+        0,
+        11
+      ],
+      "accents": {
+        "kick": [
+          0,
+          4,
+          8,
+          12
+        ],
+        "hats": [
+          6,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dcmc_drm_broken_minimal",
+      "name": "Minimalist Broken-Grid Club (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        6,
+        10
+      ],
+      "snare": [
+        4,
+        12
+      ],
+      "hats": [
+        2,
+        6,
+        8,
+        14
+      ],
+      "cymbal": [
+        6
+      ],
+      "accents": {
+        "kick": [
+          0,
+          10
+        ],
+        "snare": [
+          4,
+          12
+        ],
+        "hats": [
+          2,
+          14
+        ]
+      }
+    },
+    {
+      "id": "dcmc_drm_surgical_fill",
+      "name": "1-Bar Minimalist Surgical Turnaround Fill (16-step)",
+      "length": 16,
+      "kick": [
+        0,
+        4,
+        8,
+        14
+      ],
+      "snare": [
+        4,
+        11,
+        13,
+        15
+      ],
+      "hats": [
+        2,
+        6,
+        10,
+        14,
+        15
+      ],
+      "cymbal": [
+        15
+      ],
+      "accents": {
+        "kick": [
+          0,
+          8
+        ],
+        "snare": [
+          4,
+          15
+        ],
+        "cymbal": [
+          15
+        ]
+      }
+    }
+  ]
+}
