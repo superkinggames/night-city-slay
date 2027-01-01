@@ -161,6 +161,91 @@ function rollActSplashAsset(actNum) {
 }
 window.rollActSplashAsset = rollActSplashAsset;
 
+// 30-Frame 80x22 Animated Hub Location Sprite Streamer (5 fps + f27-f30 loop-seam glitch)
+const hubAnimSeqCache = {};
+let activeHubAnimId = null;
+let activeHubAnimStartMs = 0;
+
+function buildHubAnimPaths(cfg) {
+  if (!cfg || !cfg.dir || !cfg.prefix) return [];
+  const count = cfg.count || 30;
+  const suffix = cfg.suffix || "80x22";
+  const out = [];
+  for (let i = 1; i <= count; i++) {
+    const num = i < 10 ? ("0" + i) : String(i);
+    out.push(cfg.dir + "/" + cfg.prefix + "_f" + num + "_" + suffix + ".json");
+  }
+  return out;
+}
+
+function preloadHubAnimSequence(cfg) {
+  if (!cfg || !cfg.id) return null;
+  if (hubAnimSeqCache[cfg.id]) return hubAnimSeqCache[cfg.id];
+  const paths = buildHubAnimPaths(cfg);
+  const entry = {
+    id: cfg.id,
+    paths: paths,
+    loaded: 0,
+    total: paths.length,
+    loading: true
+  };
+  hubAnimSeqCache[cfg.id] = entry;
+
+  const concurrency = 6;
+  let cursor = 0;
+  async function worker() {
+    while (cursor < paths.length) {
+      const idx = cursor++;
+      const raw = await fetchAsset(paths[idx]);
+      if (raw) entry.loaded++;
+    }
+  }
+  Promise.all(Array.from({ length: Math.min(concurrency, paths.length) }, worker)).then(() => {
+    entry.loading = false;
+  });
+  return entry;
+}
+
+function resolveAnimatedHubFrame(hubKey, cfg, nowMs) {
+  if (!cfg || !cfg.id) return null;
+  const entry = hubAnimSeqCache[cfg.id] || preloadHubAnimSequence(cfg);
+  if (!entry || !entry.paths.length) return null;
+
+  if (activeHubAnimId !== cfg.id) {
+    activeHubAnimId = cfg.id;
+    activeHubAnimStartMs = nowMs;
+  }
+
+  const fps = cfg.fps || 5;
+  const total = entry.total || 30;
+  const elapsedFrames = Math.max(0, Math.floor(((nowMs - activeHubAnimStartMs) * fps) / 1000));
+  const idx = elapsedFrames % total;
+  const loopCount = Math.floor(elapsedFrames / total);
+
+  // Same f27..f30 + wrap-in loop-seam glitch mask curve as BgEngine splash backgrounds
+  let seamGlitch = 0;
+  const distFromEnd = (total - 1) - idx;
+  if (distFromEnd === 0) seamGlitch = 1.00;
+  else if (distFromEnd === 1) seamGlitch = 0.84;
+  else if (distFromEnd === 2) seamGlitch = 0.56;
+  else if (distFromEnd === 3) seamGlitch = 0.30;
+  else if (loopCount > 0 && idx === 0) seamGlitch = 0.58;
+  else if (loopCount > 0 && idx === 1) seamGlitch = 0.22;
+
+  let chosenPath = assetCache[entry.paths[idx]] ? entry.paths[idx] : null;
+  if (!chosenPath) {
+    for (let d = 1; d < total; d++) {
+      const b = (idx - d + total) % total;
+      if (assetCache[entry.paths[b]]) { chosenPath = entry.paths[b]; break; }
+      const f = (idx + d) % total;
+      if (assetCache[entry.paths[f]]) { chosenPath = entry.paths[f]; break; }
+    }
+  }
+  if (!chosenPath) return null;
+  const grid = window.SpriteCanvas.getGrid("asset:" + chosenPath, assetCache[chosenPath], hubKey.toUpperCase());
+  return { grid: grid, seamGlitch: seamGlitch };
+}
+
 function resolveDynamicBannerLabels(st) {
   if (!st) return { district: "NIGHT CITY", location: "BOOTING...", corner: "NCS.OS" };
   if (st.phase === "TITLE") {
@@ -235,6 +320,9 @@ async function preloadSecondaryAssets() {
       const h = manifest.hubs[k];
       if (h.header) secondaryFiles.push(h.header);
       if (h.sprite) secondaryFiles.push(h.sprite);
+      if (h.spriteAnim && h.spriteAnim.dir && h.spriteAnim.prefix) {
+        secondaryFiles.push(h.spriteAnim.dir + "/" + h.spriteAnim.prefix + "_f01_" + (h.spriteAnim.suffix || "80x22") + ".json");
+      }
     });
   }
   if (manifest.portraits) {
@@ -637,14 +725,25 @@ function drawAllCanvases(now) {
       window.SpriteCanvas.draw("canvas-hub-header", hhGrid, { now: ts, unitId: "hub-header" });
     }
     if (document.getElementById("canvas-hub-sprite")) {
-      let hsFile = hubMeta ? hubMeta.sprite : null;
-      if (hubKey === "The Garage" && !hsFile && window.NCS_VEHICLES) {
-        const av = window.NCS_VEHICLES.getActive(st);
-        if (av && av.spriteAsset) hsFile = av.spriteAsset;
+      const animCfg = hubMeta && hubMeta.spriteAnim ? hubMeta.spriteAnim : null;
+      const animFrame = animCfg ? resolveAnimatedHubFrame(hubKey, animCfg, ts) : null;
+      if (animFrame && animFrame.grid) {
+        window.SpriteCanvas.draw("canvas-hub-sprite", animFrame.grid, {
+          now: ts,
+          unitId: "hub-sprite",
+          loopSeamGlitch: animFrame.seamGlitch
+        });
+      } else {
+        if (!animCfg) activeHubAnimId = null;
+        let hsFile = hubMeta ? hubMeta.sprite : null;
+        if (hubKey === "The Garage" && !hsFile && window.NCS_VEHICLES) {
+          const av = window.NCS_VEHICLES.getActive(st);
+          if (av && av.spriteAsset) hsFile = av.spriteAsset;
+        }
+        if (hsFile && !assetCache[hsFile]) fetchAsset(hsFile).then(r => { if (r) drawAllCanvases(); });
+        const hsGrid = window.SpriteCanvas.getGrid(hsFile || ("hub_spr_" + hubKey), hsFile ? assetCache[hsFile] : null, hubKey.toUpperCase());
+        window.SpriteCanvas.draw("canvas-hub-sprite", hsGrid, { now: ts, unitId: "hub-sprite" });
       }
-      if (hsFile && !assetCache[hsFile]) fetchAsset(hsFile).then(r => { if (r) drawAllCanvases(); });
-      const hsGrid = window.SpriteCanvas.getGrid(hsFile || ("hub_spr_" + hubKey), hsFile ? assetCache[hsFile] : null, hubKey.toUpperCase());
-      window.SpriteCanvas.draw("canvas-hub-sprite", hsGrid, { now: ts, unitId: "hub-sprite" });
     }
   }
 

@@ -2,7 +2,7 @@
 // NIGHT CITY SLAY // DYNAMIC ASCII BACKGROUND ENGINE (src/bg_engine.js)
 // Implements CP - MDS Core Mechanics, ASCII Styles, ANM-078 & ANM-079:
 //   - Pools from data/manifest.json ("backgrounds": standard/hacker/glitch/
-//     headers + 12 30-frame 80x86 animatedScenes in assets/splash/)
+//     headers + 17 30-frame 80x86 animatedScenes in assets/splash/)
 //   - Animated 30-Frame 80x86 Scene Player:
 //       * Streams & offscreen-rasterizes frames in 6-wide parallel batches
 //       * Plays at cinematic 5 fps with a heavy cyberpunk glitch mask on the
@@ -26,18 +26,23 @@ window.BgEngine = (function () {
 
   // Built-in fallback registry mirroring data/manifest.json backgrounds.animatedScenes
   const FALLBACK_ANIM_SCENES = [
-    { id: "city",            label: "Night City Skyline",  dir: "splash/city",            prefix: "city_01",           count: 30, fps: 5, splash: true,  acts: [1, 2], districts: ["City Center", "Heywood", "Watson"] },
-    { id: "sword",           label: "V Katana Silhouette", dir: "splash/sword",           prefix: "v_sword",           count: 30, fps: 5, splash: true,  acts: [1],    districts: ["Watson"] },
-    { id: "watsonnight",     label: "Watson Night",        dir: "splash/watsonnight",     prefix: "watson_night",      count: 30, fps: 5, splash: true,  acts: [1],    districts: ["Watson"] },
-    { id: "konpekiplaza",    label: "Konpeki Plaza",       dir: "splash/konpekiplaza",    prefix: "konpeki_plaza",     count: 30, fps: 5, splash: true,  acts: [1],    districts: ["Watson"] },
-    { id: "japantown",       label: "Japantown Neon",      dir: "splash/japantown",       prefix: "japantown_01",      count: 30, fps: 5, splash: true,  acts: [1, 2], districts: ["Westbrook", "Japantown"] },
-    { id: "badlands",        label: "Badlands Horizon",    dir: "splash/badlands",        prefix: "badlands",          count: 30, fps: 5, splash: true,  acts: [2],    districts: ["Badlands"] },
-    { id: "badlandscamp",    label: "Aldecaldos Camp",     dir: "splash/badlandscamp",    prefix: "aldecado_camp",     count: 30, fps: 5, splash: false, acts: [2],    districts: ["Badlands"] },
-    { id: "westbrookday",    label: "Westbrook Day",       dir: "splash/westbrookday",    prefix: "westbrook_day",     count: 30, fps: 5, splash: false, acts: [2],    districts: ["Westbrook"] },
-    { id: "santodomingoday", label: "Santo Domingo Day",   dir: "splash/santodomingoday", prefix: "santo_domingo_day", count: 30, fps: 5, splash: false, acts: [2],    districts: ["Santo Domingo", "Heywood", "Pacifica"] },
-    { id: "dogtowngate",     label: "Dogtown Gate",        dir: "splash/dogtowngate",     prefix: "dogtown_gate",      count: 30, fps: 5, splash: true,  acts: [3],    districts: ["Dogtown", "Pacifica"] },
-    { id: "dogtownnight",    label: "Dogtown at Night",    dir: "splash/dogtownnight",    prefix: "dogtown_at_night",  count: 30, fps: 5, splash: true,  acts: [3],    districts: ["Dogtown"] },
-    { id: "arasakatowerday", label: "Arasaka Tower",       dir: "splash/arasakatowerday", prefix: "arasaka_tower_day", count: 30, fps: 5, splash: true,  acts: [3],    districts: ["Corpo Plaza", "City Center"] }
+    { id: "city"           , label: "Night City Skyline" , dir: "splash/city"           , prefix: "city_01"          , count: 30, fps: 5, splash: true , acts: [1, 2]   , districts: ["City Center", "Heywood", "Watson"] },
+    { id: "sword"          , label: "V Katana Silhouette", dir: "splash/sword"          , prefix: "v_sword"          , count: 30, fps: 5, splash: true , acts: [1]      , districts: ["Watson"] },
+    { id: "watsonnight"    , label: "Watson Night"       , dir: "splash/watsonnight"    , prefix: "watson_night"     , count: 30, fps: 5, splash: true , acts: [1]      , districts: ["Watson"] },
+    { id: "konpekiplaza"   , label: "Konpeki Plaza"      , dir: "splash/konpekiplaza"   , prefix: "konpeki_plaza"    , count: 30, fps: 5, splash: true , acts: [1]      , districts: ["Watson"] },
+    { id: "japantown"      , label: "Japantown Neon"     , dir: "splash/japantown"      , prefix: "japantown_01"     , count: 30, fps: 5, splash: true , acts: [1, 2]   , districts: ["Westbrook", "Japantown"] },
+    { id: "citycenternight", label: "City Center Night"  , dir: "splash/citycenternight", prefix: "city_center_night", count: 30, fps: 5, splash: true , acts: [1, 2, 3], districts: ["City Center", "Corpo Plaza"] },
+    { id: "badlands"       , label: "Badlands Horizon"   , dir: "splash/badlands"       , prefix: "badlands"         , count: 30, fps: 5, splash: true , acts: [2]      , districts: ["Badlands"] },
+    { id: "badlandscamp"   , label: "Aldecaldos Camp"    , dir: "splash/badlandscamp"   , prefix: "aldecado_camp"    , count: 30, fps: 5, splash: false, acts: [2]      , districts: ["Badlands"] },
+    { id: "rockyridgeday"  , label: "Rocky Ridge Day"    , dir: "splash/rockyridgeday"  , prefix: "rocky_ridge_day"  , count: 30, fps: 5, splash: false, acts: [2]      , districts: ["Badlands"] },
+    { id: "westbrookday"   , label: "Westbrook Day"      , dir: "splash/westbrookday"   , prefix: "westbrook_day"    , count: 30, fps: 5, splash: false, acts: [2]      , districts: ["Westbrook"] },
+    { id: "heywoodday"     , label: "Heywood Day"        , dir: "splash/heywoodday"     , prefix: "heywood_day"      , count: 30, fps: 5, splash: false, acts: [2]      , districts: ["Heywood"] },
+    { id: "santodomingoday", label: "Santo Domingo Day"  , dir: "splash/santodomingoday", prefix: "santo_domingo_day", count: 30, fps: 5, splash: false, acts: [2]      , districts: ["Santo Domingo"] },
+    { id: "pacificaday"    , label: "Pacifica Day"       , dir: "splash/pacificaday"    , prefix: "pacifica_day"     , count: 30, fps: 5, splash: false, acts: [2, 3]   , districts: ["Pacifica"] },
+    { id: "corpoplazaday"  , label: "Corpo Plaza Day"    , dir: "splash/corpoplazaday"  , prefix: "corpo_plaza_day"  , count: 30, fps: 5, splash: true , acts: [2, 3]   , districts: ["Corpo Plaza", "City Center"] },
+    { id: "dogtowngate"    , label: "Dogtown Gate"       , dir: "splash/dogtowngate"    , prefix: "dogtown_gate"     , count: 30, fps: 5, splash: true , acts: [3]      , districts: ["Dogtown", "Pacifica"] },
+    { id: "dogtownnight"   , label: "Dogtown at Night"   , dir: "splash/dogtownnight"   , prefix: "dogtown_at_night" , count: 30, fps: 5, splash: true , acts: [3]      , districts: ["Dogtown"] },
+    { id: "arasakatowerday", label: "Arasaka Tower"      , dir: "splash/arasakatowerday", prefix: "arasaka_tower_day", count: 30, fps: 5, splash: true , acts: [3]      , districts: ["Corpo Plaza", "City Center"] }
   ];
 
   // Offscreen raster cache for animated 30-frame 80x86 sequences

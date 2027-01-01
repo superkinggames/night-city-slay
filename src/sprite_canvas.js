@@ -260,6 +260,81 @@ window.SpriteCanvas = (function () {
       }
     }
     ctx.globalAlpha = 1;
+
+    // Optional cyberpunk loop-seam glitch mask (used by 30-frame animated 80x22 Hub sprites on f27-f30 + wrap)
+    const seamPower = (typeof o.loopSeamGlitch === "number") ? Math.max(0, Math.min(1, o.loopSeamGlitch)) : 0;
+    if (seamPower > 0.02) {
+      applyLoopSeamGlitch(canvas, ctx, o.now || performance.now(), seamPower);
+    }
+  }
+
+  function seamHash(x, y, s) {
+    let n = (x * 374761393 + y * 668265263 + s * 1442695041) | 0;
+    n = (n ^ (n >> 13)) * 1274126177;
+    return ((n ^ (n >> 16)) >>> 0) % 1000;
+  }
+
+  function applyLoopSeamGlitch(canvas, ctx, nowMs, power) {
+    const W = canvas.width;
+    const H = canvas.height;
+    if (W < 8 || H < 8) return;
+    const gFrame = Math.floor(nowMs / 45);
+
+    ctx.save();
+
+    // 1. Horizontal slice tears + neon chromatic ribbons
+    const tearCount = Math.round(2 + power * 9);
+    const maxShift = Math.round(4 + power * 24);
+    for (let i = 0; i < tearCount; i++) {
+      const h1 = seamHash(i + 13, gFrame, 41);
+      const h2 = seamHash(i + 37, gFrame, 83);
+      const sy = Math.floor((h1 / 1000) * Math.max(1, H - 10));
+      const sh = Math.max(2, Math.min(18, 3 + (h2 % (5 + Math.round(power * 12)))));
+      const dx = Math.round(((h2 / 1000) * 2 - 1) * maxShift);
+      if (dx !== 0) {
+        try { ctx.drawImage(canvas, 0, sy, W, sh, dx, sy, W, sh); } catch (_) {}
+      }
+      ctx.fillStyle = (i % 3 === 0) ? "#ff0055" : (i % 3 === 1 ? "#00f0ff" : "#fcee0a");
+      ctx.globalAlpha = 0.10 + power * 0.24;
+      ctx.fillRect(0, sy, W, Math.max(1, Math.floor(sh * 0.40)));
+    }
+
+    // 2. Seam corruption blocks when masking f27..f30 loop restart
+    if (power >= 0.42) {
+      const blkCount = Math.round(3 + power * 10);
+      for (let b = 0; b < blkCount; b++) {
+        const bx = Math.floor((seamHash(b + 7, gFrame, 127) / 1000) * Math.max(1, W - 24));
+        const by = Math.floor((seamHash(b + 23, gFrame, 211) / 1000) * Math.max(1, H - 10));
+        const bw = 14 + (seamHash(b, gFrame, 263) % 52);
+        const bh = 3 + (seamHash(b, gFrame, 293) % 9);
+        ctx.fillStyle = (b % 3 === 0) ? "#05070d" : (b % 3 === 1 ? "#ff0055" : "#00f0ff");
+        ctx.globalAlpha = 0.20 + power * 0.30;
+        ctx.fillRect(bx, by, bw, bh);
+      }
+    }
+
+    // 3. Scattered cyberpunk glitch glyphs
+    const glyphCount = Math.round(3 + power * 14);
+    const glyphs = ["░", "▒", "▓", "█", "§", "Ø", "╳", "╬", "◈"];
+    ctx.font = '900 10px ui-monospace, "Cascadia Mono", Consolas, monospace';
+    ctx.textBaseline = "top";
+    ctx.textAlign = "left";
+    for (let g = 0; g < glyphCount; g++) {
+      const gx = Math.floor((seamHash(g, gFrame, 97) / 1000) * Math.max(1, W - 10));
+      const gy = Math.floor((seamHash(g, gFrame, 151) / 1000) * Math.max(1, H - 10));
+      ctx.fillStyle = (g % 2 === 0) ? "#00f0ff" : "#ff0055";
+      ctx.globalAlpha = 0.26 + power * 0.46;
+      ctx.fillText(glyphs[(g + gFrame) % glyphs.length], gx, gy);
+    }
+
+    // 4. Brief static flash at peak seam wrap (f30)
+    if (power > 0.72 && gFrame % 2 === 0) {
+      ctx.fillStyle = "#ffffff";
+      ctx.globalAlpha = (power - 0.60) * 0.22;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.restore();
   }
 
   return {
