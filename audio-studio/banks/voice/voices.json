@@ -1,0 +1,617 @@
+{
+  "schemaVersion": "1.0.0",
+  "voices": [
+    {
+      "id": "mikoshi_narrator",
+      "label": "Mikoshi Orbital AI (The Devil)",
+      "role": "narration",
+      "pitch": 62,
+      "speed": 74,
+      "mouth": 122,
+      "throat": 128,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 0.98,
+      "jitterPct": 0,
+      "gain": 0.92,
+      "fxChain": {
+        "bitcrush": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "distortion": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "lowpass": {
+          "on": true,
+          "amt": 0.18,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.25,
+          "count": 3
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.16,
+          "count": 2
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.24,
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "johnny_relic",
+      "label": "Johnny Silverhand (Relic Biochip)",
+      "role": "narration",
+      "pitch": 76,
+      "speed": 68,
+      "mouth": 116,
+      "throat": 145,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 0.94,
+      "jitterPct": 2,
+      "gain": 0.95,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.22,
+          "count": 1
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.24,
+          "count": 1
+        },
+        "lowpass": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.25,
+          "count": 3
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "delay": {
+          "on": false,
+          "amt": 0.2,
+          "count": 2
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.18,
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "afterlife_fixer",
+      "label": "Afterlife Legend Feed (The Sun)",
+      "role": "narration",
+      "pitch": 68,
+      "speed": 70,
+      "mouth": 134,
+      "throat": 126,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 0.97,
+      "jitterPct": 0,
+      "gain": 0.94,
+      "fxChain": {
+        "bitcrush": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "distortion": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "lowpass": {
+          "on": true,
+          "amt": 0.16,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.25,
+          "count": 3
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "delay": {
+          "on": false,
+          "amt": 0.2,
+          "count": 2
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.2,
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "nomad_radio",
+      "label": "Aldecaldos CB Radio (The Star)",
+      "role": "narration",
+      "pitch": 58,
+      "speed": 72,
+      "mouth": 138,
+      "throat": 118,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 1.0,
+      "jitterPct": 0,
+      "gain": 0.92,
+      "fxChain": {
+        "bitcrush": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.16,
+          "count": 1
+        },
+        "lowpass": {
+          "on": true,
+          "amt": 0.34,
+          "count": 2
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.25,
+          "count": 3
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.12,
+          "count": 1
+        },
+        "reverb": {
+          "on": false,
+          "amt": 0.18,
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "ripper_flatline",
+      "label": "Viktor's Chair Reboot (Quiet Exit)",
+      "role": "narration",
+      "pitch": 72,
+      "speed": 80,
+      "mouth": 120,
+      "throat": 136,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 0.92,
+      "jitterPct": 0,
+      "gain": 0.9,
+      "fxChain": {
+        "bitcrush": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "distortion": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "lowpass": {
+          "on": true,
+          "amt": 0.26,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.25,
+          "count": 3
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.22,
+          "count": 3
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.34,
+          "count": 3
+        }
+      }
+    },
+    {
+      "id": "world_blackwall",
+      "label": "Blackwall True Loop (XXI : The World)",
+      "role": "narration",
+      "pitch": 82,
+      "speed": 74,
+      "mouth": 110,
+      "throat": 152,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 0.9,
+      "jitterPct": 2,
+      "gain": 0.96,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.26,
+          "count": 1
+        },
+        "distortion": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "lowpass": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "phaser": {
+          "on": true,
+          "amt": 0.32,
+          "count": 4
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.26,
+          "count": 3
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.32,
+          "count": 3
+        }
+      }
+    },
+    {
+      "id": "maelstrom_psycho",
+      "label": "Maelstrom Chrome Snarl",
+      "role": "enemy",
+      "pitch": 90,
+      "speed": 58,
+      "mouth": 105,
+      "throat": 175,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 1.04,
+      "jitterPct": 8,
+      "gain": 0.96,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.42,
+          "count": 2
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.44,
+          "count": 2
+        },
+        "lowpass": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.25,
+          "count": 3
+        },
+        "flanger": {
+          "on": true,
+          "amt": 0.24,
+          "count": 2
+        },
+        "delay": {
+          "on": false,
+          "amt": 0.2,
+          "count": 2
+        },
+        "reverb": {
+          "on": false,
+          "amt": 0.18,
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "corp_tactical",
+      "label": "Corp Tactical Comms (Arasaka/Militech/NCPD)",
+      "role": "enemy",
+      "pitch": 60,
+      "speed": 62,
+      "mouth": 124,
+      "throat": 120,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 1.06,
+      "jitterPct": 5,
+      "gain": 0.92,
+      "fxChain": {
+        "bitcrush": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.22,
+          "count": 1
+        },
+        "lowpass": {
+          "on": true,
+          "amt": 0.38,
+          "count": 2
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.25,
+          "count": 3
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "delay": {
+          "on": false,
+          "amt": 0.2,
+          "count": 2
+        },
+        "reverb": {
+          "on": false,
+          "amt": 0.18,
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "gang_street",
+      "label": "Night City Street Gang",
+      "role": "enemy",
+      "pitch": 66,
+      "speed": 60,
+      "mouth": 144,
+      "throat": 115,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 1.04,
+      "jitterPct": 9,
+      "gain": 0.92,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.18,
+          "count": 1
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.22,
+          "count": 1
+        },
+        "lowpass": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.25,
+          "count": 3
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "delay": {
+          "on": false,
+          "amt": 0.2,
+          "count": 2
+        },
+        "reverb": {
+          "on": false,
+          "amt": 0.18,
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "mech_bot",
+      "label": "Drone / Turret / Mech Unit",
+      "role": "enemy",
+      "pitch": 46,
+      "speed": 56,
+      "mouth": 190,
+      "throat": 190,
+      "singmode": true,
+      "phonetic": false,
+      "playbackRate": 1.1,
+      "jitterPct": 7,
+      "gain": 0.96,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.36,
+          "count": 2
+        },
+        "distortion": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "lowpass": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "phaser": {
+          "on": true,
+          "amt": 0.38,
+          "count": 4
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.18,
+          "count": 2
+        },
+        "reverb": {
+          "on": false,
+          "amt": 0.18,
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "voodoo_daemon",
+      "label": "Voodoo Boys / Netrunner Daemon",
+      "role": "enemy",
+      "pitch": 54,
+      "speed": 66,
+      "mouth": 152,
+      "throat": 108,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 0.98,
+      "jitterPct": 6,
+      "gain": 0.94,
+      "fxChain": {
+        "bitcrush": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "distortion": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "lowpass": {
+          "on": false,
+          "amt": 0.25,
+          "count": 1
+        },
+        "phaser": {
+          "on": true,
+          "amt": 0.42,
+          "count": 5
+        },
+        "flanger": {
+          "on": true,
+          "amt": 0.3,
+          "count": 2
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.24,
+          "count": 3
+        },
+        "reverb": {
+          "on": false,
+          "amt": 0.18,
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "boss_smasher",
+      "label": "Apex Boss (Smasher / Hansen / Chimera)",
+      "role": "enemy",
+      "pitch": 112,
+      "speed": 74,
+      "mouth": 96,
+      "throat": 195,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 0.84,
+      "jitterPct": 4,
+      "gain": 1.05,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.34,
+          "count": 2
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.48,
+          "count": 2
+        },
+        "lowpass": {
+          "on": true,
+          "amt": 0.24,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.25,
+          "count": 3
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "delay": {
+          "on": false,
+          "amt": 0.2,
+          "count": 2
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.26,
+          "count": 2
+        }
+      }
+    }
+  ]
+}

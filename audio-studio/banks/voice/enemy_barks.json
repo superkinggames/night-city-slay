@@ -1,1 +1,390 @@
-
+{
+  "schemaVersion": "1.0.0",
+  "bankId": "enemy_barks",
+  "label": "Enemy SFX & Combat Barks",
+  "category": "enemy",
+  "cues": [
+    {
+      "id": "boss_smasher_intro",
+      "label": "Adam Smasher \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Adam Smasher",
+      "voiceId": "boss_smasher",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "You look like a cut of scrap metal. Let us begin."
+        },
+        {
+          "text": "No mercy. Only chrome and ash."
+        }
+      ]
+    },
+    {
+      "id": "boss_smasher_death",
+      "label": "Adam Smasher \u2014 Defeated",
+      "event": "boss_death",
+      "unit": "Adam Smasher",
+      "voiceId": "boss_smasher",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "System critical. Impossible."
+        },
+        {
+          "text": "Armor breached. Core offline."
+        }
+      ]
+    },
+    {
+      "id": "boss_royce_intro",
+      "label": "Royce \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Royce",
+      "voiceId": "maelstrom_psycho",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Welcome to All Foods, gonk. Time to burn."
+        },
+        {
+          "text": "Maelstrom owns this floor. Tear them apart."
+        }
+      ]
+    },
+    {
+      "id": "boss_hansen_intro",
+      "label": "Kurt Hansen \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Colonel Kurt Hansen",
+      "voiceId": "boss_smasher",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Dogtown is my fortress. Nobody walks out."
+        }
+      ]
+    },
+    {
+      "id": "boss_generic_intro",
+      "label": "Generic Boss \u2014 Intro",
+      "event": "boss_intro",
+      "voiceId": "boss_smasher",
+      "chance": 1.0,
+      "cooldownMs": 1200,
+      "variants": [
+        {
+          "text": "Target locked. End of the line, merc."
+        },
+        {
+          "text": "You picked the wrong contract."
+        },
+        {
+          "text": "High threat detected. Terminate."
+        }
+      ]
+    },
+    {
+      "id": "boss_generic_death",
+      "label": "Generic Boss \u2014 Defeated",
+      "event": "boss_death",
+      "voiceId": "boss_smasher",
+      "chance": 1.0,
+      "cooldownMs": 800,
+      "variants": [
+        {
+          "text": "Signal lost. Flatlined."
+        },
+        {
+          "text": "Power failing. Offline."
+        }
+      ]
+    },
+    {
+      "id": "mech_battle_start",
+      "label": "Mech / Drone \u2014 Engage",
+      "event": "battle_start",
+      "isMachine": true,
+      "voiceId": "mech_bot",
+      "chance": 0.85,
+      "cooldownMs": 1800,
+      "variants": [
+        {
+          "text": "Hostile acquired. Weapons free."
+        },
+        {
+          "text": "Security protocol alpha engaged."
+        },
+        {
+          "text": "BZZZT KRRRT. Target locked.",
+          "phonetic": false
+        }
+      ]
+    },
+    {
+      "id": "mech_hit",
+      "label": "Mech / Drone \u2014 Damaged SFX",
+      "event": "enemy_hit",
+      "isMachine": true,
+      "voiceId": "mech_bot",
+      "chance": 0.45,
+      "cooldownMs": 1600,
+      "variants": [
+        {
+          "text": "KRRRKZZT",
+          "phonetic": false
+        },
+        {
+          "text": "Hull damage."
+        },
+        {
+          "text": "Warning. Armor low."
+        }
+      ]
+    },
+    {
+      "id": "mech_hacked",
+      "label": "Mech / Drone \u2014 Hacked SFX",
+      "event": "enemy_hacked",
+      "isMachine": true,
+      "voiceId": "mech_bot",
+      "chance": 0.7,
+      "cooldownMs": 1500,
+      "variants": [
+        {
+          "text": "Error. Firewall breached."
+        },
+        {
+          "text": "Daemon detected. Rebooting."
+        }
+      ]
+    },
+    {
+      "id": "mech_death",
+      "label": "Mech / Drone \u2014 Destroyed",
+      "event": "enemy_death",
+      "isMachine": true,
+      "voiceId": "mech_bot",
+      "chance": 0.85,
+      "cooldownMs": 1000,
+      "variants": [
+        {
+          "text": "Critical failure. Shutting down."
+        },
+        {
+          "text": "KZZZT. Power lost."
+        }
+      ]
+    },
+    {
+      "id": "maelstrom_start",
+      "label": "Maelstrom \u2014 Engage",
+      "event": "battle_start",
+      "faction": "Maelstrom",
+      "voiceId": "maelstrom_psycho",
+      "chance": 0.75,
+      "cooldownMs": 2000,
+      "variants": [
+        {
+          "text": "Fresh meat for the chrome."
+        },
+        {
+          "text": "Zero them. Leave nothing."
+        },
+        {
+          "text": "Maelstrom rules Watson."
+        }
+      ]
+    },
+    {
+      "id": "arasaka_start",
+      "label": "Arasaka \u2014 Engage",
+      "event": "battle_start",
+      "faction": "Arasaka",
+      "voiceId": "corp_tactical",
+      "chance": 0.75,
+      "cooldownMs": 2000,
+      "variants": [
+        {
+          "text": "Arasaka security. Neutralize intruder."
+        },
+        {
+          "text": "Corporate asset breach. Eliminate target."
+        }
+      ]
+    },
+    {
+      "id": "militech_start",
+      "label": "Militech \u2014 Engage",
+      "event": "battle_start",
+      "faction": "Militech",
+      "voiceId": "corp_tactical",
+      "chance": 0.75,
+      "cooldownMs": 2000,
+      "variants": [
+        {
+          "text": "Militech tactical. Weapons hot."
+        },
+        {
+          "text": "Suppressing hostile. Move in."
+        }
+      ]
+    },
+    {
+      "id": "voodoo_start",
+      "label": "Voodoo Boys \u2014 Engage",
+      "event": "battle_start",
+      "faction": "Voodoo Boys",
+      "voiceId": "voodoo_daemon",
+      "chance": 0.8,
+      "cooldownMs": 2000,
+      "variants": [
+        {
+          "text": "Your ice is weak, netrunner."
+        },
+        {
+          "text": "The Blackwall calls your name."
+        }
+      ]
+    },
+    {
+      "id": "gang_battle_start",
+      "label": "Street Gangs \u2014 Engage",
+      "event": "battle_start",
+      "voiceId": "gang_street",
+      "chance": 0.65,
+      "cooldownMs": 2200,
+      "variants": [
+        {
+          "text": "Wrong alley, choom."
+        },
+        {
+          "text": "Flatline this gonk."
+        },
+        {
+          "text": "Light them up."
+        }
+      ]
+    },
+    {
+      "id": "enemy_hit_generic",
+      "label": "Enemy Hit \u2014 Pain / Grunt SFX",
+      "event": "enemy_hit",
+      "voiceId": "gang_street",
+      "chance": 0.34,
+      "cooldownMs": 1700,
+      "variants": [
+        {
+          "text": "AAHGH",
+          "phonetic": false
+        },
+        {
+          "text": "GAAH",
+          "phonetic": false
+        },
+        {
+          "text": "Damnit."
+        },
+        {
+          "text": "My chrome."
+        }
+      ]
+    },
+    {
+      "id": "enemy_hit_maelstrom",
+      "label": "Maelstrom Hit \u2014 Snarl",
+      "event": "enemy_hit",
+      "faction": "Maelstrom",
+      "voiceId": "maelstrom_psycho",
+      "chance": 0.42,
+      "cooldownMs": 1700,
+      "variants": [
+        {
+          "text": "GRRAAH",
+          "phonetic": false
+        },
+        {
+          "text": "More pain."
+        },
+        {
+          "text": "Barely felt it."
+        }
+      ]
+    },
+    {
+      "id": "enemy_hacked_generic",
+      "label": "Enemy Hacked \u2014 Daemon Panic",
+      "event": "enemy_hacked",
+      "voiceId": "voodoo_daemon",
+      "chance": 0.55,
+      "cooldownMs": 1700,
+      "variants": [
+        {
+          "text": "Netrunner in my optics."
+        },
+        {
+          "text": "My deck is burning."
+        },
+        {
+          "text": "Breach detected."
+        }
+      ]
+    },
+    {
+      "id": "enemy_attack_generic",
+      "label": "Enemy Attack \u2014 Volley Bark",
+      "event": "enemy_attack",
+      "voiceId": "corp_tactical",
+      "chance": 0.38,
+      "cooldownMs": 2200,
+      "variants": [
+        {
+          "text": "Opening fire."
+        },
+        {
+          "text": "Eat lead."
+        },
+        {
+          "text": "Zeroing target."
+        }
+      ]
+    },
+    {
+      "id": "enemy_death_generic",
+      "label": "Enemy Defeated \u2014 Flatline",
+      "event": "enemy_death",
+      "voiceId": "gang_street",
+      "chance": 0.55,
+      "cooldownMs": 1200,
+      "variants": [
+        {
+          "text": "UUUGH",
+          "phonetic": false
+        },
+        {
+          "text": "Flatlined."
+        },
+        {
+          "text": "No way."
+        }
+      ]
+    },
+    {
+      "id": "player_flatline_narr",
+      "label": "Player Flatlined \u2014 System Alert",
+      "event": "player_flatline",
+      "voiceId": "mikoshi_narrator",
+      "chance": 1.0,
+      "cooldownMs": 1500,
+      "variants": [
+        {
+          "text": "Vital signs zero. Signal lost. Flatlined."
+        }
+      ]
+    }
+  ]
+}

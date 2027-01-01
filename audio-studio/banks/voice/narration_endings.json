@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "1.0.0",
+  "bankId": "narration_endings",
+  "label": "Mikoshi Loop Endings Narration",
+  "category": "narration",
+  "cues": [
+    {
+      "id": "ending_flatline_protocol",
+      "label": "01 \u2014 Flatline Protocol (The Devil)",
+      "event": "ending_narration",
+      "endingId": "flatline_protocol",
+      "voiceId": "mikoshi_narrator",
+      "lines": [
+        "Arasaka orbital, Mikoshi secure partition nine.",
+        "Subject V. Engram extraction complete. Ninety nine point nine eight percent integrity.",
+        "Surgeons sign off. Lawyers slide the final datashard across glass.",
+        "Fine print: recursive retention clause accepted.",
+        "Writing cold storage index to audit copy zero, Watson.",
+        "Alert. CRT fault. Sterile white, Japantown neon overflow.",
+        "The Rescue queued. Arasaka's trace is already baked into your deck.",
+        "Loop locked. Welcome back to the scavenger den, asset."
+      ]
+    },
+    {
+      "id": "ending_redline_encore",
+      "label": "02 \u2014 Redline Encore (The Sun)",
+      "event": "ending_narration",
+      "endingId": "redline_encore",
+      "voiceId": "afterlife_fixer",
+      "lines": [
+        "Afterlife net. VIP booth one. Legend status confirmed.",
+        "Adam Smasher is scrap. Claire pours your drink on the house.",
+        "The next fixer job is already flashing on the Crystal Palace feed.",
+        "Mid toast, Kiroshi optics throws error, buffer overflow.",
+        "Frame dropped. Biochip dumping stack to Kabuki dock.",
+        "You wake in V's apartment wearing the legend's reputation.",
+        "Every gang in Watson knows your name. Tougher squads, fatter bounties.",
+        "Redline active. Run it back from gig one, legend."
+      ]
+    },
+    {
+      "id": "ending_dust_windshield",
+      "label": "03 \u2014 Dust on the Windshield (The Star)",
+      "event": "ending_narration",
+      "endingId": "dust_windshield",
+      "voiceId": "nomad_radio",
+      "lines": [
+        "Militech Basilisk HUD. Badlands border telemetry.",
+        "Aldecaldos convoy past the wall. Night City fading in the mirrors.",
+        "Warning. Horizon scroll halt. Dead zone telemetry wall.",
+        "The ridge line repeats. Same dune. Same tower. Same static.",
+        "Amber sand dissolves on the glass into Act one Watson rain.",
+        "Campfire warmth retained. Plus fifteen percent max HP and trunk stim packed.",
+        "The streets match your veteran rhythm.",
+        "Convoy loop. Keep your hands on the wheel, nomad."
+      ]
+    },
+    {
+      "id": "ending_signal_static",
+      "label": "04 \u2014 The Magician (Johnny Silverhand)",
+      "event": "ending_narration",
+      "endingId": "signal_static",
+      "voiceId": "johnny_relic",
+      "lines": [
+        "Mikoshi core. Host handover complete. Johnny Silverhand.",
+        "Johnny walks out of Arasaka Tower. Strikes a lighter in the rain.",
+        "Deep in the skull, the biochip's metronome reverses polarity.",
+        "Guess we did not pay the tab in full, V.",
+        "Pulling consciousness back into Konpeki rollback sector.",
+        "Malorian Arms and Relic skill tree unlocked from turn one.",
+        "High tempo bleed and crit draw active. Ram flux scrambling costs.",
+        "Arcana one. The Magician. Wake up, samurai."
+      ]
+    },
+    {
+      "id": "ending_quiet_exit",
+      "label": "05 \u2014 Quiet Exit (The Fool)",
+      "event": "ending_narration",
+      "endingId": "quiet_exit",
+      "voiceId": "ripper_flatline",
+      "lines": [
+        "Neural link severed. Clock zeroed off grid.",
+        "No blaze of glory. Just a clinical wipe and a blank ledger.",
+        "Misty's Esoterica. Tarot deck shuffling itself face down.",
+        "One card turns over in the dark. Zero, The Fool.",
+        "Ripperdoc ping. Viktor's chair. Amnesia recovery complete.",
+        "Mercy reset. Night City heat cooled and expanded tarot pool.",
+        "Early nervous system limit. Minus one cyberware slot cap for two quests.",
+        "Quiet reboot. Start fresh, kid."
+      ]
+    },
+    {
+      "id": "ending_the_world",
+      "label": "XXI \u2014 The World (True Loop)",
+      "event": "ending_narration",
+      "endingId": "the_world",
+      "voiceId": "world_blackwall",
+      "lines": [
+        "NCS OS. All five loop pathways indexed. Archive complete.",
+        "Major Arcana circle closed. Twenty one, The World unlocked.",
+        "Simulation boundary breached. Timeline stack rewritten.",
+        "The Heist post hub rules now active from quest one.",
+        "Misty's Esoterica. Five card scrambled tarot stock and volatile pricing.",
+        "Plus one permanent max RAM granted. All hostiles ascended.",
+        "True loop engaged. You do not escape Night City. You are Night City."
+      ]
+    }
+  ]
+}
