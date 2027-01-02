@@ -14,13 +14,7 @@
       <span class="brand">┌─NCS─┐</span>
       <button id="btnView" class="primary">PIXEL 11 XL</button>
       <button id="btnCrt">CRT:ON</button>
-      <button id="btnBgm" class="cyan-btn">BGM:ON</button>
-      <div class="topbar-audio" title="Current 8-Bit Music Track & Volume Control">
-        <span id="topbar-track" class="topbar-track">♪ WATSON STATIC</span>
-        <input id="rngTopBgmVol" class="topbar-vol-slider" type="range" min="0" max="100" step="2" value="56" aria-label="Music Volume" />
-        <span id="topbar-vol-lbl" class="topbar-vol-lbl">56%</span>
-      </div>
-      <button id="btnSfx" class="cyan-btn">SFX:ON</button>
+      <button id="btnAudio" class="cyan-btn topbar-speaker-btn" title="Audio Settings (BGM, SFX & SAM Voice)">🔊</button>
       <button id="btnDeck">DECK</button>
       <button id="btnSave" class="cyan-btn">SAVE</button>
       <button id="btnFxLab" class="primary">FX LAB</button>
@@ -64,6 +58,16 @@
         <span class="pill">LOG</span>
       </div>
       <div id="log" class="log"></div>
+    </div>
+  </div>
+
+  <div id="drawer-audio" class="drawer">
+    <div class="drawer-box">
+      <div class="ascii-box-hdr">
+        <span>AUDIO SETTINGS // BGM • SFX • SAM VOICE</span>
+        <button id="btnCloseAudio">X</button>
+      </div>
+      <div id="audio-modal-body"></div>
     </div>
   </div>
 
@@ -132,12 +136,19 @@
   <script src="data/map_locations.js"></script>
   <script src="data/endings_catalog.js"></script>
 
-  <!-- 2. Audio, Procedural + 10-Track Music, Progression, Combat Rules, Hub Services, Belt, AI & Engine -->
+  <!-- 2. Audio, SAM Voice/Narration, Procedural + 10-Track Music, Progression, Combat Rules, Hub Services, Belt, AI & Engine -->
+  <script src="src/vendor/samjs.js"></script>
+  <script src="src/sam_voice.js"></script>
   <script src="src/game_audio.js"></script>
   <script src="src/music_proc.js"></script>
   <script src="src/game_music.js"></script>
+  <script src="src/game_voice.js"></script>
+  <script src="src/audio_modal.js"></script>
   <script src="src/progression.js"></script>
   <script src="src/combat_rules.js"></script>
+  <script src="src/gig_mutators.js"></script>
+  <script src="src/damage_popups.js"></script>
+  <script src="src/combat_rhythm.js"></script>
   <script src="src/hub_services.js"></script>
   <script src="src/belt_items.js"></script>
   <script src="src/enemy_ai.js"></script>
