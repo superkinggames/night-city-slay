@@ -66,6 +66,7 @@ window.BgEngine = (function () {
     damageGlitchUntil: 0,
     hackSurgeUntil: 0,
     hackSurgeExtraLines: 4,
+    rhythmBoostTier: 0,
     scrollOffset: 0,
     mikoshiX: 0,
     mikoshiY: 0,
@@ -554,6 +555,10 @@ window.BgEngine = (function () {
   }
 
   // ANM-078: Quick Hack scroll speed burst (+3 to +5 lines faster)
+  function setRhythmBoost(tier) {
+    state.rhythmBoostTier = Math.max(0, Math.min(3, Math.round(tier || 0)));
+  }
+
   function triggerHackSurge(durationMs) {
     state.hackSurgeExtraLines = 3 + Math.floor(Math.random() * 3);
     state.hackSurgeUntil = performance.now() + (durationMs || 1450);
@@ -807,7 +812,8 @@ window.BgEngine = (function () {
           const scrim = isSplash ? 0.30 : 0.62;
           if (grid) {
             if (state.activeKind === "hacker") {
-              const step = isSurging ? (1 + state.hackSurgeExtraLines) : 0.55;
+              const rhythmAdd = state.rhythmBoostTier >= 3 ? 1.25 : (state.rhythmBoostTier === 2 ? 0.55 : (state.rhythmBoostTier === 1 ? 0.2 : 0));
+              const step = (isSurging ? (1 + state.hackSurgeExtraLines) : 0.55) + rhythmAdd;
               state.scrollOffset += step;
               renderHackerScroll(ctx, grid, dims.cw, dims.ch, state.scrollOffset, isSurging, scrim);
             } else if (state.activeKind === "glitch") {
@@ -849,6 +855,7 @@ window.BgEngine = (function () {
     listAnimatedScenes,
     previewAnimatedScene,
     onCharModalOpen,
+    setRhythmBoost,
     triggerHackSurge,
     triggerDamageGlitch,
     getHeaderGrid,

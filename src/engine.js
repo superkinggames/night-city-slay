@@ -762,6 +762,9 @@ function rollOptions(keepRerollFlag) {
     picks.push({ kind: "GIG", quest: copy.splice(Math.floor(Math.random() * copy.length), 1)[0] });
   }
   st.options = [...(main ? [{ kind: "MAIN", quest: main }] : []), ...picks];
+  if (window.GigMutators) {
+    st.options.forEach(opt => { opt.mutators = window.GigMutators.rollMutatorsForOption(opt, st); });
+  }
   if (!keepRerollFlag) st.gigRerollUsed = false;
   st.selectedBoardIdx = null;
   st.location = "Gig Board";
@@ -776,6 +779,7 @@ function selectBoardQuest(idx) {
   st.selectedBoardIdx = idx;
   const opt = st.options[idx];
   if (window.GameAudio) window.GameAudio.playEvent("ui_select");
+  if (window.GameVoice) window.GameVoice.triggerEvent("fixer_intercept", { quest: opt.quest });
   if (window.BoardMap && typeof window.BoardMap.focusQuest === "function") {
     window.BoardMap.focusQuest(opt.quest, opt.kind);
   }
@@ -894,8 +898,10 @@ function startQuest(idx) {
   const st = window.state;
   const opt = st.options[idx];
   if (!opt) return;
+  st.lastDistrict = st.district || "Watson";
   st.active = opt;
   st.district = opt.quest.district || "Watson";
+  st.hotDistrict = st.district;
   st.location = opt.quest.location || opt.quest.name || st.district;
 
   // Vehicle quest-start supply perk (e.g. Colby "Gran Butte" free MaxDoc Mk.1)
@@ -1069,6 +1075,8 @@ function setupBattle() {
     logMsg(">> [KNIGHT OF WANDS] Ignited +" + tm.startSelfBurn + " BURN on V!");
   }
 
+  if (window.GigMutators) window.GigMutators.applyBattleStart(st, logMsg);
+  if (window.CombatRhythm) window.CombatRhythm.onBattleStart();
   if (st.block > 0) logMsg(">> STARTING DEFENSE: +" + st.block + " BLK");
   emitBattleTicker("HOSTILES ENGAGED // " + st.enemies.map(e => e.name.toUpperCase()).join(" + "), "pink");
   if (window.GameVoice && st.enemies.length) {
@@ -1157,7 +1165,7 @@ function startTurn() {
     const vm = getVehicleMods(st);
     const lmT1 = st.legacyModifiers || {};
     extraRam += (cw.startRam || 0) + (vm.turn1Ram || 0) + (lmT1.turn1BonusRam || 0);
-    extraDraw += (cw.turn1Draw || 0) + (vm.turn1Draw || 0);
+    extraDraw += (cw.turn1Draw || 0) + (vm.turn1Draw || 0) + (window.GigMutators ? window.GigMutators.getTurn1ExtraDraw(st) : 0);
     const hasBoss = Array.isArray(st.enemies) && st.enemies.some(e => e && e.hp > 0 && e.tier === "BOSS");
     const hasElite = Array.isArray(st.enemies) && st.enemies.some(e => e && e.hp > 0 && e.tier === "ELITE");
     if (hasBoss && cw.bossTurn1Ram > 0) extraRam += cw.bossTurn1Ram;
@@ -1261,7 +1269,9 @@ function hitEnemy(e, dmg, opts) {
     r -= absorbed;
   }
   const beforeHp = e.hp;
+  const excess = Math.max(0, r - beforeHp);
   e.hp = Math.max(0, e.hp - r);
+  if (e.hp <= 0 && excess > 0 && window.CombatRhythm) window.CombatRhythm.recordOverkill(excess);
   return { armorBroken: hadArmor && e.armor <= 0, hpLost: beforeHp - e.hp, totalDealt: dmg };
 }
 
@@ -1402,6 +1412,7 @@ function handleEnemyKilled(st, card, deadEnemy, cw) {
   if (window.GameVoice) {
     window.GameVoice.triggerEvent(deadEnemy.tier === "BOSS" ? "boss_death" : "enemy_death", { enemy: deadEnemy });
   }
+  if (window.DamagePopups) window.DamagePopups.spawnKillStamp(deadEnemy.name);
   const buffs = window.BeltItems ? window.BeltItems.ensureCombatBuffs(st) : (st.combatBuffs || {});
 
   if (cw.ramOnKill > 0) st.ram += cw.ramOnKill;
@@ -1766,6 +1777,13 @@ function playCard(idx) {
     }
     if (window.GameAudio) window.GameAudio.playWeaponCard(card, isCrit, anyArmorBroken);
     if (window.GameVoice && primaryEnemy && primaryEnemy.hp > 0) window.GameVoice.triggerEvent("enemy_hit", { enemy: primaryEnemy });
+    if (window.DamagePopups && displayHitDmg > 0) {
+      window.DamagePopups.spawnWeaponHit({ card: card, dmg: displayHitDmg, hits: card.hits || 1, isCrit: isCrit, stripArmor: stripAmt });
+    }
+    if (window.CombatRhythm) {
+      const anyKilled = targets.some(x => x && x.hp <= 0);
+      window.CombatRhythm.onCardPlayed({ isCrit: isCrit, armorBroken: anyArmorBroken, killed: anyKilled });
+    }
 
     // Kongou ricochet
     if (card.ricochetDmg && primaryEnemy && st.enemies) {
@@ -1887,6 +1905,7 @@ function playCard(idx) {
     if (drawAmt) drawCards(drawAmt);
     logMsg(">> +" + blk + " BLK (" + card.name + ")");
     emitBattleTicker("[+ARMOR] " + card.name.toUpperCase() + " -> +" + blk + " BLK", "purple");
+    if (window.CombatRhythm) window.CombatRhythm.onCardPlayed({ isCrit: false });
 
   } else if (card.type === "HACK") {
     const preDiscCost = (typeof card.tempCost === "number") ? card.tempCost : (card.cost || 0);
@@ -1947,7 +1966,8 @@ function playCard(idx) {
       const eUid = "enemy-" + e.id;
       const totalHackStrip = (card.stripArmor || 0) + iceBreakerStrip + ((st.legacyModifiers && st.legacyModifiers.hackExtraStrip) || 0);
       if (totalHackStrip > 0) e.armor = Math.max(0, e.armor - totalHackStrip);
-      let d = card.dmg ? (card.dmg + (cw.hackFlatDmg || 0) + (buffs.nextHackBonusDmg || 0) + (buffs.combatFirepower || 0)) : 0;
+      const mutHackBonus = window.GigMutators ? window.GigMutators.getHackDmgBonus(st) : 0;
+      let d = card.dmg ? (card.dmg + (cw.hackFlatDmg || 0) + (buffs.nextHackBonusDmg || 0) + (buffs.combatFirepower || 0) + mutHackBonus) : 0;
       if (d > 0) {
         let em = hackMult;
         if (card.status === "SHOCK" && (e.augmented || (CR && CR.isMechanicalUnit(e)))) em *= 1.5;
@@ -2065,6 +2085,15 @@ function playCard(idx) {
       });
     }
     logDaemonUpload(card.name + (hackCrit ? " [CRIT]" : ""), card.aoe ? "ALL HOSTILES" : (primaryEnemy ? primaryEnemy.name : "TARGET"));
+    if (window.DamagePopups) {
+      const firstH = hackRowFx[0];
+      window.DamagePopups.spawnHackHit({ dmg: firstH ? firstH.dmg : 0, status: card.status });
+      if (card.status === "SHOCK" && hackTargets.length > 1) window.DamagePopups.spawnShockArc(firstH ? Math.round((firstH.dmg || 0) * 0.5) : 0);
+    }
+    if (window.CombatRhythm) {
+      const anyHackKill = hackTargets.some(x => x && x.hp <= 0);
+      window.CombatRhythm.onCardPlayed({ isCrit: hackCrit, killed: anyHackKill });
+    }
 
     if (P && card.name === "Ping" && P.getPerkRank(st, "int_eye_sky")) {
       drawCards(1);
@@ -2109,6 +2138,7 @@ function playCard(idx) {
 function endTurn() {
   const st = window.state;
   if (!st || st.phase !== "BATTLE") return;
+  if (window.CombatRhythm) window.CombatRhythm.onTurnEnd();
 
   const P = window.Progression;
   const CR = window.CombatRules;
@@ -2358,18 +2388,20 @@ function checkClear() {
     let enemyEd = st.enemies.reduce((s, e) => s + (e.eddiesReward || 20), 0);
     const rawEnemyXp = st.enemies.reduce((s, e) => s + (e.xpReward || 30), 0);
 
-    // Eddies bonuses (Solo Passive + Cyberware + The High Priestess + Active Vehicle + Night City Heat)
+    // Eddies bonuses (Solo Passive + Cyberware + The High Priestess + Active Vehicle + Night City Heat + Gig Mutators)
     const vm = getVehicleMods(st);
     const diffScale = getDifficultyScaling(st);
-    let edMult = 1.0 + (cw.eddiesMult || 0) + (vm.eddiesMult || 0) + (diffScale.eddiesBonus || 0);
+    const mutRewards = window.GigMutators ? window.GigMutators.getRewardBonuses(st, hasBoss) : { eddiesMult: 0, rareBonus: 0, guaranteeBeltDrop: false, extractionBonusEd: 0, extractionHit: false };
+    let edMult = 1.0 + (cw.eddiesMult || 0) + (vm.eddiesMult || 0) + (diffScale.eddiesBonus || 0) + (mutRewards.eddiesMult || 0);
     if (window.Progression) {
       const sr = window.Progression.getSkillRank(st, "solo");
       if (sr >= 25) edMult += 0.25;
       else if (sr >= 5) edMult += 0.10;
     }
 
-    // Eddies Economy (0.40x battle cash, floor E$4)
-    const ed = Math.max(4, Math.round(Math.max(10 + st.battleIdx * 2, enemyEd) * 0.40 * edMult));
+    // Eddies Economy (0.40x battle cash, floor E$4) + Extraction Par bonus
+    const ed = Math.max(4, Math.round(Math.max(10 + st.battleIdx * 2, enemyEd) * 0.40 * edMult)) + (mutRewards.extractionBonusEd || 0);
+    if (mutRewards.extractionHit) logMsg(">> [EXTRACT PAR HIT] Rapid clear bonus: +E$" + mutRewards.extractionBonusEd + "!");
 
     const tm = getTarotMods(st);
     if (tm.victoryHeal > 0 && st.hp > 0) {
@@ -2399,7 +2431,7 @@ function checkClear() {
 
     // Combat Belt Consumable Salvage Drop (22% Normal / 35% Elite-Boss when Belt has an open slot)
     if (window.BeltItems && window.NCS_CATALOG && Array.isArray(window.NCS_CATALOG.BELT_ITEMS) && Array.isArray(st.belt) && st.belt.includes(null)) {
-      const dropChance = (hasBoss || hasElite) ? 0.35 : 0.22;
+      const dropChance = mutRewards.guaranteeBeltDrop ? 1.0 : ((hasBoss || hasElite) ? 0.35 : 0.22);
       if (Math.random() < dropChance) {
         const allowRareDrop = hasBoss || hasElite || (st.act || 1) >= 2;
         const lootPool = window.NCS_CATALOG.BELT_ITEMS.filter(it =>
@@ -2428,13 +2460,16 @@ function checkClear() {
     // Iconic Weapons Drop Restriction + 50% reduced random Iconic chance on Boss/Elite
     const scTier = window.Progression ? window.Progression.getStreetCredTier(st) : null;
     const preferRare = !!(scTier && scTier.blackMarket);
-    const heatRareBonus = (diffScale.rareBonus || 0) + (tm.rareDraftBonus || 0);
+    const heatRareBonus = (diffScale.rareBonus || 0) + (tm.rareDraftBonus || 0) + (mutRewards.rareBonus || 0);
     const pool = (window.NCS_CATALOG && window.NCS_CATALOG.rollDraftCards)
       ? window.NCS_CATALOG.rollDraftCards(3, { act: st.act || 1, allowIconic: allowIconic, isBoss: hasBoss, preferRare: preferRare, heatRareBonus: heatRareBonus })
       : shuffle(REWARD_POOL.filter(c => allowIconic || c.quality !== "Iconic")).slice(0, 3);
 
+    const finisherBadge = window.CombatRhythm ? window.CombatRhythm.evaluateBattleFinisher(st) : null;
     st.draftRerollUsed = false;
     st.victory = {
+      finisherBadge: finisherBadge,
+      extractBonus: mutRewards.extractionBonusEd || 0,
       ed: ed,
       xp: xp,
       scXp: scXp,

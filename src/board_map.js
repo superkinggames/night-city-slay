@@ -318,77 +318,205 @@ window.BoardMap = (function () {
       return { cx, cy };
     }
 
-    // 3. Draw subtle standby dots for unselected board gigs visible in current viewport
+    // 2b. Live Night City Heat Fog (pulsing red ASCII ░▒ hazard hatching over hot sector)
+    const heatLvl = Math.max(0, Math.min(5, st.heat || 0));
+    if (heatLvl >= 1 && loc) {
+      const hotDist = loc.resolveDistrict(st.hotDistrict || st.district || "Watson", st.act || 1);
+      const hPt = normToCanvas(hotDist.x, hotDist.y);
+      const rad = 34 + heatLvl * 14;
+      const pulseH = 0.14 + 0.08 * Math.sin(ts * 0.005);
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 0, 85, " + (pulseH + heatLvl * 0.025).toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.arc(hPt.cx, hPt.cy, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 0, 85, 0.55)";
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '800 9px ui-monospace, "Cascadia Mono", Consolas, monospace';
+      ctx.fillStyle = "rgba(255, 46, 109, 0.65)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const hatch = (Math.floor(ts / 320) % 2 === 0) ? "░▒ BOUNTY SURGE ▒░" : "▒░ HEAT ★" + heatLvl + " ░▒";
+      if (hPt.cy - rad * 0.55 > 18 && hPt.cy - rad * 0.55 < H - 22) {
+        ctx.fillText(hatch, Math.max(58, Math.min(W - 58, hPt.cx)), hPt.cy - rad * 0.55);
+      }
+      ctx.restore();
+    }
+
+    const GM = window.GigMutators;
+
+    // 3. Draw distinct ASCII pin archetypes for unselected board gigs in viewport
     if (loc && Array.isArray(st.options)) {
       st.options.forEach((opt, idx) => {
         if (idx === selIdx || !opt || !opt.quest) return;
         const p = loc.resolveQuest(opt.quest);
         const pt = normToCanvas(p.x, p.y);
-        if (pt.cx < 6 || pt.cx > W - 6 || pt.cy < 6 || pt.cy > H - 6) return;
-        const isMain = opt.kind === "MAIN";
-        ctx.fillStyle = isMain ? "rgba(252, 238, 10, 0.72)" : "rgba(0, 240, 255, 0.65)";
-        ctx.fillRect(Math.round(pt.cx) - 3, Math.round(pt.cy) - 3, 6, 6);
-        ctx.strokeStyle = "#05060b";
+        if (pt.cx < 8 || pt.cx > W - 8 || pt.cy < 8 || pt.cy > H - 20) return;
+        const arch = GM ? GM.classifyQuestPin(opt.quest, opt.kind) : { glyph: opt.kind === "MAIN" ? "◈" : "◆", color: opt.kind === "MAIN" ? "#fcee0a" : "#00f0ff" };
+        ctx.save();
+        ctx.fillStyle = "rgba(5, 6, 11, 0.85)";
+        ctx.fillRect(Math.round(pt.cx) - 7, Math.round(pt.cy) - 7, 14, 14);
+        ctx.strokeStyle = arch.color;
         ctx.lineWidth = 1;
-        ctx.strokeRect(Math.round(pt.cx) - 3, Math.round(pt.cy) - 3, 6, 6);
+        ctx.strokeRect(Math.round(pt.cx) - 7, Math.round(pt.cy) - 7, 14, 14);
+        ctx.font = '900 9px ui-monospace, "Cascadia Mono", Consolas, monospace';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = arch.color;
+        ctx.fillText(arch.glyph, Math.round(pt.cx), Math.round(pt.cy) + 0.5);
+        ctx.restore();
       });
     }
 
-    // 4. Blinking neon target spot + radar ping ring for the selected gig
+    // 4. Selected Gig: Animated GPS Route Trace (····►) + Archetype Radar Signature + Pin
     if (selOpt && loc) {
       const pin = loc.resolveQuest(selOpt.quest);
       const pt = normToCanvas(pin.x, pin.y);
-      const bx = Math.round(Math.max(12, Math.min(W - 12, pt.cx)));
-      const by = Math.round(Math.max(12, Math.min(H - 12, pt.cy)));
-      const isMain = selOpt.kind === "MAIN";
-      const primaryCol = isMain ? "#fcee0a" : "#00f0ff";
-      const blinkOn = (Math.floor(ts / 260) % 2) === 0;
+      const bx = Math.round(Math.max(14, Math.min(W - 14, pt.cx)));
+      const by = Math.round(Math.max(18, Math.min(H - 24, pt.cy)));
+      const arch = GM ? GM.classifyQuestPin(selOpt.quest, selOpt.kind) : { id: "MAIN", glyph: "◈", color: "#fcee0a", radarStyle: "rings", tag: "MAIN" };
+      const primaryCol = arch.color;
+      const blinkOn = (Math.floor(ts / 240) % 2) === 0;
       const ringFrac = (ts % 1100) / 1100;
 
-      // Expanding concentric radar ring
       ctx.save();
-      ctx.strokeStyle = primaryCol;
-      ctx.globalAlpha = (1 - ringFrac) * 0.85;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(bx, by, 6 + ringFrac * 24, 0, Math.PI * 2);
-      ctx.stroke();
 
-      // Subtle crosshair ticks
+      // 4a. Animated dotted GPS route trace from previous sector/hub to target pin
+      const origDist = loc.resolveDistrict(st.lastDistrict || st.district || "Watson", st.act || 1);
+      const oPt = normToCanvas(origDist.x, origDist.y);
+      let ox = oPt.cx, oy = oPt.cy;
+      const distPx = Math.hypot(bx - ox, by - oy);
+      if (distPx < 24) { ox = 16; oy = H - 24; }
+      ctx.strokeStyle = primaryCol;
+      ctx.globalAlpha = 0.62;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 5]);
+      ctx.lineDashOffset = -(ts * 0.028);
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 4b. Archetype-specific Radar Signature
+      let jitterX = 0, jitterY = 0;
+      if (arch.radarStyle === "glitch") {
+        if ((Math.floor(ts / 110) % 4) === 0) {
+          jitterX = ((Math.floor(ts) % 5) - 2);
+          jitterY = (((Math.floor(ts / 7)) % 5) - 2);
+        }
+        ctx.strokeStyle = "#ff0055";
+        ctx.globalAlpha = (1 - ringFrac) * 0.9;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx - 8 - ringFrac * 18, by - 8 - ringFrac * 18, 16 + ringFrac * 36, 16 + ringFrac * 36);
+        ctx.font = '900 9px ui-monospace, "Cascadia Mono", Consolas, monospace';
+        ctx.fillStyle = "#ff0055";
+        ctx.globalAlpha = 0.85;
+        ctx.fillText(blinkOn ? "░▒▓" : "▓░▒", bx + 14, by - 12);
+      } else if (arch.radarStyle === "strobe") {
+        const strobeCol = blinkOn ? "#ff0055" : "#00f0ff";
+        ctx.strokeStyle = strobeCol;
+        ctx.globalAlpha = 0.88;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(bx - 15, by - 15, 30, 30);
+        ctx.globalAlpha = (1 - ringFrac) * 0.7;
+        ctx.beginPath();
+        ctx.arc(bx, by, 7 + ringFrac * 22, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (arch.radarStyle === "matrix") {
+        ctx.font = '900 8px ui-monospace, "Cascadia Mono", Consolas, monospace';
+        ctx.fillStyle = "#b829ff";
+        const ticks = ["0", "1", "▒", "⚡"];
+        for (let k = -1; k <= 1; k++) {
+          const dropY = ((ts * 0.04 + (k + 2) * 11) % 28) - 14;
+          ctx.globalAlpha = 0.78;
+          ctx.fillText(ticks[(Math.floor(ts / 140) + k + 4) % ticks.length], bx + k * 14, by + dropY);
+        }
+        ctx.strokeStyle = primaryCol;
+        ctx.globalAlpha = (1 - ringFrac) * 0.85;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(bx, by, 6 + ringFrac * 22, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (arch.radarStyle === "trail") {
+        ctx.font = '900 10px ui-monospace, "Cascadia Mono", Consolas, monospace';
+        ctx.fillStyle = "#ffaa00";
+        ctx.globalAlpha = 0.85;
+        ctx.fillText(blinkOn ? "» » »" : " » » ", bx - 22, by);
+        ctx.strokeStyle = "#ffaa00";
+        ctx.globalAlpha = (1 - ringFrac) * 0.8;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(bx, by, 6 + ringFrac * 20, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = primaryCol;
+        ctx.globalAlpha = (1 - ringFrac) * 0.85;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(bx, by, 6 + ringFrac * 24, 0, Math.PI * 2);
+        ctx.stroke();
+        if (arch.radarStyle === "rings") {
+          const r2 = ((ts + 550) % 1100) / 1100;
+          ctx.globalAlpha = (1 - r2) * 0.6;
+          ctx.beginPath();
+          ctx.arc(bx, by, 6 + r2 * 24, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
       ctx.globalAlpha = 0.78;
       ctx.strokeStyle = primaryCol;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(bx - 14, by); ctx.lineTo(bx - 6, by);
-      ctx.moveTo(bx + 6, by);  ctx.lineTo(bx + 14, by);
-      ctx.moveTo(bx, by - 14); ctx.lineTo(bx, by - 6);
-      ctx.moveTo(bx, by + 6);  ctx.lineTo(bx, by + 14);
+      ctx.moveTo(bx - 15, by); ctx.lineTo(bx - 9, by);
+      ctx.moveTo(bx + 9, by);  ctx.lineTo(bx + 15, by);
+      ctx.moveTo(bx, by - 15); ctx.lineTo(bx, by - 9);
+      ctx.moveTo(bx, by + 9);  ctx.lineTo(bx, by + 15);
       ctx.stroke();
 
-      // Blinking center target spot (high-contrast outer halo + pulsing core)
+      const px = bx + jitterX;
+      const py = by + jitterY;
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#05060b";
-      ctx.fillRect(bx - 6, by - 6, 12, 12);
-      ctx.fillStyle = blinkOn ? "#ff0055" : primaryCol;
-      ctx.fillRect(bx - 5, by - 5, 10, 10);
-      ctx.fillStyle = blinkOn ? "#ffffff" : "#ff0055";
-      ctx.fillRect(bx - 2, by - 2, 4, 4);
+      ctx.fillRect(px - 8, py - 8, 16, 16);
+      ctx.strokeStyle = blinkOn ? "#ffffff" : primaryCol;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(px - 8, py - 8, 16, 16);
+      ctx.font = '900 11px ui-monospace, "Cascadia Mono", Consolas, monospace';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = blinkOn ? primaryCol : "#ffffff";
+      ctx.fillText(arch.glyph, px, py + 0.5);
       ctx.restore();
 
-      // Compact GPS target label strip at bottom of map
-      const tag = "GPS LOCK // " + String(pin.landmark || selOpt.quest.location || selOpt.quest.name).toUpperCase() +
-        " (" + String(pin.subDistrict || selOpt.quest.district || "WATSON").toUpperCase() + ")";
-      ctx.fillStyle = "rgba(5, 8, 16, 0.84)";
-      ctx.fillRect(0, H - 17, W, 17);
-      ctx.fillStyle = primaryCol;
-      ctx.fillRect(0, H - 17, W, 1);
-      ctx.font = '900 9px ui-monospace, "Cascadia Mono", Consolas, monospace';
+      const fixer = (loc && typeof loc.getFixer === "function") ? loc.getFixer(selOpt.quest.district || st.district) : null;
+      const topTag = "[" + arch.glyph + " " + arch.tag + "]" + (fixer ? (" • " + fixer.name) : "");
+      ctx.fillStyle = "rgba(5, 8, 16, 0.82)";
+      ctx.fillRect(3, 3, Math.min(W - 104, topTag.length * 5.6 + 10), 13);
+      ctx.font = '900 8px ui-monospace, "Cascadia Mono", Consolas, monospace';
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       ctx.fillStyle = primaryCol;
-      ctx.fillText(tag.slice(0, 56), 6, H - 8);
+      ctx.fillText(topTag, 7, 10);
+
+      const mutStr = (Array.isArray(selOpt.mutators) && selOpt.mutators.length)
+        ? (" // " + selOpt.mutators.map(m => "[" + m.tag + "]").join(" "))
+        : "";
+      const tag = "GPS LOCK // " + String(pin.landmark || selOpt.quest.location || selOpt.quest.name).toUpperCase() + mutStr;
+      ctx.fillStyle = "rgba(5, 8, 16, 0.86)";
+      ctx.fillRect(0, H - 17, W, 17);
+      ctx.fillStyle = primaryCol;
+      ctx.fillRect(0, H - 17, W, 1);
+      ctx.font = '900 8.5px ui-monospace, "Cascadia Mono", Consolas, monospace';
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = primaryCol;
+      ctx.fillText(tag.slice(0, 62), 6, H - 8);
     } else {
-      // Standby prompt bar
       const d = loc ? loc.resolveDistrict(st.district || "Watson", st.act || 1) : { label: "WATSON SECTOR" };
       const pulse = 0.65 + 0.35 * Math.sin(ts * 0.005);
       ctx.fillStyle = "rgba(5, 8, 16, 0.82)";

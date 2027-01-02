@@ -71,6 +71,7 @@ window.GameMusic = (() => {
     flatlineFlip: 0,
     lockedSeed: null,
     bpmMultiplier: 1.0,
+    rhythmBoostTier: 0,
     glitchUntil: 0,
     musicBaseUrl: "./assets/audio/music/",
     manifestMusic: {
@@ -790,7 +791,8 @@ window.GameMusic = (() => {
       : null;
 
     const baseBpm = clamp((track.header && track.header.bpm) || 136, 60, 220);
-    const effBpm = clamp(baseBpm * state.bpmMultiplier, 60, 240);
+    const rhythmBpmMul = state.rhythmBoostTier >= 3 ? 1.05 : (state.rhythmBoostTier === 2 ? 1.025 : 1.0);
+    const effBpm = clamp(baseBpm * state.bpmMultiplier * rhythmBpmMul, 60, 240);
     const stepDurSec = (60 / effBpm) / 4;
 
     while (transport.nextStepTime < state.ctx.currentTime + transport.scheduleAheadSec) {
@@ -1134,6 +1136,15 @@ window.GameMusic = (() => {
     return window.MusicProc.exportTrackJson(state.currentTrack);
   }
 
+  function setRhythmBoost(tier) {
+    state.rhythmBoostTier = clamp(Math.round(tier || 0), 0, 3);
+    if (state.reactiveFilter && state.ctx && !state.muted) {
+      const now = state.ctx.currentTime;
+      const targetHz = state.rhythmBoostTier >= 3 ? 20000 : (state.rhythmBoostTier >= 2 ? 18500 : 16000);
+      try { state.reactiveFilter.frequency.setTargetAtTime(targetHz, now, 0.08); } catch (_) {}
+    }
+  }
+
   function triggerNetHackSweep() {
     if (!state.reactiveFilter || !state.ctx || state.muted) return;
     const now = state.ctx.currentTime;
@@ -1283,6 +1294,7 @@ window.GameMusic = (() => {
     toggleMute,
     setVolume,
     setDucked,
+    setRhythmBoost,
     triggerNetHackSweep,
     triggerRelicGlitch,
     triggerLowHpBitcrush,

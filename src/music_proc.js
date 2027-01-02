@@ -116,7 +116,8 @@ window.MusicProc = (() => {
     "dark_dnb.json":                    "dark_dnb_drums.json",
     "dark_idm.json":                    "dark_idm_drums.json",
     "dark_lofi_hiphop.json":            "dark_lofi_hiphop_drums.json",
-    "darker_cyberpunk_ambient.json":    "darker_cyberpunk_ambient_drums.json",
+    "darker_cyberpunk_ambient.json":          "darker_cyberpunk_ambient_drums.json",
+    "darker_cyberpunk_minimalist_club.json":  "darker_cyberpunk_minimalist_club_drums.json",
     "darker_cyberpunk_techno.json":     "darker_cyberpunk_techno_drums.json",
     "defeat_flatline.json":             "defeat_flatline_drums.json",
     "glitch_hop.json":                  "glitch_hop_drums.json",
@@ -136,14 +137,14 @@ window.MusicProc = (() => {
       bpmMin: 86, bpmMax: 108, keys: ["Cm", "Fm", "Am", "Dm"]
     },
     hub: {
-      musicFiles: ["dark_cyberpunk_nightlife.json", "dark_lofi_hiphop.json", "dark_ambient.json", "darker_cyberpunk_ambient.json", "glitch_hop.json", "sleazy_club.json"],
-      drumFiles:  ["cyberpunk_nightlife_drums.json", "dark_lofi_hiphop_drums.json", "dark_ambient_drums.json", "darker_cyberpunk_ambient_drums.json", "glitch_hop_drums.json", "sleazy_club_drums.json"],
+      musicFiles: ["dark_cyberpunk_nightlife.json", "darker_cyberpunk_minimalist_club.json", "dark_lofi_hiphop.json", "dark_ambient.json", "darker_cyberpunk_ambient.json", "glitch_hop.json", "sleazy_club.json"],
+      drumFiles:  ["cyberpunk_nightlife_drums.json", "darker_cyberpunk_minimalist_club_drums.json", "dark_lofi_hiphop_drums.json", "dark_ambient_drums.json", "darker_cyberpunk_ambient_drums.json", "glitch_hop_drums.json", "sleazy_club_drums.json"],
       kits:       ["kit_pacifica_lofi", "kit_afterlife_808bit", "kit_arasaka_clean"],
       bpmMin: 88, bpmMax: 106, keys: ["Cm", "Am", "Fm", "Gm"]
     },
     act3_explore: {
-      musicFiles: ["darker_cyberpunk_ambient.json", "dark_ambient.json", "dark_cyberpunk_nightlife.json", "dark_cyberpunk_techno.json"],
-      drumFiles:  ["darker_cyberpunk_ambient_drums.json", "dark_ambient_drums.json", "cyberpunk_nightlife_drums.json", "dark_cyberpunk_techno_drums.json"],
+      musicFiles: ["darker_cyberpunk_ambient.json", "darker_cyberpunk_minimalist_club.json", "dark_ambient.json", "dark_cyberpunk_nightlife.json", "dark_cyberpunk_techno.json"],
+      drumFiles:  ["darker_cyberpunk_ambient_drums.json", "darker_cyberpunk_minimalist_club_drums.json", "dark_ambient_drums.json", "cyberpunk_nightlife_drums.json", "dark_cyberpunk_techno_drums.json"],
       kits:       ["kit_arasaka_clean", "kit_pacifica_lofi", "kit_afterlife_808bit"],
       bpmMin: 82, bpmMax: 112, keys: ["Cm", "Bm", "Dm", "Fm"]
     },
@@ -695,6 +696,7 @@ window.MusicProc = (() => {
       { label: "Dark Cyberpunk Nightlife", file: "dark_cyberpunk_nightlife.json" },
       { label: "Dark Cyberpunk Sludge",    file: "dark_cyberpunk_sludge_metal.json" },
       { label: "Darker Cyberpunk Ambient", file: "darker_cyberpunk_ambient.json" },
+      { label: "Darker Minimalist Club",   file: "darker_cyberpunk_minimalist_club.json" },
       { label: "Dark Club",                file: "dark_club.json" },
       { label: "Sleazy Club",              file: "sleazy_club.json" },
       { label: "Industrial Metal",         file: "industrial_metal.json" },

@@ -31,6 +31,7 @@ window.RenderViews = (function () {
     if (window.revealIntentsOverride === false) return false;
     if (!enemy) return false;
     if (enemy.status && enemy.status.PING) return true;
+    if (window.GigMutators && window.GigMutators.isForceObscured(st)) return false;
     const tm = (typeof window.getTarotMods === "function") ? window.getTarotMods(st) : {};
     if (st && st.turnNum === 1 && tm.obscureTurn1Intents > 0) return false;
     if (st && Array.isArray(st.cyberware)) {
@@ -494,10 +495,20 @@ window.RenderViews = (function () {
             const title = fmtTitle(q);
             const range = fmtRange(q);
             const isSel = st.selectedBoardIdx === i;
+            const arch = window.GigMutators ? window.GigMutators.classifyQuestPin(q, o.kind) : { glyph: o.kind === "MAIN" ? "◈" : "◆", tag: o.kind, color: o.kind === "MAIN" ? "#fcee0a" : "#00f0ff" };
+            const mutsHtml = (Array.isArray(o.mutators) && o.mutators.length)
+              ? ('<div class="gig-mut-row">' + o.mutators.map(m =>
+                  '<span class="gig-mut-pill" style="color:' + m.color + ';border-color:' + m.color + ';" title="' + escHtml(m.desc) + '">[' + escHtml(m.tag) + "] " + escHtml(m.short) + "</span>"
+                ).join("") + "</div>")
+              : "";
             return (
               '<button type="button" class="choice-btn ' + (o.kind === "MAIN" ? "main" : "") + (isSel ? " selected" : "") + '" onclick="selectBoardQuest(' + i + ')">' +
-                (isSel ? '<span class="sel-pin">► </span>' : "") +
-                "[" + o.kind + "] " + escHtml(title) + " [" + escHtml(q.district || "Watson") + " • " + escHtml(range) + "]" +
+                '<div class="choice-btn-main">' +
+                  (isSel ? '<span class="sel-pin">► </span>' : "") +
+                  '<span class="pin-arch-tag" style="color:' + arch.color + ';border-color:' + arch.color + ';">' + escHtml(arch.glyph + " " + arch.tag) + "</span> " +
+                  escHtml(title) + " [" + escHtml(q.district || "Watson") + " • " + escHtml(range) + "]" +
+                "</div>" +
+                mutsHtml +
               "</button>"
             );
           }).join("") +
@@ -518,8 +529,18 @@ window.RenderViews = (function () {
           const acceptLabel = selOpt
             ? ("[ ▶ ACCEPT CONTRACT // " + escHtml(fmtTitle(selOpt.quest).toUpperCase()) + " ]")
             : "[ SELECT A CONTRACT ABOVE TO LOCK TARGET ]";
+          const fixerInfo = (selOpt && window.GigMutators)
+            ? window.GigMutators.getFixerIntercept(selOpt.quest, selOpt.kind)
+            : null;
+          const fixerStrip = fixerInfo
+            ? ('<div class="fixer-intercept-bar" style="border-left-color:' + fixerInfo.color + ';">' +
+                '<span class="fixer-name" style="color:' + fixerInfo.color + ';">[' + escHtml(fixerInfo.name) + ']</span> ' +
+                '<span class="fixer-quote">"' + escHtml(fixerInfo.quote) + '"</span>' +
+              "</div>")
+            : "";
           return (
             '<div class="board-map-wrap">' +
+              fixerStrip +
               '<div class="board-map-hdr">' +
                 "<span>" + escHtml(mapTitle) + "</span>" +
                 '<span class="pill' + (selOpt ? " map-locked-pill" : "") + '">' + escHtml(mapPill) + "</span>" +
@@ -546,7 +567,12 @@ window.RenderViews = (function () {
     return (
       '<div id="enemy-box" class="ascii-box pink">' +
         '<div class="ascii-box-hdr"><span>[' + escHtml(target.faction.toUpperCase()) + " // " + escHtml(target.tier) + "] " + escHtml(target.name) + "</span><span>STAGE " + st.battleIdx + "/" + st.battleTotal + "</span></div>" +
-        '<div class="canvas-slot enemy-slot"><div id="enemy-vfx" class="vfx-layer"></div><canvas id="canvas-enemy" class="sprite-canvas"></canvas></div>' +
+        '<div class="canvas-slot enemy-slot"><div id="enemy-vfx" class="vfx-layer"></div><div id="enemy-popups-layer" class="enemy-popups-layer"></div><canvas id="canvas-enemy" class="sprite-canvas"></canvas></div>' +
+        ((window.GigMutators && window.GigMutators.getActiveMutators(st).length)
+          ? ('<div class="battle-mut-strip">' + window.GigMutators.getActiveMutators(st).map(m =>
+              '<span class="gig-mut-pill" style="color:' + m.color + ';border-color:' + m.color + ';" title="' + escHtml(m.desc) + '">[' + escHtml(m.tag) + "]</span>"
+            ).join("") + "</div>")
+          : "") +
       "</div>" +
       '<div class="ascii-box pink">' +
         '<div class="ascii-box-hdr hostiles-hdr">' +
@@ -595,7 +621,9 @@ window.RenderViews = (function () {
       renderVHudHtml(st, now) +
       '<div class="ascii-box cyan">' +
         '<div class="ascii-box-hdr hand-hdr">' +
-          "<span>HAND [D:" + st.drawPile.length + " X:" + st.discardPile.length + "]</span>" +
+          '<span class="hand-hdr-left">HAND [D:' + st.drawPile.length + " X:" + st.discardPile.length + "] " +
+            (window.CombatRhythm ? window.CombatRhythm.getGaugeHtml() : "") +
+          "</span>" +
           '<span class="hand-hdr-actions">' +
             '<button type="button" class="cyan-btn hand-sort-btn" title="Sort Hand (cycles Type, Rarity, DMG, BLK, RAM, Name)" onclick="cycleHandSort()">SORT' + (st.handSortMode ? (":" + escHtml(st.handSortMode)) : "") + "</button>" +
             '<button class="primary" onclick="endTurn()">END TURN</button>' +
@@ -679,6 +707,9 @@ window.RenderViews = (function () {
           "</span>" +
         "</div>" +
         '<div class="canvas-slot banner-slot"><canvas id="canvas-victory" class="sprite-canvas"></canvas></div>' +
+        (w.finisherBadge
+          ? ('<div class="victory-finisher-banner tone-' + escHtml(w.finisherBadge.tone || "yellow") + '">★ ' + escHtml(w.finisherBadge.label) + (w.extractBonus ? ("  •  EXTRACTION BONUS +E$" + w.extractBonus) : "") + " ★</div>")
+          : (w.extractBonus ? ('<div class="victory-finisher-banner tone-green">★ EXTRACTION PAR HIT: +E$' + w.extractBonus + " ★</div>") : "")) +
         '<div class="victory-ascii-box">PAYOUT: +' + eddiesSpan(w.ed, false) + "  //  XP: +" + w.xp + scLine + "  //  SELECT 1 CARD</div>" +
         tarotBlock +
         '<div class="card-grid victory-card-grid">' +
