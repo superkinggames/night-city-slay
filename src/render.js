@@ -933,6 +933,8 @@ window.renderApp = function () {
   if (window.BgEngine) { window.BgEngine.syncPhase(st); window.BgEngine.tick(st, now); }
   drawAllCanvases(now);
   updateEnemyRowFxOverlays(now);
+  if (window.DamagePopups && typeof window.DamagePopups.syncLayer === "function") window.DamagePopups.syncLayer();
+  if (window.CombatRhythm && typeof window.CombatRhythm.syncDom === "function") window.CombatRhythm.syncDom();
   if (window.GameMusic) syncGameMusicForState(st);
   if (typeof window.syncTopbarAudio === "function") window.syncTopbarAudio();
   if (window.SaveSystem && typeof window.SaveSystem.autoSave === "function") {

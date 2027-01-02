@@ -307,6 +307,32 @@ window.GameVoice = (function () {
     if (!ctx || !state.masterGain) return null;
     const voice = (typeof voiceOrId === "object" && voiceOrId) ? voiceOrId : getVoice(voiceOrId);
     const o = opts || {};
+    if (ctx.state === "suspended") {
+      let inner = null;
+      let cancelled = false;
+      ctx.resume().then(() => {
+        if (cancelled || state.muted) {
+          if (typeof o.onEnded === "function") o.onEnded();
+          return;
+        }
+        inner = window.SamVoice.speakToBus(ctx, state.masterGain, text, voice, {
+          lexicon: state.lexicon,
+          phonetic: o.phonetic,
+          gainScale: o.gainScale != null ? o.gainScale : 1.0,
+          noJitter: !!o.noJitter,
+          onEnded: o.onEnded
+        });
+        if (!inner && typeof o.onEnded === "function") o.onEnded();
+      }).catch(() => {
+        if (typeof o.onEnded === "function") o.onEnded();
+      });
+      return {
+        stop: () => {
+          cancelled = true;
+          if (inner && typeof inner.stop === "function") inner.stop();
+        }
+      };
+    }
     return window.SamVoice.speakToBus(ctx, state.masterGain, text, voice, {
       lexicon: state.lexicon,
       phonetic: o.phonetic,

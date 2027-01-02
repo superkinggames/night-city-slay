@@ -84,16 +84,33 @@ window.AudioModal = (function () {
     const vPct = Math.round((vox.volume != null ? vox.volume : 0.76) * 100);
     const procMode = (window.GameMusic && typeof window.GameMusic.getProcMode === "function")
       ? window.GameMusic.getProcMode()
-      : "auto";
-    const tracks = (window.GameMusic && typeof window.GameMusic.listManifestTracks === "function")
+      : "hybrid";
+    const rawTracks = (window.GameMusic && typeof window.GameMusic.listManifestTracks === "function")
       ? window.GameMusic.listManifestTracks()
-      : [];
+      : {};
+    const seenFiles = new Set();
+    const trackList = [];
+    if (Array.isArray(rawTracks)) {
+      rawTracks.forEach(t => {
+        const file = (typeof t === "string") ? t : (t && (t.file || t.filename) || "");
+        if (!file || seenFiles.has(file)) return;
+        seenFiles.add(file);
+        const label = (typeof t === "string") ? t.replace(/\.json$/i, "").replace(/[_-]+/g, " ").toUpperCase() : (t.label || file);
+        trackList.push({ file, label });
+      });
+    } else if (rawTracks && typeof rawTracks === "object") {
+      Object.keys(rawTracks).forEach(k => {
+        const file = rawTracks[k];
+        if (!file || typeof file !== "string" || seenFiles.has(file)) return;
+        seenFiles.add(file);
+        const clean = file.replace(/\.json$/i, "").replace(/_\d+B_[A-Za-z#]+_CAP\d+$/i, "").replace(/[_-]+/g, " ").toUpperCase();
+        trackList.push({ file, label: clean + " (" + k.toUpperCase() + ")" });
+      });
+    }
 
-    const trackOpts = tracks.map(t => {
-      const file = (typeof t === "string") ? t : (t.file || t.filename || "");
-      const label = (typeof t === "string") ? t.replace(/\.json$/i, "") : (t.label || file);
-      const sel = file && bgm.currentFile === file ? "selected" : "";
-      return '<option value="' + escHtml(file) + '" ' + sel + ">" + escHtml(label) + "</option>";
+    const trackOpts = trackList.map(t => {
+      const sel = t.file && bgm.currentFile === t.file ? "selected" : "";
+      return '<option value="' + escHtml(t.file) + '" ' + sel + ">" + escHtml(t.label) + "</option>";
     }).join("");
 
     body.innerHTML =
@@ -117,7 +134,7 @@ window.AudioModal = (function () {
           '<div class="audio-sub-row">' +
             '<span class="audio-slider-lbl">ENGINE</span>' +
             '<div class="hub-inline-btns">' +
-              ["auto", "proc", "file"].map(m =>
+              ["hybrid", "proc", "curated"].map(m =>
                 '<button type="button" class="audio-mode-btn ' + (procMode === m ? "primary" : "") + '" data-audio-procmode="' + m + '">' + m.toUpperCase() + "</button>"
               ).join("") +
               '<button type="button" id="btnAudioProcReroll" class="cyan-btn" title="Roll a fresh procedural soundtrack">🎲 REROLL</button>' +
@@ -233,7 +250,7 @@ window.AudioModal = (function () {
     if (btnReroll) {
       btnReroll.onclick = () => {
         if (window.GameMusic && typeof window.GameMusic.rerollProcedural === "function") {
-          window.GameMusic.rerollProcedural(window.state);
+          window.GameMusic.rerollProcedural();
         }
         render();
         syncButton();
@@ -339,7 +356,7 @@ window.AudioModal = (function () {
   }
 
   function open() {
-    render();
+    try { render(); } catch (err) { console.error("AudioModal render error:", err); }
     const drawer = document.getElementById("drawer-audio");
     if (drawer) drawer.classList.add("open");
     if (window.GameAudio) window.GameAudio.playEvent("ui_select");

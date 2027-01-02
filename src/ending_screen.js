@@ -15,6 +15,8 @@ window.EndingScreen = (function () {
     previewOnly: false,
     startedAt: 0,
     activeLineIdx: 0,
+    lineStartedAt: 0,
+    lastCharRendered: -1,
     typingDone: false,
     textHidden: false,
     rafId: null
@@ -49,11 +51,17 @@ window.EndingScreen = (function () {
 
   function startEndingNarration(end) {
     if (!end) return;
+    ui.activeLineIdx = 0;
+    ui.lineStartedAt = performance.now();
+    ui.lastCharRendered = -1;
+    ui.typingDone = false;
     if (window.GameVoice && typeof window.GameVoice.narrateEnding === "function") {
       window.GameVoice.narrateEnding(end, {
         onLineStart: idx => {
           ui.activeLineIdx = idx;
-          renderTerminalText();
+          ui.lineStartedAt = performance.now();
+          ui.lastCharRendered = -1;
+          renderTerminalText(performance.now());
         },
         onComplete: () => {
           onTypingFinished(performance.now());
@@ -89,8 +97,24 @@ window.EndingScreen = (function () {
     if (!ui.selectedEndingId || !window.NCS_ENDINGS) return;
     const end = window.NCS_ENDINGS.get(ui.selectedEndingId);
     if (!end) return;
+    // Ensure Voice & Narration are enabled when user explicitly taps 🔊 VOICE
+    if (window.GameVoice) {
+      const vs = window.GameVoice.getStatus ? window.GameVoice.getStatus() : {};
+      if (vs.muted) window.GameVoice.setMuted(false);
+      if (vs.narrationEnabled === false) window.GameVoice.setNarrationEnabled(true);
+    }
+    ui.typingDone = false;
+    ui.textHidden = false;
     ui.activeLineIdx = 0;
-    renderTerminalText();
+    ui.lineStartedAt = performance.now();
+    ui.lastCharRendered = -1;
+    const ov = document.getElementById("ending-term-overlay");
+    if (ov) { ov.classList.remove("is-collapsed", "is-done"); }
+    const skipBtn = document.getElementById("btnEndingSkip");
+    if (skipBtn) skipBtn.style.display = "";
+    const txtBtn = document.getElementById("btnEndingToggleText");
+    if (txtBtn) txtBtn.textContent = "TEXT:ON";
+    renderTerminalText(performance.now());
     startEndingNarration(end);
   }
 
@@ -331,29 +355,46 @@ window.EndingScreen = (function () {
     return "is-body";
   }
 
-  function renderTerminalText() {
+  function renderTerminalText(nowMs) {
     const out = document.getElementById("ending-terminal-out");
     if (!out || !ui.selectedEndingId || !window.NCS_ENDINGS) return;
     const end = window.NCS_ENDINGS.get(ui.selectedEndingId);
     if (!end) return;
 
+    const ts = nowMs || performance.now();
     const lines = end.terminalLines || [];
-    const rows = lines.map((fullLine, i) => {
+    const rows = [];
+
+    for (let i = 0; i < lines.length; i++) {
+      const fullLine = lines[i];
+      if (!ui.typingDone && i > ui.activeLineIdx) break;
+
       const cls = classifyTerminalLine(fullLine, i, lines.length);
       const isSpeaking = !ui.typingDone && ui.activeLineIdx === i;
+      let shownText = fullLine;
+      if (isSpeaking) {
+        const elapsed = Math.max(0, ts - (ui.lineStartedAt || ts));
+        const charsPerSec = 36; // Crisp CRT terminal speed synced with SAM speech
+        const visChars = Math.min(fullLine.length, Math.max(1, Math.floor((elapsed / 1000) * charsPerSec)));
+        if (visChars === ui.lastCharRendered && out.childElementCount === i + 1) return;
+        ui.lastCharRendered = visChars;
+        shownText = fullLine.slice(0, visChars);
+      }
+
       const promptHtml = '<span class="ending-prompt">&gt;</span> ';
-      const bodyHtml = colorizeTerminalLine(fullLine);
+      const bodyHtml = colorizeTerminalLine(shownText);
       const cursorHtml = isSpeaking ? '<span class="ending-cursor">█</span>' : "";
-      return (
+      rows.push(
         '<span class="ending-line ' + cls + (isSpeaking ? " is-active is-speaking" : " is-typed") + '">' +
           promptHtml + bodyHtml + cursorHtml +
         "</span>"
       );
-    });
+    }
+
     out.innerHTML = rows.join("");
     const activeEl = out.querySelector(".ending-line.is-speaking");
     if (activeEl && typeof activeEl.scrollIntoView === "function") {
-      activeEl.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      activeEl.scrollIntoView({ block: "nearest", behavior: "auto" });
     }
   }
 
@@ -383,7 +424,7 @@ window.EndingScreen = (function () {
       }
     }
 
-    // All ending lines stay visible immediately while SAM narration highlights each active line
+    if (ui.selectedEndingId && !ui.typingDone) renderTerminalText(ts);
 
     ui.rafId = requestAnimationFrame(frame);
   }
