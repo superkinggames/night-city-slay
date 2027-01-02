@@ -108,6 +108,23 @@ window.NCS_MAP_LOCATIONS = (function () {
     "a3_g8": { x: 0.438, y: 0.518, zoom: 4.8, landmark: "Corpo Plaza Datacenter", subDistrict: "Corpo Plaza" }
   };
 
+  const FIXERS = {
+    "Watson":        { name: "REGINA JONES",          handle: "FIXER // WATSON",          color: "#00f0ff", lines: ["Scanners lit up in Watson. Zero the targets and stay sharp.", "New contract on the wire, V. Clean sweep pays extra."] },
+    "Japantown":     { name: "WAKAKO OKADA",          handle: "FIXER // WESTBROOK",       color: "#ff0055", lines: ["Tyger Claws are restless in Japantown. Handle this quietly.", "A delicate matter in Westbrook. Do not disappoint me."] },
+    "Westbrook":     { name: "WAKAKO OKADA",          handle: "FIXER // WESTBROOK",       color: "#ff0055", lines: ["Westbrook sector needs pruning. Coordinates uploaded.", "Proceed to the pin, V. Eddies wait on completion."] },
+    "Heywood":       { name: "PADRE IBARRA",          handle: "FIXER // HEYWOOD",         color: "#fcee0a", lines: ["Go with God, V. Heywood needs this stain wiped clean.", "Trouble on the Glen border. Bring judgment."] },
+    "Santo Domingo": { name: "EL CAPITAN REYES",      handle: "FIXER // SANTO DOMINGO",   color: "#ffaa00", lines: ["Got a hot gig in Santo Domingo, choom. Burn rubber.", "Wheels and firepower needed in Arroyo. Let's roll."] },
+    "Badlands":      { name: "DAKOTA SMITH",          handle: "FIXER // BADLANDS",        color: "#ffaa00", lines: ["Raffen and corps stirring dust out past the wall.", "Badlands telemetry locked. Watch the ridge line."] },
+    "Pacifica":      { name: "MR. HANDS",             handle: "FIXER // PACIFICA",        color: "#b829ff", lines: ["Pacifica operates by its own laws. Proceed to the coordinates.", "Discreet work in Coastview. Details on your HUD."] },
+    "Dogtown":       { name: "MR. HANDS",             handle: "FIXER // DOGTOWN",         color: "#b829ff", lines: ["BARGHEST patrols are thick tonight. Watch your chrome.", "High-stakes Dogtown vector locked. Execute cleanly."] },
+    "City Center":   { name: "ROGUE AMENDIARES",      handle: "QUEEN OF AFTERLIFE",       color: "#fcee0a", lines: ["Corpo Plaza security is tight. Make it count, merc.", "Big-league contract in City Center. Don't flatline."] },
+    "Corpo Plaza":   { name: "ROGUE AMENDIARES",      handle: "QUEEN OF AFTERLIFE",       color: "#fcee0a", lines: ["Arasaka's backyard. Check your deck before jacking in.", "Endgame territory, V. Bring everything you've got."] }
+  };
+
+  function getFixer(districtName) {
+    return (districtName && FIXERS[districtName]) ? FIXERS[districtName] : FIXERS.Watson;
+  }
+
   function hashSeed(str) {
     let h = 2166136261;
     const s = String(str || "");
@@ -144,8 +161,10 @@ window.NCS_MAP_LOCATIONS = (function () {
     MAP_IMAGE_FALLBACK,
     BOUNDS,
     DISTRICTS,
+    FIXERS,
     QUESTS,
     resolveQuest,
-    resolveDistrict
+    resolveDistrict,
+    getFixer
   };
 })();

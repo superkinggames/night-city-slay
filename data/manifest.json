@@ -95,27 +95,67 @@
     "Sunset Motel": {
       "header": "hubs/sunset_motel02_hub_location_header_80x14.json",
       "sprite": "hubs/sunset_motel_hub_location_scene_enemy_sprite_full-width_stacked_80x22.json",
-      "desc": "Act 2 Badlands Safehouse \u2014 Rest & Mobile Gun Store."
+      "desc": "Act 2 Badlands Safehouse \u2014 Rest & Mobile Gun Store.",
+      "spriteAnim": {
+        "id": "sunset",
+        "dir": "hubs/sunset",
+        "prefix": "sunset_motel_hub_location_sprite",
+        "count": 30,
+        "fps": 5,
+        "suffix": "80x22"
+      }
     },
     "Afterlife": {
       "header": "hubs/afterlife_hub_location_header_80x14.json",
       "sprite": "hubs/afterlife_hub_location_sprite_80x22.json",
-      "desc": "Act 3 Legend HQ \u2014 Silverhand Drink (+10 MHP & Full Heal), Rogue's Intel (-2\u2605 Heat) & Legend Armory."
+      "desc": "Act 3 Legend HQ \u2014 Silverhand Drink (+10 MHP & Full Heal), Rogue's Intel (-2\u2605 Heat) & Legend Armory.",
+      "spriteAnim": {
+        "id": "afterlife",
+        "dir": "hubs/afterlife",
+        "prefix": "afterlife_hub_location_sprite",
+        "count": 30,
+        "fps": 5,
+        "suffix": "80x22"
+      }
     },
     "Embers": {
       "header": "hubs/embers_hub_location_header_80x14.json",
       "sprite": "hubs/embers_hub_location_sprite_80x22.json",
-      "desc": "Point of No Return \u2014 Full Heal, +1 Max RAM Finale Prep, Dual Workbench Upgrade & Relic Stabilizer."
+      "desc": "Point of No Return \u2014 Full Heal, +1 Max RAM Finale Prep, Dual Workbench Upgrade & Relic Stabilizer.",
+      "spriteAnim": {
+        "id": "embers",
+        "dir": "hubs/embers",
+        "prefix": "embers_hub_location_sprite",
+        "count": 30,
+        "fps": 5,
+        "suffix": "80x22"
+      }
     },
     "Dogtown Black Market": {
       "header": "hubs/blackmarket_hub_location_header_80x14.json",
       "sprite": "hubs/dogtown_blackmarket_hub_location_sprite_80x22.json",
-      "desc": "Dogtown Stadium Black Market \u2014 Rare/Iconic Weapons, Apparel, Ultimate Quick Hacks & Chrome."
+      "desc": "Dogtown Stadium Black Market \u2014 Rare/Iconic Weapons, Apparel, Ultimate Quick Hacks & Chrome.",
+      "spriteAnim": {
+        "id": "blackmarket",
+        "dir": "hubs/blackmarket",
+        "prefix": "blackmarket_hub_location_sprite",
+        "count": 30,
+        "fps": 5,
+        "suffix": "80x22"
+      }
     },
     "Dogtown Stadium": {
       "header": "hubs/dogtown_hub_location_header_80x14.json",
       "sprite": "hubs/dogtown_stadium_hub_location_sprite_80x22.json",
-      "desc": "Dogtown Safe Zone \u2014 Recovery, Heat Cooling & BARGHEST Supply."
+      "desc": "Dogtown Safe Zone \u2014 Recovery, Heat Cooling & BARGHEST Supply.",
+      "spriteAnim": {
+        "id": "stadium",
+        "dir": "hubs/stadium",
+        "prefix": "stadium_hub_location_sprite",
+        "count": 30,
+        "fps": 5,
+        "suffix": "80x22"
+      }
     }
   },
   "audio": {
