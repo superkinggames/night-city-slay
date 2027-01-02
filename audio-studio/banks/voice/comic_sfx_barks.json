@@ -1,0 +1,206 @@
+{
+  "schemaVersion": "1.0.0",
+  "bankId": "comic_sfx_barks",
+  "label": "Comic Onomatopoeia & Arcade Impact SFX",
+  "category": "comic",
+  "cues": [
+    {
+      "id": "comic_crit_cue",
+      "label": "Comic SFX \u2014 Critical Hit",
+      "event": "comic_crit",
+      "voiceId": "comic_fx_announcer",
+      "chance": 0.9,
+      "cooldownMs": 700,
+      "variants": [
+        {
+          "text": "KRA-KOW!"
+        },
+        {
+          "text": "KABLAM!"
+        },
+        {
+          "text": "BOOM! Critical!"
+        },
+        {
+          "text": "WHAM! Direct hit!"
+        },
+        {
+          "text": "KRAKOOM!"
+        }
+      ]
+    },
+    {
+      "id": "comic_armor_break_cue",
+      "label": "Comic SFX \u2014 Armor Break",
+      "event": "comic_armor_break",
+      "voiceId": "comic_fx_announcer",
+      "chance": 0.85,
+      "cooldownMs": 750,
+      "variants": [
+        {
+          "text": "CRUNCH!"
+        },
+        {
+          "text": "SHATTER!"
+        },
+        {
+          "text": "KRAKK! Armor gone!"
+        },
+        {
+          "text": "SMASH!"
+        }
+      ]
+    },
+    {
+      "id": "comic_shotgun_cue",
+      "label": "Comic SFX \u2014 Shotgun Blast",
+      "event": "comic_shotgun",
+      "voiceId": "comic_fx_announcer",
+      "chance": 0.72,
+      "cooldownMs": 800,
+      "variants": [
+        {
+          "text": "KABOOM!"
+        },
+        {
+          "text": "BLAM!"
+        },
+        {
+          "text": "BOOM-CHAK!"
+        },
+        {
+          "text": "KRA-BLAM!"
+        }
+      ]
+    },
+    {
+      "id": "comic_blade_cue",
+      "label": "Comic SFX \u2014 Edged / Katana Slash",
+      "event": "comic_blade",
+      "voiceId": "comic_fx_announcer",
+      "chance": 0.65,
+      "cooldownMs": 800,
+      "variants": [
+        {
+          "text": "SHING!"
+        },
+        {
+          "text": "SNIKT!"
+        },
+        {
+          "text": "SLASH!"
+        },
+        {
+          "text": "SHING-SPLAT!"
+        }
+      ]
+    },
+    {
+      "id": "comic_blunt_cue",
+      "label": "Comic SFX \u2014 Blunt / Heavy Slam",
+      "event": "comic_blunt",
+      "voiceId": "comic_fx_announcer",
+      "chance": 0.7,
+      "cooldownMs": 800,
+      "variants": [
+        {
+          "text": "WHAM!"
+        },
+        {
+          "text": "POW!"
+        },
+        {
+          "text": "SMASH!"
+        },
+        {
+          "text": "THWACK!"
+        },
+        {
+          "text": "CRUNCH!"
+        }
+      ]
+    },
+    {
+      "id": "comic_firearm_cue",
+      "label": "Comic SFX \u2014 Firearm Burst",
+      "event": "comic_firearm",
+      "voiceId": "comic_fx_announcer",
+      "chance": 0.42,
+      "cooldownMs": 950,
+      "variants": [
+        {
+          "text": "BLAM!"
+        },
+        {
+          "text": "BANG-BANG!"
+        },
+        {
+          "text": "POP-POP!"
+        },
+        {
+          "text": "BRRRT!"
+        }
+      ]
+    },
+    {
+      "id": "comic_hack_cue",
+      "label": "Comic SFX \u2014 Quick Hack / Shock",
+      "event": "comic_hack",
+      "voiceId": "comic_fx_announcer",
+      "chance": 0.62,
+      "cooldownMs": 850,
+      "variants": [
+        {
+          "text": "ZAP!"
+        },
+        {
+          "text": "BZZZT-ZAP!"
+        },
+        {
+          "text": "FZZZT!"
+        },
+        {
+          "text": "BREACH-POP!"
+        }
+      ]
+    },
+    {
+      "id": "comic_explode_cue",
+      "label": "Comic SFX \u2014 Grenade / Explosion",
+      "event": "comic_explode",
+      "voiceId": "comic_fx_announcer",
+      "chance": 0.9,
+      "cooldownMs": 700,
+      "variants": [
+        {
+          "text": "KABOOM!"
+        },
+        {
+          "text": "KRAKOOM!"
+        },
+        {
+          "text": "KA-BLOW!"
+        }
+      ]
+    },
+    {
+      "id": "comic_redline_cue",
+      "label": "Comic SFX \u2014 Redline Ignition",
+      "event": "comic_redline",
+      "voiceId": "comic_fx_announcer",
+      "chance": 1.0,
+      "cooldownMs": 1500,
+      "variants": [
+        {
+          "text": "REDLINE!"
+        },
+        {
+          "text": "OVERDRIVE!"
+        },
+        {
+          "text": "MAXIMUM RPM!"
+        }
+      ]
+    }
+  ]
+}

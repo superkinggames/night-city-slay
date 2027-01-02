@@ -612,6 +612,526 @@
           "count": 2
         }
       }
+    },
+    {
+      "id": "comic_fx_announcer",
+      "label": "Comic Onomatopoeia SFX (Arcade Punch)",
+      "role": "comic",
+      "notes": "Hyper-crisp, punchy retro comic-book sound vocalizer (BLAM, KRA-KOW, SHING, KABOOM).",
+      "pitch": 52,
+      "speed": 50,
+      "mouth": 168,
+      "throat": 110,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 1.14,
+      "jitterPct": 9,
+      "gain": 0.96,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.24,
+          "count": 1
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.34,
+          "count": 1
+        },
+        "lowpass": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.2,
+          "count": 2
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.22,
+          "count": 2
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.14,
+          "count": 1
+        }
+      }
+    },
+    {
+      "id": "scav_ripper",
+      "label": "Scavenger Butcher / Ripper",
+      "role": "enemy",
+      "notes": "Gravelly, unhinged raspy Scav chop-shop voice.",
+      "pitch": 82,
+      "speed": 62,
+      "mouth": 156,
+      "throat": 158,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 0.96,
+      "jitterPct": 11,
+      "gain": 0.94,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.36,
+          "count": 2
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.38,
+          "count": 1
+        },
+        "lowpass": {
+          "on": true,
+          "amt": 0.18,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.2,
+          "count": 2
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "delay": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.16,
+          "count": 1
+        }
+      }
+    },
+    {
+      "id": "tyger_katana",
+      "label": "Tyger Claws Blade / Oda",
+      "role": "enemy",
+      "notes": "Sharp, fast, cold Japantown blade-runner cadence.",
+      "pitch": 56,
+      "speed": 56,
+      "mouth": 134,
+      "throat": 106,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 1.09,
+      "jitterPct": 6,
+      "gain": 0.94,
+      "fxChain": {
+        "bitcrush": {
+          "on": false,
+          "amt": 0.2,
+          "count": 1
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.2,
+          "count": 1
+        },
+        "lowpass": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "phaser": {
+          "on": true,
+          "amt": 0.24,
+          "count": 2
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.18,
+          "count": 1
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.18,
+          "count": 2
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.18,
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "animals_brute",
+      "label": "Animals Brute / Sasquatch / Ogre",
+      "role": "enemy",
+      "notes": "Massive booming sub-bass heavyweight grunt voice.",
+      "pitch": 122,
+      "speed": 78,
+      "mouth": 92,
+      "throat": 205,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 0.8,
+      "jitterPct": 7,
+      "gain": 1.04,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.28,
+          "count": 1
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.45,
+          "count": 2
+        },
+        "lowpass": {
+          "on": true,
+          "amt": 0.26,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.2,
+          "count": 2
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "delay": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.22,
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "valentinos_gun",
+      "label": "Valentinos Heywood Gunman",
+      "role": "enemy",
+      "notes": "Smooth, cocky mid-pitch street voice with slight slap delay.",
+      "pitch": 62,
+      "speed": 64,
+      "mouth": 136,
+      "throat": 122,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 1.02,
+      "jitterPct": 6,
+      "gain": 0.94,
+      "fxChain": {
+        "bitcrush": {
+          "on": false,
+          "amt": 0.18,
+          "count": 1
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.16,
+          "count": 1
+        },
+        "lowpass": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.2,
+          "count": 2
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.16,
+          "count": 2
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.18,
+          "count": 1
+        }
+      }
+    },
+    {
+      "id": "sixth_street_vet",
+      "label": "6th Street Tactical Vet",
+      "role": "enemy",
+      "notes": "Gruff squad-leader radio voice with gritty walkie-talkie filter.",
+      "pitch": 78,
+      "speed": 64,
+      "mouth": 116,
+      "throat": 152,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 0.98,
+      "jitterPct": 5,
+      "gain": 0.95,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.3,
+          "count": 1
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.26,
+          "count": 1
+        },
+        "lowpass": {
+          "on": true,
+          "amt": 0.24,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.2,
+          "count": 2
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "delay": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "reverb": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        }
+      }
+    },
+    {
+      "id": "wraith_nomad",
+      "label": "Wraiths / Raffen Shiv CB",
+      "role": "enemy",
+      "notes": "Dusty Badlands CB-radio distortion with aggressive snarl.",
+      "pitch": 86,
+      "speed": 61,
+      "mouth": 148,
+      "throat": 162,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 0.95,
+      "jitterPct": 9,
+      "gain": 0.95,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.38,
+          "count": 2
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.4,
+          "count": 1
+        },
+        "lowpass": {
+          "on": true,
+          "amt": 0.28,
+          "count": 1
+        },
+        "phaser": {
+          "on": false,
+          "amt": 0.2,
+          "count": 2
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.14,
+          "count": 1
+        },
+        "reverb": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        }
+      }
+    },
+    {
+      "id": "barghest_merc",
+      "label": "BARGHEST Dogtown Comm-Mask",
+      "role": "enemy",
+      "notes": "Heavy respirator comm-mask voice for Dogtown soldiers & Kurt Hansen.",
+      "pitch": 96,
+      "speed": 68,
+      "mouth": 106,
+      "throat": 176,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 0.9,
+      "jitterPct": 5,
+      "gain": 0.98,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.26,
+          "count": 1
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.36,
+          "count": 1
+        },
+        "lowpass": {
+          "on": true,
+          "amt": 0.22,
+          "count": 1
+        },
+        "phaser": {
+          "on": true,
+          "amt": 0.22,
+          "count": 2
+        },
+        "flanger": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "delay": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.18,
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "cyberpsycho_glitch",
+      "label": "Cyberpsycho Neural Static",
+      "role": "enemy",
+      "notes": "Unstable, warped high-jitter psychotic voice for Lt. Mower & Cyberpsychos.",
+      "pitch": 42,
+      "speed": 52,
+      "mouth": 176,
+      "throat": 90,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 1.12,
+      "jitterPct": 18,
+      "gain": 0.96,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.44,
+          "count": 2
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.46,
+          "count": 2
+        },
+        "lowpass": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "phaser": {
+          "on": true,
+          "amt": 0.42,
+          "count": 4
+        },
+        "flanger": {
+          "on": true,
+          "amt": 0.34,
+          "count": 2
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.28,
+          "count": 3
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.24,
+          "count": 2
+        }
+      }
+    },
+    {
+      "id": "blackwall_rogue_ai",
+      "label": "Rogue Blackwall AI (Cerberus / Chimera / Delamain)",
+      "role": "enemy",
+      "notes": "Cold, flanged, cavernous machine AI voice for apex synthetic bosses.",
+      "pitch": 104,
+      "speed": 76,
+      "mouth": 88,
+      "throat": 186,
+      "singmode": false,
+      "phonetic": false,
+      "playbackRate": 0.86,
+      "jitterPct": 3,
+      "gain": 1.0,
+      "fxChain": {
+        "bitcrush": {
+          "on": true,
+          "amt": 0.34,
+          "count": 2
+        },
+        "distortion": {
+          "on": true,
+          "amt": 0.26,
+          "count": 1
+        },
+        "lowpass": {
+          "on": false,
+          "amt": 0.15,
+          "count": 1
+        },
+        "phaser": {
+          "on": true,
+          "amt": 0.5,
+          "count": 4
+        },
+        "flanger": {
+          "on": true,
+          "amt": 0.44,
+          "count": 2
+        },
+        "delay": {
+          "on": true,
+          "amt": 0.32,
+          "count": 3
+        },
+        "reverb": {
+          "on": true,
+          "amt": 0.34,
+          "count": 3
+        }
+      }
     }
   ]
 }

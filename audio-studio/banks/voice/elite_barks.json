@@ -1,0 +1,452 @@
+{
+  "schemaVersion": "1.0.0",
+  "bankId": "elite_barks",
+  "label": "Elite & Cyberpsycho Unique Barks",
+  "category": "enemy",
+  "cues": [
+    {
+      "id": "elite_dumdum_intro",
+      "label": "Dum Dum \u2014 Intro",
+      "event": "elite_intro",
+      "unit": "Dum Dum",
+      "voiceId": "maelstrom_psycho",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Want a hit of Black Lace before I flatline you?"
+        },
+        {
+          "text": "Dum Dum is on deck! Say hello to Doom Doom!"
+        },
+        {
+          "text": "Royce said zero anybody who blinks wrong!"
+        }
+      ]
+    },
+    {
+      "id": "elite_dumdum_atk",
+      "label": "Dum Dum \u2014 Attack",
+      "event": "enemy_attack",
+      "unit": "Dum Dum",
+      "voiceId": "maelstrom_psycho",
+      "chance": 0.75,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "Doom Doom time!"
+        },
+        {
+          "text": "Black Lace kicking in!"
+        },
+        {
+          "text": "Eat four slugs at once!"
+        }
+      ]
+    },
+    {
+      "id": "elite_dumdum_death",
+      "label": "Dum Dum \u2014 Defeated",
+      "event": "elite_death",
+      "unit": "Dum Dum",
+      "voiceId": "maelstrom_psycho",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Aagh. Bad trip, choom."
+        },
+        {
+          "text": "Royce is gonna melt you for this."
+        }
+      ]
+    },
+    {
+      "id": "elite_oda_intro",
+      "label": "Sandayu Oda \u2014 Intro",
+      "event": "elite_intro",
+      "unit": "Sandayu Oda",
+      "voiceId": "tyger_katana",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "You dare intrude upon Arasaka? My blades answer."
+        },
+        {
+          "text": "Thermal mantis blades online. Prepare to die."
+        },
+        {
+          "text": "Optical camo engaged. Watch the shadows."
+        }
+      ]
+    },
+    {
+      "id": "elite_oda_atk",
+      "label": "Sandayu Oda \u2014 Attack",
+      "event": "enemy_attack",
+      "unit": "Sandayu Oda",
+      "voiceId": "tyger_katana",
+      "chance": 0.75,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "Too slow!"
+        },
+        {
+          "text": "Steel and fire!"
+        },
+        {
+          "text": "A shadow strikes first!"
+        }
+      ]
+    },
+    {
+      "id": "elite_oda_hit",
+      "label": "Sandayu Oda \u2014 Hit",
+      "event": "enemy_hit",
+      "unit": "Sandayu Oda",
+      "voiceId": "tyger_katana",
+      "chance": 0.6,
+      "cooldownMs": 1300,
+      "variants": [
+        {
+          "text": "Impressive reflex."
+        },
+        {
+          "text": "My camo! You see through it?"
+        },
+        {
+          "text": "A mere scratch."
+        }
+      ]
+    },
+    {
+      "id": "elite_oda_death",
+      "label": "Sandayu Oda \u2014 Defeated",
+      "event": "elite_death",
+      "unit": "Sandayu Oda",
+      "voiceId": "tyger_katana",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Dishonor. My blades fail."
+        },
+        {
+          "text": "Hanako-sama, forgive me."
+        }
+      ]
+    },
+    {
+      "id": "elite_mower_intro",
+      "label": "Cyberpsycho: Lt. Mower \u2014 Intro",
+      "event": "elite_intro",
+      "unit": "Lt. Mower",
+      "voiceId": "cyberpsycho_glitch",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "STATIC! Get out of my head! Targets everywhere!"
+        },
+        {
+          "text": "Militech left me to rot! I will burn them all!"
+        },
+        {
+          "text": "Sandevistan overdrive! Nobody takes my chrome!"
+        }
+      ]
+    },
+    {
+      "id": "elite_mower_atk",
+      "label": "Cyberpsycho: Lt. Mower \u2014 Attack",
+      "event": "enemy_attack",
+      "unit": "Lt. Mower",
+      "voiceId": "cyberpsycho_glitch",
+      "chance": 0.75,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "Too fast! Too loud!"
+        },
+        {
+          "text": "EMP discharge! Burn!"
+        },
+        {
+          "text": "KRRZT! Cut the wires!"
+        }
+      ]
+    },
+    {
+      "id": "elite_mower_death",
+      "label": "Cyberpsycho: Lt. Mower \u2014 Defeated",
+      "event": "elite_death",
+      "unit": "Lt. Mower",
+      "voiceId": "cyberpsycho_glitch",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Finally. Quiet. No more static."
+        },
+        {
+          "text": "System cooling. Offline."
+        }
+      ]
+    },
+    {
+      "id": "elite_upmann_intro",
+      "label": "Peter Upmann \u2014 Intro",
+      "event": "elite_intro",
+      "unit": "Peter Upmann",
+      "voiceId": "scav_ripper",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Doctor Upmann is ready to operate! No anesthesia!"
+        },
+        {
+          "text": "Hold still! Those Kiroshi optics are top grade!"
+        }
+      ]
+    },
+    {
+      "id": "elite_upmann_death",
+      "label": "Peter Upmann \u2014 Defeated",
+      "event": "elite_death",
+      "unit": "Peter Upmann",
+      "voiceId": "scav_ripper",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "My clinic. Ruined."
+        },
+        {
+          "text": "GAAH. Malpractice."
+        }
+      ]
+    },
+    {
+      "id": "elite_minotaur_intro",
+      "label": "Militech Minotaur Mech \u2014 Intro",
+      "event": "elite_intro",
+      "unit": "Minotaur",
+      "voiceId": "blackwall_rogue_ai",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Minotaur heavy assault frame online. Evacuate or perish."
+        },
+        {
+          "text": "Autocannons spun up. Rocket pods armed."
+        }
+      ]
+    },
+    {
+      "id": "elite_minotaur_death",
+      "label": "Militech Minotaur Mech \u2014 Destroyed",
+      "event": "elite_death",
+      "unit": "Minotaur",
+      "voiceId": "blackwall_rogue_ai",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Reactor breach. Minotaur frame collapsing."
+        },
+        {
+          "text": "KZZZT. Heavy chassis offline."
+        }
+      ]
+    },
+    {
+      "id": "elite_blitzer_intro",
+      "label": "Tyger Claws Blitzer / Ozeki \u2014 Intro",
+      "event": "elite_intro",
+      "faction": "Tyger Claws",
+      "tier": "ELITE",
+      "voiceId": "tyger_katana",
+      "chance": 0.95,
+      "cooldownMs": 600,
+      "variants": [
+        {
+          "text": "Sandevistan engaged. Blink and you are dead."
+        },
+        {
+          "text": "Elite Claw enforcer. Your bounty is mine."
+        },
+        {
+          "text": "Kerenzikov synced. Try to keep up, merc."
+        }
+      ]
+    },
+    {
+      "id": "elite_animals_intro",
+      "label": "Animals Ogre / Elite \u2014 Intro",
+      "event": "elite_intro",
+      "faction": "Animals",
+      "tier": "ELITE",
+      "voiceId": "animals_brute",
+      "chance": 0.95,
+      "cooldownMs": 600,
+      "variants": [
+        {
+          "text": "Alpha pack heavyweight! Come get flattened!"
+        },
+        {
+          "text": "Maximum steroids! Maximum pain!"
+        }
+      ]
+    },
+    {
+      "id": "elite_arasaka_intro",
+      "label": "Arasaka Elite Spec-Ops / Juggernaut \u2014 Intro",
+      "event": "elite_intro",
+      "faction": "Arasaka",
+      "tier": "ELITE",
+      "voiceId": "corp_tactical",
+      "chance": 0.95,
+      "cooldownMs": 600,
+      "variants": [
+        {
+          "text": "Arasaka Spec-Ops deployed. High-value threat confirmed."
+        },
+        {
+          "text": "Juggernaut plating locked. Advancing on target."
+        },
+        {
+          "text": "Zeroing intruder with extreme prejudice."
+        }
+      ]
+    },
+    {
+      "id": "elite_barghest_intro",
+      "label": "BARGHEST Enforcer \u2014 Intro",
+      "event": "elite_intro",
+      "faction": "BARGHEST",
+      "tier": "ELITE",
+      "voiceId": "barghest_merc",
+      "chance": 0.95,
+      "cooldownMs": 600,
+      "variants": [
+        {
+          "text": "BARGHEST heavy enforcer on site. Nowhere to run!"
+        },
+        {
+          "text": "Dogtown elite squad. Tear their chrome out!"
+        }
+      ]
+    },
+    {
+      "id": "elite_mech_intro",
+      "label": "Heavy Mech / Elite Machine \u2014 Intro",
+      "event": "elite_intro",
+      "isMachine": true,
+      "tier": "ELITE",
+      "voiceId": "mech_bot",
+      "chance": 0.95,
+      "cooldownMs": 600,
+      "variants": [
+        {
+          "text": "Heavy combat chassis active. Threat level extreme."
+        },
+        {
+          "text": "Armored defense unit online. Weapons free."
+        }
+      ]
+    },
+    {
+      "id": "elite_generic_intro",
+      "label": "Generic Elite \u2014 Intro",
+      "event": "elite_intro",
+      "tier": "ELITE",
+      "voiceId": "barghest_merc",
+      "chance": 1.0,
+      "cooldownMs": 700,
+      "variants": [
+        {
+          "text": "Elite enforcer stepping in! Now the real fight starts!"
+        },
+        {
+          "text": "Heavy chrome online! Show me what you got, merc!"
+        },
+        {
+          "text": "Step aside, grunts. This bounty is mine!"
+        },
+        {
+          "text": "High-threat asset deployed. Lock it down!"
+        }
+      ]
+    },
+    {
+      "id": "elite_generic_hit",
+      "label": "Generic Elite \u2014 Heavy Hit",
+      "event": "enemy_hit",
+      "tier": "ELITE",
+      "voiceId": "barghest_merc",
+      "chance": 0.55,
+      "cooldownMs": 1300,
+      "variants": [
+        {
+          "text": "Heavy hit! Good!"
+        },
+        {
+          "text": "You cracked my subdermal plating!"
+        },
+        {
+          "text": "GAAH! Worthy opponent!"
+        },
+        {
+          "text": "Chrome holding! Keep coming!"
+        }
+      ]
+    },
+    {
+      "id": "elite_generic_attack",
+      "label": "Generic Elite \u2014 Heavy Attack",
+      "event": "enemy_attack",
+      "tier": "ELITE",
+      "voiceId": "barghest_merc",
+      "chance": 0.6,
+      "cooldownMs": 1500,
+      "variants": [
+        {
+          "text": "Overdrive strike!"
+        },
+        {
+          "text": "Feel real firepower!"
+        },
+        {
+          "text": "Time to break your guard!"
+        },
+        {
+          "text": "Elite protocol! Fire!"
+        }
+      ]
+    },
+    {
+      "id": "elite_generic_death",
+      "label": "Generic Elite \u2014 Defeated",
+      "event": "elite_death",
+      "tier": "ELITE",
+      "voiceId": "barghest_merc",
+      "chance": 1.0,
+      "cooldownMs": 700,
+      "variants": [
+        {
+          "text": "Elite down. Signal fading."
+        },
+        {
+          "text": "Impossible. My chrome failed."
+        },
+        {
+          "text": "GAAH. You earned that bounty, merc."
+        }
+      ]
+    }
+  ]
+}

@@ -1,117 +1,17 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "bankId": "enemy_barks",
-  "label": "Enemy SFX & Combat Barks",
+  "label": "Core Faction & Unit Combat Barks",
   "category": "enemy",
   "cues": [
     {
-      "id": "boss_smasher_intro",
-      "label": "Adam Smasher \u2014 Boss Intro",
-      "event": "boss_intro",
-      "unit": "Adam Smasher",
-      "voiceId": "boss_smasher",
-      "chance": 1.0,
-      "cooldownMs": 500,
-      "variants": [
-        {
-          "text": "You look like a cut of scrap metal. Let us begin."
-        },
-        {
-          "text": "No mercy. Only chrome and ash."
-        }
-      ]
-    },
-    {
-      "id": "boss_smasher_death",
-      "label": "Adam Smasher \u2014 Defeated",
-      "event": "boss_death",
-      "unit": "Adam Smasher",
-      "voiceId": "boss_smasher",
-      "chance": 1.0,
-      "cooldownMs": 500,
-      "variants": [
-        {
-          "text": "System critical. Impossible."
-        },
-        {
-          "text": "Armor breached. Core offline."
-        }
-      ]
-    },
-    {
-      "id": "boss_royce_intro",
-      "label": "Royce \u2014 Boss Intro",
-      "event": "boss_intro",
-      "unit": "Royce",
-      "voiceId": "maelstrom_psycho",
-      "chance": 1.0,
-      "cooldownMs": 500,
-      "variants": [
-        {
-          "text": "Welcome to All Foods, gonk. Time to burn."
-        },
-        {
-          "text": "Maelstrom owns this floor. Tear them apart."
-        }
-      ]
-    },
-    {
-      "id": "boss_hansen_intro",
-      "label": "Kurt Hansen \u2014 Boss Intro",
-      "event": "boss_intro",
-      "unit": "Colonel Kurt Hansen",
-      "voiceId": "boss_smasher",
-      "chance": 1.0,
-      "cooldownMs": 500,
-      "variants": [
-        {
-          "text": "Dogtown is my fortress. Nobody walks out."
-        }
-      ]
-    },
-    {
-      "id": "boss_generic_intro",
-      "label": "Generic Boss \u2014 Intro",
-      "event": "boss_intro",
-      "voiceId": "boss_smasher",
-      "chance": 1.0,
-      "cooldownMs": 1200,
-      "variants": [
-        {
-          "text": "Target locked. End of the line, merc."
-        },
-        {
-          "text": "You picked the wrong contract."
-        },
-        {
-          "text": "High threat detected. Terminate."
-        }
-      ]
-    },
-    {
-      "id": "boss_generic_death",
-      "label": "Generic Boss \u2014 Defeated",
-      "event": "boss_death",
-      "voiceId": "boss_smasher",
-      "chance": 1.0,
-      "cooldownMs": 800,
-      "variants": [
-        {
-          "text": "Signal lost. Flatlined."
-        },
-        {
-          "text": "Power failing. Offline."
-        }
-      ]
-    },
-    {
       "id": "mech_battle_start",
-      "label": "Mech / Drone \u2014 Engage",
+      "label": "Machine \u2014 Engage",
       "event": "battle_start",
       "isMachine": true,
       "voiceId": "mech_bot",
       "chance": 0.85,
-      "cooldownMs": 1800,
+      "cooldownMs": 1400,
       "variants": [
         {
           "text": "Hostile acquired. Weapons free."
@@ -120,63 +20,218 @@
           "text": "Security protocol alpha engaged."
         },
         {
-          "text": "BZZZT KRRRT. Target locked.",
-          "phonetic": false
+          "text": "BZZZT KRRRT. Target locked."
+        },
+        {
+          "text": "Intruder detected. Deploying lethal force."
+        },
+        {
+          "text": "Optics synced. Terminating trespasser."
+        },
+        {
+          "text": "Combat subroutine online. Zeroing."
         }
       ]
     },
     {
       "id": "mech_hit",
-      "label": "Mech / Drone \u2014 Damaged SFX",
+      "label": "Machine \u2014 Hit",
       "event": "enemy_hit",
       "isMachine": true,
       "voiceId": "mech_bot",
-      "chance": 0.45,
-      "cooldownMs": 1600,
+      "chance": 0.48,
+      "cooldownMs": 1300,
       "variants": [
         {
-          "text": "KRRRKZZT",
-          "phonetic": false
+          "text": "KRRRKZZT."
         },
         {
           "text": "Hull damage."
         },
         {
-          "text": "Warning. Armor low."
+          "text": "Warning. Armor integrity dropping."
+        },
+        {
+          "text": "BZZZT. Servo fault detected."
+        },
+        {
+          "text": "Impact registered. Recalibrating."
+        },
+        {
+          "text": "Chassis breached."
+        }
+      ]
+    },
+    {
+      "id": "mech_attack",
+      "label": "Machine \u2014 Attack",
+      "event": "enemy_attack",
+      "isMachine": true,
+      "voiceId": "mech_bot",
+      "chance": 0.5,
+      "cooldownMs": 1600,
+      "variants": [
+        {
+          "text": "Firing burst."
+        },
+        {
+          "text": "Suppressing target."
+        },
+        {
+          "text": "Autocannon live."
+        },
+        {
+          "text": "BZZZT. Discharging ordnance."
+        },
+        {
+          "text": "Target painted. Firing."
         }
       ]
     },
     {
       "id": "mech_hacked",
-      "label": "Mech / Drone \u2014 Hacked SFX",
+      "label": "Machine \u2014 Hacked",
       "event": "enemy_hacked",
       "isMachine": true,
       "voiceId": "mech_bot",
-      "chance": 0.7,
-      "cooldownMs": 1500,
+      "chance": 0.72,
+      "cooldownMs": 1300,
       "variants": [
         {
           "text": "Error. Firewall breached."
         },
         {
           "text": "Daemon detected. Rebooting."
+        },
+        {
+          "text": "BZZZT. Unauthorized root access."
+        },
+        {
+          "text": "Kernel panic. Optics scrambled."
+        },
+        {
+          "text": "Malware injected. Purging RAM."
         }
       ]
     },
     {
       "id": "mech_death",
-      "label": "Mech / Drone \u2014 Destroyed",
+      "label": "Machine \u2014 Destroyed",
       "event": "enemy_death",
       "isMachine": true,
       "voiceId": "mech_bot",
       "chance": 0.85,
-      "cooldownMs": 1000,
+      "cooldownMs": 900,
       "variants": [
         {
           "text": "Critical failure. Shutting down."
         },
         {
-          "text": "KZZZT. Power lost."
+          "text": "KZZZT. Power core lost."
+        },
+        {
+          "text": "System offline. Fatal error."
+        },
+        {
+          "text": "Signal terminated."
+        },
+        {
+          "text": "BZZZT. Chassis destroyed."
+        }
+      ]
+    },
+    {
+      "id": "scav_start",
+      "label": "Scavengers \u2014 Engage",
+      "event": "battle_start",
+      "faction": "Scavengers",
+      "voiceId": "scav_ripper",
+      "chance": 0.8,
+      "cooldownMs": 1600,
+      "variants": [
+        {
+          "text": "Fresh chrome! Rip them open!"
+        },
+        {
+          "text": "Good implants on this one. Do not ruin the optics."
+        },
+        {
+          "text": "Chop shop is open, choom!"
+        },
+        {
+          "text": "Look at that deck. Mine soon!"
+        },
+        {
+          "text": "Ice them and bag the parts!"
+        }
+      ]
+    },
+    {
+      "id": "scav_hit",
+      "label": "Scavengers \u2014 Hit",
+      "event": "enemy_hit",
+      "faction": "Scavengers",
+      "voiceId": "scav_ripper",
+      "chance": 0.44,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "AAHGH! Watch the ribs!"
+        },
+        {
+          "text": "You clipped my chrome!"
+        },
+        {
+          "text": "GAAH! Rotten merc!"
+        },
+        {
+          "text": "Bleed for that!"
+        },
+        {
+          "text": "KRRGH! Scrap you!"
+        }
+      ]
+    },
+    {
+      "id": "scav_attack",
+      "label": "Scavengers \u2014 Attack",
+      "event": "enemy_attack",
+      "faction": "Scavengers",
+      "voiceId": "scav_ripper",
+      "chance": 0.46,
+      "cooldownMs": 1700,
+      "variants": [
+        {
+          "text": "Time to harvest!"
+        },
+        {
+          "text": "Hold still for the saw!"
+        },
+        {
+          "text": "Give me those implants!"
+        },
+        {
+          "text": "Eat rusty lead!"
+        }
+      ]
+    },
+    {
+      "id": "scav_death",
+      "label": "Scavengers \u2014 Death",
+      "event": "enemy_death",
+      "faction": "Scavengers",
+      "voiceId": "scav_ripper",
+      "chance": 0.65,
+      "cooldownMs": 1000,
+      "variants": [
+        {
+          "text": "UUUGH. Not the ice tub."
+        },
+        {
+          "text": "My parts. Flatlined."
+        },
+        {
+          "text": "GAAH. Too much chrome."
         }
       ]
     },
@@ -186,17 +241,167 @@
       "event": "battle_start",
       "faction": "Maelstrom",
       "voiceId": "maelstrom_psycho",
-      "chance": 0.75,
-      "cooldownMs": 2000,
+      "chance": 0.82,
+      "cooldownMs": 1600,
       "variants": [
         {
-          "text": "Fresh meat for the chrome."
+          "text": "Fresh meat for the chrome!"
         },
         {
-          "text": "Zero them. Leave nothing."
+          "text": "Zero them. Leave nothing!"
         },
         {
-          "text": "Maelstrom rules Watson."
+          "text": "Maelstrom rules Watson!"
+        },
+        {
+          "text": "Tear the meat off the bone!"
+        },
+        {
+          "text": "Optics red! Time to shred!"
+        },
+        {
+          "text": "Burn the flesh, praise the metal!"
+        }
+      ]
+    },
+    {
+      "id": "maelstrom_hit",
+      "label": "Maelstrom \u2014 Hit",
+      "event": "enemy_hit",
+      "faction": "Maelstrom",
+      "voiceId": "maelstrom_psycho",
+      "chance": 0.46,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "GRRAAH!"
+        },
+        {
+          "text": "More pain! Feed it!"
+        },
+        {
+          "text": "Barely scratched the chrome!"
+        },
+        {
+          "text": "Haha! Pain editor on max!"
+        },
+        {
+          "text": "KRRGH! My turn, meat!"
+        }
+      ]
+    },
+    {
+      "id": "maelstrom_attack",
+      "label": "Maelstrom \u2014 Attack",
+      "event": "enemy_attack",
+      "faction": "Maelstrom",
+      "voiceId": "maelstrom_psycho",
+      "chance": 0.48,
+      "cooldownMs": 1700,
+      "variants": [
+        {
+          "text": "Shred them!"
+        },
+        {
+          "text": "Chrome storm incoming!"
+        },
+        {
+          "text": "Scream for Maelstrom!"
+        },
+        {
+          "text": "Melt them down!"
+        }
+      ]
+    },
+    {
+      "id": "maelstrom_death",
+      "label": "Maelstrom \u2014 Death",
+      "event": "enemy_death",
+      "faction": "Maelstrom",
+      "voiceId": "maelstrom_psycho",
+      "chance": 0.65,
+      "cooldownMs": 1000,
+      "variants": [
+        {
+          "text": "GAAH! Optics fried!"
+        },
+        {
+          "text": "Chrome cracked. Offline."
+        },
+        {
+          "text": "Burn in hell, merc."
+        }
+      ]
+    },
+    {
+      "id": "tyger_start",
+      "label": "Tyger Claws \u2014 Engage",
+      "event": "battle_start",
+      "faction": "Tyger Claws",
+      "voiceId": "tyger_katana",
+      "chance": 0.8,
+      "cooldownMs": 1600,
+      "variants": [
+        {
+          "text": "Japantown belongs to the Claws."
+        },
+        {
+          "text": "Draw steel. Cut them down."
+        },
+        {
+          "text": "Wrong turf, street rat."
+        },
+        {
+          "text": "Fast blades. No witnesses."
+        },
+        {
+          "text": "Smart-link locked. Move in."
+        }
+      ]
+    },
+    {
+      "id": "tyger_hit",
+      "label": "Tyger Claws \u2014 Hit",
+      "event": "enemy_hit",
+      "faction": "Tyger Claws",
+      "voiceId": "tyger_katana",
+      "chance": 0.44,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "Tch! Lucky hit!"
+        },
+        {
+          "text": "GAAH! Fast hands!"
+        },
+        {
+          "text": "You will bleed for that!"
+        },
+        {
+          "text": "My armor! Fall back!"
+        }
+      ]
+    },
+    {
+      "id": "tyger_attack",
+      "label": "Tyger Claws \u2014 Attack",
+      "event": "enemy_attack",
+      "faction": "Tyger Claws",
+      "voiceId": "tyger_katana",
+      "chance": 0.46,
+      "cooldownMs": 1700,
+      "variants": [
+        {
+          "text": "Feel the blade!"
+        },
+        {
+          "text": "Strike fast!"
+        },
+        {
+          "text": "Smart rounds away!"
+        },
+        {
+          "text": "No mercy for rats!"
         }
       ]
     },
@@ -206,14 +411,46 @@
       "event": "battle_start",
       "faction": "Arasaka",
       "voiceId": "corp_tactical",
-      "chance": 0.75,
-      "cooldownMs": 2000,
+      "chance": 0.82,
+      "cooldownMs": 1600,
       "variants": [
         {
           "text": "Arasaka security. Neutralize intruder."
         },
         {
           "text": "Corporate asset breach. Eliminate target."
+        },
+        {
+          "text": "Form perimeter. Weapons hot."
+        },
+        {
+          "text": "Unauthorized merc in sector. Zero on sight."
+        },
+        {
+          "text": "Arasaka tactical engaging."
+        }
+      ]
+    },
+    {
+      "id": "arasaka_attack",
+      "label": "Arasaka \u2014 Attack",
+      "event": "enemy_attack",
+      "faction": "Arasaka",
+      "voiceId": "corp_tactical",
+      "chance": 0.46,
+      "cooldownMs": 1700,
+      "variants": [
+        {
+          "text": "Executing volley."
+        },
+        {
+          "text": "Suppressing hostile."
+        },
+        {
+          "text": "For Arasaka. Fire."
+        },
+        {
+          "text": "Target locked. Eliminating."
         }
       ]
     },
@@ -223,14 +460,46 @@
       "event": "battle_start",
       "faction": "Militech",
       "voiceId": "corp_tactical",
-      "chance": 0.75,
-      "cooldownMs": 2000,
+      "chance": 0.82,
+      "cooldownMs": 1600,
       "variants": [
         {
           "text": "Militech tactical. Weapons hot."
         },
         {
           "text": "Suppressing hostile. Move in."
+        },
+        {
+          "text": "Contact front! Light them up!"
+        },
+        {
+          "text": "Militech fireteam deployed. Engage."
+        },
+        {
+          "text": "Drop your iron or get zeroed."
+        }
+      ]
+    },
+    {
+      "id": "militech_hit",
+      "label": "Militech \u2014 Hit",
+      "event": "enemy_hit",
+      "faction": "Militech",
+      "voiceId": "corp_tactical",
+      "chance": 0.44,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "Taking heavy fire!"
+        },
+        {
+          "text": "Armor hit! Need cover!"
+        },
+        {
+          "text": "GAAH! Man down risk!"
+        },
+        {
+          "text": "Hostile hits hard!"
         }
       ]
     },
@@ -240,136 +509,476 @@
       "event": "battle_start",
       "faction": "Voodoo Boys",
       "voiceId": "voodoo_daemon",
-      "chance": 0.8,
-      "cooldownMs": 2000,
+      "chance": 0.85,
+      "cooldownMs": 1600,
       "variants": [
         {
           "text": "Your ice is weak, netrunner."
         },
         {
           "text": "The Blackwall calls your name."
+        },
+        {
+          "text": "Pacifica swallows outsiders whole."
+        },
+        {
+          "text": "We are already inside your deck."
+        },
+        {
+          "text": "Burn their neural link."
+        }
+      ]
+    },
+    {
+      "id": "voodoo_attack",
+      "label": "Voodoo Boys \u2014 Attack",
+      "event": "enemy_attack",
+      "faction": "Voodoo Boys",
+      "voiceId": "voodoo_daemon",
+      "chance": 0.5,
+      "cooldownMs": 1700,
+      "variants": [
+        {
+          "text": "Uploading daemon."
+        },
+        {
+          "text": "Feel the static burn."
+        },
+        {
+          "text": "Your synapses are ours."
+        },
+        {
+          "text": "Breaching your optics."
+        }
+      ]
+    },
+    {
+      "id": "animals_start",
+      "label": "Animals \u2014 Engage",
+      "event": "battle_start",
+      "faction": "Animals",
+      "voiceId": "animals_brute",
+      "chance": 0.82,
+      "cooldownMs": 1600,
+      "variants": [
+        {
+          "text": "Juice is pumping! Smash them!"
+        },
+        {
+          "text": "Tiny merc! Break your bones!"
+        },
+        {
+          "text": "Animals own this ring!"
+        },
+        {
+          "text": "Gonna fold you in half, punk!"
+        }
+      ]
+    },
+    {
+      "id": "animals_hit",
+      "label": "Animals \u2014 Hit",
+      "event": "enemy_hit",
+      "faction": "Animals",
+      "voiceId": "animals_brute",
+      "chance": 0.46,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "GRRAAH! That tickles!"
+        },
+        {
+          "text": "Hit harder, twig!"
+        },
+        {
+          "text": "ROAAR! Now I am mad!"
+        },
+        {
+          "text": "My turn to crush!"
+        }
+      ]
+    },
+    {
+      "id": "animals_attack",
+      "label": "Animals \u2014 Attack",
+      "event": "enemy_attack",
+      "faction": "Animals",
+      "voiceId": "animals_brute",
+      "chance": 0.48,
+      "cooldownMs": 1700,
+      "variants": [
+        {
+          "text": "CRUSH!"
+        },
+        {
+          "text": "Eat chrome fist!"
+        },
+        {
+          "text": "Smash you flat!"
+        },
+        {
+          "text": "Heavyweight drop!"
+        }
+      ]
+    },
+    {
+      "id": "sixth_start",
+      "label": "6th Street \u2014 Engage",
+      "event": "battle_start",
+      "faction": "6th Street",
+      "voiceId": "sixth_street_vet",
+      "chance": 0.8,
+      "cooldownMs": 1600,
+      "variants": [
+        {
+          "text": "6th Street territory. Lock and load!"
+        },
+        {
+          "text": "Form a firing line, soldiers!"
+        },
+        {
+          "text": "Santo Domingo justice incoming!"
+        },
+        {
+          "text": "You just crossed the wrong perimeter."
+        }
+      ]
+    },
+    {
+      "id": "sixth_attack",
+      "label": "6th Street \u2014 Attack",
+      "event": "enemy_attack",
+      "faction": "6th Street",
+      "voiceId": "sixth_street_vet",
+      "chance": 0.46,
+      "cooldownMs": 1700,
+      "variants": [
+        {
+          "text": "Open fire!"
+        },
+        {
+          "text": "Give them hell!"
+        },
+        {
+          "text": "Lay down covering fire!"
+        },
+        {
+          "text": "Tactical volley!"
+        }
+      ]
+    },
+    {
+      "id": "valentinos_start",
+      "label": "Valentinos \u2014 Engage",
+      "event": "battle_start",
+      "faction": "Valentinos",
+      "voiceId": "valentinos_gun",
+      "chance": 0.8,
+      "cooldownMs": 1600,
+      "variants": [
+        {
+          "text": "Heywood remembers, choom. Draw!"
+        },
+        {
+          "text": "Gold chrome and hot lead!"
+        },
+        {
+          "text": "Valentinos never back down!"
+        },
+        {
+          "text": "Say your prayers, merc."
+        }
+      ]
+    },
+    {
+      "id": "valentinos_attack",
+      "label": "Valentinos \u2014 Attack",
+      "event": "enemy_attack",
+      "faction": "Valentinos",
+      "voiceId": "valentinos_gun",
+      "chance": 0.46,
+      "cooldownMs": 1700,
+      "variants": [
+        {
+          "text": "Dance to this!"
+        },
+        {
+          "text": "Eat gold lead!"
+        },
+        {
+          "text": "For Heywood!"
+        },
+        {
+          "text": "Catch this burst!"
+        }
+      ]
+    },
+    {
+      "id": "wraiths_start",
+      "label": "Wraiths \u2014 Engage",
+      "event": "battle_start",
+      "faction": "Wraiths",
+      "voiceId": "wraith_nomad",
+      "chance": 0.8,
+      "cooldownMs": 1600,
+      "variants": [
+        {
+          "text": "Raffen Shiv! Strip their ride!"
+        },
+        {
+          "text": "Nobody hears you scream in the Badlands!"
+        },
+        {
+          "text": "Dust and blood, nomad!"
+        },
+        {
+          "text": "Wraiths are hunting tonight!"
+        }
+      ]
+    },
+    {
+      "id": "wraiths_attack",
+      "label": "Wraiths \u2014 Attack",
+      "event": "enemy_attack",
+      "faction": "Wraiths",
+      "voiceId": "wraith_nomad",
+      "chance": 0.46,
+      "cooldownMs": 1700,
+      "variants": [
+        {
+          "text": "Bury them in dust!"
+        },
+        {
+          "text": "Raffen volley!"
+        },
+        {
+          "text": "Tear them apart!"
+        },
+        {
+          "text": "No survivors!"
+        }
+      ]
+    },
+    {
+      "id": "barghest_start",
+      "label": "BARGHEST \u2014 Engage",
+      "event": "battle_start",
+      "faction": "BARGHEST",
+      "voiceId": "barghest_merc",
+      "chance": 0.84,
+      "cooldownMs": 1600,
+      "variants": [
+        {
+          "text": "BARGHEST patrol. Dogtown lockdown!"
+        },
+        {
+          "text": "Hansen sends his regards. Fire!"
+        },
+        {
+          "text": "Combat zone rules. No surrender!"
+        },
+        {
+          "text": "Heavy armor moving in!"
+        }
+      ]
+    },
+    {
+      "id": "barghest_attack",
+      "label": "BARGHEST \u2014 Attack",
+      "event": "enemy_attack",
+      "faction": "BARGHEST",
+      "voiceId": "barghest_merc",
+      "chance": 0.48,
+      "cooldownMs": 1700,
+      "variants": [
+        {
+          "text": "Dogtown firepower!"
+        },
+        {
+          "text": "Suppressing sector!"
+        },
+        {
+          "text": "Breach and clear!"
+        },
+        {
+          "text": "Crush the intruder!"
+        }
+      ]
+    },
+    {
+      "id": "kangtao_start",
+      "label": "Kang Tao \u2014 Engage",
+      "event": "battle_start",
+      "faction": "Kang Tao",
+      "voiceId": "corp_tactical",
+      "chance": 0.8,
+      "cooldownMs": 1600,
+      "variants": [
+        {
+          "text": "Kang Tao security. Smart-weapons locked."
+        },
+        {
+          "text": "Deploying smart-link ordnance."
+        },
+        {
+          "text": "Unauthorized contact. Neutralize."
+        }
+      ]
+    },
+    {
+      "id": "ncpd_start",
+      "label": "NCPD \u2014 Engage",
+      "event": "battle_start",
+      "faction": "NCPD",
+      "voiceId": "corp_tactical",
+      "chance": 0.82,
+      "cooldownMs": 1600,
+      "variants": [
+        {
+          "text": "NCPD! Lethal force authorized!"
+        },
+        {
+          "text": "Suspect armed and cyber-enhanced!"
+        },
+        {
+          "text": "Drop your weapon! Opening fire!"
         }
       ]
     },
     {
       "id": "gang_battle_start",
-      "label": "Street Gangs \u2014 Engage",
+      "label": "Generic Street \u2014 Engage",
       "event": "battle_start",
       "voiceId": "gang_street",
-      "chance": 0.65,
-      "cooldownMs": 2200,
+      "chance": 0.72,
+      "cooldownMs": 1800,
       "variants": [
         {
-          "text": "Wrong alley, choom."
+          "text": "Wrong alley, choom!"
         },
         {
-          "text": "Flatline this gonk."
+          "text": "Flatline this gonk!"
         },
         {
-          "text": "Light them up."
+          "text": "Light them up!"
+        },
+        {
+          "text": "You picked the wrong gig!"
+        },
+        {
+          "text": "Waste this merc!"
+        },
+        {
+          "text": "Zero them now!"
         }
       ]
     },
     {
       "id": "enemy_hit_generic",
-      "label": "Enemy Hit \u2014 Pain / Grunt SFX",
+      "label": "Generic Hit \u2014 Pain / Grunt",
       "event": "enemy_hit",
       "voiceId": "gang_street",
-      "chance": 0.34,
-      "cooldownMs": 1700,
+      "chance": 0.4,
+      "cooldownMs": 1400,
       "variants": [
         {
-          "text": "AAHGH",
-          "phonetic": false
+          "text": "AAHGH!"
         },
         {
-          "text": "GAAH",
-          "phonetic": false
+          "text": "GAAH!"
         },
         {
-          "text": "Damnit."
+          "text": "Damnit!"
         },
         {
-          "text": "My chrome."
-        }
-      ]
-    },
-    {
-      "id": "enemy_hit_maelstrom",
-      "label": "Maelstrom Hit \u2014 Snarl",
-      "event": "enemy_hit",
-      "faction": "Maelstrom",
-      "voiceId": "maelstrom_psycho",
-      "chance": 0.42,
-      "cooldownMs": 1700,
-      "variants": [
-        {
-          "text": "GRRAAH",
-          "phonetic": false
+          "text": "My chrome!"
         },
         {
-          "text": "More pain."
+          "text": "URGH! Watch it!"
         },
         {
-          "text": "Barely felt it."
+          "text": "That burns!"
+        },
+        {
+          "text": "KRRGH! Lucky shot!"
         }
       ]
     },
     {
       "id": "enemy_hacked_generic",
-      "label": "Enemy Hacked \u2014 Daemon Panic",
+      "label": "Generic Hacked \u2014 Daemon Panic",
       "event": "enemy_hacked",
       "voiceId": "voodoo_daemon",
-      "chance": 0.55,
-      "cooldownMs": 1700,
+      "chance": 0.62,
+      "cooldownMs": 1400,
       "variants": [
         {
-          "text": "Netrunner in my optics."
+          "text": "Netrunner in my optics!"
         },
         {
-          "text": "My deck is burning."
+          "text": "My deck is burning!"
         },
         {
-          "text": "Breach detected."
+          "text": "Breach detected!"
+        },
+        {
+          "text": "Brain frying! Kill the netrunner!"
+        },
+        {
+          "text": "Static in my skull!"
+        },
+        {
+          "text": "Firewall shredded!"
         }
       ]
     },
     {
       "id": "enemy_attack_generic",
-      "label": "Enemy Attack \u2014 Volley Bark",
+      "label": "Generic Attack \u2014 Volley Bark",
       "event": "enemy_attack",
       "voiceId": "corp_tactical",
-      "chance": 0.38,
-      "cooldownMs": 2200,
+      "chance": 0.42,
+      "cooldownMs": 1800,
       "variants": [
         {
-          "text": "Opening fire."
+          "text": "Opening fire!"
         },
         {
-          "text": "Eat lead."
+          "text": "Eat lead!"
         },
         {
-          "text": "Zeroing target."
+          "text": "Zeroing target!"
+        },
+        {
+          "text": "Chew on this!"
+        },
+        {
+          "text": "Take cover, gonk!"
         }
       ]
     },
     {
       "id": "enemy_death_generic",
-      "label": "Enemy Defeated \u2014 Flatline",
+      "label": "Generic Defeated \u2014 Flatline",
       "event": "enemy_death",
       "voiceId": "gang_street",
-      "chance": 0.55,
-      "cooldownMs": 1200,
+      "chance": 0.6,
+      "cooldownMs": 1000,
       "variants": [
         {
-          "text": "UUUGH",
-          "phonetic": false
+          "text": "UUUGH."
         },
         {
           "text": "Flatlined."
         },
         {
           "text": "No way."
+        },
+        {
+          "text": "GAAH. Going dark."
+        },
+        {
+          "text": "Too fast. Down."
         }
       ]
     },
@@ -383,16 +992,19 @@
       "variants": [
         {
           "text": "Vital signs zero. Signal lost. Flatlined."
+        },
+        {
+          "text": "Neural flatline detected. Reboot required."
         }
       ]
     },
     {
       "id": "combat_finisher_callout",
-      "label": "Combat Finisher \u2014 Rank Stamp Callout",
+      "label": "Combat Finisher \u2014 Rank Stamp",
       "event": "combat_finisher",
       "voiceId": "mikoshi_narrator",
-      "chance": 0.75,
-      "cooldownMs": 2000,
+      "chance": 0.85,
+      "cooldownMs": 1800,
       "variants": [
         {
           "text": "Redline."
@@ -405,6 +1017,12 @@
         },
         {
           "text": "Zeroed in one."
+        },
+        {
+          "text": "Overkill confirmed."
+        },
+        {
+          "text": "Total neural dominance."
         }
       ]
     },
@@ -413,8 +1031,8 @@
       "label": "Map Pin Lock \u2014 Scanner Intercept",
       "event": "fixer_intercept",
       "voiceId": "corp_tactical",
-      "chance": 0.55,
-      "cooldownMs": 2400,
+      "chance": 0.6,
+      "cooldownMs": 2000,
       "variants": [
         {
           "text": "Target locked."
@@ -427,6 +1045,9 @@
         },
         {
           "text": "Contract vector set."
+        },
+        {
+          "text": "Satellite lock confirmed."
         }
       ]
     }

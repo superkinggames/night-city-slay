@@ -1,0 +1,625 @@
+{
+  "schemaVersion": "1.0.0",
+  "bankId": "boss_barks",
+  "label": "Apex Boss Unique Combat Barks",
+  "category": "enemy",
+  "cues": [
+    {
+      "id": "boss_smasher_intro",
+      "label": "Adam Smasher \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Adam Smasher",
+      "voiceId": "boss_smasher",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "You look like a cut of scrap metal. Let us begin."
+        },
+        {
+          "text": "No mercy. Only chrome and ash."
+        },
+        {
+          "text": "Full borg war machine. You are nothing, merc."
+        },
+        {
+          "text": "Arasaka Tower ends here. Your flatline begins."
+        }
+      ]
+    },
+    {
+      "id": "boss_smasher_attack",
+      "label": "Adam Smasher \u2014 Attack",
+      "event": "enemy_attack",
+      "unit": "Adam Smasher",
+      "voiceId": "boss_smasher",
+      "chance": 0.85,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "Missile pods away! Burn!"
+        },
+        {
+          "text": "Sandevistan rudimentary! Watch real speed!"
+        },
+        {
+          "text": "Crush you into dust!"
+        },
+        {
+          "text": "All meat breaks!"
+        }
+      ]
+    },
+    {
+      "id": "boss_smasher_hit",
+      "label": "Adam Smasher \u2014 Hit",
+      "event": "enemy_hit",
+      "unit": "Adam Smasher",
+      "voiceId": "boss_smasher",
+      "chance": 0.65,
+      "cooldownMs": 1300,
+      "variants": [
+        {
+          "text": "Pathetic! My armor laughs!"
+        },
+        {
+          "text": "Is that all you brought to Mikoshi?"
+        },
+        {
+          "text": "GRRAAH! Finally a scratch!"
+        }
+      ]
+    },
+    {
+      "id": "boss_smasher_hacked",
+      "label": "Adam Smasher \u2014 Hacked",
+      "event": "enemy_hacked",
+      "unit": "Adam Smasher",
+      "voiceId": "boss_smasher",
+      "chance": 0.8,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "Cheap netrunner tricks! Purge ice!"
+        },
+        {
+          "text": "My cyberware does not bend to rats!"
+        }
+      ]
+    },
+    {
+      "id": "boss_smasher_death",
+      "label": "Adam Smasher \u2014 Defeated",
+      "event": "boss_death",
+      "unit": "Adam Smasher",
+      "voiceId": "boss_smasher",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "System critical. Impossible."
+        },
+        {
+          "text": "Armor breached. Core offline."
+        },
+        {
+          "text": "Meat beats chrome? No. Shutting down."
+        }
+      ]
+    },
+    {
+      "id": "boss_royce_intro",
+      "label": "Royce \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Royce",
+      "voiceId": "maelstrom_psycho",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Welcome to All Foods, gonk. Time to burn."
+        },
+        {
+          "text": "Maelstrom owns this floor. Tear them apart."
+        },
+        {
+          "text": "Exo-suit powered up! Let us see you melt!"
+        }
+      ]
+    },
+    {
+      "id": "boss_royce_attack",
+      "label": "Royce \u2014 Attack",
+      "event": "enemy_attack",
+      "unit": "Royce",
+      "voiceId": "maelstrom_psycho",
+      "chance": 0.8,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "Thermal laser firing!"
+        },
+        {
+          "text": "Heavy cannon! Eat hot slag!"
+        },
+        {
+          "text": "Exo-shield up! Try to break me!"
+        }
+      ]
+    },
+    {
+      "id": "boss_royce_death",
+      "label": "Royce \u2014 Defeated",
+      "event": "boss_death",
+      "unit": "Royce",
+      "voiceId": "maelstrom_psycho",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "My exo-suit! Reactor blowing!"
+        },
+        {
+          "text": "GAAH! All Foods is yours, psycho!"
+        }
+      ]
+    },
+    {
+      "id": "boss_hansen_intro",
+      "label": "Kurt Hansen \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Kurt Hansen",
+      "voiceId": "barghest_merc",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Dogtown is my fortress. Nobody walks out."
+        },
+        {
+          "text": "Colonel Kurt Hansen. You just signed your death warrant."
+        },
+        {
+          "text": "Welcome to the Stadium, merc. Show me your iron."
+        }
+      ]
+    },
+    {
+      "id": "boss_hansen_attack",
+      "label": "Kurt Hansen \u2014 Attack",
+      "event": "enemy_attack",
+      "unit": "Kurt Hansen",
+      "voiceId": "barghest_merc",
+      "chance": 0.8,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "Combat knife and heavy iron!"
+        },
+        {
+          "text": "Dogtown justice!"
+        },
+        {
+          "text": "I have buried tougher mercs than you!"
+        }
+      ]
+    },
+    {
+      "id": "boss_hansen_death",
+      "label": "Kurt Hansen \u2014 Defeated",
+      "event": "boss_death",
+      "unit": "Kurt Hansen",
+      "voiceId": "barghest_merc",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Dogtown will burn without me. Offline."
+        },
+        {
+          "text": "Damn good shot, merc."
+        }
+      ]
+    },
+    {
+      "id": "boss_chimera_intro",
+      "label": "Chimera \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Chimera",
+      "voiceId": "blackwall_rogue_ai",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Militech Chimera spider-tank awakened. Annihilation protocol."
+        },
+        {
+          "text": "KRRZT. Six legs locked. Twin autocannons live."
+        }
+      ]
+    },
+    {
+      "id": "boss_chimera_attack",
+      "label": "Chimera \u2014 Attack",
+      "event": "enemy_attack",
+      "unit": "Chimera",
+      "voiceId": "blackwall_rogue_ai",
+      "chance": 0.8,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "Thermal laser sweep initiated."
+        },
+        {
+          "text": "Twin autocannons firing."
+        },
+        {
+          "text": "BZZZT. Kinetic shielding active."
+        }
+      ]
+    },
+    {
+      "id": "boss_chimera_death",
+      "label": "Chimera \u2014 Destroyed",
+      "event": "boss_death",
+      "unit": "Chimera",
+      "voiceId": "blackwall_rogue_ai",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Core detonating. Chimera frame neutralized."
+        },
+        {
+          "text": "KRRRKZZT. Power grid zero."
+        }
+      ]
+    },
+    {
+      "id": "boss_cerberus_intro",
+      "label": "Cerberus \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Cerberus",
+      "voiceId": "blackwall_rogue_ai",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Cynosure lockdown. The Blackwall sees you, human."
+        },
+        {
+          "text": "Cerberus maintenance frame corrupted. Hunting organic life."
+        }
+      ]
+    },
+    {
+      "id": "boss_cerberus_attack",
+      "label": "Cerberus \u2014 Attack",
+      "event": "enemy_attack",
+      "unit": "Cerberus",
+      "voiceId": "blackwall_rogue_ai",
+      "chance": 0.8,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "Blackwall surge! Shredding your deck!"
+        },
+        {
+          "text": "Hydraulic maul! Nowhere to hide!"
+        }
+      ]
+    },
+    {
+      "id": "boss_cerberus_death",
+      "label": "Cerberus \u2014 Destroyed",
+      "event": "boss_death",
+      "unit": "Cerberus",
+      "voiceId": "blackwall_rogue_ai",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Blackwall tether severed. Returning to the void."
+        }
+      ]
+    },
+    {
+      "id": "boss_jotaro_intro",
+      "label": "Jotaro Shobo \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Jotaro Shobo",
+      "voiceId": "tyger_katana",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "You think you can raid my club? Guards, cut them up!"
+        },
+        {
+          "text": "Jotaro Shobo does not run. You will be my next scroll!"
+        }
+      ]
+    },
+    {
+      "id": "boss_jotaro_death",
+      "label": "Jotaro Shobo \u2014 Defeated",
+      "event": "boss_death",
+      "unit": "Jotaro Shobo",
+      "voiceId": "tyger_katana",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "No! The Claws will avenge me!"
+        }
+      ]
+    },
+    {
+      "id": "boss_sasquatch_intro",
+      "label": "Sasquatch \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Sasquatch",
+      "voiceId": "animals_brute",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Grand Imperial Mall is mine! Feel my hammer!"
+        },
+        {
+          "text": "Sasquatch is gonna crush your skull, little runner!"
+        }
+      ]
+    },
+    {
+      "id": "boss_sasquatch_attack",
+      "label": "Sasquatch \u2014 Attack",
+      "event": "enemy_attack",
+      "unit": "Sasquatch",
+      "voiceId": "animals_brute",
+      "chance": 0.8,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "Hammer smash!"
+        },
+        {
+          "text": "Juice overdrive!"
+        }
+      ]
+    },
+    {
+      "id": "boss_sasquatch_death",
+      "label": "Sasquatch \u2014 Defeated",
+      "event": "boss_death",
+      "unit": "Sasquatch",
+      "voiceId": "animals_brute",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "ROAAR. My hammer. Down."
+        }
+      ]
+    },
+    {
+      "id": "boss_placide_intro",
+      "label": "Placide \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Placide",
+      "voiceId": "voodoo_daemon",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Your chrome is garbage. Placide will end this."
+        },
+        {
+          "text": "You should have stayed out of Pacifica, ranyon."
+        }
+      ]
+    },
+    {
+      "id": "boss_placide_death",
+      "label": "Placide \u2014 Defeated",
+      "event": "boss_death",
+      "unit": "Placide",
+      "voiceId": "voodoo_daemon",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Impossible. The net remembers."
+        }
+      ]
+    },
+    {
+      "id": "boss_stout_intro",
+      "label": "Meredith Stout \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Meredith Stout",
+      "voiceId": "corp_tactical",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Militech does not negotiate with street trash. Open fire!"
+        },
+        {
+          "text": "Tactical phalanx! Wipe this merc off the map!"
+        }
+      ]
+    },
+    {
+      "id": "boss_stout_death",
+      "label": "Meredith Stout \u2014 Defeated",
+      "event": "boss_death",
+      "unit": "Meredith Stout",
+      "voiceId": "corp_tactical",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Squad down! Pull back!"
+        }
+      ]
+    },
+    {
+      "id": "boss_6th_intro",
+      "label": "6th Street Leader \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "6th Street",
+      "voiceId": "sixth_street_vet",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Divided We Stand! Every gun on this traitor!"
+        },
+        {
+          "text": "6th Street command! Bury this merc!"
+        }
+      ]
+    },
+    {
+      "id": "boss_nash_intro",
+      "label": "Nash / Raffen Warlord \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Nash",
+      "voiceId": "wraith_nomad",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "Panam sent you? You both die in this tunnel!"
+        },
+        {
+          "text": "Raffen firepower! Light up the rocks!"
+        }
+      ]
+    },
+    {
+      "id": "boss_maxtac_intro",
+      "label": "MaxTac Officer \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "MaxTac",
+      "voiceId": "corp_tactical",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "MaxTac AV on station. Cyberpsycho confirmed. Terminating."
+        },
+        {
+          "text": "Mantis blades deployed. Target will not survive."
+        }
+      ]
+    },
+    {
+      "id": "boss_delamain_intro",
+      "label": "Rogue Delamain Core \u2014 Boss Intro",
+      "event": "boss_intro",
+      "unit": "Delamain",
+      "voiceId": "blackwall_rogue_ai",
+      "chance": 1.0,
+      "cooldownMs": 500,
+      "variants": [
+        {
+          "text": "BEEP BEEP! Rogue AI partition defending core!"
+        },
+        {
+          "text": "Excelsior package cancelled. Lethal defense engaged!"
+        }
+      ]
+    },
+    {
+      "id": "boss_generic_intro",
+      "label": "Generic Boss \u2014 Intro",
+      "event": "boss_intro",
+      "tier": "BOSS",
+      "voiceId": "boss_smasher",
+      "chance": 1.0,
+      "cooldownMs": 900,
+      "variants": [
+        {
+          "text": "Target locked. End of the line, merc."
+        },
+        {
+          "text": "You picked the wrong contract."
+        },
+        {
+          "text": "High threat detected. Terminate."
+        },
+        {
+          "text": "Apex enforcer online. Prepare to flatline."
+        },
+        {
+          "text": "Nobody clears this sector alive."
+        }
+      ]
+    },
+    {
+      "id": "boss_generic_attack",
+      "label": "Generic Boss \u2014 Attack",
+      "event": "enemy_attack",
+      "tier": "BOSS",
+      "voiceId": "boss_smasher",
+      "chance": 0.72,
+      "cooldownMs": 1400,
+      "variants": [
+        {
+          "text": "Full ordnance unleashed!"
+        },
+        {
+          "text": "Kneel before superior chrome!"
+        },
+        {
+          "text": "Obliterating target!"
+        },
+        {
+          "text": "Watch your armor shatter!"
+        }
+      ]
+    },
+    {
+      "id": "boss_generic_hit",
+      "label": "Generic Boss \u2014 Hit",
+      "event": "enemy_hit",
+      "tier": "BOSS",
+      "voiceId": "boss_smasher",
+      "chance": 0.55,
+      "cooldownMs": 1300,
+      "variants": [
+        {
+          "text": "GRRAAH! You will pay for that!"
+        },
+        {
+          "text": "Armor dented! Escalating!"
+        },
+        {
+          "text": "Not enough to stop me!"
+        }
+      ]
+    },
+    {
+      "id": "boss_generic_death",
+      "label": "Generic Boss \u2014 Defeated",
+      "event": "boss_death",
+      "tier": "BOSS",
+      "voiceId": "boss_smasher",
+      "chance": 1.0,
+      "cooldownMs": 700,
+      "variants": [
+        {
+          "text": "Signal lost. Flatlined."
+        },
+        {
+          "text": "Power failing. Offline."
+        },
+        {
+          "text": "Impossible. Contract cleared."
+        }
+      ]
+    }
+  ]
+}

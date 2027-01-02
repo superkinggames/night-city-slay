@@ -1,14 +1,32 @@
 {
-  "schemaVersion": "1.0.0",
-  "description": "Auto-discoverable Better-SAM Voice Profiles, Cyberpunk Lexicon & Cue Banks for Night City Slay",
+  "schemaVersion": "1.1.0",
+  "description": "Auto-discoverable Better-SAM Voice Profiles, Cyberpunk Lexicon & 5 Modular Cue Banks for Night City Slay",
   "voices": "voices.json",
   "lexicon": "lexicon.json",
   "banks": [
     {
       "id": "enemy_barks",
-      "label": "Enemy SFX & Combat Barks",
+      "label": "Core Faction & Unit Combat Barks",
       "category": "enemy",
       "file": "enemy_barks.json"
+    },
+    {
+      "id": "elite_barks",
+      "label": "Elite & Cyberpsycho Unique Barks",
+      "category": "enemy",
+      "file": "elite_barks.json"
+    },
+    {
+      "id": "boss_barks",
+      "label": "Apex Boss Unique Combat Barks",
+      "category": "enemy",
+      "file": "boss_barks.json"
+    },
+    {
+      "id": "comic_sfx_barks",
+      "label": "Comic Onomatopoeia & Arcade Impact SFX",
+      "category": "comic",
+      "file": "comic_sfx_barks.json"
     },
     {
       "id": "narration_endings",
