@@ -1080,8 +1080,11 @@ function setupBattle() {
   if (st.block > 0) logMsg(">> STARTING DEFENSE: +" + st.block + " BLK");
   emitBattleTicker("HOSTILES ENGAGED // " + st.enemies.map(e => e.name.toUpperCase()).join(" + "), "pink");
   if (window.GameVoice && st.enemies.length) {
-    const leadFoe = st.enemies.find(e => e && e.tier === "BOSS") || st.enemies[0];
-    window.GameVoice.triggerEvent(leadFoe && leadFoe.tier === "BOSS" ? "boss_intro" : "battle_start", { enemy: leadFoe });
+    const leadFoe = st.enemies.find(e => e && e.tier === "BOSS") || st.enemies.find(e => e && e.tier === "ELITE") || st.enemies[0];
+    const introEv = leadFoe && leadFoe.tier === "BOSS"
+      ? "boss_intro"
+      : (leadFoe && leadFoe.tier === "ELITE" ? "elite_intro" : "battle_start");
+    window.GameVoice.triggerEvent(introEv, { enemy: leadFoe });
   }
   startTurn();
 }
@@ -1377,6 +1380,9 @@ function useBeltSlot(slotIdx) {
       if (hitRows.length) {
         const fxKind = itemDef.vfxType === "contagion" ? "contagion" : (itemDef.actionFx === "shock" ? "shock" : "blast");
         triggerEnemyRowFx(hitRows, { kind: fxKind, label: itemDef.name.toUpperCase() });
+        if (window.GameVoice && typeof window.GameVoice.triggerComicSfx === "function") {
+          window.GameVoice.triggerComicSfx(fxKind === "shock" ? "hack" : "explode");
+        }
       } else if (itemDef.effect && itemDef.effect.aoeStatusAll && Array.isArray(st.enemies)) {
         const living = st.enemies.filter(e => e && e.hp > 0);
         triggerEnemyRowFx(living.map(e => ({ enemy: e, dmg: null })), { kind: "shock", label: itemDef.name.toUpperCase(), tagText: "+" + itemDef.effect.aoeStatusAll });
@@ -1410,7 +1416,8 @@ function handleEnemyKilled(st, card, deadEnemy, cw) {
   if (!deadEnemy) return;
   st.killsThisCombat = (st.killsThisCombat || 0) + 1;
   if (window.GameVoice) {
-    window.GameVoice.triggerEvent(deadEnemy.tier === "BOSS" ? "boss_death" : "enemy_death", { enemy: deadEnemy });
+    const deathEv = deadEnemy.tier === "BOSS" ? "boss_death" : (deadEnemy.tier === "ELITE" ? "elite_death" : "enemy_death");
+    window.GameVoice.triggerEvent(deathEv, { enemy: deadEnemy });
   }
   if (window.DamagePopups) window.DamagePopups.spawnKillStamp(deadEnemy.name);
   const buffs = window.BeltItems ? window.BeltItems.ensureCombatBuffs(st) : (st.combatBuffs || {});
@@ -1543,7 +1550,8 @@ function playCard(idx) {
     }
 
     const vm = getVehicleMods(st);
-    let critChance = 0.08 + (card.critBonus || 0) + (buffs.tempCritBonus || 0) + (buffs.nextWpnCritBonus || 0) + (pStats.bonusCritChance || 0) + (cw.critChance || 0) + (st.turnNum === 1 ? (vm.turn1Crit || 0) : 0);
+    const rhythmMod = (window.CombatRhythm && typeof window.CombatRhythm.getCombatBonus === "function") ? window.CombatRhythm.getCombatBonus() : { bonusDmg: 0, bonusCrit: 0 };
+    let critChance = 0.08 + (card.critBonus || 0) + (buffs.tempCritBonus || 0) + (buffs.nextWpnCritBonus || 0) + (pStats.bonusCritChance || 0) + (cw.critChance || 0) + (st.turnNum === 1 ? (vm.turn1Crit || 0) : 0) + (rhythmMod.bonusCrit || 0);
     if ((card.dmg || 0) > 0 && !(tm.noCrits > 0)) buffs.nextWpnCritBonus = 0;
     if (card.weaponClass === "Firearms" && primaryEnemy && primaryEnemy.status && primaryEnemy.status.JAMMED) {
       critChance += 0.20;
@@ -1579,7 +1587,7 @@ function playCard(idx) {
       if (P.hasRelic(st, "rel_machine_learn")) critMult += Math.min(5, pFlags.critsThisCombat || 0) * 0.10;
     }
 
-    let flatBonus = (buffs.tempBonusDmg || 0) + (buffs.nextWpnBonusDmg || 0) + (buffs.combatFirepower || 0) + (cw.allWpnDmg || 0) + (cw.wpnFlatDmg || 0) + (st.lastHackBuffsWpn || 0);
+    let flatBonus = (buffs.tempBonusDmg || 0) + (buffs.nextWpnBonusDmg || 0) + (buffs.combatFirepower || 0) + (cw.allWpnDmg || 0) + (cw.wpnFlatDmg || 0) + (st.lastHackBuffsWpn || 0) + (rhythmMod.bonusDmg || 0);
     if (!isCrit && tm.nonCritDmgPenalty > 0) flatBonus -= tm.nonCritDmgPenalty;
     st.lastHackBuffsWpn = 0;
     buffs.nextWpnBonusDmg = 0;
@@ -1776,7 +1784,20 @@ function playCard(idx) {
       });
     }
     if (window.GameAudio) window.GameAudio.playWeaponCard(card, isCrit, anyArmorBroken);
-    if (window.GameVoice && primaryEnemy && primaryEnemy.hp > 0) window.GameVoice.triggerEvent("enemy_hit", { enemy: primaryEnemy });
+    if (window.GameVoice) {
+      let playedComic = false;
+      if (typeof window.GameVoice.triggerComicSfx === "function") {
+        if (isCrit) playedComic = window.GameVoice.triggerComicSfx("crit");
+        else if (anyArmorBroken) playedComic = window.GameVoice.triggerComicSfx("armor_break");
+        else if (isShotgunBlast) playedComic = window.GameVoice.triggerComicSfx("shotgun");
+        else if (card.weaponClass === "Edged") playedComic = window.GameVoice.triggerComicSfx("blade");
+        else if (card.weaponClass === "Blunt") playedComic = window.GameVoice.triggerComicSfx("blunt");
+        else playedComic = window.GameVoice.triggerComicSfx("firearm");
+      }
+      if (!playedComic && primaryEnemy && primaryEnemy.hp > 0) {
+        window.GameVoice.triggerEvent("enemy_hit", { enemy: primaryEnemy });
+      }
+    }
     if (window.DamagePopups && displayHitDmg > 0) {
       window.DamagePopups.spawnWeaponHit({ card: card, dmg: displayHitDmg, hits: card.hits || 1, isCrit: isCrit, stripArmor: stripAmt });
     }
@@ -1940,7 +1961,14 @@ function playCard(idx) {
     const hackFx = window.QUICK_HACK_FX && window.QUICK_HACK_FX[card.name];
     if (window.fireVfx) window.fireVfx("enemy-vfx", "enemy-box", card.vfx || "hack", false);
     if (window.GameAudio) window.GameAudio.playQuickHack(card.name);
-    if (window.GameVoice && primaryEnemy && primaryEnemy.hp > 0) window.GameVoice.triggerEvent("enemy_hacked", { enemy: primaryEnemy });
+    if (window.GameVoice) {
+      const firedHackComic = (card.actionFx === "explode" && typeof window.GameVoice.triggerComicSfx === "function")
+        ? window.GameVoice.triggerComicSfx("explode")
+        : ((Math.random() < 0.45 && typeof window.GameVoice.triggerComicSfx === "function") ? window.GameVoice.triggerComicSfx("hack") : false);
+      if (!firedHackComic && primaryEnemy && primaryEnemy.hp > 0) {
+        window.GameVoice.triggerEvent("enemy_hacked", { enemy: primaryEnemy });
+      }
+    }
     if (window.GameMusic) window.GameMusic.triggerNetHackSweep();
     if (window.BgEngine) window.BgEngine.triggerHackSurge(1500);
 
@@ -1967,7 +1995,8 @@ function playCard(idx) {
       const totalHackStrip = (card.stripArmor || 0) + iceBreakerStrip + ((st.legacyModifiers && st.legacyModifiers.hackExtraStrip) || 0);
       if (totalHackStrip > 0) e.armor = Math.max(0, e.armor - totalHackStrip);
       const mutHackBonus = window.GigMutators ? window.GigMutators.getHackDmgBonus(st) : 0;
-      let d = card.dmg ? (card.dmg + (cw.hackFlatDmg || 0) + (buffs.nextHackBonusDmg || 0) + (buffs.combatFirepower || 0) + mutHackBonus) : 0;
+      const rhythmHackMod = (window.CombatRhythm && typeof window.CombatRhythm.getCombatBonus === "function") ? window.CombatRhythm.getCombatBonus() : { bonusDmg: 0 };
+      let d = card.dmg ? (card.dmg + (cw.hackFlatDmg || 0) + (buffs.nextHackBonusDmg || 0) + (buffs.combatFirepower || 0) + mutHackBonus + (rhythmHackMod.bonusDmg || 0)) : 0;
       if (d > 0) {
         let em = hackMult;
         if (card.status === "SHOCK" && (e.augmented || (CR && CR.isMechanicalUnit(e)))) em *= 1.5;

@@ -17,7 +17,8 @@ window.GameVoice = (function () {
   const PREFS_KEY = "ncs_game_voice_prefs_v1";
   const AUDIO_BRIDGE_KEY = "ncs_audio_live_bridge";
   const BANK_BASE = "./audio-studio/banks/voice/";
-  const GLOBAL_BARK_GAP_MS = 1150;
+  const GLOBAL_BARK_GAP_MS = 780;
+  const COMIC_GAP_MS = 560;
 
   const state = {
     ctx: null,
@@ -35,7 +36,9 @@ window.GameVoice = (function () {
     cuesByEvent: {},   // eventName -> cue[]
     cuesByEnding: {},  // endingId -> cue
     lastCueAt: {},     // cueId -> timestamp ms
+    lastVariantIdx: {},// cueId -> last picked variant index (anti-repeat)
     lastAnyBarkAt: 0,
+    lastComicAt: 0,
     activeBarkHandle: null,
     narrationToken: 0,
     activeNarrHandle: null,
@@ -347,6 +350,7 @@ window.GameVoice = (function () {
     const c = ctx || {};
     const unitName = String(c.unit || (c.enemy && c.enemy.name) || "").toLowerCase();
     const faction = String(c.faction || (c.enemy && c.enemy.faction) || "").toLowerCase();
+    const tier = String(c.tier || (c.enemy && c.enemy.tier) || "").toUpperCase();
     const isMach = (c.isMachine !== undefined)
       ? !!c.isMachine
       : !!(c.enemy && window.CombatRules && window.CombatRules.isMechanicalUnit(c.enemy));
@@ -354,16 +358,27 @@ window.GameVoice = (function () {
     if (cue.unit) {
       const cu = String(cue.unit).toLowerCase();
       if (!unitName || (unitName !== cu && unitName.indexOf(cu) === -1)) return -1;
-      return 100;
+      return 120;
+    }
+    if (cue.tier) {
+      const ct = String(cue.tier).toUpperCase();
+      if (!tier || tier !== ct) return -1;
+      if (cue.faction) {
+        return (faction && String(cue.faction).toLowerCase() === faction) ? 95 : -1;
+      }
+      if (cue.isMachine === true) {
+        return isMach ? 90 : -1;
+      }
+      return 65; // Tier-specific cue (ELITE / BOSS)
     }
     if (cue.isMachine === true) {
-      return isMach ? 70 : -1;
+      return isMach ? 75 : -1;
     }
     if (cue.faction) {
       if (!faction || String(cue.faction).toLowerCase() !== faction) return -1;
-      return 50;
+      return 55;
     }
-    return 10; // Generic fallback
+    return 15; // Generic fallback
   }
 
   function resolveCueForEvent(eventName, ctx) {
@@ -394,17 +409,23 @@ window.GameVoice = (function () {
     if (!cue || !Array.isArray(cue.variants) || !cue.variants.length) return false;
 
     const now = performance.now();
-    const isPriority = eventName === "boss_intro" || eventName === "boss_death" || eventName === "player_flatline" || !!o.force;
+    const isPriority = eventName === "boss_intro" || eventName === "elite_intro" || eventName === "boss_death" || eventName === "elite_death" || eventName === "player_flatline" || !!o.force;
 
     if (!isPriority) {
       if (now - state.lastAnyBarkAt < GLOBAL_BARK_GAP_MS) return false;
-      const cd = cue.cooldownMs || 1500;
+      const cd = cue.cooldownMs || 1200;
       if (state.lastCueAt[cue.id] && (now - state.lastCueAt[cue.id]) < cd) return false;
       const chance = cue.chance != null ? cue.chance : 0.6;
       if (Math.random() > chance) return false;
     }
 
-    const pick = cue.variants[Math.floor(Math.random() * cue.variants.length)];
+    // Anti-repeat variant picker so consecutive barks never say the exact same line twice
+    let vIdx = Math.floor(Math.random() * cue.variants.length);
+    if (cue.variants.length > 1 && state.lastVariantIdx[cue.id] === vIdx) {
+      vIdx = (vIdx + 1 + Math.floor(Math.random() * (cue.variants.length - 1))) % cue.variants.length;
+    }
+    state.lastVariantIdx[cue.id] = vIdx;
+    const pick = cue.variants[vIdx];
     const text = (typeof pick === "string") ? pick : (pick && pick.text);
     const isPhonetic = (typeof pick === "object" && pick && pick.phonetic !== undefined) ? !!pick.phonetic : undefined;
     if (!text) return false;
@@ -425,6 +446,34 @@ window.GameVoice = (function () {
       }
     });
     state.activeBarkHandle = handle;
+    return !!handle;
+  }
+
+  function triggerComicSfx(kind, opts) {
+    const o = opts || {};
+    if (state.muted || !state.barksEnabled || !window.SamVoice) return false;
+    if (state.activeNarrHandle && !o.force) return false;
+    const now = performance.now();
+    if (!o.force && (now - state.lastComicAt) < COMIC_GAP_MS) return false;
+    const evName = String(kind || "").indexOf("comic_") === 0 ? String(kind) : ("comic_" + String(kind || "firearm"));
+    const cue = resolveCueForEvent(evName, {});
+    if (!cue || !Array.isArray(cue.variants) || !cue.variants.length) return false;
+    if (!o.force) {
+      const chance = cue.chance != null ? cue.chance : 0.65;
+      if (Math.random() > chance) return false;
+    }
+    let vIdx = Math.floor(Math.random() * cue.variants.length);
+    if (cue.variants.length > 1 && state.lastVariantIdx[cue.id] === vIdx) {
+      vIdx = (vIdx + 1) % cue.variants.length;
+    }
+    state.lastVariantIdx[cue.id] = vIdx;
+    const pick = cue.variants[vIdx];
+    const text = (typeof pick === "string") ? pick : (pick && pick.text);
+    if (!text) return false;
+    state.lastComicAt = now;
+    const handle = speakDirect(text, cue.voiceId || "comic_fx_announcer", {
+      gainScale: o.gainScale != null ? o.gainScale : 0.90
+    });
     return !!handle;
   }
 
@@ -587,6 +636,7 @@ window.GameVoice = (function () {
   return {
     loadAllBanks,
     triggerEvent,
+    triggerComicSfx,
     narrateEnding,
     stopNarration,
     speakDirect,
