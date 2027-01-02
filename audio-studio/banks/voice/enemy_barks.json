@@ -385,6 +385,50 @@
           "text": "Vital signs zero. Signal lost. Flatlined."
         }
       ]
+    },
+    {
+      "id": "combat_finisher_callout",
+      "label": "Combat Finisher \u2014 Rank Stamp Callout",
+      "event": "combat_finisher",
+      "voiceId": "mikoshi_narrator",
+      "chance": 0.75,
+      "cooldownMs": 2000,
+      "variants": [
+        {
+          "text": "Redline."
+        },
+        {
+          "text": "Clean sweep."
+        },
+        {
+          "text": "System purged."
+        },
+        {
+          "text": "Zeroed in one."
+        }
+      ]
+    },
+    {
+      "id": "fixer_scanner_intercept",
+      "label": "Map Pin Lock \u2014 Scanner Intercept",
+      "event": "fixer_intercept",
+      "voiceId": "corp_tactical",
+      "chance": 0.55,
+      "cooldownMs": 2400,
+      "variants": [
+        {
+          "text": "Target locked."
+        },
+        {
+          "text": "Coordinates acquired."
+        },
+        {
+          "text": "Hostiles on scanner."
+        },
+        {
+          "text": "Contract vector set."
+        }
+      ]
     }
   ]
 }
